@@ -236,6 +236,8 @@
     <string name="export_share_off">Désactivé</string>
     <string name="export_share_a_password_will_be_required">Un mot de passe sera nécessaire pour ouvrir le PDF.</string>
     <string name="export_share_password_protection">Protection par mot de passe</string>
+    <string name="export_share_searchable_text">Recherche dans le texte</string>
+    <string name="export_share_searchable_text_description">Recherchez, sélectionnez et copiez des mots dans n’importe quelle appli PDF. Les pages pas encore lues sont d’abord lues sur ce téléphone.</string>
     <string name="export_share_cancel">Annuler</string>
     <string name="export_share_add_white_space_around_the">Ajoutez une bordure blanche autour de la page numérisée.</string>
     <string name="export_share_margins">Marges</string>

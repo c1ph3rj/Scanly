@@ -48,15 +48,15 @@ class DefaultGroupRepository @Inject constructor(
     override fun observeRecentGroups(limit: Int): Flow<List<DocumentGroup>> =
         documentGroupDao.observeRecentGroupsWithStats(limit).map { list ->
             list.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observeGroupWithStats(groupId: String): Flow<DocumentGroup?> =
-        documentGroupDao.observeGroupWithStats(groupId).map { it?.toDomain() }
+        documentGroupDao.observeGroupWithStats(groupId).map { it?.toDomain() }.distinctUntilChanged()
 
     override fun observeGroupDocuments(groupId: String): Flow<List<ScanDocument>> =
         documentDao.observeDocumentsByGroup(groupId).map { list ->
             list.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override suspend fun getAllGroupTitles(): List<String> =
         withContext(dispatchers.io) {

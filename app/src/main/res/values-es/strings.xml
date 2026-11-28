@@ -236,6 +236,8 @@
     <string name="export_share_off">Desactivado</string>
     <string name="export_share_a_password_will_be_required">Se pedirá una contraseña para abrir el PDF.</string>
     <string name="export_share_password_protection">Protección con contraseña</string>
+    <string name="export_share_searchable_text">Texto buscable</string>
+    <string name="export_share_searchable_text_description">Busca, selecciona y copia palabras en cualquier app de PDF. Las páginas que aún no se han leído se leen antes en este teléfono.</string>
     <string name="export_share_cancel">Cancelar</string>
     <string name="export_share_add_white_space_around_the">Añade espacio en blanco alrededor de la página escaneada.</string>
     <string name="export_share_margins">Márgenes</string>

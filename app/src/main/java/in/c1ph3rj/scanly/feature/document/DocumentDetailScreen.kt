@@ -270,6 +270,7 @@ fun DocumentDetailRoute(
         onRenameDocument = viewModel::renameDocument,
         onDeleteDocument = viewModel::deleteDocument,
         onSaveTags = viewModel::saveTags,
+        onCancelExport = viewModel::cancelExport,
     )
 }
 
@@ -301,6 +302,7 @@ fun DocumentDetailScreen(
     onSplitDocument: () -> Unit = {},
     onOpenTool: (PdfReaderTool, PdfToolSource) -> Unit = { _, _ -> },
     onSaveTags: (tagIds: Set<String>, newTagNames: List<String>) -> Unit = { _, _ -> },
+    onCancelExport: () -> Unit = {},
 ) {
     val windowSizeInfo = rememberWindowSizeInfo()
     // Pages list beside a live preview whenever a landscape window has the width for it,
@@ -378,7 +380,9 @@ fun DocumentDetailScreen(
         }
     }
     BackHandler(enabled = uiState.isImporting || uiState.isExporting) {
-        // Block back while import/export is running so the job isn't abandoned mid-pipeline.
+        // Block back while import/export is running so the job isn't abandoned mid-pipeline;
+        // while page text is still being read, back works like the overlay's Cancel.
+        if (uiState.canCancelExport) onCancelExport()
     }
     BackHandler(enabled = !useMasterDetailLayout && isReviewingPage && !uiState.isImporting) {
         isReviewingPage = false
@@ -913,6 +917,7 @@ fun DocumentDetailScreen(
     if (uiState.isExporting) {
         ExportProgressOverlay(
             message = uiState.exportMessage ?: stringResource(R.string.document_detail_preparing_export),
+            onCancel = onCancelExport.takeIf { uiState.canCancelExport },
         )
     }
 
@@ -1226,6 +1231,8 @@ private fun ExportShareSheet(
 @Composable
 private fun ExportProgressOverlay(
     message: String,
+    /** Shown as a Cancel button when the export can still be stopped. */
+    onCancel: (() -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
@@ -1253,6 +1260,11 @@ private fun ExportProgressOverlay(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (onCancel != null) {
+                    TextButton(onClick = onCancel) {
+                        Text(stringResource(R.string.export_share_cancel))
+                    }
+                }
             }
         }
     }

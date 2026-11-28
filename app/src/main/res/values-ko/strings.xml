@@ -236,6 +236,8 @@
     <string name="export_share_off">사용 안함</string>
     <string name="export_share_a_password_will_be_required">PDF를 열 때 비밀번호가 필요해요.</string>
     <string name="export_share_password_protection">비밀번호 보호</string>
+    <string name="export_share_searchable_text">검색 가능한 텍스트</string>
+    <string name="export_share_searchable_text_description">모든 PDF 앱에서 단어를 검색, 선택, 복사할 수 있어요. 아직 읽지 않은 페이지는 먼저 이 휴대전화에서 읽어요.</string>
     <string name="export_share_cancel">취소</string>
     <string name="export_share_add_white_space_around_the">스캔한 페이지 주위에 여백을 추가해요.</string>
     <string name="export_share_margins">여백</string>

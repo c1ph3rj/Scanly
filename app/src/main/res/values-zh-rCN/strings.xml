@@ -236,6 +236,8 @@
     <string name="export_share_off">关闭</string>
     <string name="export_share_a_password_will_be_required">打开 PDF 时需要输入密码。</string>
     <string name="export_share_password_protection">密码保护</string>
+    <string name="export_share_searchable_text">可搜索文本</string>
+    <string name="export_share_searchable_text_description">可在任意 PDF 应用中搜索、选择和复制文字。尚未读取的页面会先在此手机上读取。</string>
     <string name="export_share_cancel">取消</string>
     <string name="export_share_add_white_space_around_the">在扫描页面四周添加留白。</string>
     <string name="export_share_margins">页边距</string>

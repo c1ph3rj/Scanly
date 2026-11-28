@@ -236,6 +236,8 @@
     <string name="export_share_off">オフ</string>
     <string name="export_share_a_password_will_be_required">PDF を開くときにパスワードが必要になります。</string>
     <string name="export_share_password_protection">パスワード保護</string>
+    <string name="export_share_searchable_text">検索可能なテキスト</string>
+    <string name="export_share_searchable_text_description">どの PDF アプリでも文字を検索、選択、コピーできます。まだ読み取っていないページは、先にこのスマートフォンで読み取ります。</string>
     <string name="export_share_cancel">キャンセル</string>
     <string name="export_share_add_white_space_around_the">スキャンしたページの周りに余白を追加します。</string>
     <string name="export_share_margins">余白</string>

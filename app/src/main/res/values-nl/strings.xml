@@ -236,6 +236,8 @@
     <string name="export_share_off">Uit</string>
     <string name="export_share_a_password_will_be_required">Er is een wachtwoord nodig om de PDF te openen.</string>
     <string name="export_share_password_protection">Wachtwoordbeveiliging</string>
+    <string name="export_share_searchable_text">Doorzoekbare tekst</string>
+    <string name="export_share_searchable_text_description">Zoek, selecteer en kopieer woorden in elke PDF-app. Pagina\'s die nog niet zijn gelezen, worden eerst op deze telefoon gelezen.</string>
     <string name="export_share_cancel">Annuleren</string>
     <string name="export_share_add_white_space_around_the">Voeg witruimte toe rond de gescande pagina.</string>
     <string name="export_share_margins">Marges</string>

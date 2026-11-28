@@ -26,6 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.FindInPage
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.FormatAlignCenter
 import androidx.compose.material.icons.outlined.FormatAlignLeft
 import androidx.compose.material.icons.outlined.FormatAlignRight
@@ -249,6 +251,13 @@ fun PdfOptionsSheet(
                                 }
                             }
                         }
+
+                        PdfSearchableTextSection(
+                            enabled = options.searchableText,
+                            onEnabledChange = { enabled ->
+                                onOptionsChanged(options.copy(searchableText = enabled))
+                            },
+                        )
 
                         PdfPasswordSection(
                             password = options.password,
@@ -530,6 +539,59 @@ private fun PdfChoiceTile(
                     maxLines = 1,
                 )
             }
+        }
+    }
+}
+
+/** Switch for the invisible text layer that makes the PDF searchable. */
+@Composable
+private fun PdfSearchableTextSection(
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            // Label is part of the switch's tap target, not just the 52dp switch.
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(value = enabled, role = Role.Switch, onValueChange = onEnabledChange)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = if (enabled) Icons.Outlined.FindInPage else Icons.Outlined.Image,
+                contentDescription = null,
+                tint = if (enabled) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.export_share_searchable_text),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = if (enabled) {
+                        stringResource(R.string.export_share_searchable_text_description)
+                    } else {
+                        stringResource(R.string.export_share_off)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = enabled,
+                onCheckedChange = null,
+            )
         }
     }
 }

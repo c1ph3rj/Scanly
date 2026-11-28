@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.core.ui
 
+import android.content.ComponentCallbacks2
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -86,6 +87,19 @@ class ThumbnailCache @Inject constructor() {
     fun invalidate(path: String) {
         val prefix = "$path#"
         cache.snapshot().keys.filter { it.startsWith(prefix) }.forEach(cache::remove)
+    }
+
+    /**
+     * Gives memory back while the app is not visible. Keeps the most recently used half so
+     * returning to a list still draws its thumbnails at once; drops everything when the
+     * system says the process is a candidate for being killed.
+     */
+    fun onTrimMemory(level: Int) {
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
+            clearAll()
+        } else if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            cache.trimToSize(cache.maxSize() / 2)
+        }
     }
 
     fun clearAll() {

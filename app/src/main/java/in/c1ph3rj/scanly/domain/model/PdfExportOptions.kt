@@ -86,6 +86,11 @@ data class PdfExportOptions(
     val password: String? = null,
     /** Only affects documents with ID card pages. */
     val idCardLayout: IdCardExportLayout = IdCardExportLayout.SEPARATE_PAGES,
+    /**
+     * Lays each page's recognized text invisibly over its image, so PDF apps can search, select
+     * and copy it. Pages look the same either way. Pages without up-to-date text are read first.
+     */
+    val searchableText: Boolean = true,
 )
 
 fun PdfExportOptions.validationError(): String? = when {

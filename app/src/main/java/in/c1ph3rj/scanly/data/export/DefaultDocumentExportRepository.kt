@@ -11,6 +11,8 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import android.util.Log
+import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
 import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
@@ -22,7 +24,9 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyError
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.data.local.db.dao.DocumentDao
 import `in`.c1ph3rj.scanly.data.local.db.dao.DocumentGroupDao
+import `in`.c1ph3rj.scanly.data.local.db.dao.PageTextDao
 import `in`.c1ph3rj.scanly.data.local.db.dao.ScanPageDao
+import `in`.c1ph3rj.scanly.data.text.PageTextLayoutCodec
 import `in`.c1ph3rj.scanly.domain.model.ExportArtifact
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.PdfPageNumber
@@ -47,6 +51,7 @@ class DefaultDocumentExportRepository @Inject constructor(
     private val documentDao: DocumentDao,
     private val documentGroupDao: DocumentGroupDao,
     private val scanPageDao: ScanPageDao,
+    private val pageTextDao: PageTextDao,
     private val dispatchers: ScanlyDispatchers,
 ) : DocumentExportRepository {
 
@@ -58,7 +63,7 @@ class DefaultDocumentExportRepository @Inject constructor(
     ): ScanlyResult<ExportArtifact> =
         withContext(dispatchers.io) {
             runCatching {
-                val exportInput = loadExportInput(documentId)
+                val exportInput = loadExportInput(documentId, withText = options.searchableText)
                 val exportDirectory = ensureFreshExportDirectory(documentId)
                 val fileName = "${exportInput.fileStem}.pdf"
                 val outputFile = File(exportDirectory, fileName)
@@ -76,7 +81,7 @@ class DefaultDocumentExportRepository @Inject constructor(
         options: PdfExportOptions,
     ): ScanlyResult<ShareArtifact> = withContext(dispatchers.io) {
         runCatching {
-            val exportInput = loadExportInput(documentId)
+            val exportInput = loadExportInput(documentId, withText = options.searchableText)
             val exportDirectory = ensureFreshExportDirectory(documentId)
             val outputFile = File(exportDirectory, "${exportInput.fileStem}.pdf")
             writePdf(outputFile, exportInput.pages, options)
@@ -193,8 +198,10 @@ class DefaultDocumentExportRepository @Inject constructor(
 
         // Collect all page image paths across all documents in title order
         val allPagePaths = documents.flatMap { doc ->
-            scanPageDao.getPages(doc.id).map { page ->
-                page.toExportSource() ?: error(appString(R.string.error_could_not_read_the_page_image))
+            val pages = scanPageDao.getPages(doc.id)
+            val texts = if (options.searchableText) searchableTexts(doc.id, pages) else emptyMap()
+            pages.map { page ->
+                page.toExportSource(texts) ?: error(appString(R.string.error_could_not_read_the_page_image))
             }
         }
         if (allPagePaths.isEmpty()) error(appString(R.string.error_no_pages_available_to_export))
@@ -231,7 +238,8 @@ class DefaultDocumentExportRepository @Inject constructor(
                 documents.forEachIndexed { index, doc ->
                     onProgress(index + 1, documents.size)
                     val pages = scanPageDao.getPages(doc.id)
-                    val pageSources = pages.mapNotNull { page -> page.toExportSource() }
+                    val texts = if (options.searchableText) searchableTexts(doc.id, pages) else emptyMap()
+                    val pageSources = pages.mapNotNull { page -> page.toExportSource(texts) }
                     if (pageSources.isEmpty()) return@forEachIndexed
 
                     val docFileStem = uniqueStem(DocumentPresentationFormatter.safeFileStem(doc.title), usedStems)
@@ -267,11 +275,12 @@ class DefaultDocumentExportRepository @Inject constructor(
         return candidate
     }
 
-    private suspend fun loadExportInput(documentId: String): ExportInput {
+    private suspend fun loadExportInput(documentId: String, withText: Boolean = false): ExportInput {
         val document = documentDao.getDocument(documentId) ?: error(appString(R.string.error_document_not_found))
         val pages = scanPageDao.getPages(documentId)
+        val texts = if (withText) searchableTexts(documentId, pages) else emptyMap()
         val pageSources = pages.map { page ->
-            page.toExportSource() ?: error(appString(R.string.error_could_not_read_the_page_image))
+            page.toExportSource(texts) ?: error(appString(R.string.error_could_not_read_the_page_image))
         }
         if (pageSources.isEmpty()) error(appString(R.string.error_no_pages_available_to_export))
         return ExportInput(
@@ -281,13 +290,37 @@ class DefaultDocumentExportRepository @Inject constructor(
         )
     }
 
-    private fun ScanPageEntity.toExportSource(): ExportPageSource? {
+    /**
+     * Text for a searchable PDF, by page id. Only text read from the page as it is now counts:
+     * after a crop or rotation the old boxes would sit in the wrong place. Callers read stale
+     * pages first (see `ReadTextForSearchablePdfUseCase`), so normally every page is current.
+     */
+    private suspend fun searchableTexts(
+        documentId: String,
+        pages: List<ScanPageEntity>,
+    ): Map<String, SearchablePageText> {
+        val pageVersions = pages.associate { page -> page.id to page.updatedAtMillis }
+        return pageTextDao.getDocumentTexts(documentId)
+            .filter { row -> pageVersions[row.pageId] == row.sourceUpdatedAtMillis }
+            .mapNotNull { row ->
+                SearchableTextPlanner.plan(
+                    blocks = PageTextLayoutCodec.decode(row.blocksJson),
+                    userText = row.userText,
+                    imageWidth = row.imageWidth,
+                    imageHeight = row.imageHeight,
+                )?.let { text -> row.pageId to text }
+            }
+            .toMap()
+    }
+
+    private fun ScanPageEntity.toExportSource(texts: Map<String, SearchablePageText> = emptyMap()): ExportPageSource? {
         val path = processedImagePath ?: rawImagePath ?: return null
         val isIdCard = ScanMode.fromStorage(scanMode) == ScanMode.ID_CARD
         return ExportPageSource(
             imagePath = path,
             idCardPairId = idCardPairId?.takeIf { isIdCard },
             idCardSide = IdCardSide.fromStorage(idCardSide)?.takeIf { isIdCard },
+            text = texts[id],
         )
     }
 
@@ -318,9 +351,15 @@ class DefaultDocumentExportRepository @Inject constructor(
     ) {
         options.validationError()?.let(::error)
         val sheets = PdfSheetPlanner.plan(pages, options.idCardLayout)
+        // Keyed by image: sheets only carry paths, and a path is one page's image.
+        val textByImage = if (options.searchableText) {
+            pages.mapNotNull { page -> page.text?.let { page.imagePath to it } }.toMap()
+        } else {
+            emptyMap()
+        }
         val password = options.password
-        if (password == null) {
-            writeUnprotectedPdf(outputFile, sheets, options, onProgress)
+        if (password == null && textByImage.isEmpty()) {
+            writeImagePdf(outputFile, sheets, options, textByImage, onProgress)
             return
         }
 
@@ -329,28 +368,36 @@ class DefaultDocumentExportRepository @Inject constructor(
             ".${outputFile.nameWithoutExtension}-${UUID.randomUUID()}.tmp.pdf",
         )
         try {
-            writeUnprotectedPdf(plainPdf, sheets, options, onProgress)
-            protectPdf(plainPdf, outputFile, password)
+            val textLayers = writeImagePdf(plainPdf, sheets, options, textByImage, onProgress)
+            finishPdf(plainPdf, outputFile, textLayers, password)
         } finally {
             plainPdf.delete()
         }
     }
 
-    private fun writeUnprotectedPdf(
+    /**
+     * Draws every sheet into [outputFile] with Android's PDF writer and returns, per page, where
+     * its text goes (empty for pages without text). The text itself is added by [finishPdf].
+     */
+    private fun writeImagePdf(
         outputFile: File,
         sheets: List<PdfSheet>,
         options: PdfExportOptions,
+        textByImage: Map<String, SearchablePageText>,
         onProgress: ((current: Int, total: Int) -> Unit)?,
-    ) {
+    ): List<List<PlacedTextLine>> {
         val pdfDocument = PdfDocument()
         val backgroundPaint = Paint().apply { color = Color.WHITE }
+        val textLayers = mutableListOf<List<PlacedTextLine>>()
 
         try {
             sheets.forEachIndexed { index, sheet ->
                 val imagePath = when (sheet) {
                     is PdfSheet.Single -> sheet.imagePath
                     is PdfSheet.IdCardCopy -> {
-                        writeIdCardSheet(pdfDocument, sheet, index + 1, options, backgroundPaint)
+                        textLayers.add(
+                            writeIdCardSheet(pdfDocument, sheet, index + 1, options, backgroundPaint, textByImage),
+                        )
                         onProgress?.invoke(index + 1, sheets.size)
                         return@forEachIndexed
                     }
@@ -391,6 +438,14 @@ class DefaultDocumentExportRepository @Inject constructor(
                         placement = options.pageNumber,
                         pageLayout = pageLayout,
                     )
+                    textLayers.add(
+                        textByImage[imagePath]?.let { text ->
+                            SearchableTextPlanner.place(
+                                lines = text.linesFor(bitmap.width.toFloat() / bitmap.height),
+                                target = PointRect(destRect.left, destRect.top, destRect.width(), destRect.height()),
+                            )
+                        }.orEmpty(),
+                    )
                 } finally {
                     pdfDocument.finishPage(page)
                     bitmap.recycle()
@@ -402,16 +457,21 @@ class DefaultDocumentExportRepository @Inject constructor(
         } finally {
             pdfDocument.close()
         }
+        return textLayers
     }
 
-    /** One page holding the sides of an ID card at real size (see [IdCardCopyLayout]). */
+    /**
+     * One page holding the sides of an ID card at real size (see [IdCardCopyLayout]).
+     * @return where each side's text goes on the page.
+     */
     private fun writeIdCardSheet(
         pdfDocument: PdfDocument,
         sheet: PdfSheet.IdCardCopy,
         pageNumber: Int,
         options: PdfExportOptions,
         backgroundPaint: Paint,
-    ) {
+        textByImage: Map<String, SearchablePageText>,
+    ): List<PlacedTextLine> {
         val bitmaps = sheet.imagePaths.map { path ->
             decodeBitmapForExport(path) ?: error(appString(R.string.error_could_not_read_the_page_image))
         }
@@ -462,6 +522,14 @@ class DefaultDocumentExportRepository @Inject constructor(
             } finally {
                 pdfDocument.finishPage(page)
             }
+            return sheet.imagePaths.indices.flatMap { side ->
+                val text = textByImage[sheet.imagePaths[side]] ?: return@flatMap emptyList()
+                val bitmap = bitmaps[side]
+                SearchableTextPlanner.place(
+                    lines = text.linesFor(bitmap.width.toFloat() / bitmap.height),
+                    target = placement.cards[side],
+                )
+            }
         } finally {
             bitmaps.forEach { it.recycle() }
         }
@@ -497,26 +565,64 @@ class DefaultDocumentExportRepository @Inject constructor(
         canvas.drawText(pageNumber.toString(), x, baseline, paint)
     }
 
-    private fun protectPdf(
+    /**
+     * Turns the image-only [plainPdf] into [outputFile]: adds the invisible text of
+     * [textLayers] (one entry per page) and, with a [password], encrypts it. A text layer that
+     * cannot be written never costs the user the export: the PDF is saved without it instead.
+     */
+    private fun finishPdf(
         plainPdf: File,
         outputFile: File,
-        password: String,
+        textLayers: List<List<PlacedTextLine>>,
+        password: String?,
     ) {
-        PDFBoxResourceLoader.init(context.applicationContext)
         if (outputFile.exists() && !outputFile.delete()) {
             error(appString(R.string.error_could_not_replace_existing_pdf))
         }
-        PDDocument.load(plainPdf).use { document ->
-            val permissions = AccessPermission()
-            val policy = StandardProtectionPolicy(
-                UUID.randomUUID().toString(),
-                password,
-                permissions,
-            ).apply {
-                encryptionKeyLength = PdfEncryptionKeyLengthBits
-                setPreferAES(true)
+        val hasText = textLayers.any { it.isNotEmpty() }
+        if (password == null && !hasText) {
+            plainPdf.copyTo(outputFile)
+            return
+        }
+        PDFBoxResourceLoader.init(context.applicationContext)
+        if (hasText) {
+            try {
+                savePdf(plainPdf, outputFile, textLayers, password)
+                return
+            } catch (exception: Exception) {
+                Log.w(TAG, "Could not add the searchable text layer; saving the PDF without it", exception)
+                outputFile.delete()
             }
-            document.protect(policy)
+        }
+        savePdf(plainPdf, outputFile, textLayers = emptyList(), password = password)
+    }
+
+    private fun savePdf(
+        plainPdf: File,
+        outputFile: File,
+        textLayers: List<List<PlacedTextLine>>,
+        password: String?,
+    ) {
+        PDDocument.load(plainPdf, MemoryUsageSetting.setupMixed(PdfScratchMemoryBytes)).use { document ->
+            if (textLayers.isNotEmpty()) {
+                val textLayerWriter = PdfTextLayerWriter(document)
+                textLayers.forEachIndexed { pageIndex, lines ->
+                    if (lines.isNotEmpty() && pageIndex < document.numberOfPages) {
+                        textLayerWriter.addTextLayer(document.getPage(pageIndex), lines)
+                    }
+                }
+            }
+            if (password != null) {
+                val policy = StandardProtectionPolicy(
+                    UUID.randomUUID().toString(),
+                    password,
+                    AccessPermission(),
+                ).apply {
+                    encryptionKeyLength = PdfEncryptionKeyLengthBits
+                    setPreferAES(true)
+                }
+                document.protect(policy)
+            }
             document.save(outputFile)
         }
     }
@@ -595,7 +701,11 @@ class DefaultDocumentExportRepository @Inject constructor(
     )
 
     private companion object {
+        const val TAG = "DocumentExport"
         const val maxExportBitmapDimension = 2400
+
+        /** PDFBox keeps this much of a re-saved PDF in memory and spills the rest to a temp file. */
+        const val PdfScratchMemoryBytes = 16L * 1024 * 1024
         const val pdfMimeType = "application/pdf"
         const val zipMimeType = "application/zip"
         const val imageMimeType = "image/jpeg"

@@ -131,7 +131,7 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 - Open page preview for full-screen review
 - **NEEDS_REVIEW** indicator when corner detection fails
 - **Export and share:**
-  - PDF with optional open password, footer page numbers, auto/portrait/landscape orientation, print-size or auto-fit pages, and margins
+  - PDF with searchable text (on by default), optional open password, footer page numbers, auto/portrait/landscape orientation, print-size or auto-fit pages, and margins
   - Image archive (ZIP of JPEGs)
   - **Save** writes directly to the configured export folder (no per-export file creator)
 

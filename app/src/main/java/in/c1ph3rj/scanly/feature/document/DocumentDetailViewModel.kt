@@ -30,12 +30,14 @@ import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveGroupsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareDocumentPdfShareUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareDocumentImageShareUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ReadTextForSearchablePdfUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ImportImagesUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecordPositiveMomentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RenameDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SetDocumentGroupUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SaveExportArtifactUseCase
 import android.net.Uri
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +64,8 @@ data class DocumentDetailUiState(
     val importStageLabel: String = "",
     val isExporting: Boolean = false,
     val exportMessage: String? = null,
+    /** True while a searchable PDF export reads page text first, which can take a while. */
+    val canCancelExport: Boolean = false,
     val isLoading: Boolean = true,
     val availableGroups: List<DocumentGroup> = emptyList(),
     /** Tags on this document, sorted by name. */
@@ -109,7 +113,10 @@ class DocumentDetailViewModel @Inject constructor(
     private val createTagUseCase: CreateTagUseCase,
     private val setDocumentTagsUseCase: SetDocumentTagsUseCase,
     private val deleteTagUseCase: DeleteTagUseCase,
+    private val readTextForSearchablePdfUseCase: ReadTextForSearchablePdfUseCase,
 ) : ViewModel() {
+    private var exportJob: Job? = null
+
     private val documentId: String = checkNotNull(savedStateHandle[DocumentDestination.documentIdArgument])
 
     private val _uiState = MutableStateFlow(DocumentDetailUiState())
@@ -266,9 +273,11 @@ class DocumentDetailViewModel @Inject constructor(
     }
 
     fun exportPdf(options: PdfExportOptions) {
+        val progressMessage = appString(R.string.document_detail_generating_and_saving_pdf)
         runExportAction(
-            progressMessage = appString(R.string.document_detail_generating_and_saving_pdf),
+            progressMessage = progressMessage,
             action = {
+                readTextForPdf(options, thenShow = progressMessage)
                 when (val generated = exportDocumentPdfUseCase(documentId, options)) {
                     is ScanlyResult.Success -> saveExportArtifactUseCase(generated.value)
                     is ScanlyResult.Failure -> generated
@@ -283,11 +292,39 @@ class DocumentDetailViewModel @Inject constructor(
     }
 
     fun sharePdf(options: PdfExportOptions) {
+        val progressMessage = appString(R.string.document_detail_preparing_pdf)
         runExportAction(
-            progressMessage = appString(R.string.document_detail_preparing_pdf),
-            action = { prepareDocumentPdfShareUseCase(documentId, options) },
+            progressMessage = progressMessage,
+            action = {
+                readTextForPdf(options, thenShow = progressMessage)
+                prepareDocumentPdfShareUseCase(documentId, options)
+            },
             onSuccess = DocumentDetailEvent::ShareFiles,
         )
+    }
+
+    /** Stops an export while it is still reading page text; nothing is saved or shared. */
+    fun cancelExport() {
+        if (_uiState.value.canCancelExport) exportJob?.cancel()
+    }
+
+    /**
+     * For a searchable PDF, reads pages without up-to-date text first, showing which page and
+     * offering Cancel, then shows [thenShow] again for the PDF itself. A page that cannot be
+     * read is simply exported without text.
+     */
+    private suspend fun readTextForPdf(options: PdfExportOptions, thenShow: String) {
+        readTextForSearchablePdfUseCase.forDocument(documentId, options) { done, total ->
+            if (done < total) {
+                _uiState.update { current ->
+                    current.copy(
+                        exportMessage = appString(R.string.page_text_reading_page_of, done + 1, total),
+                        canCancelExport = true,
+                    )
+                }
+            }
+        }
+        _uiState.update { current -> current.copy(exportMessage = thenShow, canCancelExport = false) }
     }
 
     fun exportImageArchive() {
@@ -463,35 +500,40 @@ class DocumentDetailViewModel @Inject constructor(
             return
         }
 
-        viewModelScope.launch {
+        exportJob = viewModelScope.launch {
             _uiState.update { current ->
                 current.copy(
                     isExporting = true,
                     exportMessage = progressMessage,
                 )
             }
-            when (val result = action()) {
-                is ScanlyResult.Success -> {
-                    _uiState.update { current ->
-                        current.copy(
-                            isExporting = false,
-                            exportMessage = null,
-                        )
+            try {
+                when (val result = action()) {
+                    is ScanlyResult.Success -> {
+                        endExport()
+                        recordPositiveMomentUseCase()
+                        _events.send(onSuccess(result.value))
                     }
-                    recordPositiveMomentUseCase()
-                    _events.send(onSuccess(result.value))
-                }
 
-                is ScanlyResult.Failure -> {
-                    _uiState.update { current ->
-                        current.copy(
-                            isExporting = false,
-                            exportMessage = null,
-                        )
+                    is ScanlyResult.Failure -> {
+                        endExport()
+                        _events.send(DocumentDetailEvent.ShowMessage(result.error.message))
                     }
-                    _events.send(DocumentDetailEvent.ShowMessage(result.error.message))
                 }
+            } finally {
+                // Also after Cancel, which ends the job without a result.
+                endExport()
             }
+        }
+    }
+
+    private fun endExport() {
+        _uiState.update { current ->
+            current.copy(
+                isExporting = false,
+                exportMessage = null,
+                canCancelExport = false,
+            )
         }
     }
 

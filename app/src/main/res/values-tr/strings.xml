@@ -236,6 +236,8 @@
     <string name="export_share_off">Kapalı</string>
     <string name="export_share_a_password_will_be_required">PDF\'yi açmak için şifre gerekecek.</string>
     <string name="export_share_password_protection">Şifre koruması</string>
+    <string name="export_share_searchable_text">Aranabilir metin</string>
+    <string name="export_share_searchable_text_description">Herhangi bir PDF uygulamasında kelimeleri arayın, seçin ve kopyalayın. Henüz okunmamış sayfalar önce bu telefonda okunur.</string>
     <string name="export_share_cancel">İptal</string>
     <string name="export_share_add_white_space_around_the">Taranan sayfanın çevresine boşluk ekler.</string>
     <string name="export_share_margins">Kenar boşlukları</string>

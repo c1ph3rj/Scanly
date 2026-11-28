@@ -236,6 +236,8 @@
     <string name="export_share_off">બંધ</string>
     <string name="export_share_a_password_will_be_required">PDF ખોલવા માટે પાસવર્ડ જરૂરી રહેશે.</string>
     <string name="export_share_password_protection">પાસવર્ડ સુરક્ષા</string>
+    <string name="export_share_searchable_text">શોધી શકાય તેવું ટેક્સ્ટ</string>
+    <string name="export_share_searchable_text_description">કોઈપણ PDF ઍપમાં શબ્દો શોધો, પસંદ કરો અને કૉપિ કરો. હજી ન વંચાયેલાં પૃષ્ઠો પહેલાં આ ફોન પર વાંચવામાં આવે છે.</string>
     <string name="export_share_cancel">રદ કરો</string>
     <string name="export_share_add_white_space_around_the">સ્કૅન કરેલા પેજની આસપાસ ખાલી જગ્યા ઉમેરો.</string>
     <string name="export_share_margins">માર્જિન</string>

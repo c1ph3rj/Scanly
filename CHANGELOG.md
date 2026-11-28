@@ -6,11 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Searchable PDFs** — PDF options have a **Searchable text** switch (on by default). The text read from each page is laid invisibly over its image, so the PDF can be searched, and its words selected and copied, in any PDF app, while the pages look exactly the same. It works for every language Scanly reads, uses your corrections from the Text screen, and is kept in password-protected PDFs and in folder exports (merged PDF or ZIP). Pages whose text hasn't been read yet are read first, on this phone ("Reading page 2 of 5…"); that step can be cancelled. Turn the switch off for image-only PDFs.
+
 ### Changed
 
 - Scanly does less work during startup, when browsing large libraries, while scanning and when adjusting page filters. Editor previews reuse the decoded and cropped page as controls change.
 - Automatic document detection reuses device calibration across launches and recalibrates after an app or system update.
 - Filter previews and thumbnails show a shimmer while they render, and the main preview fades in when ready. Moving a slider keeps the current preview on screen until the updated one is ready.
+
+### Technical
+
+- Searchable PDFs: `PdfExportOptions.searchableText`. The export repository draws pages with `PdfDocument` as before, then PdfBox-Android adds a render-mode-3 (invisible) text layer per page (`PdfTextLayerWriter`) before any encryption. Text is written as UTF-16 code units in an embedded glyphless Type 0 font (`GlyphlessFont`: Identity-H, every code drawn with one empty glyph, identity ToUnicode), so no script needs real glyphs; each line is sized and stretched to its recognized box, right-to-left runs are written in visual order, and corrected text is aligned to the recognized lines with a word diff (`SearchableTextPlanner`). Only text read from the page's current image is used. `ReadTextForSearchablePdfUseCase` reads stale pages first (`PageTextRepository.recognizeGroup` and `PageTextDao.getPendingPagesForGroup` for folders). If the layer can't be written, the PDF is saved without it.
 
 ## [1.0.23] - In development
 

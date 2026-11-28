@@ -146,6 +146,7 @@ From **document detail**:
 
 Before saving or sharing a PDF, choose:
 
+- searchable text (on by default): the page text is added invisibly, so the PDF can be searched and its words selected and copied in any PDF app; pages not read yet are read first
 - optional password protection (enter and confirm a 4–64 character open password)
 - no page number, or a number at the lower left, bottom center, or lower right
 - auto orientation per scanned page, portrait, or landscape

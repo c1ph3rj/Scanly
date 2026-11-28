@@ -12,6 +12,8 @@ internal data class ExportPageSource(
     val imagePath: String,
     val idCardPairId: String? = null,
     val idCardSide: IdCardSide? = null,
+    /** Text for a searchable PDF; null when not wanted or the page has no up-to-date text. */
+    val text: SearchablePageText? = null,
 )
 
 /** One PDF page: a single scan, or the sides of one ID card laid out like a photocopy. */

@@ -273,6 +273,8 @@
     <string name="export_share_off">Off</string>
     <string name="export_share_a_password_will_be_required">A password will be required to open the PDF.</string>
     <string name="export_share_password_protection">Password protection</string>
+    <string name="export_share_searchable_text">Searchable text</string>
+    <string name="export_share_searchable_text_description">Find, select and copy words in any PDF app. Pages not read yet are read first, on this phone.</string>
     <string name="export_share_cancel">Cancel</string>
     <string name="export_share_add_white_space_around_the">Add white space around the scanned page.</string>
     <string name="export_share_margins">Margins</string>

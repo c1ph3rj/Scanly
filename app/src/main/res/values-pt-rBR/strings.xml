@@ -236,6 +236,8 @@
     <string name="export_share_off">Desativada</string>
     <string name="export_share_a_password_will_be_required">Será necessária uma senha para abrir o PDF.</string>
     <string name="export_share_password_protection">Proteção por senha</string>
+    <string name="export_share_searchable_text">Texto pesquisável</string>
+    <string name="export_share_searchable_text_description">Pesquise, selecione e copie palavras em qualquer app de PDF. As páginas ainda não lidas são lidas antes neste smartphone.</string>
     <string name="export_share_cancel">Cancelar</string>
     <string name="export_share_add_white_space_around_the">Adicione espaço em branco em volta da página digitalizada.</string>
     <string name="export_share_margins">Margens</string>

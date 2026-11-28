@@ -236,6 +236,8 @@
     <string name="export_share_off">Вимкнено</string>
     <string name="export_share_a_password_will_be_required">Щоб відкрити PDF, знадобиться пароль.</string>
     <string name="export_share_password_protection">Захист паролем</string>
+    <string name="export_share_searchable_text">Пошук по тексту</string>
+    <string name="export_share_searchable_text_description">Шукайте, виділяйте й копіюйте слова в будь-якому застосунку для PDF. Ще не прочитані сторінки спершу читаються на цьому телефоні.</string>
     <string name="export_share_cancel">Скасувати</string>
     <string name="export_share_add_white_space_around_the">Додати білі поля навколо сканованої сторінки.</string>
     <string name="export_share_margins">Поля</string>

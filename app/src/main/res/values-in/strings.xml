@@ -236,6 +236,8 @@
     <string name="export_share_off">Nonaktif</string>
     <string name="export_share_a_password_will_be_required">Sandi diperlukan untuk membuka PDF.</string>
     <string name="export_share_password_protection">Perlindungan sandi</string>
+    <string name="export_share_searchable_text">Teks yang bisa dicari</string>
+    <string name="export_share_searchable_text_description">Cari, pilih, dan salin kata di aplikasi PDF apa pun. Halaman yang belum dibaca akan dibaca dulu di ponsel ini.</string>
     <string name="export_share_cancel">Batal</string>
     <string name="export_share_add_white_space_around_the">Tambahkan ruang putih di sekitar halaman pindaian.</string>
     <string name="export_share_margins">Margin</string>

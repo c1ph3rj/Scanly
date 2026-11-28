@@ -236,6 +236,8 @@
     <string name="export_share_off">"Off"</string>
     <string name="export_share_a_password_will_be_required">"Per aprire il PDF sarà necessaria una password."</string>
     <string name="export_share_password_protection">"Protezione con password"</string>
+    <string name="export_share_searchable_text">Testo ricercabile</string>
+    <string name="export_share_searchable_text_description">Cerca, seleziona e copia le parole in qualsiasi app PDF. Le pagine non ancora lette vengono lette prima su questo telefono.</string>
     <string name="export_share_cancel">"Annulla"</string>
     <string name="export_share_add_white_space_around_the">"Aggiungi uno spazio bianco intorno alla pagina scansionata."</string>
     <string name="export_share_margins">"Margini"</string>

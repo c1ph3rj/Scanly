@@ -236,6 +236,8 @@
     <string name="export_share_off">ಆಫ್</string>
     <string name="export_share_a_password_will_be_required">PDF ತೆರೆಯಲು ಪಾಸ್‌ವರ್ಡ್ ಬೇಕಾಗುತ್ತದೆ.</string>
     <string name="export_share_password_protection">ಪಾಸ್‌ವರ್ಡ್ ರಕ್ಷಣೆ</string>
+    <string name="export_share_searchable_text">ಹುಡುಕಬಹುದಾದ ಪಠ್ಯ</string>
+    <string name="export_share_searchable_text_description">ಯಾವುದೇ PDF ಆ್ಯಪ್‌ನಲ್ಲಿ ಪದಗಳನ್ನು ಹುಡುಕಿ, ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ನಕಲಿಸಿ. ಇನ್ನೂ ಓದದ ಪುಟಗಳನ್ನು ಮೊದಲು ಈ ಫೋನ್‌ನಲ್ಲೇ ಓದಲಾಗುತ್ತದೆ.</string>
     <string name="export_share_cancel">ರದ್ದುಮಾಡಿ</string>
     <string name="export_share_add_white_space_around_the">ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಪುಟದ ಸುತ್ತ ಖಾಲಿ ಜಾಗ ಸೇರಿಸಿ.</string>
     <string name="export_share_margins">ಅಂಚುಗಳು</string>

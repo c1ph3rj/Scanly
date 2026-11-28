@@ -28,6 +28,8 @@ import `in`.c1ph3rj.scanly.domain.repository.FlatPageSetup
 import `in`.c1ph3rj.scanly.domain.repository.PageRepository
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -54,12 +56,12 @@ class DefaultPageRepository @Inject constructor(
     override fun observePages(documentId: String): Flow<List<ScanPage>> =
         scanPageDao.observePages(documentId).map { pages ->
             pages.map { page -> page.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observePage(pageId: String): Flow<ScanPage?> =
         scanPageDao.observePage(pageId).map { page ->
             page?.toDomain()
-        }
+        }.distinctUntilChanged()
 
     override suspend fun prepareCapture(documentId: String): ScanlyResult<PageCaptureDraft> =
         withContext(dispatchers.io) {

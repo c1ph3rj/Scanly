@@ -106,6 +106,23 @@ interface PageTextDao {
     )
     suspend fun getPendingPagesForDocument(documentId: String): List<PendingTextPageRow>
 
+    /** Like [getPendingPagesForDocument] for every live document in a folder, in export order. */
+    @Query(
+        """
+        SELECT p.id AS pageId, p.documentId AS documentId, p.pageIndex AS pageIndex,
+               p.processedImagePath AS processedImagePath, p.rawImagePath AS rawImagePath,
+               p.updatedAtMillis AS updatedAtMillis
+        FROM scan_pages p
+        INNER JOIN documents d ON d.id = p.documentId
+        LEFT JOIN page_texts t ON t.pageId = p.id
+        WHERE d.groupId = :groupId AND d.deletedAtMillis IS NULL AND p.deletedAtMillis IS NULL
+          AND (t.pageId IS NULL OR t.sourceUpdatedAtMillis != p.updatedAtMillis)
+          AND (p.processedImagePath IS NOT NULL OR p.rawImagePath IS NOT NULL)
+        ORDER BY d.title ASC, p.pageIndex ASC
+        """,
+    )
+    suspend fun getPendingPagesForGroup(groupId: String): List<PendingTextPageRow>
+
     @Query(
         """
         SELECT p.id AS pageId, p.documentId AS documentId, p.pageIndex AS pageIndex,

@@ -22,6 +22,7 @@ import `in`.c1ph3rj.scanly.domain.usecase.ObserveGroupUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveUngroupedDocumentsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareGroupPdfShareUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareGroupZippedPdfsShareUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ReadTextForSearchablePdfUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecordPositiveMomentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RenameGroupUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SetDocumentGroupUseCase
@@ -80,6 +81,7 @@ class GroupDetailViewModel @Inject constructor(
     private val suggestDocumentTitleUseCase: SuggestDocumentTitleUseCase,
     private val recordPositiveMomentUseCase: RecordPositiveMomentUseCase,
     observeNamingTemplatesUseCase: ObserveNamingTemplatesUseCase,
+    private val readTextForSearchablePdfUseCase: ReadTextForSearchablePdfUseCase,
 ) : ViewModel() {
 
     val groupId: String = checkNotNull(savedStateHandle["groupId"])
@@ -207,6 +209,7 @@ class GroupDetailViewModel @Inject constructor(
         runGroupExport(
             progressLabel = { current, total -> appString(R.string.group_detail_generating_page_of, current, total) },
             action = { onProgress ->
+                readTextForPdf(options)
                 when (val generated = exportGroupPdfUseCase(groupId, options, onProgress)) {
                     is ScanlyResult.Success -> saveExportArtifactUseCase(generated.value)
                     is ScanlyResult.Failure -> generated
@@ -226,7 +229,10 @@ class GroupDetailViewModel @Inject constructor(
     fun shareMergedPdf(options: PdfExportOptions = PdfExportOptions()) {
         runGroupExport(
             progressLabel = { current, total -> appString(R.string.group_detail_generating_page_of, current, total) },
-            action = { onProgress -> prepareGroupPdfShareUseCase(groupId, options, onProgress) },
+            action = { onProgress ->
+                readTextForPdf(options)
+                prepareGroupPdfShareUseCase(groupId, options, onProgress)
+            },
             onSuccess = { artifact -> _events.emit(GroupDetailEvent.ShareFiles(artifact)) },
         )
     }
@@ -236,6 +242,7 @@ class GroupDetailViewModel @Inject constructor(
         runGroupExport(
             progressLabel = { current, total -> appString(R.string.group_detail_generating_pdf_of, current, total) },
             action = { onProgress ->
+                readTextForPdf(options)
                 when (val generated = exportGroupZippedPdfsUseCase(groupId, options, onProgress)) {
                     is ScanlyResult.Success -> saveExportArtifactUseCase(generated.value)
                     is ScanlyResult.Failure -> generated
@@ -255,7 +262,10 @@ class GroupDetailViewModel @Inject constructor(
     fun shareZippedPdfs(options: PdfExportOptions = PdfExportOptions()) {
         runGroupExport(
             progressLabel = { current, total -> appString(R.string.group_detail_generating_pdf_of, current, total) },
-            action = { onProgress -> prepareGroupZippedPdfsShareUseCase(groupId, options, onProgress) },
+            action = { onProgress ->
+                readTextForPdf(options)
+                prepareGroupZippedPdfsShareUseCase(groupId, options, onProgress)
+            },
             onSuccess = { artifact -> _events.emit(GroupDetailEvent.ShareFiles(artifact)) },
         )
     }
@@ -263,6 +273,22 @@ class GroupDetailViewModel @Inject constructor(
     fun cancelExport() {
         exportJob?.cancel()
         _exportProgress.value = null
+    }
+
+    /**
+     * For a searchable PDF, reads the folder's pages that have no up-to-date text first, showing
+     * which page (Cancel stays available). A page that cannot be read is exported without text.
+     */
+    private suspend fun readTextForPdf(options: PdfExportOptions) {
+        readTextForSearchablePdfUseCase.forGroup(groupId, options) { done, total ->
+            if (done < total) {
+                _exportProgress.value = ExportProgress(
+                    current = done,
+                    total = total,
+                    label = appString(R.string.page_text_reading_page_of, done + 1, total),
+                )
+            }
+        }
     }
 
     private fun <T> runGroupExport(

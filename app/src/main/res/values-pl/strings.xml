@@ -236,6 +236,8 @@
     <string name="export_share_off">Wył.</string>
     <string name="export_share_a_password_will_be_required">Do otwarcia pliku PDF będzie potrzebne hasło.</string>
     <string name="export_share_password_protection">Ochrona hasłem</string>
+    <string name="export_share_searchable_text">Przeszukiwalny tekst</string>
+    <string name="export_share_searchable_text_description">Wyszukuj, zaznaczaj i kopiuj słowa w dowolnej aplikacji PDF. Strony, które nie zostały jeszcze odczytane, zostaną najpierw odczytane na tym telefonie.</string>
     <string name="export_share_cancel">Anuluj</string>
     <string name="export_share_add_white_space_around_the">Dodaj biały margines wokół zeskanowanej strony.</string>
     <string name="export_share_margins">Marginesy</string>

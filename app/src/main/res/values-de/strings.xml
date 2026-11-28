@@ -236,6 +236,8 @@
     <string name="export_share_off">Aus</string>
     <string name="export_share_a_password_will_be_required">Zum Öffnen der PDF ist ein Passwort erforderlich.</string>
     <string name="export_share_password_protection">Passwortschutz</string>
+    <string name="export_share_searchable_text">Durchsuchbarer Text</string>
+    <string name="export_share_searchable_text_description">Finde, markiere und kopiere Wörter in jeder PDF-App. Noch nicht gelesene Seiten werden zuerst auf diesem Smartphone gelesen.</string>
     <string name="export_share_cancel">Abbrechen</string>
     <string name="export_share_add_white_space_around_the">Weißen Rand um die gescannte Seite hinzufügen.</string>
     <string name="export_share_margins">Ränder</string>

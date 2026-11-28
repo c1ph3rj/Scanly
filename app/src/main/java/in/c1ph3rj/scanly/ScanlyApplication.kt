@@ -7,6 +7,7 @@ import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import `in`.c1ph3rj.scanly.core.common.AppLocales
 import `in`.c1ph3rj.scanly.core.common.AppStrings
+import `in`.c1ph3rj.scanly.core.ui.ThumbnailCache
 import `in`.c1ph3rj.scanly.data.text.IcuRomanizer
 import `in`.c1ph3rj.scanly.data.text.TextIndexScheduler
 import `in`.c1ph3rj.scanly.domain.search.SearchTextDeriver
@@ -25,6 +26,7 @@ class ScanlyApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var textIndexScheduler: Lazy<TextIndexScheduler>
     @Inject lateinit var purgeExpiredTrash: Lazy<PurgeExpiredTrashUseCase>
+    @Inject lateinit var thumbnailCache: Lazy<ThumbnailCache>
 
     override fun onCreate() {
         super.onCreate()
@@ -50,6 +52,9 @@ class ScanlyApplication : Application(), Configuration.Provider {
         super.onTrimMemory(level)
         // The UI is no longer visible: let go of decoded tool pictures; they reload on demand.
         if (level >= TRIM_MEMORY_UI_HIDDEN) ToolArtCache.clear()
+        // The thumbnail cache may hold up to 1/8 of the heap; return it before the system
+        // has to reclaim the whole process.
+        thumbnailCache.get().onTrimMemory(level)
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {

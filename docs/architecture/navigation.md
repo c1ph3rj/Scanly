@@ -195,7 +195,7 @@ Library (Folders filter) or Home (recent groups)
 
 ```
 document/{docId} or group/{groupId}
-  └─► export sheet (PDF options: password, page numbers, orientation, size, margins)
+  └─► export sheet (PDF options: searchable text, password, page numbers, orientation, size, margins)
         ├─► Save → configured Downloads/SAF destination (unique filenames)
         └─► Share → cache/exports → FileProvider share sheet
 ```

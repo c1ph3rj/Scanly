@@ -236,6 +236,8 @@
     <string name="export_share_off">ปิด</string>
     <string name="export_share_a_password_will_be_required">ต้องใช้รหัสผ่านเพื่อเปิด PDF</string>
     <string name="export_share_password_protection">การป้องกันด้วยรหัสผ่าน</string>
+    <string name="export_share_searchable_text">ข้อความที่ค้นหาได้</string>
+    <string name="export_share_searchable_text_description">ค้นหา เลือก และคัดลอกคำได้ในแอป PDF ทุกแอป หน้าที่ยังไม่ได้อ่านจะถูกอ่านบนโทรศัพท์เครื่องนี้ก่อน</string>
     <string name="export_share_cancel">ยกเลิก</string>
     <string name="export_share_add_white_space_around_the">เพิ่มขอบว่างรอบหน้าที่สแกน</string>
     <string name="export_share_margins">ระยะขอบ</string>

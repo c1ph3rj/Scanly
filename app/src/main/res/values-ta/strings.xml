@@ -236,6 +236,8 @@
     <string name="export_share_off">முடக்கம்</string>
     <string name="export_share_a_password_will_be_required">PDF-ஐத் திறக்கக் கடவுச்சொல் தேவைப்படும்.</string>
     <string name="export_share_password_protection">கடவுச்சொல் பாதுகாப்பு</string>
+    <string name="export_share_searchable_text">தேடக்கூடிய உரை</string>
+    <string name="export_share_searchable_text_description">எந்த PDF ஆப்ஸிலும் சொற்களைத் தேடலாம், தேர்ந்தெடுக்கலாம், நகலெடுக்கலாம். இன்னும் படிக்கப்படாத பக்கங்கள் முதலில் இந்த மொபைலிலேயே படிக்கப்படும்.</string>
     <string name="export_share_cancel">ரத்துசெய்</string>
     <string name="export_share_add_white_space_around_the">ஸ்கேன் செய்த பக்கத்தைச் சுற்றி வெற்றிடம் சேர்க்கும்.</string>
     <string name="export_share_margins">ஓரங்கள்</string>

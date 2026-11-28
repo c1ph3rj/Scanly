@@ -52,15 +52,15 @@ class DefaultDocumentRepository @Inject constructor(
     override fun observeRecentDocuments(limit: Int): Flow<List<ScanDocument>> =
         documentDao.observeRecentDocuments(limit).map { documents ->
             documents.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observeUngroupedDocuments(): Flow<List<ScanDocument>> =
         documentDao.observeUngroupedDocuments().map { documents ->
             documents.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observeDocument(documentId: String): Flow<ScanDocument?> =
-        documentDao.observeDocument(documentId).map { it?.toDomain() }
+        documentDao.observeDocument(documentId).map { it?.toDomain() }.distinctUntilChanged()
 
     override suspend fun getAllDocumentTitles(): List<String> =
         withContext(dispatchers.io) {

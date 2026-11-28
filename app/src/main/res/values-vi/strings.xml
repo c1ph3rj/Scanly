@@ -236,6 +236,8 @@
     <string name="export_share_off">Tắt</string>
     <string name="export_share_a_password_will_be_required">Cần nhập mật khẩu để mở PDF.</string>
     <string name="export_share_password_protection">Bảo vệ bằng mật khẩu</string>
+    <string name="export_share_searchable_text">Văn bản tìm kiếm được</string>
+    <string name="export_share_searchable_text_description">Tìm, chọn và sao chép chữ trong mọi ứng dụng PDF. Các trang chưa được đọc sẽ được đọc trước ngay trên điện thoại này.</string>
     <string name="export_share_cancel">Hủy</string>
     <string name="export_share_add_white_space_around_the">Thêm khoảng trắng quanh trang quét.</string>
     <string name="export_share_margins">Lề</string>
