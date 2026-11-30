@@ -4,4 +4,9 @@
     <string name="document_pdf_tools_sheet_subtitle">"ஒவ்வொரு கருவியும் “%1$s” இலிருந்து புதிய PDF-ஐ உருவாக்கும். உங்கள் ஸ்கேன் மாறாது."</string>
     <string name="document_pdf_tools_password_caption">"கடவுச்சொல்லால் பூட்டு"</string>
     <string name="document_pdf_tools_images_caption">"ஒவ்வொரு பக்கத்துக்கும் ஒரு படக் கோப்பு"</string>
+    <string name="pdf_export_title">PDF ஆக ஏற்றுமதி செய்</string>
+    <string name="pdf_export_page_layout">பக்க அமைப்பு</string>
+    <string name="pdf_export_text_and_security">உரையும் பாதுகாப்பும்</string>
+    <string name="pdf_export_save_or_share">சேமி அல்லது பகிர்</string>
+    <string name="pdf_export_choose_an_app">ஓர் ஆப்ஸைத் தேர்வுசெய்</string>
 </resources>

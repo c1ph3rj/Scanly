@@ -40,26 +40,25 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Handyman
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Crop
+import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInFull
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -160,7 +159,10 @@ import `in`.c1ph3rj.scanly.feature.components.FullScreenLoader
 import `in`.c1ph3rj.scanly.feature.components.MoveToFolderSheet
 import `in`.c1ph3rj.scanly.feature.tags.DocumentTagsRow
 import `in`.c1ph3rj.scanly.feature.tags.TagEditorSheet
-import `in`.c1ph3rj.scanly.feature.components.PdfOptionsSheet
+import `in`.c1ph3rj.scanly.core.common.DocumentPresentationFormatter
+import `in`.c1ph3rj.scanly.feature.components.ExportFileIcon
+import `in`.c1ph3rj.scanly.feature.components.PdfExportFlow
+import `in`.c1ph3rj.scanly.feature.components.rememberPdfExportOptions
 import `in`.c1ph3rj.scanly.feature.components.ScanlySheetContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -192,11 +194,6 @@ object DocumentDestination {
     fun route(documentId: String): String = "document/$documentId"
 }
 
-private enum class PdfActionMode {
-    SAVE,
-    SHARE,
-}
-
 /** Smallest page thumbnail in the single-pane grid; two still fit a 360 dp phone. */
 private val PageGridCellMinWidth = 150.dp
 
@@ -215,6 +212,7 @@ fun DocumentDetailRoute(
     viewModel: DocumentDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val exportDestination by viewModel.exportDestination.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -271,6 +269,7 @@ fun DocumentDetailRoute(
         onDeleteDocument = viewModel::deleteDocument,
         onSaveTags = viewModel::saveTags,
         onCancelExport = viewModel::cancelExport,
+        exportDestinationLabel = exportDestination?.exportLabel,
     )
 }
 
@@ -303,6 +302,7 @@ fun DocumentDetailScreen(
     onOpenTool: (PdfReaderTool, PdfToolSource) -> Unit = { _, _ -> },
     onSaveTags: (tagIds: Set<String>, newTagNames: List<String>) -> Unit = { _, _ -> },
     onCancelExport: () -> Unit = {},
+    exportDestinationLabel: String? = null,
 ) {
     val windowSizeInfo = rememberWindowSizeInfo()
     // Pages list beside a live preview whenever a landscape window has the width for it,
@@ -317,16 +317,9 @@ fun DocumentDetailScreen(
     var renameDialogVisible by rememberSaveable { mutableStateOf(false) }
     var tagSheetVisible by rememberSaveable { mutableStateOf(false) }
     var deleteDocumentDialogVisible by rememberSaveable { mutableStateOf(false) }
-    var pdfActionMode by rememberSaveable { mutableStateOf<PdfActionMode?>(null) }
+    var pdfExportVisible by rememberSaveable { mutableStateOf(false) }
     val hasIdCardPages = uiState.pages.any { page -> page.scanMode == ScanMode.ID_CARD }
-    // ID card documents default to the photocopy layout; the sheet lets the user switch back.
-    var pdfOptions by remember(hasIdCardPages) {
-        mutableStateOf(
-            PdfExportOptions(
-                idCardLayout = if (hasIdCardPages) IdCardExportLayout.ID_COPY else IdCardExportLayout.SEPARATE_PAGES,
-            ),
-        )
-    }
+    var pdfOptions by rememberPdfExportOptions(hasIdCardPages)
     var addPageSheetVisible by rememberSaveable { mutableStateOf(false) }
     val document = uiState.document
     val documentUpdatedDate = remember(document?.updatedAtMillis) {
@@ -479,6 +472,40 @@ fun DocumentDetailScreen(
         dragTargetPageId = null
         dragTargetIndex = null
         autoScrollDelta = 0f
+    }
+
+    if (pdfExportVisible && document != null && uiState.pages.isNotEmpty()) {
+        val closePdfExport = {
+            pdfExportVisible = false
+            pdfOptions = pdfOptions.copy(password = null)
+        }
+        val firstPage = uiState.pages.first()
+        val pageCount = if (pdfOptions.idCardLayout == IdCardExportLayout.ID_COPY && hasIdCardPages) {
+            uiState.pages.count { it.idCardPairId == null } +
+                uiState.pages.mapNotNull { it.idCardPairId }.toSet().size
+        } else {
+            uiState.pages.size
+        }
+        PdfExportFlow(
+            fileName = "${DocumentPresentationFormatter.safeFileStem(document.title)}.pdf",
+            detail = pageCount.toPageCountLabel(),
+            thumbnailPath = firstPage.previewImagePath(PreviewDisplaySize.CARD),
+            thumbnailRevision = firstPage.updatedAtMillis,
+            destinationLabel = exportDestinationLabel,
+            options = pdfOptions,
+            showIdCardLayout = hasIdCardPages,
+            onOptionsChanged = { pdfOptions = it },
+            onDismiss = closePdfExport,
+            onSave = {
+                closePdfExport()
+                onExportPdf(it)
+            },
+            onShare = {
+                closePdfExport()
+                onSharePdf(it)
+            },
+        )
+        return
     }
 
     Scaffold(
@@ -804,13 +831,9 @@ fun DocumentDetailScreen(
             pageCount = uiState.pages.size,
             exportInProgress = uiState.isExporting,
             onDismiss = { exportSheetVisible = false },
-            onSavePdf = {
+            onExportPdf = {
                 exportSheetVisible = false
-                pdfActionMode = PdfActionMode.SAVE
-            },
-            onSharePdf = {
-                exportSheetVisible = false
-                pdfActionMode = PdfActionMode.SHARE
+                pdfExportVisible = true
             },
             onSaveImageArchive = {
                 exportSheetVisible = false
@@ -890,27 +913,6 @@ fun DocumentDetailScreen(
                 onDeleteDocument()
             },
             confirmDestructive = true,
-        )
-    }
-
-    if (pdfActionMode != null) {
-        PdfOptionsSheet(
-            options = pdfOptions,
-            confirmLabel = stringResource(R.string.document_detail_generate),
-            showIdCardLayout = hasIdCardPages,
-            onDismiss = { pdfActionMode = null },
-            onOptionsChanged = { updatedOptions -> pdfOptions = updatedOptions },
-            onConfirm = {
-                val selectedOptions = pdfOptions
-                pdfOptions = pdfOptions.copy(password = null)
-                val selectedMode = pdfActionMode
-                pdfActionMode = null
-                when (selectedMode) {
-                    PdfActionMode.SAVE -> onExportPdf(selectedOptions)
-                    PdfActionMode.SHARE -> onSharePdf(selectedOptions)
-                    null -> Unit
-                }
-            },
         )
     }
 
@@ -1010,7 +1012,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.document_detail_export_share)) },
                             leadingIcon = {
-                                Icon(Icons.Filled.IosShare, contentDescription = null)
+                                Icon(Icons.Outlined.FileUpload, contentDescription = null)
                             },
                             enabled = exportEnabled,
                             onClick = {
@@ -1032,7 +1034,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.document_detail_extract_text)) },
                             leadingIcon = {
-                                Icon(Icons.AutoMirrored.Filled.Notes, contentDescription = null)
+                                Icon(Icons.AutoMirrored.Outlined.ManageSearch, contentDescription = null)
                             },
                             enabled = textEnabled,
                             onClick = {
@@ -1056,7 +1058,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.document_menu_pdf_tools)) },
                             leadingIcon = {
-                                Icon(Icons.Filled.PictureAsPdf, contentDescription = null)
+                                Icon(Icons.Outlined.Handyman, contentDescription = null)
                             },
                             trailingIcon = {
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
@@ -1159,7 +1161,7 @@ private fun AddPageSheet(
                 onClick = onCapture,
             )
             ExportActionRow(
-                icon = Icons.Filled.PhotoLibrary,
+                icon = Icons.Outlined.AddPhotoAlternate,
                 title = stringResource(R.string.document_detail_choose_images),
                 description = stringResource(R.string.document_detail_pick_up_to_images_from, ImageImportSupport.MAX_IMAGES_PER_IMPORT),
                 enabled = true,
@@ -1175,8 +1177,7 @@ private fun ExportShareSheet(
     pageCount: Int,
     exportInProgress: Boolean,
     onDismiss: () -> Unit,
-    onSavePdf: () -> Unit,
-    onSharePdf: () -> Unit,
+    onExportPdf: () -> Unit,
     onSaveImageArchive: () -> Unit,
     onShareImages: () -> Unit,
 ) {
@@ -1201,25 +1202,20 @@ private fun ExportShareSheet(
                 fontWeight = FontWeight.SemiBold,
             )
             ExportActionRow(
-                icon = Icons.Filled.PictureAsPdf,
-                title = stringResource(R.string.document_detail_save_pdf),
+                title = stringResource(R.string.pdf_export_title),
                 enabled = !exportInProgress,
-                onClick = onSavePdf,
-            )
+                onClick = onExportPdf,
+            ) { tint ->
+                ExportFileIcon(isArchive = false, modifier = Modifier.size(24.dp), tint = tint)
+            }
             ExportActionRow(
-                icon = Icons.Filled.Share,
-                title = stringResource(R.string.document_detail_share_pdf),
-                enabled = !exportInProgress,
-                onClick = onSharePdf,
-            )
-            ExportActionRow(
-                icon = Icons.Filled.FileDownload,
+                icon = Icons.Outlined.FolderZip,
                 title = stringResource(R.string.document_detail_save_images_zip),
                 enabled = !exportInProgress,
                 onClick = onSaveImageArchive,
             )
             ExportActionRow(
-                icon = Icons.Filled.PhotoLibrary,
+                icon = Icons.Filled.Share,
                 title = stringResource(R.string.document_detail_share_pages),
                 enabled = !exportInProgress,
                 onClick = onShareImages,
@@ -1834,28 +1830,28 @@ private fun ReviewActionDock(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ReviewToolButton(
-                icon = Icons.Filled.Crop,
+                icon = Icons.Filled.Edit,
                 label = stringResource(R.string.document_detail_edit),
                 enabled = enabled,
                 onClick = onEdit,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.Filled.Refresh,
+                icon = Icons.Filled.PhotoCamera,
                 label = stringResource(R.string.document_detail_retake),
                 enabled = enabled,
                 onClick = onReplace,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.AutoMirrored.Filled.Notes,
+                icon = Icons.AutoMirrored.Outlined.ManageSearch,
                 label = stringResource(R.string.qr_payload_text),
                 enabled = enabled,
                 onClick = onText,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.Filled.IosShare,
+                icon = Icons.Filled.Share,
                 label = stringResource(R.string.document_detail_share_2),
                 enabled = enabled,
                 onClick = onShare,
@@ -2365,7 +2361,7 @@ private fun PagePreviewToolbar(
                 modifier = Modifier.weight(1f),
             )
             if (zoomActive) {
-                PagePreviewToolButton(Icons.Filled.Refresh, stringResource(R.string.zoomable_image_reset_zoom), true, onResetZoom)
+                PagePreviewToolButton(Icons.Filled.FitScreen, stringResource(R.string.zoomable_image_reset_zoom), true, onResetZoom)
             }
             if (roomy) {
                 androidx.compose.material3.FilledTonalButton(
@@ -2373,18 +2369,18 @@ private fun PagePreviewToolbar(
                     enabled = enabled,
                     contentPadding = PaddingValues(horizontal = 16.dp),
                 ) {
-                    Icon(Icons.Filled.Crop, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.document_detail_edit))
                 }
                 Spacer(Modifier.width(4.dp))
             } else {
-                PagePreviewToolButton(Icons.Filled.Crop, stringResource(R.string.document_detail_edit_page), enabled, onEdit)
+                PagePreviewToolButton(Icons.Filled.Edit, stringResource(R.string.document_detail_edit_page), enabled, onEdit)
             }
-            PagePreviewToolButton(Icons.Filled.CameraAlt, stringResource(R.string.document_detail_retake_page), enabled, onRetake)
-            PagePreviewToolButton(Icons.AutoMirrored.Filled.Notes, stringResource(R.string.document_detail_extract_text), enabled, onText)
+            PagePreviewToolButton(Icons.Filled.PhotoCamera, stringResource(R.string.document_detail_retake_page), enabled, onRetake)
+            PagePreviewToolButton(Icons.AutoMirrored.Outlined.ManageSearch, stringResource(R.string.document_detail_extract_text), enabled, onText)
             PagePreviewToolButton(Icons.Filled.Draw, stringResource(R.string.document_detail_sign_document), enabled, onSign)
-            PagePreviewToolButton(Icons.Filled.IosShare, stringResource(R.string.document_detail_share_page), enabled, onShare)
+            PagePreviewToolButton(Icons.Filled.Share, stringResource(R.string.document_detail_share_page), enabled, onShare)
             PagePreviewToolButton(
                 icon = Icons.Filled.DeleteOutline,
                 contentDescription = stringResource(R.string.document_detail_delete_page),

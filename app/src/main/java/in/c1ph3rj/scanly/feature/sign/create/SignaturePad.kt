@@ -16,8 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -227,7 +227,7 @@ fun SignaturePad(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 PadIconButton(icon = Icons.AutoMirrored.Outlined.Undo, label = stringResource(R.string.trash_undo_snackbar_undo), onClick = onUndo)
-                PadIconButton(icon = Icons.Outlined.Delete, label = stringResource(R.string.group_detail_clear), onClick = onClear)
+                PadIconButton(icon = Icons.Outlined.RestartAlt, label = stringResource(R.string.group_detail_clear), onClick = onClear)
             }
         }
     }

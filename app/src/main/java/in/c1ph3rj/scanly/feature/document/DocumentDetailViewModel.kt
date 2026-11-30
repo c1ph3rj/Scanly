@@ -8,6 +8,7 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
 import `in`.c1ph3rj.scanly.domain.model.DocumentTag
+import `in`.c1ph3rj.scanly.domain.model.ExportDestination
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.ShareArtifact
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
@@ -30,6 +31,7 @@ import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveGroupsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareDocumentPdfShareUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareDocumentImageShareUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveExportDestinationUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ReadTextForSearchablePdfUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ImportImagesUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecordPositiveMomentUseCase
@@ -41,7 +43,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -114,7 +118,14 @@ class DocumentDetailViewModel @Inject constructor(
     private val setDocumentTagsUseCase: SetDocumentTagsUseCase,
     private val deleteTagUseCase: DeleteTagUseCase,
     private val readTextForSearchablePdfUseCase: ReadTextForSearchablePdfUseCase,
+    observeExportDestinationUseCase: ObserveExportDestinationUseCase,
 ) : ViewModel() {
+    val exportDestination: StateFlow<ExportDestination?> = observeExportDestinationUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = null,
+    )
+
     private var exportJob: Job? = null
 
     private val documentId: String = checkNotNull(savedStateHandle[DocumentDestination.documentIdArgument])

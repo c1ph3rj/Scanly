@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
+import `in`.c1ph3rj.scanly.domain.model.ExportDestination
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
 import `in`.c1ph3rj.scanly.domain.model.ShareArtifact
@@ -22,6 +23,7 @@ import `in`.c1ph3rj.scanly.domain.usecase.ObserveGroupUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveUngroupedDocumentsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareGroupPdfShareUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareGroupZippedPdfsShareUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveExportDestinationUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ReadTextForSearchablePdfUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecordPositiveMomentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RenameGroupUseCase
@@ -82,6 +84,7 @@ class GroupDetailViewModel @Inject constructor(
     private val recordPositiveMomentUseCase: RecordPositiveMomentUseCase,
     observeNamingTemplatesUseCase: ObserveNamingTemplatesUseCase,
     private val readTextForSearchablePdfUseCase: ReadTextForSearchablePdfUseCase,
+    observeExportDestinationUseCase: ObserveExportDestinationUseCase,
 ) : ViewModel() {
 
     val groupId: String = checkNotNull(savedStateHandle["groupId"])
@@ -89,6 +92,12 @@ class GroupDetailViewModel @Inject constructor(
     private val _exportProgress = MutableStateFlow<ExportProgress?>(null)
     private val _events = MutableSharedFlow<GroupDetailEvent>()
     val events: SharedFlow<GroupDetailEvent> = _events.asSharedFlow()
+
+    val exportDestination: StateFlow<ExportDestination?> = observeExportDestinationUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = null,
+    )
 
     private var exportJob: Job? = null
 

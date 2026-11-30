@@ -25,12 +25,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PhotoFilter
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Tonality
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -262,14 +262,14 @@ fun PageEditorScreen(
                                 enabled = !uiState.isSaving,
                             )
                             EditorRailAction(
-                                icon = Icons.Filled.Tune,
+                                icon = Icons.Filled.PhotoFilter,
                                 label = stringResource(R.string.filter_picker_filters),
                                 subtitle = uiState.selectedFilter.toEditorLabel(),
                                 onClick = { filtersVisible = true },
                                 enabled = !uiState.isSaving,
                             )
                             EditorRailAction(
-                                icon = Icons.Filled.Tonality,
+                                icon = Icons.Filled.Tune,
                                 label = if (uiState.filterAdjustments.isDefault) {
                                     stringResource(R.string.filter_customize_adjust)
                                 } else {
@@ -281,7 +281,7 @@ fun PageEditorScreen(
                                 emphasized = !uiState.filterAdjustments.isDefault,
                             )
                             EditorRailAction(
-                                icon = Icons.Filled.Refresh,
+                                icon = Icons.Filled.PhotoCamera,
                                 label = stringResource(R.string.document_detail_retake),
                                 subtitle = stringResource(R.string.page_editor_capture_this_page_again),
                                 onClick = onRetakePage,
@@ -532,18 +532,18 @@ private fun EditorActionRow(
             EditorActionButton(label = stringResource(R.string.page_crop_crop), icon = Icons.Filled.Crop, onClick = onOpenCrop, enabled = enabled)
         }
         item {
-            EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Filled.Tune, onClick = onOpenFilters, enabled = enabled)
+            EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Filled.PhotoFilter, onClick = onOpenFilters, enabled = enabled)
         }
         item {
             EditorActionButton(
                 label = if (customizeActive) stringResource(R.string.filter_customize_adjusted) else stringResource(R.string.filter_customize_adjust),
-                icon = Icons.Filled.Tonality,
+                icon = Icons.Filled.Tune,
                 onClick = onOpenCustomize,
                 enabled = enabled,
             )
         }
         item {
-            EditorActionButton(label = stringResource(R.string.document_detail_retake), icon = Icons.Filled.Refresh, onClick = onRetake, enabled = enabled)
+            EditorActionButton(label = stringResource(R.string.document_detail_retake), icon = Icons.Filled.PhotoCamera, onClick = onRetake, enabled = enabled)
         }
         item {
             EditorActionButton(

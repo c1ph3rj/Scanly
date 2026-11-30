@@ -40,10 +40,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Smartphone
@@ -283,7 +283,7 @@ private fun WelcomeHeader(compact: Boolean, showChips: Boolean, centered: Boolea
                 horizontalArrangement = Arrangement.spacedBy(8.dp, align),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FeatureChip(Icons.Outlined.CropFree, stringResource(R.string.onboarding_page_capture))
+                FeatureChip(Icons.Outlined.DocumentScanner, stringResource(R.string.onboarding_page_capture))
                 FeatureChip(Icons.Outlined.Search, stringResource(R.string.onboarding_page_find))
                 FeatureChip(Icons.Outlined.TaskAlt, stringResource(R.string.onboarding_page_share))
             }

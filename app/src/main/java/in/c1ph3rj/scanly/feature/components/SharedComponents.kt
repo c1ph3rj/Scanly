@@ -37,6 +37,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -1782,8 +1783,7 @@ private fun LibraryCardOverflowMenu(
         onDismissRequest = onDismiss,
     ) {
         actions.forEachIndexed { index, action ->
-            val destructive = action == LibraryCardSecondaryAction.Delete ||
-                action == LibraryCardSecondaryAction.RemoveFromFolder
+            val destructive = action == LibraryCardSecondaryAction.Delete
             // Separate destructive items so a tap meant for Rename can't land on Delete.
             if (destructive && index > 0) HorizontalDivider()
             DropdownMenuItem(
@@ -1801,10 +1801,9 @@ private fun LibraryCardOverflowMenu(
                     Icon(
                         imageVector = when (action) {
                             LibraryCardSecondaryAction.Rename -> Icons.Filled.Edit
-                            LibraryCardSecondaryAction.Move -> Icons.Filled.Folder
-                            LibraryCardSecondaryAction.Delete,
-                            LibraryCardSecondaryAction.RemoveFromFolder,
-                            -> Icons.Filled.DeleteOutline
+                            LibraryCardSecondaryAction.Move -> Icons.AutoMirrored.Filled.DriveFileMove
+                            LibraryCardSecondaryAction.RemoveFromFolder -> Icons.Filled.FolderOff
+                            LibraryCardSecondaryAction.Delete -> Icons.Filled.DeleteOutline
                         },
                         contentDescription = null,
                         tint = if (destructive) {

@@ -4,8 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.CallSplit
-import androidx.compose.material.icons.automirrored.outlined.MergeType
+import androidx.compose.material.icons.outlined.Merge
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.automirrored.outlined.BrandingWatermark
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.Draw
@@ -15,7 +16,6 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -36,17 +36,22 @@ import `in`.c1ph3rj.scanly.R
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import `in`.c1ph3rj.scanly.core.common.appString
+import `in`.c1ph3rj.scanly.feature.tools.ToolActionId
 
 /** PDF tools the reader can hand its open file to. Back from the tool returns to the reader. */
-enum class PdfReaderTool(@param:StringRes val labelRes: Int, val icon: ImageVector) {
-    SIGN(R.string.page_image_preview_sign, Icons.Outlined.Draw),
-    COMPRESS(R.string.pdf_compress_compress, Icons.Outlined.Compress),
-    MERGE(R.string.pdf_reader_tool_merge_with_other_pdfs, Icons.AutoMirrored.Outlined.MergeType),
-    SPLIT(R.string.pdf_reader_tool_split_into_parts, Icons.AutoMirrored.Outlined.CallSplit),
-    PASSWORD(R.string.pdf_reader_tool_password_protect, Icons.Outlined.Lock),
-    WATERMARK(R.string.pdf_reader_tool_add_watermark, Icons.Outlined.WaterDrop),
-    TO_IMAGES(R.string.pdf_reader_tool_save_pages_as_images, Icons.Outlined.Image),
-    IMPORT(R.string.pdf_reader_tool_add_to_scanly_library, Icons.Outlined.LibraryAdd),
+enum class PdfReaderTool(
+    @param:StringRes val labelRes: Int,
+    val icon: ImageVector,
+    val actionId: ToolActionId,
+) {
+    SIGN(R.string.page_image_preview_sign, Icons.Outlined.Draw, ToolActionId.PdfSign),
+    COMPRESS(R.string.pdf_compress_compress, Icons.Outlined.Compress, ToolActionId.PdfCompress),
+    MERGE(R.string.pdf_reader_tool_merge_with_other_pdfs, Icons.Outlined.Merge, ToolActionId.PdfMerge),
+    SPLIT(R.string.pdf_reader_tool_split_into_parts, Icons.Outlined.ContentCut, ToolActionId.PdfSplit),
+    PASSWORD(R.string.pdf_reader_tool_password_protect, Icons.Outlined.Lock, ToolActionId.PdfPassword),
+    WATERMARK(R.string.pdf_reader_tool_add_watermark, Icons.AutoMirrored.Outlined.BrandingWatermark, ToolActionId.PdfWatermark),
+    TO_IMAGES(R.string.pdf_reader_tool_save_pages_as_images, Icons.Outlined.Image, ToolActionId.PdfToImages),
+    IMPORT(R.string.pdf_reader_tool_add_to_scanly_library, Icons.Outlined.LibraryAdd, ToolActionId.PdfImport),
     ;
 
     val label: String get() = appString(labelRes)

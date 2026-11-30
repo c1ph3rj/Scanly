@@ -124,16 +124,16 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 - **Delete** individual pages from review
 - **Rename** document (does not affect first-page thumbnail — v1.0.9 fix)
 - **Split into documents** (⋮): tap the gaps between pages to cut; each part becomes a new document in the same folder with copies of its page images, text and signature layers. **Keep the original** (on by default) or send it to Recently deleted
-- **PDF tools** (⋮ › PDF tools sheet): Compress, Merge with other PDFs, Split into PDFs, Password protect, Add watermark, Save pages as images — each with a one-line description, opening with this document already picked
+- **PDF tools** (⋮ › PDF tools sheet) offers Compress, Merge with other PDFs, Split into PDFs, Password protect, Add watermark, and Save pages as images. Compact rows pair short descriptions with the same 2.5D illustrations as the Tools tab. Each tool opens with this document already picked.
 - **Tags** (⋮ › Edit tags, or the tag row once any tag exists): pick or create tags in a sheet
 - **Assign to group** or remove from group (with inline new-folder creation)
 - Add more pages via scan session or gallery import
 - Open page preview for full-screen review
 - **NEEDS_REVIEW** indicator when corner detection fails
 - **Export and share:**
-  - PDF with searchable text (on by default), optional open password, footer page numbers, auto/portrait/landscape orientation, print-size or auto-fit pages, and margins
-  - Image archive (ZIP of JPEGs)
-  - **Save** writes directly to the configured export folder (no per-export file creator)
+  - **Export PDF** previews the scan and lets you set searchable text (on by default), an open password, footer page numbers, orientation, page size, and margins
+  - **Continue** opens **Save or share**. **Save PDF** writes to the folder shown on the tile. **Share PDF** opens the Android share sheet
+  - **Save images ZIP** exports JPEGs in an archive, and **Share pages** sends the images directly
 
 ## Page preview
 
@@ -170,7 +170,7 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 - **Group export:**
   - Single merged PDF (all pages across all group documents)
   - Zipped PDF set (one PDF per document)
-  - Uses the same password, page number, orientation, page size, and margin controls as a single-document PDF
+  - Choose either format, set the PDF options, then save to the configured export folder or share through Android
 
 ## Tags
 

@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Icons across scanning, editing, the library and PDF tools better identify their actions. Photo import uses an add-photo icon on the Home screen, widgets and launcher shortcuts, and removing a document from a folder has its own icon.
+- Document and folder PDF exports now open a full-page setup with a scan preview and illustrated page controls. Continue to **Save or share** to check the file name and save folder or open Android sharing.
 - Scanly does less work during startup, when browsing large libraries, while scanning and when adjusting page filters. Editor previews reuse the decoded and cropped page as controls change.
 - Automatic document detection reuses device calibration across launches and recalibrates after an app or system update.
 - Filter previews and thumbnails show a shimmer while they render, and the main preview fades in when ready. Moving a slider keeps the current preview on screen until the updated one is ready.
@@ -37,7 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- The document ⋮ menu is shorter: Compress, Merge, Split into PDFs, Password protect, Add watermark and Save pages as images moved into one **PDF tools** sheet, each with a one-line description. Each still works on a copy, so the scan is unchanged.
+- The document ⋮ menu groups Compress, Merge, Split into PDFs, Password protect, Add watermark and Save pages as images in one **PDF tools** sheet. Compact rows pair short descriptions with the same 2.5D illustrations as the Tools tab. Each tool works on a copy of the scan.
 
 ### Technical
 

@@ -21,13 +21,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CropFree
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
@@ -257,7 +257,7 @@ fun SettingsScreen(
     val scanningGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_intelligence)) {
             SettingsNavigationRow(
-                icon = Icons.Filled.DocumentScanner,
+                icon = Icons.Outlined.CropFree,
                 title = stringResource(R.string.settings_hub_sub_screens_document_detection),
                 subtitle = detectionSubtitle,
                 onClick = onOpenDetection,
@@ -266,7 +266,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.TextFields,
+                icon = Icons.AutoMirrored.Outlined.ManageSearch,
                 title = stringResource(R.string.settings_text_recognition),
                 subtitle = textRecognitionSubtitle,
                 onClick = onOpenTextRecognition,

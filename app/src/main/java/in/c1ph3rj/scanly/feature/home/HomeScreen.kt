@@ -16,9 +16,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -636,7 +636,7 @@ fun QuickActionsRow(
     ) {
         QuickActionCard(
             title = stringResource(R.string.home_scan),
-            icon = Icons.Outlined.CameraAlt,
+            icon = Icons.Outlined.DocumentScanner,
             onClick = onScan,
             accentContainerColor = MaterialTheme.colorScheme.primaryContainer,
             accentContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -645,7 +645,7 @@ fun QuickActionsRow(
         )
         QuickActionCard(
             title = stringResource(R.string.home_import),
-            icon = Icons.Outlined.PhotoLibrary,
+            icon = Icons.Outlined.AddPhotoAlternate,
             onClick = onImport,
             enabled = importEnabled,
             accentContainerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -869,7 +869,7 @@ private fun EmptyHomeCard(
         description = stringResource(R.string.home_scan_your_first_page_and),
         actionLabel = stringResource(R.string.home_start_scanning),
         onAction = onCreateDocument,
-        actionIcon = Icons.Outlined.CameraAlt,
+        actionIcon = Icons.Outlined.DocumentScanner,
         modifier = modifier,
     )
 }

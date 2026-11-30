@@ -4,4 +4,9 @@
     <string name="document_pdf_tools_sheet_subtitle">"દરેક સાધન “%1$s” માંથી નવી PDF બનાવે છે. તમારું સ્કેન જેમ છે તેમ જ રહે છે."</string>
     <string name="document_pdf_tools_password_caption">"પાસવર્ડથી લૉક કરો"</string>
     <string name="document_pdf_tools_images_caption">"દરેક પાના માટે એક છબી ફાઇલ"</string>
+    <string name="pdf_export_title">PDF નિકાસ કરો</string>
+    <string name="pdf_export_page_layout">પાનું ગોઠવણી</string>
+    <string name="pdf_export_text_and_security">ટેક્સ્ટ અને સુરક્ષા</string>
+    <string name="pdf_export_save_or_share">સાચવો અથવા શેર કરો</string>
+    <string name="pdf_export_choose_an_app">એક ઍપ પસંદ કરો</string>
 </resources>

@@ -24,7 +24,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.TextRotationAngleup
 import androidx.compose.material.icons.outlined.TextRotationNone
@@ -234,7 +233,7 @@ fun PdfWatermarkRoute(
                 savedDestinationLabel = uiState.savedDestinationLabel,
                 extraContent = {
                     ToolShortcutTile(
-                        icon = Icons.Outlined.Edit,
+                        icon = PdfReaderTool.WATERMARK.icon,
                         title = stringResource(R.string.pdf_watermark_edit_stamp),
                         caption = stringResource(R.string.pdf_sign_back_to_the_editor),
                         onClick = {

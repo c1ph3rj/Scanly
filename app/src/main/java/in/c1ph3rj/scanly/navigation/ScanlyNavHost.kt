@@ -106,13 +106,12 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Handyman
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.DocumentScanner
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -173,12 +172,12 @@ private val bottomNavItems get() = listOf(
     BottomNavItem(
         route = ScanlyDestination.Library.route,
         label = appString(R.string.library_library),
-        icon = Icons.Outlined.Folder,
+        icon = Icons.AutoMirrored.Outlined.LibraryBooks,
     ),
     BottomNavItem(
         route = ScanlyDestination.Tools.route,
         label = appString(R.string.settings_hub_sub_screens_tools),
-        icon = Icons.Outlined.GridView,
+        icon = Icons.Outlined.Handyman,
     ),
     BottomNavItem(
         route = ScanlyDestination.Settings.route,
@@ -436,7 +435,7 @@ private fun CaptureChooserSheet(onDismiss: () -> Unit) {
                 },
             )
             CaptureChoiceRow(
-                icon = Icons.Outlined.PhotoLibrary,
+                icon = Icons.Outlined.AddPhotoAlternate,
                 title = stringResource(R.string.scanly_nav_host_import_from_gallery),
                 subtitle = stringResource(R.string.scanly_nav_host_up_to_images, ImageImportSupport.MAX_IMAGES_PER_IMPORT),
                 onClick = {

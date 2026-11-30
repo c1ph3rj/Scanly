@@ -18,11 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MergeType
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +38,7 @@ import androidx.compose.ui.Alignment
 import `in`.c1ph3rj.scanly.feature.tools.ToolSplitMaxWidth
 import `in`.c1ph3rj.scanly.feature.tools.ToolColumnMaxWidth
 import androidx.compose.ui.Modifier
+import `in`.c1ph3rj.scanly.feature.components.PdfFileIcon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.Visibility
@@ -340,7 +339,7 @@ private fun MergeOrderStep(
                     text = if (count >= 2) stringResource(R.string.pdf_merge_merge_files, count) else stringResource(R.string.pdf_merge_merge_pdfs),
                     onClick = onMerge,
                     enabled = count >= 2 && !uiState.isProcessing,
-                    icon = Icons.AutoMirrored.Filled.MergeType,
+                    icon = PdfReaderTool.MERGE.icon,
                 )
             }
         }
@@ -470,12 +469,7 @@ private fun PaperPlaceholder(width: Dp) {
             .background(Color.White),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            Icons.Filled.PictureAsPdf,
-            contentDescription = null,
-            tint = Color(0xFF6B757C),
-            modifier = Modifier.size(width * 0.45f),
-        )
+        PdfFileIcon(Modifier.size(width * 0.55f))
     }
 }
 

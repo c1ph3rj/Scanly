@@ -26,11 +26,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOff
-import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.RestoreFromTrash
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -194,7 +194,7 @@ private fun SettingsStorageScreen(
                             color = MaterialTheme.colorScheme.outlineVariant,
                         )
                         SettingsActionRow(
-                            icon = Icons.Outlined.Restore,
+                            icon = Icons.Outlined.RestartAlt,
                             title = stringResource(R.string.storage_use_default_folder),
                             subtitle = "Downloads/Scanly",
                             enabled = !folderBusy,
@@ -216,7 +216,7 @@ private fun SettingsStorageScreen(
                         onClick = onOpenRecentlyDeleted,
                     )
                     SettingsActionRow(
-                        icon = Icons.Filled.Description,
+                        icon = Icons.Outlined.DeleteSweep,
                         title = stringResource(R.string.storage_remove_empty_documents_2),
                         subtitle = stringResource(R.string.storage_documents_with_no_pages),
                         enabled = !cleanupBusy,

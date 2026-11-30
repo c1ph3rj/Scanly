@@ -24,12 +24,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -518,7 +518,7 @@ private fun SavedMarkSheet(
                     onClick = { onSaveToPhone(ink) },
                     modifier = Modifier.weight(1f),
                     enabled = !busy,
-                    icon = Icons.Outlined.Download,
+                    icon = Icons.Outlined.FileDownload,
                 )
             }
             Text(
@@ -528,7 +528,7 @@ private fun SavedMarkSheet(
             )
             if (!isFirst) {
                 ExportActionRow(
-                    icon = Icons.Outlined.VerticalAlignTop,
+                    icon = Icons.Outlined.PushPin,
                     title = stringResource(R.string.signature_manage_use_first_when_signing),
                     enabled = true,
                     onClick = onMoveToFront,

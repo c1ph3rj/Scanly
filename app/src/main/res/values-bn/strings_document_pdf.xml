@@ -4,4 +4,9 @@
     <string name="document_pdf_tools_sheet_subtitle">"প্রতিটি টুল “%1$s” থেকে একটি নতুন PDF তৈরি করে। আপনার স্ক্যান যেমন আছে তেমনই থাকে।"</string>
     <string name="document_pdf_tools_password_caption">"পাসওয়ার্ড দিয়ে লক করুন"</string>
     <string name="document_pdf_tools_images_caption">"প্রতি পৃষ্ঠার জন্য একটি ছবি"</string>
+    <string name="pdf_export_title">PDF রপ্তানি করুন</string>
+    <string name="pdf_export_page_layout">পৃষ্ঠা বিন্যাস</string>
+    <string name="pdf_export_text_and_security">টেক্সট ও নিরাপত্তা</string>
+    <string name="pdf_export_save_or_share">সংরক্ষণ বা শেয়ার করুন</string>
+    <string name="pdf_export_choose_an_app">একটি অ্যাপ বেছে নিন</string>
 </resources>

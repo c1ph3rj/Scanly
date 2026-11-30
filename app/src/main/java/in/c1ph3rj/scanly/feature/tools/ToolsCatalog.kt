@@ -1,9 +1,13 @@
 package `in`.c1ph3rj.scanly.feature.tools
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.CallSplit
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.Merge
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
+import androidx.compose.material.icons.automirrored.outlined.BrandingWatermark
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.MergeType
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.DocumentScanner
@@ -12,10 +16,6 @@ import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.QrCode2
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.ui.graphics.vector.ImageVector
 import `in`.c1ph3rj.scanly.navigation.SignatureManageDestination
 import `in`.c1ph3rj.scanly.navigation.ToolsImageTextDestination
@@ -118,7 +118,7 @@ val pdfTools: List<ToolItem> get() = listOf(
         id = ToolActionId.Import,
         title = appString(R.string.tools_catalog_images_to_pdf),
         caption = appString(R.string.tools_catalog_from_gallery),
-        icon = Icons.Outlined.PhotoLibrary,
+        icon = Icons.Outlined.AddPhotoAlternate,
     ),
     ToolItem(
         id = ToolActionId.PdfToImages,
@@ -131,14 +131,14 @@ val pdfTools: List<ToolItem> get() = listOf(
         id = ToolActionId.PdfMerge,
         title = appString(R.string.tools_catalog_merge),
         caption = appString(R.string.tools_catalog_combine_files),
-        icon = Icons.AutoMirrored.Outlined.MergeType,
+        icon = Icons.Outlined.Merge,
         route = ToolsPdfMergeDestination.route,
     ),
     ToolItem(
         id = ToolActionId.PdfSplit,
         title = appString(R.string.tools_catalog_split),
         caption = appString(R.string.tools_catalog_cut_into_parts),
-        icon = Icons.AutoMirrored.Outlined.CallSplit,
+        icon = Icons.Outlined.ContentCut,
         route = ToolsPdfSplitDestination.route,
     ),
     ToolItem(
@@ -166,7 +166,7 @@ val pdfTools: List<ToolItem> get() = listOf(
         id = ToolActionId.PdfWatermark,
         title = appString(R.string.pdf_watermark_watermark),
         caption = appString(R.string.tools_catalog_stamp_text),
-        icon = Icons.Outlined.WaterDrop,
+        icon = Icons.AutoMirrored.Outlined.BrandingWatermark,
         route = ToolsPdfWatermarkDestination.route,
     ),
 )
@@ -180,14 +180,14 @@ val utilityTools: List<ToolItem> get() = listOf(
         id = ToolActionId.Qr,
         title = appString(R.string.tools_catalog_qr_barcode),
         caption = appString(R.string.tools_catalog_scan_or_create),
-        icon = Icons.Outlined.QrCode2,
+        icon = Icons.Outlined.QrCodeScanner,
         route = ToolsQrDestination.route,
     ),
     ToolItem(
         id = ToolActionId.ImageText,
         title = appString(R.string.image_text_image_to_text),
         caption = appString(R.string.tools_catalog_photos_scans),
-        icon = Icons.Outlined.TextFields,
+        icon = Icons.AutoMirrored.Outlined.ManageSearch,
         route = ToolsImageTextDestination.route,
     ),
     ToolItem(

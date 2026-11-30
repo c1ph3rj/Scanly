@@ -22,10 +22,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -103,7 +103,7 @@ fun PdfFilePickerScreen(
     modifier: Modifier = Modifier,
     deviceTitle: String = stringResource(R.string.pdf_file_picker_phone_storage),
     deviceSubtitle: String = stringResource(R.string.pdf_file_picker_downloads_drive_and_other_apps),
-    deviceIcon: ImageVector = Icons.Outlined.PhoneAndroid,
+    deviceIcon: ImageVector = Icons.Outlined.FolderOpen,
     itemNoun: String = stringResource(R.string.pdf_file_picker_pdfs),
     countLabel: (Int) -> String = ::formatMergeFileCount,
     emptyLibraryHint: String = stringResource(R.string.pdf_file_picker_no_scans_yet_pick_a),

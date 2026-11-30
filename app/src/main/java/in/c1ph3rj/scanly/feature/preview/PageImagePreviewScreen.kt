@@ -29,13 +29,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FitScreen
-import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -316,10 +316,10 @@ private fun PreviewBottomActionBar(
     onDelete: () -> Unit,
 ) {
     val actions: List<PreviewDockAction> = listOf(
-        PreviewDockAction(Icons.Filled.IosShare, stringResource(R.string.document_detail_share_2), onShare),
+        PreviewDockAction(Icons.Filled.Share, stringResource(R.string.document_detail_share_2), onShare),
         PreviewDockAction(Icons.Filled.Edit, stringResource(R.string.document_detail_edit), onEdit),
         PreviewDockAction(Icons.Filled.Draw, stringResource(R.string.page_image_preview_sign), onSign),
-        PreviewDockAction(Icons.Filled.Refresh, stringResource(R.string.document_detail_retake), onRetake),
+        PreviewDockAction(Icons.Filled.PhotoCamera, stringResource(R.string.document_detail_retake), onRetake),
         PreviewDockAction(Icons.Filled.DeleteOutline, stringResource(R.string.library_card_presentation_delete), onDelete, destructive = true),
     )
     // A floating dock: phone-wide on phones, a compact centred bar on tablets rather than five

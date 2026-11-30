@@ -27,12 +27,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.RotateLeft
 import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -258,7 +258,7 @@ fun PageCropScreen(
                             enabled = actionsEnabled,
                         )
                         EditorRailAction(
-                            icon = Icons.Filled.CropFree,
+                            icon = Icons.Filled.RestartAlt,
                             label = stringResource(R.string.page_crop_reset_crop),
                             subtitle = stringResource(R.string.page_crop_full_frame_corners),
                             onClick = onResetCrop,
@@ -484,7 +484,7 @@ private fun CropActionRow(
         item {
             CropActionButton(
                 label = stringResource(R.string.page_crop_reset),
-                icon = Icons.Filled.CropFree,
+                icon = Icons.Filled.RestartAlt,
                 onClick = onResetCrop,
                 enabled = enabled,
             )

@@ -48,11 +48,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FlashlightOn
+import androidx.compose.material.icons.filled.FlashlightOff
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Grid3x3
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -1033,7 +1033,7 @@ private fun CaptureControlStrip(
 ) {
     val controls: @Composable () -> Unit = {
         TopControlButton(
-            icon = if (torchEnabled) Icons.Filled.FlashOn else Icons.Filled.FlashOff,
+            icon = if (torchEnabled) Icons.Filled.FlashlightOn else Icons.Filled.FlashlightOff,
             label = if (torchEnabled) stringResource(R.string.scan_session_turn_flash_off) else stringResource(R.string.scan_session_turn_flash_on),
             active = torchEnabled,
             enabled = torchAvailable,

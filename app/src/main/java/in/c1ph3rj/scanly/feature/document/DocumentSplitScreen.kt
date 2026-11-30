@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Description
@@ -133,7 +132,7 @@ fun DocumentSplitRoute(
                     onClick = viewModel::split,
                     enabled = uiState.canSplit,
                     loading = uiState.isSplitting,
-                    icon = Icons.AutoMirrored.Outlined.CallSplit,
+                    icon = Icons.Outlined.ContentCut,
                 )
             }
         }

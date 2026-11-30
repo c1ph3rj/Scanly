@@ -15,7 +15,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,13 +34,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOff
-import androidx.compose.material.icons.filled.PostAdd
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.Update
@@ -964,8 +963,8 @@ private fun LibrarySortOption.sortIcon(): ImageVector = when (this) {
     LibrarySortOption.OldestUpdated -> Icons.Filled.History
     LibrarySortOption.NameAscending,
     LibrarySortOption.NameDescending -> Icons.Filled.SortByAlpha
-    LibrarySortOption.NewestCreated -> Icons.Filled.PostAdd
-    LibrarySortOption.OldestCreated -> Icons.Filled.Inventory2
+    LibrarySortOption.NewestCreated -> Icons.Filled.Event
+    LibrarySortOption.OldestCreated -> Icons.Filled.DateRange
 }
 
 @Composable

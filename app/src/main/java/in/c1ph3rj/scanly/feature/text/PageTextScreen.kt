@@ -43,6 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FindReplace
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -52,8 +53,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ImageSearch
-import androidx.compose.material.icons.outlined.Notes
-import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.TextFields
@@ -286,7 +286,7 @@ fun PageTextScreen(
                             HorizontalDivider()
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.page_text_read_all_pages_again)) },
-                                leadingIcon = { Icon(Icons.Outlined.Refresh, null) },
+                                leadingIcon = { Icon(Icons.Outlined.FindReplace, null) },
                                 enabled = uiState.recognition !is RecognitionStatus.Running && pageCount > 0,
                                 onClick = {
                                     menuOpen = false
@@ -933,7 +933,7 @@ private fun PageMessage(
             textAlign = TextAlign.Center,
         )
         FilledTonalButton(onClick = onAction, enabled = actionEnabled) {
-            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Outlined.FindReplace, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(actionLabel)
         }
@@ -986,7 +986,7 @@ private fun EmptyDocumentText() {
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         } else {
-            Icon(Icons.Outlined.Notes, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Outlined.ManageSearch, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(stringResource(R.string.page_text_this_document_has_no_pages), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(

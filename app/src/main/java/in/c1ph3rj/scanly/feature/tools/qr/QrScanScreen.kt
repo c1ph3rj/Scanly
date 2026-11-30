@@ -50,14 +50,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.FlashlightOff
+import androidx.compose.material.icons.outlined.FlashlightOn
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.FlashOff
-import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Share
@@ -330,7 +330,7 @@ private fun QrScanHeader(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (torchEnabled) Icons.Outlined.FlashOn else Icons.Outlined.FlashOff,
+                        imageVector = if (torchEnabled) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
                         contentDescription = stringResource(R.string.qr_scan_torch_on_off),
                         tint = if (torchEnabled) Color(0xFF042F2A) else Color.White,
                         modifier = Modifier.size(20.dp),
@@ -562,7 +562,7 @@ private fun QrFoundCard(
                 }
                 IconButton(onClick = onDetails, modifier = Modifier.size(48.dp)) {
                     Icon(
-                        imageVector = Icons.Outlined.ChevronRight,
+                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                         contentDescription = stringResource(R.string.qr_scan_details),
                     )
                 }
@@ -616,7 +616,7 @@ private fun QrScanBottomBar(
     ) {
         QrPillButton(
             label = stringResource(R.string.qr_scan_from_photo),
-            icon = Icons.Outlined.Image,
+            icon = Icons.Outlined.AddPhotoAlternate,
             onClick = onPickPhoto,
             dark = true,
         )

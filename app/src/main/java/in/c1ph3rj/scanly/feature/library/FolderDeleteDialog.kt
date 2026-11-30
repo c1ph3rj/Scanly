@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.FolderOff
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -70,13 +70,13 @@ fun FolderDeleteDialog(
         )
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             FolderDeleteOption(
-                icon = Icons.AutoMirrored.Outlined.DriveFileMove,
+                icon = Icons.Outlined.FolderOff,
                 title = stringResource(R.string.folder_delete_delete_folder_only),
                 subtitle = stringResource(R.string.folder_delete_keep_the_in_your_library, documents),
                 onClick = { onDelete(false) },
             )
             FolderDeleteOption(
-                icon = Icons.Outlined.DeleteForever,
+                icon = Icons.Outlined.DeleteOutline,
                 title = stringResource(R.string.folder_delete_delete_folder_and_documents),
                 subtitle = stringResource(R.string.folder_delete_both_go_to_recently_deleted, TrashKind.FOLDER.retentionLabel()),
                 destructive = true,

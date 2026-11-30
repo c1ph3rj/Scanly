@@ -32,20 +32,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.FolderZip
-import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -70,6 +68,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,13 +100,14 @@ import `in`.c1ph3rj.scanly.feature.components.GroupNameDialog
 import `in`.c1ph3rj.scanly.feature.components.ScanlyConfirmDialog
 import `in`.c1ph3rj.scanly.feature.components.ScanlySheetContent
 import `in`.c1ph3rj.scanly.feature.components.FullScreenLoader
-import `in`.c1ph3rj.scanly.feature.components.PdfOptionsSheet
+import `in`.c1ph3rj.scanly.feature.components.ExportFileIcon
+import `in`.c1ph3rj.scanly.feature.components.PdfExportFlow
+import `in`.c1ph3rj.scanly.feature.components.rememberPdfExportOptions
 import `in`.c1ph3rj.scanly.feature.components.ScanlyExtendedFab
 import kotlinx.coroutines.flow.collectLatest
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.common.appString
 import androidx.compose.ui.res.stringResource
-import androidx.annotation.StringRes
 import androidx.compose.ui.res.pluralStringResource
 
 // Route argument key — must match ScanlyNavHost composable declaration
@@ -120,6 +120,7 @@ fun GroupDetailRoute(
     viewModel: GroupDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val exportDestination by viewModel.exportDestination.collectAsStateWithLifecycle()
     val titleSuggestionOptions by viewModel.titleSuggestionOptions.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -152,6 +153,7 @@ fun GroupDetailRoute(
         onSaveZippedPdfs = viewModel::saveZippedPdfs,
         onShareZippedPdfs = viewModel::shareZippedPdfs,
         onCancelExport = viewModel::cancelExport,
+        exportDestinationLabel = exportDestination?.exportLabel,
     )
 }
 
@@ -174,13 +176,14 @@ private fun GroupDetailScreen(
     onSaveZippedPdfs: (PdfExportOptions) -> Unit,
     onShareZippedPdfs: (PdfExportOptions) -> Unit,
     onCancelExport: () -> Unit,
+    exportDestinationLabel: String?,
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showExportSheet by remember { mutableStateOf(false) }
-    var pendingExportAction by remember { mutableStateOf<GroupExportAction?>(null) }
-    var pdfOptions by remember { mutableStateOf(PdfExportOptions()) }
+    var exportFormat by rememberSaveable { mutableStateOf<GroupExportFormat?>(null) }
+    var pdfOptions by rememberPdfExportOptions()
     var showAddSheet by remember { mutableStateOf(false) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var removeTarget by remember { mutableStateOf<ScanDocument?>(null) }
@@ -189,6 +192,42 @@ private fun GroupDetailScreen(
     val group = uiState.group
     val hasDocuments = uiState.documents.isNotEmpty()
     val isCompactWidth = windowSizeInfo.widthClass == WindowWidthClass.Compact
+    val documentListState = rememberLazyListState()
+
+    val format = exportFormat
+    if (format != null && group != null && hasDocuments) {
+        val closePdfExport = {
+            exportFormat = null
+            pdfOptions = pdfOptions.copy(password = null)
+        }
+        val cover = uiState.documents.firstOrNull { it.coverThumbnailPath != null }
+        val fileStem = DocumentPresentationFormatter.safeFileStem(group.title)
+        val itemCount = if (format.isArchive) uiState.documents.size else uiState.documents.sumOf { it.pageCount }
+        PdfExportFlow(
+            fileName = if (format.isArchive) "${fileStem}_documents.zip" else "$fileStem.pdf",
+            detail = pluralStringResource(
+                if (format.isArchive) R.plurals.common_documents else R.plurals.common_pages,
+                itemCount,
+                itemCount,
+            ),
+            thumbnailPath = cover?.coverThumbnailPath,
+            thumbnailRevision = cover?.updatedAtMillis ?: 0L,
+            destinationLabel = exportDestinationLabel,
+            options = pdfOptions,
+            isArchive = format.isArchive,
+            onOptionsChanged = { pdfOptions = it },
+            onDismiss = closePdfExport,
+            onSave = {
+                closePdfExport()
+                if (format.isArchive) onSaveZippedPdfs(it) else onSaveMergedPdf(it)
+            },
+            onShare = {
+                closePdfExport()
+                if (format.isArchive) onShareZippedPdfs(it) else onShareMergedPdf(it)
+            },
+        )
+        return
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -199,9 +238,9 @@ private fun GroupDetailScreen(
                 actions = {
                     IconButton(
                         onClick = { showExportSheet = true },
-                        enabled = hasDocuments,
+                        enabled = hasDocuments && uiState.exportProgress == null,
                     ) {
-                        Icon(Icons.Filled.IosShare, contentDescription = stringResource(R.string.group_detail_export_and_share))
+                        Icon(Icons.Outlined.FileUpload, contentDescription = stringResource(R.string.group_detail_export_and_share))
                     }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
@@ -257,6 +296,7 @@ private fun GroupDetailScreen(
                 FullScreenLoader(modifier = Modifier.padding(innerPadding))
             } else {
                 LazyColumn(
+                    state = documentListState,
                     modifier = Modifier
                         .widthIn(max = windowSizeInfo.wideContentMaxWidth)
                         .fillMaxSize()
@@ -452,46 +492,18 @@ private fun GroupDetailScreen(
         GroupExportShareSheet(
             documentCount = uiState.documents.size,
             onDismiss = { showExportSheet = false },
-            onSelectAction = { action ->
+            onSelectFormat = { selection ->
                 showExportSheet = false
-                pendingExportAction = action
+                exportFormat = selection
             },
         )
     }
 
-    pendingExportAction?.let { action ->
-        PdfOptionsSheet(
-            options = pdfOptions,
-            confirmLabel = if (action.isShare) stringResource(R.string.document_detail_share_2) else stringResource(R.string.document_detail_save),
-            titleText = action.optionsTitle,
-            onDismiss = { pendingExportAction = null },
-            onOptionsChanged = { updated -> pdfOptions = updated },
-            onConfirm = {
-                val selectedOptions = pdfOptions
-                pdfOptions = pdfOptions.copy(password = null)
-                pendingExportAction = null
-                when (action) {
-                    GroupExportAction.SAVE_MERGED -> onSaveMergedPdf(selectedOptions)
-                    GroupExportAction.SHARE_MERGED -> onShareMergedPdf(selectedOptions)
-                    GroupExportAction.SAVE_ZIPPED -> onSaveZippedPdfs(selectedOptions)
-                    GroupExportAction.SHARE_ZIPPED -> onShareZippedPdfs(selectedOptions)
-                }
-            },
-        )
-    }
 }
 
-private enum class GroupExportAction(
-    val isShare: Boolean,
-    @param:StringRes val optionsTitleRes: Int,
-) {
-    SAVE_MERGED(isShare = false, optionsTitleRes = R.string.group_export_action_merged_pdf_options),
-    SHARE_MERGED(isShare = true, optionsTitleRes = R.string.group_export_action_merged_pdf_options),
-    SAVE_ZIPPED(isShare = false, optionsTitleRes = R.string.group_export_action_separate_pdfs_options),
-    SHARE_ZIPPED(isShare = true, optionsTitleRes = R.string.group_export_action_separate_pdfs_options),
-    ;
-
-    val optionsTitle: String get() = appString(optionsTitleRes)
+private enum class GroupExportFormat(val isArchive: Boolean) {
+    MERGED_PDF(false),
+    ZIPPED_PDFS(true),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -499,7 +511,7 @@ private enum class GroupExportAction(
 private fun GroupExportShareSheet(
     documentCount: Int,
     onDismiss: () -> Unit,
-    onSelectAction: (GroupExportAction) -> Unit,
+    onSelectFormat: (GroupExportFormat) -> Unit,
 ) {
     val sheetState = rememberScanlySheetState()
     val docLabel = pluralStringResource(R.plurals.common_documents, documentCount, documentCount)
@@ -516,49 +528,24 @@ private fun GroupExportShareSheet(
                 fontWeight = FontWeight.SemiBold,
             )
 
-            GroupExportSectionLabel(
-                text = stringResource(R.string.group_detail_single_pdf_merged_into_one, docLabel),
-            )
             ExportActionRow(
-                icon = Icons.Filled.PictureAsPdf,
-                title = stringResource(R.string.group_detail_save_merged_pdf),
+                title = stringResource(R.string.pdf_merge_merged_pdf),
+                description = stringResource(R.string.group_detail_single_pdf_merged_into_one, docLabel),
                 enabled = true,
-                onClick = { onSelectAction(GroupExportAction.SAVE_MERGED) },
-            )
+                onClick = { onSelectFormat(GroupExportFormat.MERGED_PDF) },
+            ) { tint ->
+                ExportFileIcon(isArchive = false, modifier = Modifier.size(24.dp), tint = tint)
+            }
             ExportActionRow(
-                icon = Icons.Filled.Share,
-                title = stringResource(R.string.group_detail_share_merged_pdf),
+                title = stringResource(R.string.pdf_split_separate_pdfs),
+                description = stringResource(R.string.group_detail_separate_pdfs_one_pdf_per),
                 enabled = true,
-                onClick = { onSelectAction(GroupExportAction.SHARE_MERGED) },
-            )
-
-            GroupExportSectionLabel(
-                text = stringResource(R.string.group_detail_separate_pdfs_one_pdf_per),
-            )
-            ExportActionRow(
-                icon = Icons.Filled.FolderZip,
-                title = stringResource(R.string.group_detail_save_pdfs_as_zip),
-                enabled = true,
-                onClick = { onSelectAction(GroupExportAction.SAVE_ZIPPED) },
-            )
-            ExportActionRow(
-                icon = Icons.Filled.Share,
-                title = stringResource(R.string.group_detail_share_pdfs_as_zip),
-                enabled = true,
-                onClick = { onSelectAction(GroupExportAction.SHARE_ZIPPED) },
-            )
+                onClick = { onSelectFormat(GroupExportFormat.ZIPPED_PDFS) },
+            ) { tint ->
+                ExportFileIcon(isArchive = true, modifier = Modifier.size(24.dp), tint = tint)
+            }
         }
     }
-}
-
-@Composable
-private fun GroupExportSectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp),
-    )
 }
 
 private fun shareGroupArtifact(
@@ -598,11 +585,11 @@ private fun GroupStatsHeader(documentCount: Int, totalPageCount: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MetricChip(
             label = pluralStringResource(R.plurals.common_documents, documentCount, documentCount),
-            icon = Icons.Filled.FolderOpen,
+            icon = Icons.Filled.Description,
         )
         MetricChip(
             label = pluralStringResource(R.plurals.common_pages, totalPageCount, totalPageCount),
-            icon = Icons.Filled.FileOpen,
+            icon = Icons.Filled.ContentCopy,
         )
     }
 }
