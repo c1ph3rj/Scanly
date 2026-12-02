@@ -2134,4 +2134,18 @@
     <string name="document_page_label_id_front">%1$s · മുൻവശം</string>
     <string name="document_page_label_id_back">%1$s · പിൻവശം</string>
     <string name="pip_camera_too_shiny_tilt_the_card">വല്ലാതെ തിളങ്ങുന്നു! കാർഡ് ഒന്ന് ചരിക്ക്.</string>
+    <string name="library_wide_all_documents">എല്ലാ ഡോക്യുമെന്റുകളും</string>
+    <string name="library_wide_column_name">പേര്</string>
+    <string name="library_wide_column_modified">മാറ്റിയത്</string>
+    <string name="library_wide_open">തുറക്കുക</string>
+    <string name="library_wide_no_selection_title">ഒരു ഡോക്യുമെന്റ് തിരഞ്ഞെടുക്കുക</string>
+    <string name="library_wide_no_selection_body">വിശദാംശങ്ങൾ ഇവിടെ കാണാൻ ഒരു ഡോക്യുമെന്റിൽ ടാപ്പ് ചെയ്യുക. തുറക്കാൻ വീണ്ടും ടാപ്പ് ചെയ്യുക.</string>
+    <string name="document_find_text">രേഖയിൽ തിരയുക</string>
+    <string name="document_find_previous">മുമ്പത്തെ പൊരുത്തം</string>
+    <string name="document_find_next">അടുത്ത പൊരുത്തം</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">ലൈബ്രറി സൈഡ്‌ബാർ</string>
+    <string name="library_resize_sidebar">ലൈബ്രറി സൈഡ്‌ബാറിന്റെ വലുപ്പം മാറ്റുക</string>
+    <string name="library_resize_details">വിശദാംശ പാനലിന്റെ വലുപ്പം മാറ്റുക</string>
+    <string name="page_editor_tool_rotate">തിരിക്കുക</string>
 </resources>

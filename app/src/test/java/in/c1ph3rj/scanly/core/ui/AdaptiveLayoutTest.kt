@@ -98,17 +98,49 @@ class AdaptiveLayoutTest {
     }
 
     @Test
-    fun resolveWindowSizeInfo_tabletPortraitUsesRailWithSingleColumnHubs() {
+    fun resolveWindowSizeInfo_smallTabletPortraitKeepsPhoneBarWithTabletDocument() {
+        // Lenovo Y700 Gen 2 portrait (753 dp) and 11" portrait (800 dp).
+        listOf(753, 800).forEach { width ->
+            val info = resolveWindowSizeInfo(
+                screenWidthDp = width,
+                smallestScreenWidthDp = width,
+                isLandscape = false,
+                screenHeightDp = width * 16 / 10,
+            )
+
+            assertFalse(info.useNavigationRail)
+            assertFalse(info.useTwoPaneLayout)
+            assertFalse(info.isHeightConstrained)
+            assertTrue(info.useDocumentWorkspace)
+            assertTrue(info.useTabletPortraitLayout)
+        }
+    }
+
+    @Test
+    fun resolveWindowSizeInfo_largeTabletPortraitUsesRail() {
         val info = resolveWindowSizeInfo(
-            screenWidthDp = 800,
-            smallestScreenWidthDp = 800,
+            screenWidthDp = 1056,
+            smallestScreenWidthDp = 1056,
             isLandscape = false,
-            screenHeightDp = 1280,
+            screenHeightDp = 1691,
         )
 
         assertTrue(info.useNavigationRail)
-        assertFalse(info.useTwoPaneLayout)
-        assertFalse(info.isHeightConstrained)
+        assertTrue(info.useTabletPortraitLayout)
+    }
+
+    @Test
+    fun resolveWindowSizeInfo_smallTabletLandscapeUsesRailAndWorkspace() {
+        val info = resolveWindowSizeInfo(
+            screenWidthDp = 1205,
+            smallestScreenWidthDp = 753,
+            isLandscape = true,
+            screenHeightDp = 753,
+        )
+
+        assertTrue(info.useNavigationRail)
+        assertTrue(info.useDocumentWorkspace)
+        assertFalse(info.useTabletPortraitLayout)
     }
 
     @Test

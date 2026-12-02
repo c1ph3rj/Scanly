@@ -164,6 +164,14 @@ fun HomeScreen(
         !uiState.isLoading &&
         pipPreferences.tipDismissedEpochDay != todayEpochDay
     val showPipNote = pipPreferences.enabled && (pokeLine != null || showTip)
+    val pipNote: @Composable (Modifier) -> Unit = { noteModifier ->
+        HomePipNote(
+            line = pokeLine ?: PipLines.homeTipFor(todayEpochDay),
+            isTip = pokeLine == null,
+            onDismissTip = onDismissPipTip,
+            modifier = noteModifier,
+        )
+    }
     val headerPip: (@Composable () -> Unit)? = if (pipPreferences.enabled && hasContent) {
         { HomeHeaderPip(onPoke = { pokeCount++ }) }
     } else {
@@ -231,13 +239,8 @@ fun HomeScreen(
                             modifier = Modifier.padding(bottom = 12.dp),
                             pip = headerPip,
                         )
-                        if (showPipNote) {
-                            HomePipNote(
-                                line = pokeLine ?: PipLines.homeTipFor(todayEpochDay),
-                                isTip = pokeLine == null,
-                                onDismissTip = onDismissPipTip,
-                                modifier = Modifier.padding(bottom = 16.dp),
-                            )
+                        if (showPipNote && !compactHeight) {
+                            pipNote(Modifier.padding(bottom = 16.dp))
                         }
                         HomeSearchPill(
                             onClick = onOpenSearch,
@@ -250,6 +253,9 @@ fun HomeScreen(
                             importEnabled = !uiState.isImporting,
                             horizontalPadding = 0.dp,
                         )
+                        if (showPipNote && compactHeight) {
+                            pipNote(Modifier.padding(top = 16.dp))
+                        }
                     }
                     Spacer(Modifier.width(32.dp))
                     BoxWithConstraints(
@@ -291,6 +297,15 @@ fun HomeScreen(
                     minColumns = 1,
                     maxColumns = 2,
                 )
+                val pipNoteItem: LazyListScope.() -> Unit = {
+                    item(key = "home_pip_note", contentType = "pip_note") {
+                        pipNote(
+                            Modifier.padding(horizontal = horizontalPadding)
+                                .padding(bottom = 16.dp)
+                                .animateItem(),
+                        )
+                    }
+                }
                 LazyColumn(
                     modifier = listModifier,
                     contentPadding = PaddingValues(bottom = 120.dp),
@@ -307,19 +322,7 @@ fun HomeScreen(
                         )
                     }
 
-                    if (showPipNote) {
-                        item(key = "home_pip_note", contentType = "pip_note") {
-                            HomePipNote(
-                                line = pokeLine ?: PipLines.homeTipFor(todayEpochDay),
-                                isTip = pokeLine == null,
-                                onDismissTip = onDismissPipTip,
-                                modifier = Modifier
-                                    .padding(horizontal = horizontalPadding)
-                                    .padding(bottom = 16.dp)
-                                    .animateItem(),
-                            )
-                        }
-                    }
+                    if (showPipNote && !compactHeight) pipNoteItem()
 
                     item(key = "home_search", contentType = "search") {
                         HomeSearchPill(
@@ -342,6 +345,7 @@ fun HomeScreen(
                         )
                     }
 
+                    if (showPipNote && compactHeight) pipNoteItem()
                     recents(horizontalPadding, horizontalPadding, columns)
                 }
             }

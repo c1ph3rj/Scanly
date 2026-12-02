@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasTestTag
@@ -74,15 +75,16 @@ class WelcomeScreenTest {
 
     @Test fun searchFiltersByEnglishOrNativeName() {
         show(selected = AppLanguage.GERMAN)
-        composeRule.onNodeWithTag("welcome_search").performTextInput("tamil")
-        Espresso.closeSoftKeyboard()
+        val search = composeRule.onNodeWithTag("welcome_search")
+        search.performTextInput("tamil")
+        search.performImeAction()
         composeRule.onNodeWithTag("welcome_language_ta").assertIsDisplayed()
         composeRule.onNodeWithTag("welcome_language_en").assertDoesNotExist()
         composeRule.onNodeWithTag("welcome_phone_language").assertDoesNotExist()
         composeRule.onNodeWithTag("welcome_search_clear").performClick()
         composeRule.onNodeWithTag("welcome_phone_language").assertIsDisplayed()
-        composeRule.onNodeWithTag("welcome_search").performTextInput("zzz")
-        Espresso.closeSoftKeyboard()
+        search.performTextInput("zzz")
+        search.performImeAction()
         composeRule.onNodeWithTag("welcome_no_match").assertIsDisplayed()
     }
 

@@ -2134,4 +2134,18 @@
     <string name="document_page_label_id_front">%1$s · முன்பக்கம்</string>
     <string name="document_page_label_id_back">%1$s · பின்பக்கம்</string>
     <string name="pip_camera_too_shiny_tilt_the_card">ரொம்ப மின்னுது! அட்டையைக் கொஞ்சம் சாய்.</string>
+    <string name="library_wide_all_documents">எல்லா ஆவணங்களும்</string>
+    <string name="library_wide_column_name">பெயர்</string>
+    <string name="library_wide_column_modified">மாற்றியது</string>
+    <string name="library_wide_open">திற</string>
+    <string name="library_wide_no_selection_title">ஆவணத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="library_wide_no_selection_body">விவரங்களை இங்கே பார்க்க ஓர் ஆவணத்தைத் தட்டவும். திறக்க மீண்டும் தட்டவும்.</string>
+    <string name="document_find_text">ஆவணத்தில் தேடு</string>
+    <string name="document_find_previous">முந்தைய பொருத்தம்</string>
+    <string name="document_find_next">அடுத்த பொருத்தம்</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">நூலகப் பக்கப்பட்டி</string>
+    <string name="library_resize_sidebar">நூலகப் பக்கப்பட்டியின் அகலத்தை மாற்று</string>
+    <string name="library_resize_details">விவரப் பலகையின் அகலத்தை மாற்று</string>
+    <string name="page_editor_tool_rotate">சுழற்று</string>
 </resources>

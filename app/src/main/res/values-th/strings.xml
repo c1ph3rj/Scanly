@@ -2100,4 +2100,18 @@
     <string name="document_page_label_id_front">%1$s · ด้านหน้า</string>
     <string name="document_page_label_id_back">%1$s · ด้านหลัง</string>
     <string name="pip_camera_too_shiny_tilt_the_card">แสงสะท้อนเยอะไป! เอียงบัตรนิดนึงนะ</string>
+    <string name="library_wide_all_documents">เอกสารทั้งหมด</string>
+    <string name="library_wide_column_name">ชื่อ</string>
+    <string name="library_wide_column_modified">แก้ไขเมื่อ</string>
+    <string name="library_wide_open">เปิด</string>
+    <string name="library_wide_no_selection_title">เลือกเอกสาร</string>
+    <string name="library_wide_no_selection_body">แตะเอกสารเพื่อดูรายละเอียดที่นี่ แตะอีกครั้งเพื่อเปิด</string>
+    <string name="document_find_text">ค้นหาในเอกสาร</string>
+    <string name="document_find_previous">ผลการค้นหาก่อนหน้า</string>
+    <string name="document_find_next">ผลการค้นหาถัดไป</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">แถบด้านข้างคลังเอกสาร</string>
+    <string name="library_resize_sidebar">ปรับขนาดแถบด้านข้างคลังเอกสาร</string>
+    <string name="library_resize_details">ปรับขนาดแผงรายละเอียด</string>
+    <string name="page_editor_tool_rotate">หมุน</string>
 </resources>

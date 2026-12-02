@@ -690,6 +690,58 @@ private fun CustomizeControlsPane(
 }
 
 /**
+ * The adjustment sliders on their own (strength, brightness, contrast, saturation, sharpness), for
+ * the tablet editor's tool panel where they sit beside the page instead of on a separate screen.
+ */
+@Composable
+internal fun FilterAdjustmentSliders(
+    selectedFilter: PageFilterPreset,
+    filterAdjustments: PageFilterAdjustments,
+    onAdjustmentsChange: (PageFilterAdjustments) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        IntensityAdjustmentSlider(
+            selectedFilter = selectedFilter,
+            filterAdjustments = filterAdjustments,
+            onAdjustmentsChange = onAdjustmentsChange,
+        )
+        AdjustmentSlider(
+            label = stringResource(R.string.filter_customize_brightness),
+            valuePercent = filterAdjustments.brightnessPercent(),
+            valueRange = -100f..100f,
+            onValueChange = { percent ->
+                onAdjustmentsChange(filterAdjustments.copy(brightness = percent / 100f).sanitized())
+            },
+        )
+        AdjustmentSlider(
+            label = stringResource(R.string.filter_customize_contrast),
+            valuePercent = filterAdjustments.contrastPercent(),
+            valueRange = -100f..100f,
+            onValueChange = { percent ->
+                onAdjustmentsChange(filterAdjustments.copy(contrast = percent / 100f).sanitized())
+            },
+        )
+        AdjustmentSlider(
+            label = stringResource(R.string.filter_customize_saturation),
+            valuePercent = filterAdjustments.saturationPercent(),
+            valueRange = -100f..100f,
+            onValueChange = { percent ->
+                onAdjustmentsChange(filterAdjustments.copy(saturation = percent / 100f).sanitized())
+            },
+        )
+        AdjustmentSlider(
+            label = stringResource(R.string.filter_customize_sharpness),
+            valuePercent = filterAdjustments.sharpnessPercent(),
+            valueRange = 0f..100f,
+            onValueChange = { percent ->
+                onAdjustmentsChange(filterAdjustments.copy(sharpness = percent / 100f).sanitized())
+            },
+        )
+    }
+}
+
+/**
  * Strength slider for the selected preset. Stays at 100% (the preset as designed) by default and
  * is disabled on Original, where there is no filter look to scale.
  */

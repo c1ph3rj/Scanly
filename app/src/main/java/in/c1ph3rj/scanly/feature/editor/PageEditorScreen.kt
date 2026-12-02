@@ -72,6 +72,7 @@ fun PageEditorRoute(
     onNavigateUp: () -> Unit,
     onOpenCrop: (pageId: String) -> Unit,
     onRetakePage: (documentId: String, pageId: String) -> Unit,
+    onOpenSign: ((documentId: String, pageIndex: Int) -> Unit)? = null,
     viewModel: PageEditorViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -107,6 +108,12 @@ fun PageEditorRoute(
             }
         },
         onDeletePage = viewModel::deletePage,
+        onOpenSign = onOpenSign?.let { open ->
+            {
+                uiState.page?.let { page -> open(page.documentId, page.pageIndex) }
+                Unit
+            }
+        },
     )
 }
 
@@ -123,8 +130,10 @@ fun PageEditorScreen(
     onSave: () -> Unit,
     onRetakePage: () -> Unit,
     onDeletePage: () -> Unit,
+    onOpenSign: (() -> Unit)? = null,
 ) {
     var filtersVisible by remember { mutableStateOf(false) }
+    var tabletTool by rememberSaveable { mutableStateOf(TabletEditorTool.Filters) }
     var customizeVisible by remember { mutableStateOf(false) }
     var deleteDialogVisible by remember { mutableStateOf(false) }
     var discardDialogVisible by rememberSaveable { mutableStateOf(false) }
@@ -213,6 +222,44 @@ fun PageEditorScreen(
                         style = MaterialTheme.typography.titleLarge,
                     )
                 }
+            } else if (windowSizeInfo.isTablet) {
+                TabletEditorBody(
+                    page = uiState.page,
+                    cropQuad = uiState.cropQuad,
+                    rotationDegrees = uiState.rotationDegrees,
+                    selectedFilter = uiState.selectedFilter,
+                    filterAdjustments = uiState.filterAdjustments,
+                    applyFilterToAllPages = uiState.applyFilterToAllPages,
+                    isSaving = uiState.isSaving,
+                    landscape = windowSizeInfo.isLandscape,
+                    activeTool = tabletTool,
+                    onActiveToolChange = { tabletTool = it },
+                    onSelectFilter = onSelectFilter,
+                    onApplyFilterToAllPagesChange = onApplyFilterToAllPagesChange,
+                    onFilterAdjustmentsChange = onFilterAdjustmentsChange,
+                    onResetFilterAdjustments = onResetFilterAdjustments,
+                    onOpenCrop = onOpenCrop,
+                    onOpenSign = onOpenSign,
+                    onRetake = onRetakePage,
+                    onDelete = { deleteDialogVisible = true },
+                    preview = { previewModifier ->
+                        Surface(
+                            modifier = previewModifier,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = MaterialTheme.shapes.extraLarge,
+                        ) {
+                            PageEditorPreview(
+                                page = uiState.page,
+                                cropQuad = uiState.cropQuad,
+                                rotationDegrees = uiState.rotationDegrees,
+                                selectedFilter = uiState.selectedFilter,
+                                filterAdjustments = uiState.filterAdjustments,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    },
+                    modifier = Modifier.padding(innerPadding).navigationBarsPadding(),
+                )
             } else if (twoPane != null) {
                 Box(
                     modifier = Modifier

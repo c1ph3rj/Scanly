@@ -2202,4 +2202,18 @@
     <string name="document_page_label_id_front">%1$s · Лицьовий</string>
     <string name="document_page_label_id_back">%1$s · Зворотний</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Забагато відблисків! Трохи нахиліть картку.</string>
+    <string name="library_wide_all_documents">Усі документи</string>
+    <string name="library_wide_column_name">Назва</string>
+    <string name="library_wide_column_modified">Змінено</string>
+    <string name="library_wide_open">Відкрити</string>
+    <string name="library_wide_no_selection_title">Виберіть документ</string>
+    <string name="library_wide_no_selection_body">Торкніться документа, щоб побачити тут його відомості. Торкніться ще раз, щоб відкрити.</string>
+    <string name="document_find_text">Знайти в документі</string>
+    <string name="document_find_previous">Попередній збіг</string>
+    <string name="document_find_next">Наступний збіг</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Бічна панель бібліотеки</string>
+    <string name="library_resize_sidebar">Змінити ширину бічної панелі</string>
+    <string name="library_resize_details">Змінити ширину панелі відомостей</string>
+    <string name="page_editor_tool_rotate">Повернути</string>
 </resources>

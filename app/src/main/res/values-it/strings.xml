@@ -2168,4 +2168,18 @@
     <string name="document_page_label_id_front">%1$s · Fronte</string>
     <string name="document_page_label_id_back">%1$s · Retro</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Troppi riflessi! Inclina un po’ la carta.</string>
+    <string name="library_wide_all_documents">Tutti i documenti</string>
+    <string name="library_wide_column_name">Nome</string>
+    <string name="library_wide_column_modified">Modificato</string>
+    <string name="library_wide_open">Apri</string>
+    <string name="library_wide_no_selection_title">Seleziona un documento</string>
+    <string name="library_wide_no_selection_body">Tocca un documento per vederne i dettagli qui. Toccalo di nuovo per aprirlo.</string>
+    <string name="document_find_text">Trova nel documento</string>
+    <string name="document_find_previous">Risultato precedente</string>
+    <string name="document_find_next">Risultato successivo</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Barra laterale della libreria</string>
+    <string name="library_resize_sidebar">Ridimensiona la barra laterale</string>
+    <string name="library_resize_details">Ridimensiona il riquadro dei dettagli</string>
+    <string name="page_editor_tool_rotate">Ruota</string>
 </resources>

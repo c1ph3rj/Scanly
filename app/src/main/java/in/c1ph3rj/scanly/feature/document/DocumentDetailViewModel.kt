@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.document
 
+import `in`.c1ph3rj.scanly.domain.model.PageText
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentTextsUseCase
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -94,7 +97,7 @@ sealed interface DocumentDetailEvent {
 
 @HiltViewModel
 class DocumentDetailViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val observeDocumentUseCase: ObserveDocumentUseCase,
     private val observeDocumentPagesUseCase: ObserveDocumentPagesUseCase,
     private val movePageUseCase: MovePageUseCase,
@@ -119,6 +122,7 @@ class DocumentDetailViewModel @Inject constructor(
     private val deleteTagUseCase: DeleteTagUseCase,
     private val readTextForSearchablePdfUseCase: ReadTextForSearchablePdfUseCase,
     observeExportDestinationUseCase: ObserveExportDestinationUseCase,
+    observeDocumentTextsUseCase: ObserveDocumentTextsUseCase,
 ) : ViewModel() {
     val exportDestination: StateFlow<ExportDestination?> = observeExportDestinationUseCase().stateIn(
         scope = viewModelScope,
@@ -129,6 +133,18 @@ class DocumentDetailViewModel @Inject constructor(
     private var exportJob: Job? = null
 
     private val documentId: String = checkNotNull(savedStateHandle[DocumentDestination.documentIdArgument])
+
+    private val requestedPageIndex = savedStateHandle.get<Int>(DocumentDestination.textPageArgument) ?: -1
+    private val requestedPageId = savedStateHandle.get<String>(DocumentDestination.textPageIdArgument)
+    val workspaceTextVisible = savedStateHandle.getStateFlow("workspaceTextVisible", requestedPageIndex >= 0)
+
+    fun setWorkspaceTextVisible(visible: Boolean) {
+        savedStateHandle["workspaceTextVisible"] = visible
+    }
+
+    val pageTexts = observeDocumentTextsUseCase(documentId)
+        .map { texts -> texts.associateBy(PageText::pageId) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     private val _uiState = MutableStateFlow(DocumentDetailUiState())
     val uiState: StateFlow<DocumentDetailUiState> = _uiState.asStateFlow()
@@ -156,7 +172,10 @@ class DocumentDetailViewModel @Inject constructor(
                             pages = pages,
                             isLoading = false,
                             selectedPageId = resolveSelectedPageId(
-                                currentSelectedPageId = current.selectedPageId,
+                                currentSelectedPageId = current.selectedPageId
+                                    ?: savedStateHandle.get<String>("selectedPageId")
+                                    ?: requestedPageId?.takeIf { id -> pages.any { it.id == id } }
+                                    ?: pages.getOrNull(requestedPageIndex)?.id,
                                 pages = pages,
                             ),
                             availableGroups = groups,
@@ -255,6 +274,7 @@ class DocumentDetailViewModel @Inject constructor(
     }
 
     fun selectPage(pageId: String) {
+        savedStateHandle["selectedPageId"] = pageId
         _uiState.update { current ->
             current.copy(selectedPageId = pageId)
         }

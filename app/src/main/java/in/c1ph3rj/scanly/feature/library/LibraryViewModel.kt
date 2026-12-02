@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentKindsUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -117,7 +118,7 @@ private fun groupComparator(option: LibrarySortOption): Comparator<DocumentGroup
         compareBy<DocumentGroup> { it.createdAtMillis }.thenByGroupTitle().thenBy { it.id }
 }
 
-private fun documentComparator(option: LibrarySortOption): Comparator<ScanDocument> = when (option) {
+internal fun documentComparator(option: LibrarySortOption): Comparator<ScanDocument> = when (option) {
     LibrarySortOption.RecentlyUpdated ->
         compareByDescending<ScanDocument> { it.updatedAtMillis }.thenByDocumentTitle().thenBy { it.id }
     LibrarySortOption.OldestUpdated ->
@@ -161,7 +162,10 @@ class LibraryViewModel @Inject constructor(
     private val suggestDocumentTitleUseCase: SuggestDocumentTitleUseCase,
     private val suggestGroupTitleUseCase: SuggestGroupTitleUseCase,
     observeNamingTemplatesUseCase: ObserveNamingTemplatesUseCase,
+    observeDocumentKindsUseCase: ObserveDocumentKindsUseCase,
 ) : ViewModel() {
+    val documentKinds = observeDocumentKindsUseCase()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     private val _searchQuery = MutableStateFlow("")
     private val _selectedTab = MutableStateFlow(LibraryTab.All)

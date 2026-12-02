@@ -1,5 +1,10 @@
 package `in`.c1ph3rj.scanly.feature.components
 
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -1393,6 +1398,8 @@ fun DocumentCard(
     deleteIsRemoveFromFolder: Boolean = false,
     /** True when a section header above the card already names the day or month. */
     sectionedDate: Boolean = false,
+    fittedCover: Boolean = false,
+    enableContextMenu: Boolean = false,
 ) {
     val updatedDate = remember(document.updatedAtMillis, style, sectionedDate) {
         when {
@@ -1408,6 +1415,7 @@ fun DocumentCard(
         deleteIsRemoveFromFolder = deleteIsRemoveFromFolder,
     )
     var menuExpanded by remember { mutableStateOf(false) }
+    val contextMenuModifier = documentContextMenu(enableContextMenu && actions.isNotEmpty()) { menuExpanded = true }
     val overflowMenu: @Composable () -> Unit = {
         LibraryCardOverflowMenu(
             actions = actions,
@@ -1441,6 +1449,7 @@ fun DocumentCard(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(contextMenuModifier)
                 .libraryCardGestures(
                     onOpen = onOpen,
                     hasOverflowActions = actions.isNotEmpty(),
@@ -1467,6 +1476,7 @@ fun DocumentCard(
             if (style == LibraryCardStyle.Preview) {
                 LibraryDocumentPreview(
                     document = document,
+                    fittedCover = fittedCover,
                     meta = formatDocumentCardMeta(document.pageCount, updatedDate),
                     overflowVisible = actions.isNotEmpty(),
                     menuExpanded = menuExpanded,
@@ -1507,6 +1517,23 @@ fun DocumentCard(
     }
 }
 
+@Composable
+internal fun documentContextMenu(enabled: Boolean, onOpen: () -> Unit): Modifier {
+    val currentOnOpen by rememberUpdatedState(onOpen)
+    if (!enabled) return Modifier
+    return Modifier.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
+                    event.changes.forEach { it.consume() }
+                    currentOnOpen()
+                }
+            }
+        }
+    }
+}
+
 private fun Modifier.libraryCardGestures(
     onOpen: () -> Unit,
     hasOverflowActions: Boolean,
@@ -1519,6 +1546,7 @@ private fun Modifier.libraryCardGestures(
 @Composable
 private fun LibraryDocumentPreview(
     document: ScanDocument,
+    fittedCover: Boolean,
     meta: String,
     overflowVisible: Boolean,
     menuExpanded: Boolean,
@@ -1542,8 +1570,8 @@ private fun LibraryDocumentPreview(
                 .aspectRatio(libraryCardCoverAspectRatio())
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), coverShape),
             shape = coverShape,
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.TopCenter,
+            contentScale = if (fittedCover) ContentScale.Fit else ContentScale.Crop,
+            alignment = if (fittedCover) Alignment.Center else Alignment.TopCenter,
             placeholderIcon = placeholderIcon,
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )

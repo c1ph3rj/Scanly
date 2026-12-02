@@ -2134,4 +2134,18 @@
     <string name="document_page_label_id_front">%1$s · Voorkant</string>
     <string name="document_page_label_id_back">%1$s · Achterkant</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Te glanzend! Kantel de kaart een beetje.</string>
+    <string name="library_wide_all_documents">Alle documenten</string>
+    <string name="library_wide_column_name">Naam</string>
+    <string name="library_wide_column_modified">Gewijzigd</string>
+    <string name="library_wide_open">Openen</string>
+    <string name="library_wide_no_selection_title">Kies een document</string>
+    <string name="library_wide_no_selection_body">Tik op een document om hier de details te zien. Tik nog een keer om het te openen.</string>
+    <string name="document_find_text">Zoeken in document</string>
+    <string name="document_find_previous">Vorig resultaat</string>
+    <string name="document_find_next">Volgend resultaat</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Bibliotheekzijbalk</string>
+    <string name="library_resize_sidebar">Breedte van bibliotheekzijbalk wijzigen</string>
+    <string name="library_resize_details">Breedte van detailvenster wijzigen</string>
+    <string name="page_editor_tool_rotate">Draaien</string>
 </resources>

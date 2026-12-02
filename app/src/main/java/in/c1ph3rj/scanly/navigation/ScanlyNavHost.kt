@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.navigation
 
+import android.net.Uri
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.core.ui.ScanlyTestTags
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
@@ -495,6 +496,7 @@ private val CaptureButtonRise = 16.dp
 private fun ScanlyNavigationRail(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
+    isDetailScreen: Boolean = false,
 ) {
     val windowSizeInfo = rememberWindowSizeInfo()
     // Short windows (phone landscape, small split screen) drop the logo and tighten spacing so
@@ -572,7 +574,8 @@ private fun ScanlyNavigationRail(
                 item = item,
                 selected = selected,
                 compact = compact,
-                onClick = { if (!selected) onNavigate(item.route) },
+                // From a detail screen the highlighted tab still leads back to that tab.
+                onClick = { if (!selected || isDetailScreen) onNavigate(item.route) },
             )
             Spacer(modifier = Modifier.height(if (compact) 2.dp else 8.dp))
         }
@@ -636,6 +639,7 @@ private fun TopLevelDestinationShell(
     useTabletNavigationRail: Boolean,
     currentRoute: String,
     onNavigate: (String) -> Unit,
+    isDetailScreen: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     if (!useTabletNavigationRail) {
@@ -674,6 +678,7 @@ private fun TopLevelDestinationShell(
         ScanlyNavigationRail(
             currentRoute = currentRoute,
             onNavigate = onNavigate,
+            isDetailScreen = isDetailScreen,
         )
         Box(
             modifier = Modifier
@@ -684,6 +689,38 @@ private fun TopLevelDestinationShell(
             content()
         }
     }
+}
+
+/**
+ * Library detail screens (a document, a folder, search, page text) keep the navigation rail on
+ * tablet-sized windows with enough height for the rail. Compact detail destinations are full width.
+ */
+@Composable
+private fun LibraryDetailShell(
+    keepRail: Boolean,
+    navController: NavHostController,
+    content: @Composable () -> Unit,
+) {
+    if (!keepRail) {
+        content()
+        return
+    }
+    TopLevelDestinationShell(
+        useTabletNavigationRail = true,
+        currentRoute = ScanlyDestination.Library.route,
+        onNavigate = { route ->
+            if (route != ScanlyDestination.Library.route) {
+                navigateToTopLevel(navController, route)
+            } else if (!navController.popBackStack(route, inclusive = false)) {
+                navController.navigate(route) {
+                    popUpTo(navController.graph.findStartDestination().id)
+                    launchSingleTop = true
+                }
+            }
+        },
+        isDetailScreen = true,
+        content = content,
+    )
 }
 
 /** Pushes [route] unless it is already on top, so a fast double-tap can't stack duplicate screens. */
@@ -713,6 +750,8 @@ private fun ScanlyNavHostContent(
     useTabletNavigationRail: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val window = rememberWindowSizeInfo()
+    val keepRailOnDetails = window.useNavigationRail && !window.isHeightConstrained
     // One-shot request from Home's "See all" actions for how the Library should open.
     var libraryTabRequest by remember { mutableStateOf<LibraryTab?>(null) }
     Box(
@@ -772,7 +811,15 @@ private fun ScanlyNavHostContent(
                 LibraryRoute(
                     tabRequest = libraryTabRequest,
                     onTabRequestHandled = { libraryTabRequest = null },
-                    onOpenSearch = { navController.navigateSingleTop(LibrarySearchDestination.route) },
+                    onOpenTrash = { navController.navigateSingleTop(LibraryTrashDestination.route) },
+                    onOpenSearch = { folderId ->
+                        navController.navigateSingleTop(LibrarySearchDestination.route(folderId))
+                    },
+                    onMergeDocuments = { ids ->
+                        navController.navigateSingleTop(
+                            ToolsPdfMergeDestination.route + "?documents=" + Uri.encode(ids.joinToString(",")),
+                        )
+                    },
                     onOpenDocument = { documentId ->
                         navController.navigateSingleTop(DocumentDestination.route(documentId))
                     },
@@ -790,15 +837,27 @@ private fun ScanlyNavHostContent(
         ) {
             RecentlyDeletedRoute(onNavigateUp = navController::navigateUp)
         }
-        composable(route = LibrarySearchDestination.route) {
-            LibrarySearchRoute(
-                onBack = navController::navigateUp,
-                onOpenDocument = { navController.navigateSingleTop(DocumentDestination.route(it)) },
-                onOpenGroup = { navController.navigateSingleTop(GroupDetailDestination.route(it)) },
-                onOpenPageText = { documentId, pageIndex, query ->
-                    navController.navigateSingleTop(PageTextDestination.route(documentId, pageIndex, query))
-                },
-            )
+        composable(
+            route = LibrarySearchDestination.routePattern,
+            arguments = listOf(navArgument(LibrarySearchDestination.folderArgument) {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            }),
+        ) {
+            LibraryDetailShell(keepRailOnDetails, navController) {
+                LibrarySearchRoute(
+                    onBack = navController::navigateUp,
+                    onOpenDocument = { navController.navigateSingleTop(DocumentDestination.route(it)) },
+                    onOpenGroup = { navController.navigateSingleTop(GroupDetailDestination.route(it)) },
+                    onOpenPageText = { documentId, pageIndex, query, pageId ->
+                        navController.navigateSingleTop(
+                            if (keepRailOnDetails) DocumentDestination.textRoute(documentId, pageIndex, query, pageId)
+                            else PageTextDestination.route(documentId, pageIndex, query),
+                        )
+                    },
+                )
+            }
         }
         composable(
             route = PageTextDestination.routePattern,
@@ -814,7 +873,9 @@ private fun ScanlyNavHostContent(
                 },
             ),
         ) {
-            PageTextRoute(onNavigateUp = navController::navigateUp)
+            LibraryDetailShell(keepRailOnDetails, navController) {
+                PageTextRoute(onNavigateUp = navController::navigateUp)
+            }
         }
         composable(
             route = ScanlyDestination.Tools.route,
@@ -904,11 +965,15 @@ private fun ScanlyNavHostContent(
             )
         }
         composable(
-            route = pdfToolRoutePattern(ToolsPdfMergeDestination.route),
-            arguments = listOf(pdfToolSourceNavArgument()),
+            route = pdfToolRoutePattern(ToolsPdfMergeDestination.route) + "&documents={documents}",
+            arguments = listOf(
+                pdfToolSourceNavArgument(),
+                navArgument("documents") { type = NavType.StringType; defaultValue = "" },
+            ),
         ) {
             PdfMergeRoute(
                 initialSource = it.pdfToolSource(),
+                initialDocumentIds = it.arguments?.getString("documents").orEmpty().split(',').filter(String::isNotBlank),
                 onNavigateUp = navController::navigateUp,
                 onPreviewPdf = { artifact ->
                     navController.navigateSingleTop(
@@ -1255,33 +1320,56 @@ private fun ScanlyNavHostContent(
         }
         composable(
             route = DocumentDestination.routePattern,
+            arguments = listOf(
+                navArgument(DocumentDestination.documentIdArgument) { type = NavType.StringType },
+                navArgument(DocumentDestination.textPageArgument) {
+                    type = NavType.IntType
+                    defaultValue = -1
+                },
+                navArgument(DocumentDestination.textPageIdArgument) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument(PageTextDestination.queryArgument) {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+            ),
         ) {
             val documentId =
                 it.arguments?.getString(DocumentDestination.documentIdArgument).orEmpty()
-            DocumentDetailRoute(
-                onNavigateUp = navController::navigateUp,
-                onOpenCamera = {
-                    navController.navigateSingleTop(ScanSessionDestination.route(documentId))
-                },
-                onOpenPageEditor = { pageId ->
-                    navController.navigateSingleTop(PageImagePreviewDestination.route(pageId))
-                },
-                onOpenText = { pageIndex ->
-                    navController.navigateSingleTop(PageTextDestination.route(documentId, pageIndex))
-                },
-                onOpenSign = { pageIndex ->
-                    navController.navigateSingleTop(DocumentSignDestination.route(documentId, pageIndex))
-                },
-                onReplacePage = { pageId ->
-                    navController.navigateSingleTop(ScanSessionDestination.route(documentId, replacePageId = pageId))
-                },
-                onSplitDocument = {
-                    navController.navigateSingleTop(DocumentSplitDestination.route(documentId))
-                },
-                onOpenTool = { tool, source ->
-                    navController.navigateSingleTop(pdfToolRoute(pdfReaderToolRoute(tool), source))
-                },
-            )
+            LibraryDetailShell(keepRailOnDetails, navController) {
+                DocumentDetailRoute(
+                    onNavigateUp = navController::navigateUp,
+                    onOpenCamera = {
+                        navController.navigateSingleTop(ScanSessionDestination.route(documentId))
+                    },
+                    onOpenPageEditor = { pageId ->
+                        navController.navigateSingleTop(PageImagePreviewDestination.route(pageId))
+                    },
+                    // Edit in the tablet workspace goes straight to the editor; tapping a page
+                    // on a phone still opens the full-screen preview first.
+                    onEditPage = { pageId ->
+                        navController.navigateSingleTop(PageEditorDestination.route(pageId))
+                    },
+                    onOpenText = { pageIndex ->
+                        navController.navigateSingleTop(PageTextDestination.route(documentId, pageIndex))
+                    },
+                    onOpenSign = { pageIndex ->
+                        navController.navigateSingleTop(DocumentSignDestination.route(documentId, pageIndex))
+                    },
+                    onReplacePage = { pageId ->
+                        navController.navigateSingleTop(ScanSessionDestination.route(documentId, replacePageId = pageId))
+                    },
+                    onSplitDocument = {
+                        navController.navigateSingleTop(DocumentSplitDestination.route(documentId))
+                    },
+                    onOpenTool = { tool, source ->
+                        navController.navigateSingleTop(pdfToolRoute(pdfReaderToolRoute(tool), source))
+                    },
+                )
+            }
         }
         composable(
             route = DocumentSplitDestination.routePattern,
@@ -1386,6 +1474,9 @@ private fun ScanlyNavHostContent(
                 onRetakePage = { documentId, pageId ->
                     navController.navigateSingleTop(ScanSessionDestination.route(documentId, replacePageId = pageId))
                 },
+                onOpenSign = { documentId, pageIndex ->
+                    navController.navigateSingleTop(DocumentSignDestination.route(documentId, pageIndex))
+                },
             )
         }
         composable(
@@ -1408,12 +1499,20 @@ private fun ScanlyNavHostContent(
                 },
             ),
         ) {
-            GroupDetailRoute(
-                onNavigateUp = navController::navigateUp,
-                onOpenDocument = { documentId ->
-                    navController.navigateSingleTop(DocumentDestination.route(documentId))
-                },
-            )
+            LibraryDetailShell(keepRailOnDetails, navController) {
+                GroupDetailRoute(
+                    onNavigateUp = navController::navigateUp,
+                    onSearchFolder = { folderId ->
+                        navController.navigateSingleTop(LibrarySearchDestination.route(folderId))
+                    },
+                    onAddPages = { documentId ->
+                        navController.navigateSingleTop(ScanSessionDestination.route(documentId))
+                    },
+                    onOpenDocument = { documentId ->
+                        navController.navigateSingleTop(DocumentDestination.route(documentId))
+                    },
+                )
+            }
         }
         }
     }

@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
@@ -44,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.core.ui.ScanlyTestTags
@@ -186,6 +189,25 @@ fun SettingsScreen(
     val ratingCardState = remember { MutableTransitionState(uiState.showRatingCard) }
     LaunchedEffect(uiState.showRatingCard) {
         ratingCardState.targetState = uiState.showRatingCard
+    }
+    val ratingCard: LazyListScope.() -> Unit = {
+        if (ratingCardState.currentState || ratingCardState.targetState) {
+            item(key = "rating") {
+                AnimatedVisibility(
+                    visibleState = ratingCardState,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    RateScanlyCard(
+                        onRate = onRateApp,
+                        onDismiss = {
+                            ratingCardState.targetState = false
+                            onDismissRatingCard()
+                        },
+                    )
+                }
+            }
+        }
     }
 
     val preferencesGroup: @Composable () -> Unit = {
@@ -339,12 +361,17 @@ fun SettingsScreen(
                 CircularProgressIndicator()
             }
         } else {
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(bottom = innerPadding.calculateBottomPadding()),
                 contentAlignment = Alignment.TopCenter,
             ) {
+                val groupSpacing = 20.dp
+                val minGroupWidth = 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val twoPane = windowSizeInfo.useTwoPaneLayout &&
+                    minOf(maxWidth, windowSizeInfo.contentMaxWidth) -
+                    windowSizeInfo.horizontalPadding * 2 >= minGroupWidth * 2 + groupSpacing
                 LazyColumn(
                     modifier = if (windowSizeInfo.widthClass == WindowWidthClass.Compact) {
                         Modifier.fillMaxSize()
@@ -367,28 +394,12 @@ fun SettingsScreen(
                         )
                     }
 
-                    if (ratingCardState.currentState || ratingCardState.targetState) {
-                        item(key = "rating") {
-                            AnimatedVisibility(
-                                visibleState = ratingCardState,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically(),
-                            ) {
-                                RateScanlyCard(
-                                    onRate = onRateApp,
-                                    onDismiss = {
-                                        ratingCardState.targetState = false
-                                        onDismissRatingCard()
-                                    },
-                                )
-                            }
-                        }
-                    }
+                    if (!windowSizeInfo.isHeightConstrained) ratingCard()
 
-                    if (windowSizeInfo.useTwoPaneLayout) {
+                    if (twoPane) {
                         // Wide windows: two balanced columns of groups instead of rows stretched edge to edge.
                         item(key = "groups_two_pane") {
-                            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(groupSpacing)) {
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -413,6 +424,7 @@ fun SettingsScreen(
                         item(key = "home") { homeScreenGroup() }
                         item(key = "more") { moreGroup() }
                     }
+                    if (windowSizeInfo.isHeightConstrained) ratingCard()
                 }
             }
         }

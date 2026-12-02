@@ -10,13 +10,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Searchable PDFs** — PDF options have a **Searchable text** switch (on by default). The text read from each page is laid invisibly over its image, so the PDF can be searched, and its words selected and copied, in any PDF app, while the pages look exactly the same. It works for every language Scanly reads, uses your corrections from the Text screen, and is kept in password-protected PDFs and in folder exports (merged PDF or ZIP). Pages whose text hasn't been read yet are read first, on this phone ("Reading page 2 of 5…"); that step can be cancelled. Turn the switch off for image-only PDFs.
 
+- **Library on tablets and large screens** — in landscape, use the sidebar to browse folders, unfiled scans, and document types; tap a document to open it. Drag the divider to resize the sidebar, or hide it from the toolbar. Select multiple scans to review their order and merge them into a PDF. Small tablets held upright (7" to 11") keep the phone's Library and bottom bar, with wider cards so full titles show.
+- **One document workspace on every tablet** — the page fills the screen beside a page strip (a filmstrip along the bottom when held upright), with **Pages | Text**, one page counter, and labelled **Edit, Retake, Sign, Share, Delete** buttons under the page. **Export & share** is always a button in the top bar. **Details** (folder, tags, dates, rename, split, delete) docks beside the page on wide screens and opens as a side sheet elsewhere. Find text across the document and step through matches in Text. Library Search can start inside a folder and previews the selected page match before opening it.
+- **Tablet page editor** — **Edit** opens the editor straight away. The page takes most of the screen, and every tool sits in one panel next to it (a dock under the page when held upright): pick a filter or adjust brightness, contrast and more in place, or open Crop, Rotate and Sign, retake or delete the page.
+
 ### Changed
 
+- On tablet-sized windows with room for the navigation rail, tap Library from a document, folder, Search, or extracted text to return to Library. Small tablets held upright use the bottom bar, like phones.
+- Welcome and the introduction use a centred column on tablets held upright and switch to side-by-side panes in landscape. The welcome language list on tablets uses two columns when space allows.
+- Onboarding keeps language search stable when the keyboard opens, fits more of each introduction on short windows, and centers the optional camera prompt in landscape. Home and Settings show their main actions earlier in short windows, Library labels can wrap, and tool cards and PDF and QR actions adapt to larger text.
 - Icons across scanning, editing, the library and PDF tools better identify their actions. Photo import uses an add-photo icon on the Home screen, widgets and launcher shortcuts, and removing a document from a folder has its own icon.
 - Document and folder PDF exports now open a full-page setup with a scan preview and illustrated page controls. Continue to **Save or share** to check the file name and save folder or open Android sharing.
 - Scanly does less work during startup, when browsing large libraries, while scanning and when adjusting page filters. Editor previews reuse the decoded and cropped page as controls change.
 - Automatic document detection reuses device calibration across launches and recalibrates after an app or system update.
 - Filter previews and thumbnails show a shimmer while they render, and the main preview fades in when ready. Moving a slider keeps the current preview on screen until the updated one is ready.
+- The filter list stays in place when the selected preset is already visible.
 
 ### Technical
 

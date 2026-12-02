@@ -79,6 +79,11 @@ object ToolsImageTextDestination {
 
 object LibrarySearchDestination {
     const val route = "library/search"
+    const val folderArgument = "folder"
+    const val routePattern = "$route?$folderArgument={$folderArgument}"
+
+    fun route(folderId: String?): String =
+        if (folderId == null) route else "$route?$folderArgument=" + Uri.encode(folderId)
 }
 
 /** Recently deleted: trashed folders and documents (7 days) and pages (2 days). */

@@ -51,6 +51,8 @@ data class PageTextItem(
     val isStale: Boolean get() = text != null && text.sourceUpdatedAtMillis != page.updatedAtMillis
 }
 
+internal data class PageTextDraft(val pageId: String, val text: String)
+
 sealed interface RecognitionStatus {
     data object Idle : RecognitionStatus
     data class Running(val done: Int, val total: Int) : RecognitionStatus
@@ -81,7 +83,7 @@ sealed interface PageTextEvent {
 
 @HiltViewModel
 class PageTextViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     observeDocumentUseCase: ObserveDocumentUseCase,
     observeDocumentPagesUseCase: ObserveDocumentPagesUseCase,
     observeDocumentTextsUseCase: ObserveDocumentTextsUseCase,
@@ -97,7 +99,17 @@ class PageTextViewModel @Inject constructor(
         is String -> raw.toIntOrNull()
         else -> null
     } ?: 0
-    private val query = MutableStateFlow(savedStateHandle.get<String>(PageTextDestination.queryArgument).orEmpty())
+    private val _draft = MutableStateFlow<PageTextDraft?>(null)
+    internal val draft: StateFlow<PageTextDraft?> = _draft
+
+    internal fun setDraft(value: PageTextDraft?) {
+        _draft.value = value
+    }
+
+    private val query = savedStateHandle.getStateFlow(
+        "textFindQuery",
+        savedStateHandle.get<String>(PageTextDestination.queryArgument).orEmpty(),
+    )
     private val recognition = MutableStateFlow<RecognitionStatus>(RecognitionStatus.Idle)
     private val _events = MutableSharedFlow<PageTextEvent>()
     val events: SharedFlow<PageTextEvent> = _events.asSharedFlow()
@@ -183,7 +195,9 @@ class PageTextViewModel @Inject constructor(
         viewModelScope.launch { recordPositiveMomentUseCase() }
     }
 
-    fun clearQuery() {
-        query.value = ""
+    fun setQuery(value: String) {
+        savedStateHandle["textFindQuery"] = value
     }
+
+    fun clearQuery() = setQuery("")
 }

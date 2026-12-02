@@ -9,12 +9,12 @@ Navigation is implemented with **Navigation Compose** in `ScanlyNavHost.kt`. Rou
 | Form factor | Chrome |
 | --- | --- |
 | Phone | `Scaffold` + bottom `NavigationBar` |
-| Tablet | Destination-owned `NavigationRail` (92 dp) with app logo on top-level screens |
+| Tablet | Destination-owned 80 dp navigation rail on top-level screens and document, folder, Search, and text screens when height allows |
 
 - **Start destination:** `home`
 - **Tab switches:** no transition animation
 - **Detail pushes:** short fade with a small forward offset; back navigation reverses the motion
-- **Large-screen stability:** the tablet rail is composed inside each top-level destination, so entering or leaving a detail route never resizes the `NavHost` mid-transition
+- **Library rail return:** on a detail destination, tapping Library pops to its existing back-stack entry when available, preserving the browsing state
 - **Top inset:** each screen applies status-bar padding once (not doubled by the activity shell)
 
 ## Top-level tabs
@@ -40,8 +40,8 @@ These top-level routes still exist but show `FeaturePlaceholderScreen` — they 
 
 | Route pattern | Helper object | Screen |
 | --- | --- | --- |
-| `document/{documentId}` | `DocumentDestination` | Document detail |
-| `library/search` | `LibrarySearchDestination` | Search document/folder names and recognized page text; owns query, filters, and result state |
+| `document/{documentId}?textPage={textPage}&textPageId={textPageId}&query={query}` | `DocumentDestination` | Document detail with an optional page and query for opening a tablet search hit in Text |
+| `library/search?folder={folder}` | `LibrarySearchDestination` | Search document/folder names and recognized page text, optionally starting with a folder filter |
 | `document/{documentId}/text?page={page}&query={query}` | `PageTextDestination` | Extracted text in Text or On page view, with optional search context |
 | `camera/session/{documentId}?replacePageId={pageId}` | `ScanSessionDestination` | Scan session |
 | `preview/page/{pageId}` | `PageImagePreviewDestination` | Page preview |

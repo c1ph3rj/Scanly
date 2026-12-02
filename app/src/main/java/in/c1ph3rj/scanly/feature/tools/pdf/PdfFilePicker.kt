@@ -106,7 +106,7 @@ fun PdfFilePickerScreen(
     deviceIcon: ImageVector = Icons.Outlined.FolderOpen,
     itemNoun: String = stringResource(R.string.pdf_file_picker_pdfs),
     countLabel: (Int) -> String = ::formatMergeFileCount,
-    emptyLibraryHint: String = stringResource(R.string.pdf_file_picker_no_scans_yet_pick_a),
+    emptyLibraryHint: String? = stringResource(R.string.pdf_file_picker_no_scans_yet_pick_a),
     noPagesHint: String = stringResource(R.string.pdf_file_picker_your_scans_have_no_pages),
     selectedOrder: List<String>? = null,
     defaultSort: PdfPickerSort = PdfPickerSort.Recent,

@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,6 +67,7 @@ import `in`.c1ph3rj.scanly.feature.components.rememberShimmerProgress
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.common.appString
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.flow.first
 
 /**
  * Full-screen filter picker with a large live preview so users can see how each
@@ -487,7 +489,7 @@ private fun FilterControlsPane(
 }
 
 @Composable
-private fun FilterScopeOption(
+internal fun FilterScopeOption(
     applyToAllPages: Boolean,
     enabled: Boolean,
     onApplyToAllPagesChange: (Boolean) -> Unit,
@@ -551,7 +553,7 @@ private fun FilterScopeOption(
 }
 
 @Composable
-private fun FilterSelector(
+internal fun FilterSelector(
     selectedFilter: PageFilterPreset,
     previewState: FilterPreviewState,
     onSelectFilter: (PageFilterPreset) -> Unit,
@@ -566,9 +568,21 @@ private fun FilterSelector(
         val targetIndex = PageFilterPreset.entries.indexOf(selectedFilter)
         if (targetIndex < 0) return@LaunchedEffect
         if (gridLayout) {
-            gridState.animateScrollToItem(targetIndex)
+            val layout = snapshotFlow { gridState.layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
+            val item = layout.visibleItemsInfo.find { it.index == targetIndex }
+            if (item == null || item.offset.y < layout.viewportStartOffset ||
+                item.offset.y + item.size.height > layout.viewportEndOffset
+            ) {
+                gridState.animateScrollToItem(targetIndex)
+            }
         } else {
-            listState.animateScrollToItem(targetIndex)
+            val layout = snapshotFlow { listState.layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
+            val item = layout.visibleItemsInfo.find { it.index == targetIndex }
+            if (item == null || item.offset < layout.viewportStartOffset ||
+                item.offset + item.size > layout.viewportEndOffset
+            ) {
+                listState.animateScrollToItem(targetIndex)
+            }
         }
     }
 

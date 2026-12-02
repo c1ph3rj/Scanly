@@ -164,6 +164,7 @@ fun PdfImportRoute(
                     onBack = onPickerBack,
                     onPickDevice = { devicePicker.launch(arrayOf("application/pdf")) },
                     onPickLibrary = {},
+                    emptyLibraryHint = null,
                 )
                 PdfImportStep.Pages -> PagesStep(
                     uiState = uiState,

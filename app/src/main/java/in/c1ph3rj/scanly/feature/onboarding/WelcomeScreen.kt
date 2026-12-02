@@ -20,16 +20,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -71,6 +74,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -153,13 +157,28 @@ fun WelcomeScreen(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
             contentAlignment = Alignment.TopCenter,
         ) {
-            // Side by side once the window is wide (tablet, unfolded) or short (phone landscape).
-            val twoPane = maxWidth >= 600.dp || (maxHeight < 520.dp && maxWidth > maxHeight)
-            val inset = if (maxWidth < 360.dp) 16.dp else 24.dp
+            // Side by side only in landscape (tablet, unfolded, or a short phone window). A tablet
+            // held upright keeps one centred column: two half-width panes there left the brand
+            // floating in one strip and squeezed the language list into the other.
+            val density = LocalDensity.current
+            // safeDrawing includes the keyboard. Use the height before keyboard overlap to keep
+            // the same text field composed while the search gains focus.
+            val keyboardOverlap = (WindowInsets.ime.getBottom(density) -
+                WindowInsets.navigationBars.getBottom(density)).coerceAtLeast(0)
+            val layoutHeight = maxHeight + with(density) { keyboardOverlap.toDp() }
+            val landscape = maxWidth > layoutHeight
+            val twoPane = landscape && (maxWidth >= 600.dp || layoutHeight < 520.dp)
+            val tabletColumn = !twoPane && maxWidth >= 600.dp
+            val inset = when {
+                maxWidth < 360.dp -> 16.dp
+                tabletColumn -> 48.dp
+                else -> 24.dp
+            }
             val compactHeader = maxHeight < 700.dp
             // Small phones: drop the feature chips so the list keeps several visible rows.
             val tinyHeader = maxHeight < 640.dp
             val veryShort = maxHeight < 480.dp
+            val summaryHeight = (maxHeight - 32.dp).coerceAtLeast(0.dp)
             val picker: @Composable (Modifier) -> Unit = { pickerModifier ->
                 LanguagePicker(
                     queryState = query,
@@ -174,37 +193,54 @@ fun WelcomeScreen(
             if (twoPane) {
                 Row(
                     modifier = Modifier
-                        .widthIn(max = 1040.dp)
+                        .widthIn(max = 1080.dp)
                         .fillMaxSize()
                         .padding(horizontal = inset, vertical = 16.dp)
                         .testTag("welcome_layout_two_pane"),
-                    horizontalArrangement = Arrangement.spacedBy(32.dp),
+                    horizontalArrangement = Arrangement.spacedBy(48.dp),
                 ) {
-                    // Summary and Continue on the left, so the list gets the full height on the right.
-                    Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                        Box(
-                            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                            contentAlignment = Alignment.CenterStart,
-                        ) {
-                            WelcomeHeader(compact = veryShort, showChips = true, centered = false)
-                        }
-                        ContinueButton(onContinue, Modifier.padding(top = 12.dp).widthIn(max = 420.dp))
+                    // Summary with Continue right under it, centred in the left half; the list gets
+                    // the full height on the right.
+                    Column(
+                        modifier = Modifier.weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = summaryHeight),
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        WelcomeHeader(compact = veryShort, showChips = !tinyHeader, centered = false)
+                        ContinueButton(onContinue, Modifier.padding(top = if (veryShort) 16.dp else 32.dp).widthIn(max = 440.dp))
                     }
-                    picker(Modifier.weight(1f).widthIn(max = 480.dp).fillMaxHeight().imePadding())
+                    picker(Modifier.weight(1f).widthIn(max = 520.dp).fillMaxHeight())
                 }
             } else {
                 Column(
                     modifier = Modifier
-                        .widthIn(max = 560.dp)
+                        .widthIn(max = if (tabletColumn) 680.dp else 560.dp)
                         .fillMaxSize()
                         .padding(horizontal = inset)
-                        .padding(top = if (compactHeader) 16.dp else 32.dp, bottom = 16.dp)
-                        .imePadding()
+                        .padding(
+                            top = when {
+                                compactHeader -> 16.dp
+                                tabletColumn -> 56.dp
+                                else -> 32.dp
+                            },
+                            bottom = if (tabletColumn) 32.dp else 16.dp,
+                        )
                         .testTag("welcome_layout_single_pane"),
                 ) {
-                    WelcomeHeader(compact = compactHeader, showChips = !tinyHeader, centered = true)
-                    picker(Modifier.weight(1f).padding(top = if (compactHeader) 16.dp else 24.dp))
-                    ContinueButton(onContinue, Modifier.padding(top = 16.dp))
+                    val showHeader = !veryShort
+                    if (showHeader) {
+                        WelcomeHeader(compact = compactHeader, showChips = !tinyHeader, centered = true)
+                    }
+                    val pickerTop = when {
+                        !showHeader -> 0.dp
+                        compactHeader -> 16.dp
+                        tabletColumn -> 36.dp
+                        else -> 24.dp
+                    }
+                    picker(Modifier.weight(1f).padding(top = pickerTop))
+                    ContinueButton(onContinue, Modifier.padding(top = if (tabletColumn) 24.dp else 16.dp))
                 }
             }
         }
@@ -346,7 +382,7 @@ private fun LanguagePicker(
     val languages = remember(trimmed, entries) { entries.filter { it.matches(trimmed) } }
     val focusManager = LocalFocusManager.current
     val title = stringResource(R.string.settings_language_app_language)
-    val listState = rememberLazyListState()
+    val listState = rememberLazyGridState()
     // New results start at the top (clearing the search brings "Phone language" back into view).
     LaunchedEffect(trimmed) { listState.scrollToItem(0) }
     val onPick: (AppLanguage?) -> Unit = remember(focusManager, onLanguageSelected) {
@@ -416,13 +452,16 @@ private fun LanguagePicker(
                 }
             },
         )
-        LazyColumn(
+        // One column on phones; two on tablets, so the list uses the width instead of short rows.
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 260.dp),
             state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f).selectableGroup().testTag("welcome_language_list"),
             contentPadding = PaddingValues(top = 8.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (query.isBlank()) {
-                item(key = "phone") {
+                item(key = "phone", span = { GridItemSpan(maxLineSpan) }) {
                     LanguageRow(
                         title = stringResource(R.string.settings_language_follow_phone),
                         subtitle = stringResource(R.string.settings_language_uses_phone_language, deviceLanguageName),
@@ -432,7 +471,7 @@ private fun LanguagePicker(
                         modifier = Modifier.testTag("welcome_phone_language"),
                     )
                 }
-                item(key = "divider") {
+                item(key = "divider", span = { GridItemSpan(maxLineSpan) }) {
                     Spacer(
                         Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().height(1.dp)
                             .background(MaterialTheme.colorScheme.outlineVariant),
@@ -441,7 +480,7 @@ private fun LanguagePicker(
             }
             languageItems(languages, selected, onPick)
             if (languages.isEmpty()) {
-                item(key = "empty") {
+                item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
                         text = stringResource(R.string.welcome_no_language_match, trimmed),
                         style = MaterialTheme.typography.bodyMedium,
@@ -454,7 +493,7 @@ private fun LanguagePicker(
     }
 }
 
-private fun LazyListScope.languageItems(
+private fun LazyGridScope.languageItems(
     entries: List<LanguageEntry>,
     selected: AppLanguage?,
     onClick: (AppLanguage?) -> Unit,

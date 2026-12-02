@@ -15,12 +15,14 @@ class OnboardingLayoutModeTest {
     fun tabletPortrait_centersContent() {
         assertEquals(OnboardingLayoutMode.MEDIUM, resolveOnboardingLayoutMode(600f, 960f))
         assertEquals(OnboardingLayoutMode.MEDIUM, resolveOnboardingLayoutMode(839f, 1280f))
+        assertEquals(OnboardingLayoutMode.MEDIUM, resolveOnboardingLayoutMode(840f, 1260f))
+        assertEquals(OnboardingLayoutMode.MEDIUM, resolveOnboardingLayoutMode(960f, 1440f))
     }
 
     @Test
-    fun phoneLandscapeAndExpandedWindows_useTwoPanes() {
+    fun landscapeWindows_useTwoPanes() {
         assertEquals(OnboardingLayoutMode.WIDE, resolveOnboardingLayoutMode(640f, 360f))
-        assertEquals(OnboardingLayoutMode.WIDE, resolveOnboardingLayoutMode(840f, 1280f))
+        assertEquals(OnboardingLayoutMode.WIDE, resolveOnboardingLayoutMode(840f, 600f))
         assertEquals(OnboardingLayoutMode.WIDE, resolveOnboardingLayoutMode(1280f, 800f))
     }
 }

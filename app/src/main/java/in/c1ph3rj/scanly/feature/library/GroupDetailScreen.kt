@@ -1,5 +1,13 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.feature.components.DocumentSideSheet
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material.icons.filled.Search
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import `in`.c1ph3rj.scanly.feature.components.LibraryCardStyle
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
@@ -118,6 +126,8 @@ fun GroupDetailRoute(
     onNavigateUp: () -> Unit,
     onOpenDocument: (String) -> Unit,
     viewModel: GroupDetailViewModel = hiltViewModel(),
+    onSearchFolder: (String) -> Unit = {},
+    onAddPages: (String) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val exportDestination by viewModel.exportDestination.collectAsStateWithLifecycle()
@@ -154,6 +164,8 @@ fun GroupDetailRoute(
         onShareZippedPdfs = viewModel::shareZippedPdfs,
         onCancelExport = viewModel::cancelExport,
         exportDestinationLabel = exportDestination?.exportLabel,
+        onSearch = uiState.group?.let { group -> { onSearchFolder(group.id) } },
+        onAddPages = onAddPages,
     )
 }
 
@@ -177,6 +189,8 @@ private fun GroupDetailScreen(
     onShareZippedPdfs: (PdfExportOptions) -> Unit,
     onCancelExport: () -> Unit,
     exportDestinationLabel: String?,
+    onSearch: (() -> Unit)?,
+    onAddPages: (String) -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
@@ -187,6 +201,8 @@ private fun GroupDetailScreen(
     var showAddSheet by remember { mutableStateOf(false) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var removeTarget by remember { mutableStateOf<ScanDocument?>(null) }
+    var focusedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var inspectorOpen by rememberSaveable { mutableStateOf(false) }
 
     val windowSizeInfo = rememberWindowSizeInfo()
     val group = uiState.group
@@ -236,6 +252,9 @@ private fun GroupDetailScreen(
                 title = group?.title ?: stringResource(R.string.home_folder),
                 onNavigateUp = onNavigateUp,
                 actions = {
+                    if (onSearch != null) IconButton(onClick = onSearch) {
+                        Icon(Icons.Filled.Search, stringResource(R.string.home_search_names_and_text_in))
+                    }
                     IconButton(
                         onClick = { showExportSheet = true },
                         enabled = hasDocuments && uiState.exportProgress == null,
@@ -285,9 +304,37 @@ private fun GroupDetailScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            // Wide windows: a cover grid sized like the Library's, so covers never balloon.
+            // Same rule as the Library: a tap opens the document; its screen has the details.
+            val canPreview = false
+            val dockPreview = canPreview && maxWidth >= LibraryDetailsPaneMinWidth && LocalDensity.current.fontScale < 1.5f
+            val selectedDocument = uiState.documents.firstOrNull { it.id == focusedId }
+            fun openOrPreview(document: ScanDocument) {
+                if (!canPreview || (dockPreview && document.id == focusedId)) onOpenDocument(document.id)
+                else {
+                    focusedId = document.id
+                    inspectorOpen = !dockPreview
+                }
+            }
+            val details: @Composable (Modifier, (() -> Unit)?) -> Unit = { modifier, onClose ->
+                LibraryDetailsPane(
+                    document = selectedDocument,
+                    folderTitle = group?.title,
+                    onOpen = { selectedDocument?.let { inspectorOpen = false; onOpenDocument(it.id) } },
+                    onAddPages = { selectedDocument?.let { inspectorOpen = false; onAddPages(it.id) } },
+                    onDelete = { inspectorOpen = false; removeTarget = selectedDocument },
+                    onClose = onClose,
+                    modifier = modifier,
+                    deleteLabelRes = R.string.library_card_presentation_remove_from_folder,
+                )
+            }
+            if (inspectorOpen && !dockPreview && selectedDocument != null) {
+                DocumentSideSheet(onDismiss = { inspectorOpen = false }) {
+                    details(Modifier.fillMaxSize(), { inspectorOpen = false })
+                }
+            }
+            val detailsWidth = if (dockPreview) LibraryDetailsPaneWidth else 0.dp
             val gridWidth = minOf(maxWidth, windowSizeInfo.wideContentMaxWidth.takeOrElse { maxWidth }) -
-                windowSizeInfo.horizontalPadding * 2
+                windowSizeInfo.horizontalPadding * 2 - detailsWidth
             val gridColumns = adaptiveColumnCount(gridWidth, 148.dp, minColumns = 2)
             val documentRows = remember(uiState.documents, gridColumns, isCompactWidth) {
                 if (isCompactWidth) null else uiState.documents.chunked(gridColumns)
@@ -295,50 +342,85 @@ private fun GroupDetailScreen(
             if (uiState.isLoading) {
                 FullScreenLoader(modifier = Modifier.padding(innerPadding))
             } else {
-                LazyColumn(
-                    state = documentListState,
-                    modifier = Modifier
-                        .widthIn(max = windowSizeInfo.wideContentMaxWidth)
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(
-                        start = windowSizeInfo.horizontalPadding,
-                        end = windowSizeInfo.horizontalPadding,
-                        top = 12.dp,
-                        bottom = 100.dp,
-                    ),
+                Row(
+                    Modifier.widthIn(max = windowSizeInfo.wideContentMaxWidth).fillMaxSize().padding(innerPadding),
                 ) {
-                    // Spacing is per item: the phone list is segmented and must not get extra gaps.
-                    group?.let { g ->
-                        item(key = "header") {
-                            Box(modifier = Modifier.padding(bottom = 12.dp)) {
-                                GroupStatsHeader(
-                                    documentCount = g.documentCount,
-                                    totalPageCount = g.totalPageCount,
-                                )
+                    LazyColumn(
+                        state = documentListState,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentPadding = PaddingValues(
+                            start = windowSizeInfo.horizontalPadding,
+                            end = windowSizeInfo.horizontalPadding,
+                            top = 12.dp,
+                            bottom = 100.dp,
+                        ),
+                    ) {
+                        // Spacing is per item: the phone list is segmented and must not get extra gaps.
+                        group?.let { g ->
+                            item(key = "header") {
+                                Box(modifier = Modifier.padding(bottom = 12.dp)) {
+                                    GroupStatsHeader(
+                                        documentCount = g.documentCount,
+                                        totalPageCount = g.totalPageCount,
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    if (uiState.documents.isEmpty()) {
-                        item(key = "empty") {
-                            EmptyGroupCard(onAddDocument = { showAddSheet = true })
-                        }
-                    } else if (documentRows != null) {
-                        // Tablet: multi-column grid rows
-                        items(
-                            items = documentRows,
-                            key = { rowItems -> "doc_row_${rowItems.first().id}" },
-                            contentType = { "document_row" },
-                        ) { rowItems ->
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 10.dp)
-                                    .animateItem(),
-                            ) {
-                                rowItems.forEach { document ->
+                        if (uiState.documents.isEmpty()) {
+                            item(key = "empty") {
+                                EmptyGroupCard(onAddDocument = { showAddSheet = true })
+                            }
+                        } else if (documentRows != null) {
+                            // Tablet: multi-column grid rows
+                            items(
+                                items = documentRows,
+                                key = { rowItems -> "doc_row_${rowItems.first().id}" },
+                                contentType = { "document_row" },
+                            ) { rowItems ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 10.dp)
+                                        .animateItem(),
+                                ) {
+                                    rowItems.forEach { document ->
+                                        val selected = canPreview && document.id == focusedId
+                                        DocumentCard(
+                                            document = document,
+                                            onOpen = { openOrPreview(document) },
+                                            onDelete = { removeTarget = document },
+                                            showRename = false,
+                                            deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
+                                            deleteIsRemoveFromFolder = true,
+                                            style = LibraryCardStyle.Preview,
+                                            fittedCover = canPreview,
+                                            enableContextMenu = canPreview,
+                                            modifier = Modifier.weight(1f)
+                                                .clip(MaterialTheme.shapes.large)
+                                                .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+                                                .semantics { this.selected = selected },
+                                        )
+                                    }
+                                    val emptyCells = gridColumns - rowItems.size
+                                    repeat(emptyCells) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        } else {
+                            // Phone: segmented list, same rows and relative dates as the Library.
+                            itemsIndexed(
+                                items = uiState.documents,
+                                key = { _, document -> document.id },
+                                contentType = { _, _ -> "document_row" },
+                            ) { index, document ->
+                                LibraryListItem(
+                                    first = index == 0,
+                                    last = index == uiState.documents.lastIndex,
+                                    modifier = Modifier.animateItem(),
+                                ) {
                                     DocumentCard(
                                         document = document,
                                         onOpen = { onOpenDocument(document.id) },
@@ -346,39 +428,15 @@ private fun GroupDetailScreen(
                                         showRename = false,
                                         deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
                                         deleteIsRemoveFromFolder = true,
-                                        style = LibraryCardStyle.Preview,
-                                        modifier = Modifier.weight(1f),
+                                        style = LibraryCardStyle.PreviewList,
                                     )
                                 }
-                                val emptyCells = gridColumns - rowItems.size
-                                repeat(emptyCells) {
-                                    Spacer(modifier = Modifier.weight(1f))
-                                }
                             }
                         }
-                    } else {
-                        // Phone: segmented list, same rows and relative dates as the Library.
-                        itemsIndexed(
-                            items = uiState.documents,
-                            key = { _, document -> document.id },
-                            contentType = { _, _ -> "document_row" },
-                        ) { index, document ->
-                            LibraryListItem(
-                                first = index == 0,
-                                last = index == uiState.documents.lastIndex,
-                                modifier = Modifier.animateItem(),
-                            ) {
-                                DocumentCard(
-                                    document = document,
-                                    onOpen = { onOpenDocument(document.id) },
-                                    onDelete = { removeTarget = document },
-                                    showRename = false,
-                                    deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
-                                    deleteIsRemoveFromFolder = true,
-                                    style = LibraryCardStyle.PreviewList,
-                                )
-                            }
-                        }
+                    }
+                    if (dockPreview) {
+                        VerticalDivider()
+                        details(Modifier.width(LibraryDetailsPaneWidth).fillMaxHeight(), null)
                     }
                 }
             }
@@ -407,7 +465,7 @@ private fun GroupDetailScreen(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(
-                            end = 16.dp,
+                            end = detailsWidth + 16.dp,
                             bottom = innerPadding.calculateBottomPadding() + 16.dp,
                         ),
                 )

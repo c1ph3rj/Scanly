@@ -2100,4 +2100,18 @@
     <string name="document_page_label_id_front">%1$s · 正面</string>
     <string name="document_page_label_id_back">%1$s · 背面</string>
     <string name="pip_camera_too_shiny_tilt_the_card">太反光啦！把卡片稍微倾斜一下吧。</string>
+    <string name="library_wide_all_documents">所有文档</string>
+    <string name="library_wide_column_name">名称</string>
+    <string name="library_wide_column_modified">修改时间</string>
+    <string name="library_wide_open">打开</string>
+    <string name="library_wide_no_selection_title">选择文档</string>
+    <string name="library_wide_no_selection_body">点按文档即可在此查看详情，再点按一次即可打开。</string>
+    <string name="document_find_text">在文档中查找</string>
+    <string name="document_find_previous">上一处匹配</string>
+    <string name="document_find_next">下一处匹配</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">资料库侧栏</string>
+    <string name="library_resize_sidebar">调整资料库侧栏宽度</string>
+    <string name="library_resize_details">调整详情面板宽度</string>
+    <string name="page_editor_tool_rotate">旋转</string>
 </resources>

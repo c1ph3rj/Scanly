@@ -2100,4 +2100,18 @@
     <string name="document_page_label_id_front">%1$s · Depan</string>
     <string name="document_page_label_id_back">%1$s · Belakang</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Terlalu mengilap! Miringkan kartunya sedikit.</string>
+    <string name="library_wide_all_documents">Semua dokumen</string>
+    <string name="library_wide_column_name">Nama</string>
+    <string name="library_wide_column_modified">Diubah</string>
+    <string name="library_wide_open">Buka</string>
+    <string name="library_wide_no_selection_title">Pilih dokumen</string>
+    <string name="library_wide_no_selection_body">Ketuk dokumen untuk melihat detailnya di sini. Ketuk lagi untuk membukanya.</string>
+    <string name="document_find_text">Cari dalam dokumen</string>
+    <string name="document_find_previous">Hasil sebelumnya</string>
+    <string name="document_find_next">Hasil berikutnya</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Bilah sisi pustaka</string>
+    <string name="library_resize_sidebar">Ubah ukuran bilah sisi pustaka</string>
+    <string name="library_resize_details">Ubah ukuran panel detail</string>
+    <string name="page_editor_tool_rotate">Putar</string>
 </resources>
