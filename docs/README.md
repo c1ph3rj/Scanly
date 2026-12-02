@@ -101,6 +101,12 @@ Choose a path based on your goal:
 | [testing.md](development/testing.md) | Test inventory, gaps, how to run tests |
 | [releasing.md](development/releasing.md) | Version bump checklist, docs to update |
 
+### Design — the website
+
+| Document | Contents |
+| --- | --- |
+| [design/README.md](design/README.md) | Website colour, type, layout and motion system, page components, design QA, and work in progress |
+
 ### Reference — quick lookup
 
 | Document | Contents |
