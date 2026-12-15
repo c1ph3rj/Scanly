@@ -1,6 +1,11 @@
 package `in`.c1ph3rj.scanly.feature.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -101,11 +105,28 @@ internal fun ExportActionRow(
 
 @Composable
 internal fun IdCardLayoutIcon(layout: IdCardExportLayout) {
-    val icon = when (layout) {
-        IdCardExportLayout.ID_COPY -> Icons.Outlined.Badge
-        IdCardExportLayout.SEPARATE_PAGES -> Icons.Outlined.ContentCopy
+    if (layout == IdCardExportLayout.SEPARATE_PAGES) {
+        Icon(Icons.Outlined.ContentCopy, null, tint = MaterialTheme.colorScheme.primary)
+    } else {
+        CombinedSheetIcon(horizontal = false, compact = layout == IdCardExportLayout.ID_COPY)
     }
-    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+}
+
+@Composable
+internal fun CombinedSheetIcon(horizontal: Boolean, compact: Boolean = false) {
+    val tint = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.size(24.dp)) {
+        val width = if (horizontal) size.width * .94f else size.width * .72f
+        val height = if (horizontal) size.height * .72f else size.height * .94f
+        val origin = Offset((size.width - width) / 2, (size.height - height) / 2)
+        drawRect(tint, origin, Size(width, height), style = Stroke(1.5.dp.toPx()))
+        val slot = Size(if (horizontal) width / 2 else width, if (horizontal) height else height / 2)
+        val image = Size(slot.width * (if (compact) .45f else .74f), slot.height * (if (compact) .42f else .68f))
+        repeat(2) { index ->
+            val offset = if (horizontal) Offset(slot.width * index, 0f) else Offset(0f, slot.height * index)
+            drawRect(tint, origin + offset + Offset((slot.width - image.width) / 2, (slot.height - image.height) / 2), image)
+        }
+    }
 }
 
 @Composable

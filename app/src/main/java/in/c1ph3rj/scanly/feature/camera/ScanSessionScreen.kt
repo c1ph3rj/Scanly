@@ -108,6 +108,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.c1ph3rj.scanly.core.ui.ChromeIconButton
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.core.ml.DetectionFrame
+import `in`.c1ph3rj.scanly.core.ml.ScanGuide
 import `in`.c1ph3rj.scanly.domain.model.PageCaptureDraft
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.feature.components.PagePreview
@@ -453,7 +454,7 @@ private fun CameraCaptureLayout(
                     onTapToFocus = onTapToFocus,
                     scanMode = uiState.scanMode,
                     idCard = uiState.idCard,
-                    captureInProgress = uiState.captureInProgress,
+                    cardActionsLocked = uiState.scanModeLocked,
                     onSkipIdCardBack = onSkipIdCardBack,
                 )
             }
@@ -523,7 +524,7 @@ private fun CameraCaptureLayout(
                 onTapToFocus = onTapToFocus,
                 scanMode = uiState.scanMode,
                 idCard = uiState.idCard,
-                captureInProgress = uiState.captureInProgress,
+                cardActionsLocked = uiState.scanModeLocked,
                 onSkipIdCardBack = onSkipIdCardBack,
             )
 
@@ -638,7 +639,7 @@ private fun CameraPreviewViewport(
     onTapToFocus: (Offset) -> Boolean,
     scanMode: ScanMode = ScanMode.DOCUMENT,
     idCard: IdCardCaptureState = IdCardCaptureState(),
-    captureInProgress: Boolean = false,
+    cardActionsLocked: Boolean = false,
     onSkipIdCardBack: () -> Unit = {},
 ) {
     BoxWithConstraints(
@@ -666,18 +667,34 @@ private fun CameraPreviewViewport(
             )
             ScanGridOverlay(
                 // The card guide has its own frame; thirds lines would only clutter it.
-                visible = liveDetection.isGridEnabled && scanMode != ScanMode.ID_CARD,
+                visible = liveDetection.isGridEnabled && scanMode == ScanMode.DOCUMENT,
                 modifier = Modifier.fillMaxSize(),
             )
             if (scanMode == ScanMode.ID_CARD) {
                 IdCardGuideOverlay(
                     side = idCard.nextSide,
-                    canSkipBack = idCard.nextSide == IdCardSide.BACK && !captureInProgress,
+                    canSkipBack = idCard.nextSide == IdCardSide.BACK && !cardActionsLocked,
                     onSkipBack = onSkipIdCardBack,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            if (scanMode == ScanMode.BOOK && !liveDetection.hasOverlay) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val guide = ScanGuide.book(size.width / size.height)
+                    val height = size.height * guide.height
+                    val width = size.width * guide.width
+                    val origin = Offset((size.width - width) / 2, (size.height - height) / 2)
+                    drawRect(
+                        Color.White.copy(alpha = 0.75f), origin, androidx.compose.ui.geometry.Size(width, height),
+                        style = Stroke(2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                            floatArrayOf(10.dp.toPx(), 6.dp.toPx()),
+                        )),
+                    )
+                }
+            }
             CameraPreviewFeedback(
+                mode = scanMode,
+                side = idCard.nextSide,
                 liveDetection = liveDetection,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -701,8 +718,7 @@ private fun IdCardGuideOverlay(
         // bands above and below it, which hold the side label and Pip's coaching bubble.
         val maxGuideHeight = (maxHeight - IdCardGuideReservedBand * 2).coerceAtLeast(maxHeight * 0.4f)
         val guideWidth = minOf(
-            maxWidth * 0.82f,
-            maxHeight * 0.70f * DocumentQuadPolicy.ID_CARD_ASPECT_RATIO,
+            maxWidth * ScanGuide.card(maxWidth / maxHeight).width,
             maxGuideHeight * DocumentQuadPolicy.ID_CARD_ASPECT_RATIO,
         )
         val guideHeight = guideWidth / DocumentQuadPolicy.ID_CARD_ASPECT_RATIO
@@ -746,8 +762,7 @@ private fun IdCardGuideOverlay(
                 drawPath(bracket, Color.White, style = bracketStroke)
             }
         }
-        // Sits just above the frame so it reads as the frame's title. Below the frame it collided
-        // with Pip's coaching bubble.
+        // Sits just above the frame so it reads as the frame's title, not as text over the card.
         Row(
             modifier = Modifier
                 .align(Alignment.Center)
@@ -844,6 +859,8 @@ private fun ScanGridOverlay(
 
 @Composable
 private fun CameraPreviewFeedback(
+    mode: ScanMode,
+    side: IdCardSide,
     liveDetection: LiveDetectionUiState,
     modifier: Modifier = Modifier,
 ) {
@@ -852,6 +869,8 @@ private fun CameraPreviewFeedback(
     ) {
         if (LocalPipPreferences.current.showCameraCoaching) {
             PipCameraCoach(
+                mode = mode,
+                side = side,
                 liveDetection = liveDetection,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -862,8 +881,8 @@ private fun CameraPreviewFeedback(
             PreviewStatusHud(
                 liveDetection = liveDetection,
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 16.dp),
+                    .align(if (mode == ScanMode.ID_CARD) Alignment.BottomCenter else Alignment.TopCenter)
+                    .padding(vertical = 16.dp),
             )
         }
     }

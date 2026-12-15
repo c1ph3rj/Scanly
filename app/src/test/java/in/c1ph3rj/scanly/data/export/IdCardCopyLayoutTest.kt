@@ -8,8 +8,57 @@ import `in`.c1ph3rj.scanly.domain.model.PdfPageSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import `in`.c1ph3rj.scanly.domain.model.BookExportLayout
 
 class IdCardCopyLayoutTest {
+    @Test
+    fun largeCopyUsesMostOfA4WithoutStretching() {
+        val sheet = PairedScanLayout.place(listOf(856 to 540, 856 to 540), PdfExportOptions(), false)
+        val (front, back) = sheet.cards
+        assertEquals(595, sheet.pageWidthPoints)
+        assertEquals(842, sheet.pageHeightPoints)
+        assertTrue(front.width > 2 * IdCardCopyLayout.CARD_LONG_SIDE_POINTS)
+        assertEquals(856f / 540, front.width / front.height, 0.001f)
+        assertTrue(front.top + front.height < back.top)
+        assertTrue(back.top + back.height < sheet.pageHeightPoints)
+    }
+
+    @Test
+    fun bookPairsStopAtOtherModesAndDocumentBoundaries() {
+        fun book(id: String, doc: String = "x") = ExportPageSource(id, bookDocumentId = doc)
+        val pages = listOf(book("a"), book("b"), book("c"), doc("d"), book("e"), book("f", "y"))
+        assertEquals(
+            listOf(PdfSheet.Book(listOf("a", "b")), PdfSheet.Book(listOf("c")), PdfSheet.Single("d"),
+                PdfSheet.Book(listOf("e")), PdfSheet.Book(listOf("f"))),
+            PdfSheetPlanner.plan(pages, IdCardExportLayout.SEPARATE_PAGES, BookExportLayout.SIDE_BY_SIDE),
+        )
+    }
+
+    @Test
+    fun combinedLayoutsRespectMarginsFootersAndOddLastPage() {
+        for (layout in listOf(BookExportLayout.SIDE_BY_SIDE, BookExportLayout.STACKED)) {
+            for (size in PdfPageSize.entries) for (orientation in PdfPageOrientation.entries) {
+                val options = PdfExportOptions(
+                    bookLayout = layout, pageSize = size, orientation = orientation,
+                    margin = `in`.c1ph3rj.scanly.domain.model.PdfPageMargin.LARGE,
+                    pageNumber = `in`.c1ph3rj.scanly.domain.model.PdfPageNumber.BOTTOM_CENTER,
+                )
+                val sizes = listOf(600 to 810, 1400 to 900)
+                val sheet = PairedScanLayout.place(sizes, options, true)
+                val (a, b) = sheet.cards
+                assertEquals(a, PairedScanLayout.place(sizes.take(1), options, true).cards.single())
+                if (layout == BookExportLayout.SIDE_BY_SIDE) assertTrue(a.left + a.width < b.left)
+                else assertTrue(a.top + a.height < b.top)
+                sheet.cards.forEach {
+                    assertTrue(it.width > 0 && it.height > 0)
+                    assertTrue(it.left >= 47.99f && it.top >= 47.99f)
+                    assertTrue(it.left + it.width <= sheet.pageWidthPoints - 47.99f)
+                    assertTrue(it.top + it.height <= sheet.pageHeightPoints - 75.99f)
+                }
+            }
+        }
+    }
+
     // ── Sheet planning ──────────────────────────────────────────────────────────
 
     @Test

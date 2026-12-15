@@ -1,6 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.camera
 
 import `in`.c1ph3rj.scanly.core.ml.DetectionFrame
+import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import kotlin.math.abs
 import kotlin.math.sqrt
 import androidx.annotation.StringRes
@@ -56,7 +57,11 @@ data class CaptureFrameQuality(
 }
 
 object CaptureFrameQualityAnalyzer {
-    fun analyze(frame: DetectionFrame, checkSharpness: Boolean = true): CaptureFrameQuality {
+    fun analyze(
+        frame: DetectionFrame,
+        checkSharpness: Boolean = true,
+        card: DocumentCornerQuad? = null,
+    ): CaptureFrameQuality {
         if (frame.width <= 0 || frame.height <= 0 || frame.bytes.size < RgbaPixelStride) {
             return CaptureFrameQuality(
                 meanLuminance = 0f,
@@ -119,8 +124,32 @@ object CaptureFrameQualityAnalyzer {
             luminanceDeviation = sqrt(variance).toFloat(),
             edgeStrength = if (edgeCount == 0) 0f else (edgeSum / edgeCount).toFloat(),
             edgeSharpness = if (checkSharpness) edgeSharpness(frame) else CaptureFrameQuality.UNMEASURED_EDGE_SHARPNESS,
-            centreHighlightFraction = if (centreSamples == 0) 0f else centreHighlights.toFloat() / centreSamples,
+            centreHighlightFraction = if (card != null) cardHighlights(frame, card)
+                else if (centreSamples == 0) 0f else centreHighlights.toFloat() / centreSamples,
         )
+    }
+
+    // Sample just inside the detected sides. Bright paper behind the card must not block capture.
+    private fun cardHighlights(frame: DetectionFrame, card: DocumentCornerQuad): Float {
+        var clipped = 0
+        val rotation = (frame.rotationDegrees % 360 + 360) % 360
+        for (row in 1..20) {
+            val v = row / 21f
+            val lx = card.topLeft.x * (1 - v) + card.bottomLeft.x * v
+            val ly = card.topLeft.y * (1 - v) + card.bottomLeft.y * v
+            val rx = card.topRight.x * (1 - v) + card.bottomRight.x * v
+            val ry = card.topRight.y * (1 - v) + card.bottomRight.y * v
+            for (column in 1..32) {
+                val u = column / 33f
+                val x = lx * (1 - u) + rx * u
+                val y = ly * (1 - u) + ry * u
+                val rawX = when (rotation) { 90 -> y; 180 -> 1 - x; 270 -> 1 - y; else -> x }
+                val rawY = when (rotation) { 90 -> 1 - x; 180 -> 1 - y; 270 -> x; else -> y }
+                val luma = frame.luminanceAt((rawX * frame.width).toInt(), (rawY * frame.height).toInt())
+                if (luma != null && luma >= HighlightLuminance) clipped++
+            }
+        }
+        return clipped / 640f
     }
 
     /**

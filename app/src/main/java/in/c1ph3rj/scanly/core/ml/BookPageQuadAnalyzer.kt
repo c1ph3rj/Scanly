@@ -45,6 +45,7 @@ object BookPageQuadAnalyzer {
         grid: LumaGrid,
         quad: DocumentCornerQuad,
         frameAspectRatio: Float = grid.aspectRatio,
+        singlePage: Boolean = false,
     ): BookPageRefinement {
         val boundarySupport = listOf(
             lineSupport(grid, quad.topLeft, quad.topRight),
@@ -66,13 +67,14 @@ object BookPageQuadAnalyzer {
             medianInteriorSupport = sortedSupports[sortedSupports.size / 2],
             strongestInteriorContinuity = strongest.second.continuity,
         )
-        return refinementForEvidence(quad, evidence, frameAspectRatio)
+        return refinementForEvidence(quad, evidence, frameAspectRatio, singlePage)
     }
 
     internal fun refinementForEvidence(
         quad: DocumentCornerQuad,
         evidence: BookPageVisualEvidence,
         frameAspectRatio: Float = 1f,
+        singlePage: Boolean = false,
     ): BookPageRefinement {
         val continuityKnown = evidence.strongestInteriorContinuity >= 0f
         val seamIsContinuous = evidence.strongestInteriorSupport >= MIN_SEAM_SUPPORT &&
@@ -88,6 +90,27 @@ object BookPageQuadAnalyzer {
         val bottomSeam = quad.bottomLeft.interpolate(quad.bottomRight, fraction)
         val leftPage = DocumentCornerQuad(quad.topLeft, topSeam, bottomSeam, quad.bottomLeft)
         val rightPage = DocumentCornerQuad(topSeam, quad.topRight, quad.bottomRight, bottomSeam)
+        if (singlePage) {
+            // A column rule in a portrait page can look like a spine. Splitting it would
+            // leave a thin strip. Prefer a page only when it clearly owns the frame centre.
+            fun plausible(page: DocumentCornerQuad) =
+                page.estimatedAspectRatio(frameAspectRatio) in 0.48f..1.15f &&
+                    DocumentQuadPolicy.isStillProcessReady(page, frameAspectRatio)
+            val left = plausible(leftPage)
+            val right = plausible(rightPage)
+            val best = if (DocumentQuadPolicy.centreOffset(leftPage) < DocumentQuadPolicy.centreOffset(rightPage))
+                leftPage else rightPage
+            val other = if (best === leftPage) rightPage else leftPage
+            val offset = DocumentQuadPolicy.centreOffset(best)
+            if (plausible(best) && offset <= 0.16f && offset + 0.08f < DocumentQuadPolicy.centreOffset(other)) {
+                return BookPageRefinement(BookPageRefinementKind.DOMINANT_PAGE, best, evidence)
+            }
+            return if (left && right) {
+                BookPageRefinement(BookPageRefinementKind.AMBIGUOUS_TWO_PAGES, null, evidence)
+            } else {
+                BookPageRefinement(BookPageRefinementKind.NONE, quad, evidence)
+            }
+        }
         val dominantPage = when {
             fraction <= MAX_LEFT_SLIVER_FRACTION -> rightPage
             fraction >= MIN_RIGHT_SLIVER_FRACTION -> leftPage

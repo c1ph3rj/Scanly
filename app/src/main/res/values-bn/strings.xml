@@ -2133,4 +2133,8 @@
     <string name="document_page_label_id_front">%1$s · সামনে</string>
     <string name="document_page_label_id_back">%1$s · পেছনে</string>
     <string name="pip_camera_too_shiny_tilt_the_card">খুব চকচক করছে! কার্ডটা একটু কাত করো।</string>
+    <string name="id_large_copy">বড় কপি</string>
+    <string name="id_large_copy_detail">সামনে ও পিছনের অংশ বড় করে একই পাতায়।</string>
+    <string name="book_side_by_side">পাশাপাশি দুটি</string>
+    <string name="book_stacked">উপর নিচে দুটি</string>
 </resources>

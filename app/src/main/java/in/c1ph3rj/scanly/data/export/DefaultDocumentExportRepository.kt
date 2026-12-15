@@ -2,6 +2,7 @@ package `in`.c1ph3rj.scanly.data.export
 
 import `in`.c1ph3rj.scanly.data.local.db.entity.ScanPageEntity
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
+import `in`.c1ph3rj.scanly.domain.model.IdCardExportLayout
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import android.content.Context
 import android.graphics.Bitmap
@@ -321,6 +322,7 @@ class DefaultDocumentExportRepository @Inject constructor(
             idCardPairId = idCardPairId?.takeIf { isIdCard },
             idCardSide = IdCardSide.fromStorage(idCardSide)?.takeIf { isIdCard },
             text = texts[id],
+            bookDocumentId = documentId.takeIf { ScanMode.fromStorage(scanMode) == ScanMode.BOOK },
         )
     }
 
@@ -350,7 +352,7 @@ class DefaultDocumentExportRepository @Inject constructor(
         onProgress: ((current: Int, total: Int) -> Unit)?,
     ) {
         options.validationError()?.let(::error)
-        val sheets = PdfSheetPlanner.plan(pages, options.idCardLayout)
+        val sheets = PdfSheetPlanner.plan(pages, options.idCardLayout, options.bookLayout)
         // Keyed by image: sheets only carry paths, and a path is one page's image.
         val textByImage = if (options.searchableText) {
             pages.mapNotNull { page -> page.text?.let { page.imagePath to it } }.toMap()
@@ -394,9 +396,9 @@ class DefaultDocumentExportRepository @Inject constructor(
             sheets.forEachIndexed { index, sheet ->
                 val imagePath = when (sheet) {
                     is PdfSheet.Single -> sheet.imagePath
-                    is PdfSheet.IdCardCopy -> {
+                    is PdfSheet.Combined -> {
                         textLayers.add(
-                            writeIdCardSheet(pdfDocument, sheet, index + 1, options, backgroundPaint, textByImage),
+                            writeCombinedSheet(pdfDocument, sheet.imagePaths, sheet is PdfSheet.Book, index + 1, options, backgroundPaint, textByImage),
                         )
                         onProgress?.invoke(index + 1, sheets.size)
                         return@forEachIndexed
@@ -461,77 +463,85 @@ class DefaultDocumentExportRepository @Inject constructor(
     }
 
     /**
-     * One page holding the sides of an ID card at real size (see [IdCardCopyLayout]).
+     * One sheet of card sides or consecutive book pages.
      * @return where each side's text goes on the page.
      */
-    private fun writeIdCardSheet(
+    private fun writeCombinedSheet(
         pdfDocument: PdfDocument,
-        sheet: PdfSheet.IdCardCopy,
+        paths: List<String>,
+        book: Boolean,
         pageNumber: Int,
         options: PdfExportOptions,
         backgroundPaint: Paint,
         textByImage: Map<String, SearchablePageText>,
     ): List<PlacedTextLine> {
-        val bitmaps = sheet.imagePaths.map { path ->
-            decodeBitmapForExport(path) ?: error(appString(R.string.error_could_not_read_the_page_image))
+        val sizes = paths.map { path ->
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                error(appString(R.string.error_could_not_read_the_page_image))
+            }
+            bounds.outWidth to bounds.outHeight
         }
+        val margins = PdfPageLayoutResolver.resolve(1, 1, options)
+        val placement = if (book || options.idCardLayout == IdCardExportLayout.LARGE_COPY) {
+            PairedScanLayout.place(sizes, options, book)
+        } else IdCardCopyLayout.place(
+            imageSizes = sizes,
+            options = options,
+            marginPoints = margins.marginPoints,
+            footerPoints = margins.footerPoints,
+        )
+        val pageInfo = PdfDocument.PageInfo.Builder(
+            placement.pageWidthPoints,
+            placement.pageHeightPoints,
+            pageNumber,
+        ).create()
+        val page = pdfDocument.startPage(pageInfo)
         try {
-            val margins = PdfPageLayoutResolver.resolve(1, 1, options)
-            val placement = IdCardCopyLayout.place(
-                imageSizes = bitmaps.map { it.width to it.height },
-                options = options,
-                marginPoints = margins.marginPoints,
-                footerPoints = margins.footerPoints,
+            val canvas = page.canvas
+            canvas.drawRect(
+                0f,
+                0f,
+                placement.pageWidthPoints.toFloat(),
+                placement.pageHeightPoints.toFloat(),
+                backgroundPaint,
             )
-            val pageInfo = PdfDocument.PageInfo.Builder(
-                placement.pageWidthPoints,
-                placement.pageHeightPoints,
-                pageNumber,
-            ).create()
-            val page = pdfDocument.startPage(pageInfo)
-            try {
-                val canvas = page.canvas
-                canvas.drawRect(
-                    0f,
-                    0f,
-                    placement.pageWidthPoints.toFloat(),
-                    placement.pageHeightPoints.toFloat(),
-                    backgroundPaint,
-                )
-                val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
-                bitmaps.zip(placement.cards).forEach { (bitmap, card) ->
-                    // The scan is cropped to the card already; fill the card-size slot.
+            val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+            // Decode one scan at a time, even for full-resolution book pages.
+            paths.zip(placement.cards).forEach { (path, slot) ->
+                val bitmap = decodeBitmapForExport(path)
+                    ?: error(appString(R.string.error_could_not_read_the_page_image))
+                try {
                     canvas.drawBitmap(
-                        bitmap,
-                        null,
-                        RectF(card.left, card.top, card.left + card.width, card.top + card.height),
+                        bitmap, null, RectF(slot.left, slot.top, slot.left + slot.width, slot.top + slot.height),
                         bitmapPaint,
                     )
+                } finally {
+                    bitmap.recycle()
                 }
-                drawPageNumber(
-                    canvas = canvas,
-                    pageNumber = pageNumber,
-                    placement = options.pageNumber,
-                    pageLayout = PdfPageLayout(
-                        pageWidthPoints = placement.pageWidthPoints,
-                        pageHeightPoints = placement.pageHeightPoints,
-                        marginPoints = margins.marginPoints,
-                        footerPoints = margins.footerPoints,
-                    ),
-                )
-            } finally {
-                pdfDocument.finishPage(page)
             }
-            return sheet.imagePaths.indices.flatMap { side ->
-                val text = textByImage[sheet.imagePaths[side]] ?: return@flatMap emptyList()
-                val bitmap = bitmaps[side]
-                SearchableTextPlanner.place(
-                    lines = text.linesFor(bitmap.width.toFloat() / bitmap.height),
-                    target = placement.cards[side],
-                )
-            }
+            drawPageNumber(
+                canvas = canvas,
+                pageNumber = pageNumber,
+                placement = options.pageNumber,
+                pageLayout = PdfPageLayout(
+                    pageWidthPoints = placement.pageWidthPoints,
+                    pageHeightPoints = placement.pageHeightPoints,
+                    marginPoints = margins.marginPoints,
+                    footerPoints = margins.footerPoints,
+                ),
+            )
         } finally {
-            bitmaps.forEach { it.recycle() }
+            pdfDocument.finishPage(page)
+        }
+        return paths.indices.flatMap { side ->
+            val text = textByImage[paths[side]] ?: return@flatMap emptyList()
+            val (width, height) = sizes[side]
+            SearchableTextPlanner.place(
+                lines = text.linesFor(width.toFloat() / height),
+                target = placement.cards[side],
+            )
         }
     }
 

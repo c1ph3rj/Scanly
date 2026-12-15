@@ -70,11 +70,19 @@ enum class IdCardExportLayout(
     @param:StringRes val labelRes: Int,
     @param:StringRes val descriptionRes: Int,
 ) {
+    LARGE_COPY(R.string.id_large_copy, R.string.id_large_copy_detail),
+
     /** Each side on its own page, like any other scan. */
     SEPARATE_PAGES(R.string.id_card_export_separate_pages, R.string.id_card_export_separate_pages_description),
 
     /** Front and back together on one page at real card size, like a photocopy. */
     ID_COPY(R.string.id_card_export_id_copy, R.string.id_card_export_id_copy_description),
+}
+
+enum class BookExportLayout(@param:StringRes val labelRes: Int) {
+    SIDE_BY_SIDE(R.string.book_side_by_side),
+    STACKED(R.string.book_stacked),
+    SEPARATE_PAGES(R.string.id_card_export_separate_pages),
 }
 
 data class PdfExportOptions(
@@ -91,6 +99,7 @@ data class PdfExportOptions(
      * and copy it. Pages look the same either way. Pages without up-to-date text are read first.
      */
     val searchableText: Boolean = true,
+    val bookLayout: BookExportLayout = BookExportLayout.SEPARATE_PAGES,
 )
 
 fun PdfExportOptions.validationError(): String? = when {
@@ -105,3 +114,18 @@ fun PdfExportOptions.validationError(): String? = when {
 
 const val MinimumPdfPasswordLength = 4
 const val MaximumPdfPasswordLength = 64
+
+internal fun PdfExportOptions.sheetCount(pages: List<ScanPage>): Int {
+    val cards = mutableSetOf<String>()
+    var pendingBook = false
+    return pages.count { page ->
+        if (page.scanMode == ScanMode.BOOK && bookLayout != BookExportLayout.SEPARATE_PAGES) {
+            pendingBook = !pendingBook
+            pendingBook
+        } else {
+            pendingBook = false
+            page.scanMode != ScanMode.ID_CARD || idCardLayout == IdCardExportLayout.SEPARATE_PAGES ||
+                page.idCardPairId == null || cards.add(page.idCardPairId)
+        }
+    }
+}

@@ -10,7 +10,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Share
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
-import `in`.c1ph3rj.scanly.domain.model.IdCardExportLayout
+import `in`.c1ph3rj.scanly.domain.model.sheetCount
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import `in`.c1ph3rj.scanly.feature.library.TrashCopy
 import android.content.Context
@@ -316,7 +316,8 @@ fun DocumentDetailScreen(
     var deleteDocumentDialogVisible by rememberSaveable { mutableStateOf(false) }
     var pdfExportVisible by rememberSaveable { mutableStateOf(false) }
     val hasIdCardPages = uiState.pages.any { page -> page.scanMode == ScanMode.ID_CARD }
-    var pdfOptions by rememberPdfExportOptions(hasIdCardPages)
+    val hasBookPages = uiState.pages.any { it.scanMode == ScanMode.BOOK }
+    var pdfOptions by rememberPdfExportOptions(hasIdCardPages, hasBookPages)
     var addPageSheetVisible by rememberSaveable { mutableStateOf(false) }
     val document = uiState.document
     val documentUpdatedDate = remember(document?.updatedAtMillis) {
@@ -477,12 +478,7 @@ fun DocumentDetailScreen(
             pdfOptions = pdfOptions.copy(password = null)
         }
         val firstPage = uiState.pages.first()
-        val pageCount = if (pdfOptions.idCardLayout == IdCardExportLayout.ID_COPY && hasIdCardPages) {
-            uiState.pages.count { it.idCardPairId == null } +
-                uiState.pages.mapNotNull { it.idCardPairId }.toSet().size
-        } else {
-            uiState.pages.size
-        }
+        val pageCount = pdfOptions.sheetCount(uiState.pages)
         PdfExportFlow(
             fileName = "${DocumentPresentationFormatter.safeFileStem(document.title)}.pdf",
             detail = pageCount.toPageCountLabel(),
@@ -491,6 +487,7 @@ fun DocumentDetailScreen(
             destinationLabel = exportDestinationLabel,
             options = pdfOptions,
             showIdCardLayout = hasIdCardPages,
+            showBookLayout = hasBookPages,
             onOptionsChanged = { pdfOptions = it },
             onDismiss = closePdfExport,
             onSave = {
