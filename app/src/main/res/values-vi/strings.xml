@@ -2115,4 +2115,6 @@
     <string name="id_large_copy_detail">Phóng to mặt trước và mặt sau trên cùng một tờ.</string>
     <string name="book_side_by_side">Hai trang cạnh nhau</string>
     <string name="book_stacked">Hai trang trên dưới</string>
+    <string name="share_sheet_this_page">Trang này</string>
+    <string name="share_sheet_whole_document">Toàn bộ tài liệu</string>
 </resources>

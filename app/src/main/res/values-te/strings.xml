@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">ముందు, వెనుక వైపులను పెద్దగా ఒకే షీట్‌లో చూపండి.</string>
     <string name="book_side_by_side">రెండు పక్కపక్కన</string>
     <string name="book_stacked">రెండు పైన కింద</string>
+    <string name="share_sheet_this_page">ఈ పేజీ</string>
+    <string name="share_sheet_whole_document">మొత్తం పత్రం</string>
 </resources>

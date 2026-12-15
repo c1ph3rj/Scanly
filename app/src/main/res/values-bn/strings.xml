@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">সামনে ও পিছনের অংশ বড় করে একই পাতায়।</string>
     <string name="book_side_by_side">পাশাপাশি দুটি</string>
     <string name="book_stacked">উপর নিচে দুটি</string>
+    <string name="share_sheet_this_page">এই পৃষ্ঠা</string>
+    <string name="share_sheet_whole_document">পুরো নথি</string>
 </resources>

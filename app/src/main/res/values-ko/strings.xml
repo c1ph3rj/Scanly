@@ -2115,4 +2115,6 @@
     <string name="id_large_copy_detail">앞뒷면을 한 장에 맞게 확대합니다.</string>
     <string name="book_side_by_side">좌우 두 페이지</string>
     <string name="book_stacked">상하 두 페이지</string>
+    <string name="share_sheet_this_page">이 페이지</string>
+    <string name="share_sheet_whole_document">전체 문서</string>
 </resources>

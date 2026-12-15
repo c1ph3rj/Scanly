@@ -2338,4 +2338,6 @@
     <string name="id_large_copy_detail">Front and back enlarged to fit one sheet.</string>
     <string name="book_side_by_side">Two side by side</string>
     <string name="book_stacked">Two stacked</string>
+    <string name="share_sheet_this_page">This page</string>
+    <string name="share_sheet_whole_document">Whole document</string>
 </resources>

@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">આગળ અને પાછળની બાજુ એક શીટ પર મોટી કરીને.</string>
     <string name="book_side_by_side">બે બાજુબાજુમાં</string>
     <string name="book_stacked">બે ઉપર નીચે</string>
+    <string name="share_sheet_this_page">આ પાનું</string>
+    <string name="share_sheet_whole_document">આખો દસ્તાવેજ</string>
 </resources>

@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">Ön ve arka yüz tek sayfaya sığacak şekilde büyütülür.</string>
     <string name="book_side_by_side">Yan yana iki sayfa</string>
     <string name="book_stacked">Alt alta iki sayfa</string>
+    <string name="share_sheet_this_page">Bu sayfa</string>
+    <string name="share_sheet_whole_document">Belgenin tamamı</string>
 </resources>

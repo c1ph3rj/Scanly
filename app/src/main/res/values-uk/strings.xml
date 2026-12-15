@@ -2217,4 +2217,6 @@
     <string name="id_large_copy_detail">Обидві сторони збільшено на одному аркуші.</string>
     <string name="book_side_by_side">Дві поруч</string>
     <string name="book_stacked">Дві одна під одною</string>
+    <string name="share_sheet_this_page">Ця сторінка</string>
+    <string name="share_sheet_whole_document">Увесь документ</string>
 </resources>

@@ -2183,4 +2183,6 @@
     <string name="id_large_copy_detail">Anverso y reverso ampliados en una hoja.</string>
     <string name="book_side_by_side">Dos en paralelo</string>
     <string name="book_stacked">Dos en vertical</string>
+    <string name="share_sheet_this_page">Esta página</string>
+    <string name="share_sheet_whole_document">Documento completo</string>
 </resources>

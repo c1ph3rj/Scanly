@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">Vorder- und Rückseite vergrößert auf einem Blatt.</string>
     <string name="book_side_by_side">Zwei nebeneinander</string>
     <string name="book_stacked">Zwei übereinander</string>
+    <string name="share_sheet_this_page">Diese Seite</string>
+    <string name="share_sheet_whole_document">Ganzes Dokument</string>
 </resources>

@@ -2115,4 +2115,6 @@
     <string name="id_large_copy_detail">Sisi depan dan belakang diperbesar dalam satu lembar.</string>
     <string name="book_side_by_side">Dua berdampingan</string>
     <string name="book_stacked">Dua atas bawah</string>
+    <string name="share_sheet_this_page">Halaman ini</string>
+    <string name="share_sheet_whole_document">Seluruh dokumen</string>
 </resources>

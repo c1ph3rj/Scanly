@@ -2217,4 +2217,6 @@
     <string name="id_large_copy_detail">Obie strony powiększone na jednym arkuszu.</string>
     <string name="book_side_by_side">Dwie obok siebie</string>
     <string name="book_stacked">Dwie jedna pod drugą</string>
+    <string name="share_sheet_this_page">Ta strona</string>
+    <string name="share_sheet_whole_document">Cały dokument</string>
 </resources>

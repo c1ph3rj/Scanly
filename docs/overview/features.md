@@ -145,7 +145,7 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 - While the top bar and action dock show, the page fits between them so they never cover it; tap the page to hide them and see it full screen
 - Page title follows the selected page
 - Pinch/double-tap zoom; double-tap or fit-to-screen icon resets to fitted scale; zoom level hidden at 1.0×
-- **Overflow menu:** Share page, Edit page, Retake, Delete (with confirmation)
+- **Actions:** Share (this page as an image, or the whole document as a PDF), Edit, Sign, Retake, Delete (with confirmation)
 - Navigate to page editor from any page
 
 ## Page editor

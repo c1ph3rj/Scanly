@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">Voor- en achterkant vergroot op één vel.</string>
     <string name="book_side_by_side">Twee naast elkaar</string>
     <string name="book_stacked">Twee onder elkaar</string>
+    <string name="share_sheet_this_page">Deze pagina</string>
+    <string name="share_sheet_whole_document">Hele document</string>
 </resources>

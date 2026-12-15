@@ -2183,4 +2183,6 @@
     <string name="id_large_copy_detail">Fronte e retro ingranditi su un foglio.</string>
     <string name="book_side_by_side">Due affiancate</string>
     <string name="book_stacked">Due in verticale</string>
+    <string name="share_sheet_this_page">Questa pagina</string>
+    <string name="share_sheet_whole_document">Documento intero</string>
 </resources>

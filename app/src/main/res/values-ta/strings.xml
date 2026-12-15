@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">முன், பின் பக்கங்களைப் பெரிதாக்கி ஒரே தாளில் வைக்கவும்.</string>
     <string name="book_side_by_side">இரண்டு அருகருகே</string>
     <string name="book_stacked">இரண்டு மேலும் கீழும்</string>
+    <string name="share_sheet_this_page">இந்தப் பக்கம்</string>
+    <string name="share_sheet_whole_document">முழு ஆவணம்</string>
 </resources>

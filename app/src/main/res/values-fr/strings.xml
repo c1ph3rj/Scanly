@@ -2183,4 +2183,6 @@
     <string name="id_large_copy_detail">Recto et verso agrandis sur une feuille.</string>
     <string name="book_side_by_side">Deux côte à côte</string>
     <string name="book_stacked">Deux superposées</string>
+    <string name="share_sheet_this_page">Cette page</string>
+    <string name="share_sheet_whole_document">Document entier</string>
 </resources>

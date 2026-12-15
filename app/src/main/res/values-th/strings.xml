@@ -2115,4 +2115,6 @@
     <string name="id_large_copy_detail">ขยายด้านหน้าและด้านหลังให้พอดีกับกระดาษแผ่นเดียว</string>
     <string name="book_side_by_side">สองหน้าเคียงกัน</string>
     <string name="book_stacked">สองหน้าบนล่าง</string>
+    <string name="share_sheet_this_page">หน้านี้</string>
+    <string name="share_sheet_whole_document">ทั้งเอกสาร</string>
 </resources>

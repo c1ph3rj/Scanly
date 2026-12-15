@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗವನ್ನು ಒಂದೇ ಹಾಳೆಯಲ್ಲಿ ದೊಡ್ಡದಾಗಿ ತೋರಿಸಿ.</string>
     <string name="book_side_by_side">ಅಕ್ಕಪಕ್ಕದಲ್ಲಿ ಎರಡು</string>
     <string name="book_stacked">ಮೇಲೆ ಕೆಳಗೆ ಎರಡು</string>
+    <string name="share_sheet_this_page">ಈ ಪುಟ</string>
+    <string name="share_sheet_whole_document">ಸಂಪೂರ್ಣ ದಾಖಲೆ</string>
 </resources>

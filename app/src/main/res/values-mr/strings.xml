@@ -2149,4 +2149,6 @@
     <string name="id_large_copy_detail">पुढील आणि मागील बाजू मोठ्या करून एकाच पत्रकावर.</string>
     <string name="book_side_by_side">दोन शेजारी</string>
     <string name="book_stacked">दोन वरखाली</string>
+    <string name="share_sheet_this_page">हे पेज</string>
+    <string name="share_sheet_whole_document">संपूर्ण दस्तऐवज</string>
 </resources>

@@ -2115,4 +2115,6 @@
     <string name="id_large_copy_detail">表と裏を拡大して1枚に配置します。</string>
     <string name="book_side_by_side">左右に2ページ</string>
     <string name="book_stacked">上下に2ページ</string>
+    <string name="share_sheet_this_page">このページ</string>
+    <string name="share_sheet_whole_document">書類全体</string>
 </resources>

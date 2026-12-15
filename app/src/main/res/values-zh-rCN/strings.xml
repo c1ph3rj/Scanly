@@ -2115,4 +2115,6 @@
     <string name="id_large_copy_detail">将正反面放大到同一张纸上。</string>
     <string name="book_side_by_side">左右两页</string>
     <string name="book_stacked">上下两页</string>
+    <string name="share_sheet_this_page">此页</string>
+    <string name="share_sheet_whole_document">整个文档</string>
 </resources>

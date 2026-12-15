@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.document
 
+import `in`.c1ph3rj.scanly.domain.model.defaultPdfExportOptions
+import `in`.c1ph3rj.scanly.feature.components.SharePageSheet
 import androidx.compose.foundation.layout.absoluteOffset
 import `in`.c1ph3rj.scanly.feature.editor.EditorToolLabel
 import androidx.compose.ui.unit.LayoutDirection
@@ -371,6 +373,11 @@ fun DocumentDetailScreen(
     var deleteDialogVisible by rememberSaveable(uiState.selectedPageId) { mutableStateOf(false) }
     var previewPageId by rememberSaveable { mutableStateOf<String?>(null) }
     var exportSheetVisible by rememberSaveable { mutableStateOf(false) }
+    var sharePageSheetVisible by rememberSaveable { mutableStateOf(false) }
+    // Share on a page offers that page or the whole document; with one page they are the same.
+    val requestSharePage = {
+        if (uiState.pages.size > 1) sharePageSheetVisible = true else onShareSelectedPage()
+    }
     var moveSheetVisible by rememberSaveable { mutableStateOf(false) }
     var renameDialogVisible by rememberSaveable { mutableStateOf(false) }
     var tagSheetVisible by rememberSaveable { mutableStateOf(false) }
@@ -616,7 +623,7 @@ fun DocumentDetailScreen(
                 onDelete = { deleteDocumentDialogVisible = true },
                 exportEnabled = !uiState.isExporting && uiState.pages.isNotEmpty(),
                 pageReviewActive = !useMasterDetailLayout && isReviewingPage && selectedPage != null,
-                onSharePage = onShareSelectedPage,
+                onSharePage = requestSharePage,
                 menuEnabled = document != null,
                 onOpenText = { openText(selectedPage?.pageIndex ?: 0) },
                 // Details docks beside the page where it fits and is a side sheet elsewhere; the
@@ -665,7 +672,7 @@ fun DocumentDetailScreen(
                 // Straight to the editor is for the workspace; a phone in landscape keeps the preview.
                 onOpenPageEditor = if (useWorkspace) onEditPage else onOpenPageEditor,
                 onReplacePage = onReplacePage,
-                onShareSelectedPage = onShareSelectedPage,
+                onShareSelectedPage = requestSharePage,
                 onDeleteSelectedPage = { deleteDialogVisible = true },
                 onAddPage = { addPageSheetVisible = true },
                 onMoveToFolder = { moveSheetVisible = true },
@@ -815,7 +822,7 @@ fun DocumentDetailScreen(
                         onEdit = { onOpenPageEditor(selectedPage.id) },
                         onReplace = { onReplacePage(selectedPage.id) },
                         onText = { openText(selectedPage.pageIndex) },
-                        onShare = onShareSelectedPage,
+                        onShare = requestSharePage,
                         onDelete = { deleteDialogVisible = true },
                     )
                 }
@@ -965,6 +972,22 @@ fun DocumentDetailScreen(
             )
         }
     }
+    if (sharePageSheetVisible && selectedPage != null) {
+        SharePageSheet(
+            pageNumber = selectedPage.pageIndex + 1,
+            pageCount = uiState.pages.size,
+            onDismiss = { sharePageSheetVisible = false },
+            onSharePage = {
+                sharePageSheetVisible = false
+                onShareSelectedPage()
+            },
+            onShareDocument = {
+                sharePageSheetVisible = false
+                onSharePdf(defaultPdfExportOptions(uiState.pages))
+            },
+        )
+    }
+
     if (exportSheetVisible && document != null) {
         ExportShareSheet(
             pageCount = uiState.pages.size,
@@ -1388,7 +1411,7 @@ private fun ExportShareSheet(
 }
 
 @Composable
-private fun ExportProgressOverlay(
+internal fun ExportProgressOverlay(
     message: String,
     /** Shown as a Cancel button when the export can still be stopped. */
     onCancel: (() -> Unit)? = null,
@@ -1396,7 +1419,13 @@ private fun ExportProgressOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.44f)),
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.44f))
+            // Nothing underneath reacts while the file is being made.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
         Surface(
