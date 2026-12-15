@@ -42,6 +42,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sign: the page switcher matches the one on the Extracted text screen and reads "Page 1 of 2" to screen readers.
 - Help & FAQ section headings match the Settings headings.
 - Retaking an ID card page asks for that page's side, even when another card is waiting for its back.
+- An ID card lying on a sheet of paper is cropped to the card instead of the whole sheet, and card corners are placed more precisely.
+- Book mode no longer includes the strip of the facing page next to the page you are scanning.
 
 ### Changed
 

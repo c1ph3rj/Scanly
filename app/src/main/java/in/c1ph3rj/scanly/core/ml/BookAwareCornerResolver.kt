@@ -57,6 +57,47 @@ class BookAwareCornerResolver @Inject constructor(
         selectedModel: DocumentCornerModel,
         policy: Policy,
     ): CornerResolution {
+        val models = resolveWithModels(bitmap, selectedModel, policy)
+        // Only ID cards have a known shape to look for.
+        return if (policy.bookAnalysis == BookAnalysis.OFF) preferCardEdges(bitmap, models, policy) else models
+    }
+
+    /**
+     * The models are trained on pages, so with a card on a sheet of paper they tend to return the
+     * sheet. Rates their result against the card's own edges and keeps whichever the photo
+     * supports better; with no clear card outline the models' result stands.
+     */
+    private fun preferCardEdges(bitmap: Bitmap, models: CornerResolution, policy: Policy): CornerResolution {
+        val finder = CardEdgeFinder(bitmap.toPixelGrid(CardEdgeFinder.LONG_SIDE))
+        val modelQuad = models.result.quad
+        // Card-shaped but too close or too near the edge to judge: trust the models.
+        val modelScore = if (modelQuad == null) 0f else finder.score(modelQuad) ?: return models
+        // Live frames skip the search while the models already sit on the card.
+        if (policy.readiness == QuadReadiness.LIVE_CAPTURE && modelQuad != null &&
+            modelScore >= CLEAR_CARD_SCORE && finder.isCardShaped(modelQuad)
+        ) {
+            return models
+        }
+        val match = finder.find() ?: return models
+        if (match.score < MIN_CARD_EDGE_SCORE || match.score <= modelScore) return models
+        // Both on the same card: nothing to gain.
+        if (modelQuad != null && modelQuad.maxCornerDistance(match.quad) < SAME_CARD_DISTANCE) return models
+        if (!match.quad.isValid() || !match.quad.isConvex() ||
+            !DocumentQuadPolicy.isReady(match.quad, policy.readiness, bitmap.frameAspectRatio, policy.liveRules)
+        ) {
+            return models
+        }
+        // Auto-capture compares confidence with a threshold per model, which an edge score is not
+        // on the scale of: a clear card passes, anything less keeps what the model said.
+        val confidence = if (match.score >= CLEAR_CARD_SCORE) 1f else models.result.confidence
+        return CornerResolution(models.result.copy(quad = match.quad, confidence = confidence))
+    }
+
+    private suspend fun resolveWithModels(
+        bitmap: Bitmap,
+        selectedModel: DocumentCornerModel,
+        policy: Policy,
+    ): CornerResolution {
         val readiness = policy.readiness
         // Saved pages must come out the same on every import; live frames favour speed.
         val reproducible = readiness == QuadReadiness.STILL_PROCESS
@@ -95,7 +136,7 @@ class BookAwareCornerResolver @Inject constructor(
         // works on an off-centre or tilted card, a landscape book or a whole spread; those keep the
         // general full-photo path, so they are never saved uncropped.
         if (needsVerification && guide != null && readiness == QuadReadiness.STILL_PROCESS) {
-            return resolve(bitmap, selectedModel, policy.copy(guided = false))
+            return resolveWithModels(bitmap, selectedModel, policy.copy(guided = false))
         }
         // A full-frame pass also recovers upright cards and pages outside the guide.
         if (!needsVerification || (guide == null && primaryRaw.model == DocumentCornerModel.HIGH)) {
@@ -163,6 +204,16 @@ class BookAwareCornerResolver @Inject constructor(
         val refinement = BookPageQuadAnalyzer.analyze(
             frame.grid, readyQuad, aspect, singlePage = policy.guided && policy.bookAnalysis == BookAnalysis.ALWAYS,
         )
+        if (policy.bookAnalysis == BookAnalysis.ALWAYS) {
+            FacingPageTrimmer.trim(frame.grid, readyQuad)
+                ?.takeIf { DocumentQuadPolicy.isReady(it, readiness, aspect, rules) }
+                ?.let { page ->
+                    return Candidate(
+                        raw.copy(quad = page),
+                        refinement.copy(kind = BookPageRefinementKind.DOMINANT_PAGE, quad = page),
+                    )
+                }
+        }
         val refinedQuad = refinement.quad ?: return Candidate(raw.copy(quad = null), refinement)
         // Snap oversize model boxes inward onto stronger page edges (keyboard/desk overshoot).
         val tightened = DocumentQuadTightener.refine(
@@ -299,6 +350,10 @@ class BookAwareCornerResolver @Inject constructor(
         const val MODEL_DISAGREEMENT_DISTANCE = 0.14f
         const val MODEL_DISAGREEMENT_SCORE_MARGIN = 0.035f
         const val ACCURATE_REPLACEMENT_MARGIN = 0.012f
+        /** Below this the edges could be a lined or printed sheet rather than a card. */
+        const val MIN_CARD_EDGE_SCORE = 0.70f
+        const val CLEAR_CARD_SCORE = 0.85f
+        const val SAME_CARD_DISTANCE = 0.015f
         const val POSSIBLE_GUTTER_SUPPORT = 0.085f
         const val POSSIBLE_GUTTER_PROMINENCE = 0.025f
     }
