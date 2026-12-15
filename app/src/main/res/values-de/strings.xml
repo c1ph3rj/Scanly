@@ -2138,14 +2138,12 @@
     <string name="library_wide_column_modified">Geändert</string>
     <string name="library_wide_open">Öffnen</string>
     <string name="library_wide_no_selection_title">Dokument auswählen</string>
-    <string name="library_wide_no_selection_body">Tippe auf ein Dokument, um hier die Details zu sehen. Tippe erneut, um es zu öffnen.</string>
     <string name="document_find_text">Im Dokument suchen</string>
     <string name="document_find_previous">Vorheriger Treffer</string>
     <string name="document_find_next">Nächster Treffer</string>
     <string name="document_find_position">%1$d / %2$d</string>
     <string name="library_side_navigation">Bibliotheksseitenleiste</string>
     <string name="library_resize_sidebar">Größe der Bibliotheksseitenleiste ändern</string>
-    <string name="library_resize_details">Größe des Detailbereichs ändern</string>
     <string name="page_editor_tool_rotate">Drehen</string>
     <string name="id_large_copy">Große Kopie</string>
     <string name="id_large_copy_detail">Vorder- und Rückseite vergrößert auf einem Blatt.</string>

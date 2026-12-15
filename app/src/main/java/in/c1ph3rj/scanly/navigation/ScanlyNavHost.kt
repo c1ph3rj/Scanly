@@ -1,5 +1,9 @@
 package `in`.c1ph3rj.scanly.navigation
 
+import `in`.c1ph3rj.scanly.feature.library.LibraryWideScope
+import `in`.c1ph3rj.scanly.core.ui.LocalLeaveGuard
+import `in`.c1ph3rj.scanly.core.ui.LeaveGuard
+import androidx.compose.ui.unit.Constraints
 import android.net.Uri
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
@@ -118,7 +122,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -651,66 +654,73 @@ private fun Modifier.statusBarScrim(): Modifier {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Navigation chrome around a screen. */
+private enum class ShellChrome { BOTTOM_BAR, RAIL, NONE }
+
 @Composable
 private fun TopLevelDestinationShell(
     useTabletNavigationRail: Boolean,
     currentRoute: String,
     onNavigate: (String) -> Unit,
+    content: @Composable () -> Unit,
+) = DestinationShell(
+    chrome = if (useTabletNavigationRail) ShellChrome.RAIL else ShellChrome.BOTTOM_BAR,
+    currentRoute = currentRoute,
+    onNavigate = onNavigate,
+    content = content,
+)
+
+/**
+ * Places [content] beside the rail, above the bottom bar, or on its own. There is one call to
+ * [content] whatever the chrome: saved state is keyed by call position, so a second call site
+ * would reset the screen whenever rotating or resizing the window swaps the chrome.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DestinationShell(
+    chrome: ShellChrome,
+    currentRoute: String,
+    onNavigate: (String) -> Unit,
     isDetailScreen: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    if (!useTabletNavigationRail) {
-        // The bar's measured height includes the transparent strip the capture button rises
-        // into. Content runs under that strip (padding by the full height left an opaque band
-        // of background cutting through the button), so only the button overlaps it.
-        val risePx = with(LocalDensity.current) { CaptureButtonRise.roundToPx() }
-        Layout(
-            content = {
-                Box(propagateMinConstraints = true, modifier = Modifier.statusBarScrim()) { content() }
+    // The bar's measured height includes the transparent strip the capture button rises
+    // into. Content runs under that strip (padding by the full height left an opaque band
+    // of background cutting through the button), so only the button overlaps it.
+    val risePx = with(LocalDensity.current) { CaptureButtonRise.roundToPx() }
+    Layout(
+        content = {
+            // Detail screens have their own top bars and full-screen overlays; only tabs scroll
+            // under the status bar.
+            Box(
+                propagateMinConstraints = true,
+                modifier = if (isDetailScreen) Modifier else Modifier.statusBarScrim(),
+            ) { content() }
+            when {
+                chrome == ShellChrome.RAIL -> ScanlyNavigationRail(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate,
+                    isDetailScreen = isDetailScreen,
+                )
                 // With the keyboard up (e.g. naming a new scan) the bar would ride up on top of it.
-                if (WindowInsets.isImeVisible) {
-                    Spacer(Modifier)
-                } else {
-                    ScanlyNavigationBar(currentRoute = currentRoute, onNavigate = onNavigate)
-                }
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-        ) { measurables, constraints ->
-            val bar = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
-            val contentHeight = (constraints.maxHeight - (bar.height - risePx).coerceAtLeast(0))
-                .coerceAtLeast(0)
-            val body = measurables[0].measure(
-                constraints.copy(minHeight = contentHeight, maxHeight = contentHeight),
-            )
-            layout(constraints.maxWidth, constraints.maxHeight) {
-                body.place(0, 0)
-                bar.place(0, constraints.maxHeight - bar.height)
+                chrome == ShellChrome.NONE || WindowInsets.isImeVisible -> Spacer(Modifier)
+                else -> ScanlyNavigationBar(currentRoute = currentRoute, onNavigate = onNavigate)
             }
-        }
-        return
-    }
-
-    Row(
+        },
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-    ) {
-        ScanlyNavigationRail(
-            currentRoute = currentRoute,
-            onNavigate = onNavigate,
-            isDetailScreen = isDetailScreen,
-        )
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.background)
-                .statusBarScrim(),
-        ) {
-            content()
+    ) { measurables, constraints ->
+        val bar = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val rail = chrome == ShellChrome.RAIL
+        val contentWidth = if (rail) (constraints.maxWidth - bar.width).coerceAtLeast(0) else constraints.maxWidth
+        val contentHeight = if (rail) constraints.maxHeight else {
+            (constraints.maxHeight - (bar.height - risePx).coerceAtLeast(0)).coerceAtLeast(0)
+        }
+        val body = measurables[0].measure(Constraints.fixed(contentWidth, contentHeight))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            body.placeRelative(if (rail) bar.width else 0, 0)
+            bar.placeRelative(0, if (rail) 0 else constraints.maxHeight - bar.height)
         }
     }
 }
@@ -725,26 +735,34 @@ private fun LibraryDetailShell(
     navController: NavHostController,
     content: @Composable () -> Unit,
 ) {
-    if (!keepRail) {
-        content()
-        return
+    val leaveGuard = remember { LeaveGuard() }
+    CompositionLocalProvider(LocalLeaveGuard provides leaveGuard) {
+        DestinationShell(
+            chrome = if (keepRail) ShellChrome.RAIL else ShellChrome.NONE,
+            currentRoute = ScanlyDestination.Library.route,
+            onNavigate = { route -> leaveGuard.leave { leaveDetailScreen(navController, route) } },
+            isDetailScreen = true,
+            content = content,
+        )
     }
-    TopLevelDestinationShell(
-        useTabletNavigationRail = true,
-        currentRoute = ScanlyDestination.Library.route,
-        onNavigate = { route ->
-            if (route != ScanlyDestination.Library.route) {
-                navigateToTopLevel(navController, route)
-            } else if (!navController.popBackStack(route, inclusive = false)) {
-                navController.navigate(route) {
-                    popUpTo(navController.graph.findStartDestination().id)
-                    launchSingleTop = true
-                }
+}
+
+/** A rail tap on a detail screen: closes it and shows the tab. */
+private fun leaveDetailScreen(navController: NavHostController, route: String) {
+    // A second tap while the screen is already leaving must not rebuild the tab underneath.
+    if (navController.currentDestination?.route == route) return
+    when (route) {
+        // Home is the start destination: saving and restoring its stack, as a tab switch does,
+        // would bring this very screen straight back.
+        ScanlyDestination.Home.route -> navController.popBackStack(route, inclusive = false)
+        ScanlyDestination.Library.route -> if (!navController.popBackStack(route, inclusive = false)) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id)
+                launchSingleTop = true
             }
-        },
-        isDetailScreen = true,
-        content = content,
-    )
+        }
+        else -> navigateToTopLevel(navController, route)
+    }
 }
 
 /** Pushes [route] unless it is already on top, so a fast double-tap can't stack duplicate screens. */
@@ -836,8 +854,11 @@ private fun ScanlyNavHostContent(
                     tabRequest = libraryTabRequest,
                     onTabRequestHandled = { libraryTabRequest = null },
                     onOpenTrash = { navController.navigateSingleTop(LibraryTrashDestination.route) },
-                    onOpenSearch = { folderId ->
-                        navController.navigateSingleTop(LibrarySearchDestination.route(folderId))
+                    onOpenSearch = { scopeKey ->
+                        navController.navigateSingleTop(LibrarySearchDestination.route(scopeKey))
+                    },
+                    onOpenFolder = { groupId, action ->
+                        navController.navigateSingleTop(GroupDetailDestination.route(groupId, action))
                     },
                     onMergeDocuments = { ids ->
                         navController.navigateSingleTop(
@@ -863,7 +884,7 @@ private fun ScanlyNavHostContent(
         }
         composable(
             route = LibrarySearchDestination.routePattern,
-            arguments = listOf(navArgument(LibrarySearchDestination.folderArgument) {
+            arguments = listOf(navArgument(LibrarySearchDestination.scopeArgument) {
                 type = NavType.StringType
                 nullable = true
                 defaultValue = null
@@ -1521,17 +1542,22 @@ private fun ScanlyNavHostContent(
                 navArgument(GroupDetailDestination.groupIdArgument) {
                     type = NavType.StringType
                 },
+                navArgument(GroupDetailDestination.actionArgument) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
             ),
         ) {
             LibraryDetailShell(keepRailOnDetails, navController) {
                 GroupDetailRoute(
                     onNavigateUp = navController::navigateUp,
                     onSearchFolder = { folderId ->
-                        navController.navigateSingleTop(LibrarySearchDestination.route(folderId))
+                        navController.navigateSingleTop(
+                            LibrarySearchDestination.route(LibraryWideScope.Folder(folderId).toKey()),
+                        )
                     },
-                    onAddPages = { documentId ->
-                        navController.navigateSingleTop(ScanSessionDestination.route(documentId))
-                    },
+                    initialAction = it.arguments?.getString(GroupDetailDestination.actionArgument),
                     onOpenDocument = { documentId ->
                         navController.navigateSingleTop(DocumentDestination.route(documentId))
                     },

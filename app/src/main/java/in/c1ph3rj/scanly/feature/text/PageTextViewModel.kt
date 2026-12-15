@@ -99,11 +99,18 @@ class PageTextViewModel @Inject constructor(
         is String -> raw.toIntOrNull()
         else -> null
     } ?: 0
-    private val _draft = MutableStateFlow<PageTextDraft?>(null)
+    // Kept in saved state so an unsaved edit survives the process being killed in the background.
+    private val _draft = MutableStateFlow(
+        savedStateHandle.get<String>(DRAFT_PAGE_KEY)?.let { pageId ->
+            PageTextDraft(pageId, savedStateHandle.get<String>(DRAFT_TEXT_KEY).orEmpty())
+        },
+    )
     internal val draft: StateFlow<PageTextDraft?> = _draft
 
     internal fun setDraft(value: PageTextDraft?) {
         _draft.value = value
+        savedStateHandle[DRAFT_PAGE_KEY] = value?.pageId
+        savedStateHandle[DRAFT_TEXT_KEY] = value?.text
     }
 
     private val query = savedStateHandle.getStateFlow(
@@ -200,4 +207,9 @@ class PageTextViewModel @Inject constructor(
     }
 
     fun clearQuery() = setQuery("")
+
+    private companion object {
+        const val DRAFT_PAGE_KEY = "textDraftPage"
+        const val DRAFT_TEXT_KEY = "textDraftText"
+    }
 }

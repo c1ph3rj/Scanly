@@ -400,7 +400,7 @@ private fun CustomizeTopBar(
  * Releases back to the adjusted preview.
  */
 @Composable
-private fun CompareIconButton(
+internal fun CompareIconButton(
     enabled: Boolean,
     active: Boolean,
     onPressedChange: (Boolean) -> Unit,

@@ -14,7 +14,7 @@ Navigation is implemented with **Navigation Compose** in `ScanlyNavHost.kt`. Rou
 - **Start destination:** `home`
 - **Tab switches:** no transition animation
 - **Detail pushes:** short fade with a small forward offset; back navigation reverses the motion
-- **Library rail return:** on a detail destination, tapping Library pops to its existing back-stack entry when available, preserving the browsing state
+- **Library rail return:** on a detail destination, tapping Library pops to its existing back-stack entry when available, preserving the browsing state; tapping Home pops to Home. An unsaved text edit asks first (`LeaveGuard`)
 - **Top inset:** each screen applies status-bar padding once (not doubled by the activity shell)
 
 ## Top-level tabs
@@ -41,7 +41,7 @@ These top-level routes still exist but show `FeaturePlaceholderScreen` — they 
 | Route pattern | Helper object | Screen |
 | --- | --- | --- |
 | `document/{documentId}?textPage={textPage}&textPageId={textPageId}&query={query}` | `DocumentDestination` | Document detail with an optional page and query for opening a tablet search hit in Text |
-| `library/search?folder={folder}` | `LibrarySearchDestination` | Search document/folder names and recognized page text, optionally starting with a folder filter |
+| `library/search?scope={scope}` | `LibrarySearchDestination` | Search document/folder names and recognized page text, optionally starting in a Library scope (folder, unfiled scans or document type) |
 | `document/{documentId}/text?page={page}&query={query}` | `PageTextDestination` | Extracted text in Text or On page view, with optional search context |
 | `camera/session/{documentId}?replacePageId={pageId}` | `ScanSessionDestination` | Scan session |
 | `preview/page/{pageId}` | `PageImagePreviewDestination` | Page preview |

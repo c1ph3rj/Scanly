@@ -2172,14 +2172,12 @@
     <string name="library_wide_column_modified">Modifié</string>
     <string name="library_wide_open">Ouvrir</string>
     <string name="library_wide_no_selection_title">Sélectionnez un document</string>
-    <string name="library_wide_no_selection_body">Touchez un document pour voir ses détails ici. Touchez-le à nouveau pour l\'ouvrir.</string>
     <string name="document_find_text">Rechercher dans le document</string>
     <string name="document_find_previous">Résultat précédent</string>
     <string name="document_find_next">Résultat suivant</string>
     <string name="document_find_position">%1$d / %2$d</string>
     <string name="library_side_navigation">Barre latérale de la bibliothèque</string>
     <string name="library_resize_sidebar">Redimensionner la barre latérale</string>
-    <string name="library_resize_details">Redimensionner le volet des détails</string>
     <string name="page_editor_tool_rotate">Pivoter</string>
     <string name="id_large_copy">Copie agrandie</string>
     <string name="id_large_copy_detail">Recto et verso agrandis sur une feuille.</string>

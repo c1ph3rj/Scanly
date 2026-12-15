@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.text
 
+import `in`.c1ph3rj.scanly.core.ui.LocalLeaveGuard
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.outlined.Search
 import `in`.c1ph3rj.scanly.domain.model.HighlightedText
 import androidx.activity.compose.BackHandler
@@ -30,7 +32,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -115,7 +116,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -233,7 +233,44 @@ internal fun PageTextScreen(
             onDraftChange(null)
         }
     }
-    BackHandler(enabled = inWorkspace && editingPageId != null) { onDraftChange(null) }
+    // The pager may have been rebuilt (rotation, process restart) on another page than the edit.
+    LaunchedEffect(editingPageId, pageCount) {
+        val index = uiState.pages.indexOfFirst { it.page.id == editingPageId }
+        if (!inWorkspace && index >= 0 && index != pagerState.currentPage) pagerState.scrollToPage(index)
+    }
+    // Leaving an edit, by Back, the up arrow or the navigation rail, asks first when there is
+    // something to lose.
+    var pendingLeave by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val storedText = uiState.pages.firstOrNull { it.page.id == editingPageId }?.text?.text.orEmpty()
+    val hasUnsavedEdit = editingPageId != null && editValue != storedText
+    val leaveEdit: (() -> Unit) -> Unit = { proceed ->
+        if (hasUnsavedEdit) pendingLeave = proceed else {
+            onDraftChange(null)
+            proceed()
+        }
+    }
+    BackHandler(enabled = editingPageId != null) { leaveEdit {} }
+    val leaveGuard = LocalLeaveGuard.current
+    val currentLeaveEdit by rememberUpdatedState(leaveEdit)
+    DisposableEffect(leaveGuard, editingPageId) {
+        leaveGuard.onLeaveRequested = if (editingPageId == null) null else ({ proceed -> currentLeaveEdit(proceed) })
+        onDispose { leaveGuard.onLeaveRequested = null }
+    }
+    pendingLeave?.let { proceed ->
+        AlertDialog(
+            onDismissRequest = { pendingLeave = null },
+            title = { Text(stringResource(R.string.page_crop_discard_changes)) },
+            text = { Text(stringResource(R.string.page_editor_your_edits_to_this_page)) },
+            confirmButton = {
+                TextButton(onClick = { pendingLeave = null; onDraftChange(null); proceed() }) {
+                    Text(stringResource(R.string.page_crop_discard))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingLeave = null }) { Text(stringResource(R.string.page_crop_keep_editing)) }
+            },
+        )
+    }
     val currentText = currentItem?.text?.text.orEmpty()
     val documentTitle = uiState.document?.title.orEmpty()
 
@@ -317,7 +354,9 @@ internal fun PageTextScreen(
                 },
                 windowInsets = if (inWorkspace) WindowInsets(0, 0, 0, 0) else TopAppBarDefaults.windowInsets,
                 navigationIcon = {
-                    if (!inWorkspace) IconButton(onClick = onNavigateUp) {
+                    if (!inWorkspace) IconButton(
+                        onClick = { if (editingPageId != null) leaveEdit(onNavigateUp) else onNavigateUp() },
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.zoomable_image_back))
                     }
                 },

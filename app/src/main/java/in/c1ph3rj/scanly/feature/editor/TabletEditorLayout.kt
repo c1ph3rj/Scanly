@@ -1,5 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.editor
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.PhotoFilter
@@ -7,11 +11,9 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,8 +49,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
@@ -85,7 +84,8 @@ internal fun TabletEditorBody(
     onOpenSign: (() -> Unit)?,
     onRetake: () -> Unit,
     onDelete: () -> Unit,
-    preview: @Composable (Modifier) -> Unit,
+    /** The page; `filterOnly` leaves the adjustments out while Compare is held. */
+    preview: @Composable (Modifier, filterOnly: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val source by rememberEditorPreviewSource(
@@ -96,36 +96,39 @@ internal fun TabletEditorBody(
     )
     val filterPreviews by rememberFilterPreviewBitmaps(source)
     val enabled = !isSaving
+    val adjusted = !filterAdjustments.isDefault
+    var comparing by remember { mutableStateOf(false) }
+    val filterOnly = comparing && adjusted
 
-    val tools: @Composable (Boolean) -> Unit = { vertical ->
-        EditorToolButton(Icons.Filled.Crop, stringResource(R.string.page_crop_crop), false, enabled, vertical, onClick = onOpenCrop)
-        EditorToolButton(Icons.AutoMirrored.Filled.RotateRight, stringResource(R.string.page_editor_tool_rotate), false, enabled, vertical, onClick = onOpenCrop)
+    val tools: @Composable (Modifier) -> Unit = { buttonModifier ->
+        EditorToolButton(Icons.Filled.Crop, stringResource(R.string.page_crop_crop), false, enabled, buttonModifier, onClick = onOpenCrop)
+        EditorToolButton(Icons.AutoMirrored.Filled.RotateRight, stringResource(R.string.page_editor_tool_rotate), false, enabled, buttonModifier, onClick = onOpenCrop)
         EditorToolButton(
             Icons.Outlined.PhotoFilter,
             stringResource(R.string.filter_picker_filters),
             activeTool == TabletEditorTool.Filters,
             enabled,
-            vertical,
+            buttonModifier,
         ) { onActiveToolChange(TabletEditorTool.Filters) }
         EditorToolButton(
             Icons.Outlined.Tune,
-            stringResource(R.string.filter_customize_adjust),
+            stringResource(if (adjusted) R.string.filter_customize_adjusted else R.string.filter_customize_adjust),
             activeTool == TabletEditorTool.Adjust,
             enabled,
-            vertical,
+            buttonModifier,
         ) { onActiveToolChange(TabletEditorTool.Adjust) }
         if (onOpenSign != null) {
-            EditorToolButton(Icons.Outlined.Draw, stringResource(R.string.page_image_preview_sign), false, enabled, vertical, onClick = onOpenSign)
+            EditorToolButton(Icons.Outlined.Draw, stringResource(R.string.page_image_preview_sign), false, enabled, buttonModifier, onClick = onOpenSign)
         }
     }
-    val pageActions: @Composable (Boolean) -> Unit = { vertical ->
-        EditorToolButton(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake), false, enabled, vertical, onClick = onRetake)
+    val pageActions: @Composable (Modifier) -> Unit = { buttonModifier ->
+        EditorToolButton(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake), false, enabled, buttonModifier, onClick = onRetake)
         EditorToolButton(
             Icons.Outlined.Delete,
             stringResource(R.string.library_card_presentation_delete),
             false,
             enabled,
-            vertical,
+            buttonModifier,
             contentColor = MaterialTheme.colorScheme.error,
             onClick = onDelete,
         )
@@ -157,12 +160,19 @@ internal fun TabletEditorBody(
                             .then(if (grid) Modifier.weight(1f) else Modifier.heightIn(max = 220.dp))
                             .verticalScroll(rememberScrollState()),
                     )
-                    TextButton(
-                        onClick = onResetFilterAdjustments,
-                        enabled = enabled && !filterAdjustments.isDefault,
+                    Row(
                         modifier = Modifier.align(Alignment.End),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(stringResource(R.string.page_crop_reset))
+                        CompareIconButton(
+                            enabled = enabled && adjusted,
+                            active = filterOnly,
+                            onPressedChange = { comparing = it },
+                        )
+                        TextButton(onClick = onResetFilterAdjustments, enabled = enabled && adjusted) {
+                            Text(stringResource(R.string.page_crop_reset))
+                        }
                     }
                 }
             }
@@ -174,7 +184,7 @@ internal fun TabletEditorBody(
             modifier = modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            preview(Modifier.weight(1f).fillMaxHeight())
+            preview(Modifier.weight(1f).fillMaxHeight(), filterOnly)
             Surface(
                 modifier = Modifier.width(408.dp).fillMaxHeight(),
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -192,9 +202,9 @@ internal fun TabletEditorBody(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        tools(true)
+                        tools(Modifier.fillMaxWidth())
                         HorizontalDivider(Modifier.width(48.dp).padding(vertical = 6.dp))
-                        pageActions(true)
+                        pageActions(Modifier.fillMaxWidth())
                     }
                     VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Column(Modifier.weight(1f).fillMaxHeight().padding(16.dp)) {
@@ -217,7 +227,7 @@ internal fun TabletEditorBody(
             modifier = modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            preview(Modifier.fillMaxWidth().weight(1f))
+            preview(Modifier.fillMaxWidth().weight(1f), filterOnly)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -226,13 +236,14 @@ internal fun TabletEditorBody(
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().selectableGroup(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        // Equal shares: long translations shrink or wrap, and Delete always fits.
+                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        tools(false)
+                        tools(Modifier.weight(1f).fillMaxHeight())
                         VerticalDivider(Modifier.height(40.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        pageActions(false)
+                        pageActions(Modifier.weight(1f).fillMaxHeight())
                     }
                     options(Modifier.fillMaxWidth().padding(horizontal = 4.dp), false)
                 }
@@ -247,7 +258,7 @@ private fun EditorToolButton(
     label: String,
     selected: Boolean,
     enabled: Boolean,
-    vertical: Boolean,
+    modifier: Modifier,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     onClick: () -> Unit,
 ) {
@@ -262,30 +273,20 @@ private fun EditorToolButton(
         enabled = enabled,
         color = if (selected) colors.secondaryContainer else Color.Transparent,
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier
-            .then(if (vertical) Modifier.fillMaxWidth() else Modifier.widthIn(min = 64.dp))
-            .semantics {
-                this.selected = selected
-                role = Role.Tab
-            },
+        modifier = modifier.semantics {
+            this.selected = selected
+            role = Role.Tab
+        },
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
             }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                color = tint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-            )
+            EditorToolLabel(text = label, color = tint)
         }
     }
 }

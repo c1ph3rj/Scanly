@@ -1,10 +1,16 @@
 package `in`.c1ph3rj.scanly.feature.document
 
+import androidx.compose.foundation.layout.absoluteOffset
+import `in`.c1ph3rj.scanly.feature.editor.EditorToolLabel
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import `in`.c1ph3rj.scanly.feature.text.PageTextRoute
 import `in`.c1ph3rj.scanly.feature.text.PageTextDestination
 import `in`.c1ph3rj.scanly.domain.model.PageText
 import `in`.c1ph3rj.scanly.feature.components.DocumentSideSheet
-import android.content.ClipData
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -15,8 +21,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -53,7 +57,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -68,7 +71,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -88,7 +90,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -106,7 +107,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -156,7 +156,6 @@ import `in`.c1ph3rj.scanly.core.ui.adaptiveColumnCount
 import `in`.c1ph3rj.scanly.core.ui.rememberZoomableImageState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.takeOrElse
-import `in`.c1ph3rj.scanly.domain.model.ExportArtifact
 import `in`.c1ph3rj.scanly.domain.model.GroupTitleFormat
 import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
@@ -184,11 +183,9 @@ import `in`.c1ph3rj.scanly.feature.components.ExportFileIcon
 import `in`.c1ph3rj.scanly.feature.components.PdfExportFlow
 import `in`.c1ph3rj.scanly.feature.components.rememberPdfExportOptions
 import `in`.c1ph3rj.scanly.feature.components.ScanlySheetContent
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -406,6 +403,8 @@ fun DocumentDetailScreen(
     val currentPages by rememberUpdatedState(uiState.pages)
     val currentOnMovePage by rememberUpdatedState(onMovePage)
     val density = LocalDensity.current
+    // The filmstrip runs right to left in right-to-left languages.
+    val stripReversed = portraitWorkspace && LocalLayoutDirection.current == LayoutDirection.Rtl
     val autoScrollThresholdPx = with(density) { 96.dp.toPx() }
     val maxAutoScrollDeltaPx = with(density) { 22.dp.toPx() }
     val previewPage = previewPageId?.let { pageId ->
@@ -446,8 +445,12 @@ fun DocumentDetailScreen(
         pageTexts[page.id]?.takeIf { it.sourceUpdatedAtMillis == page.updatedAtMillis }
     }
     val showPages = { if (!editingText) onTextVisibilityChange(false) }
-    val handleNavigateUp = {
-        if (showingText) {
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val handleNavigateUp: () -> Unit = {
+        if (editingText) {
+            // Same as Back: the text editor decides whether there is something to lose.
+            backDispatcher?.onBackPressed()
+        } else if (showingText) {
             showPages()
         } else if (!useMasterDetailLayout && isReviewingPage) {
             isReviewingPage = false
@@ -489,6 +492,7 @@ fun DocumentDetailScreen(
                 autoScrollDelta = listBounds?.edgeScrollDelta(
                     pointer = if (portraitWorkspace) activeCenter.x else activeCenter.y,
                     horizontal = portraitWorkspace,
+                    reversed = stripReversed,
                     thresholdPx = autoScrollThresholdPx,
                     maxScrollDeltaPx = maxAutoScrollDeltaPx,
                 ) ?: 0f
@@ -524,6 +528,7 @@ fun DocumentDetailScreen(
             dragCenter = updatedCenter,
             visibleBounds = listBounds,
             horizontal = portraitWorkspace,
+            reversed = stripReversed,
         )
         dragTargetIndex = targetIndex
         dragTargetPageId = resolvePageReorderTargetPageId(
@@ -534,6 +539,7 @@ fun DocumentDetailScreen(
         autoScrollDelta = listBounds?.edgeScrollDelta(
             pointer = if (portraitWorkspace) updatedCenter.x else updatedCenter.y,
             horizontal = portraitWorkspace,
+            reversed = stripReversed,
             thresholdPx = autoScrollThresholdPx,
             maxScrollDeltaPx = maxAutoScrollDeltaPx,
         ) ?: 0f
@@ -619,9 +625,7 @@ fun DocumentDetailScreen(
                     if (canDockInspector) inspectorHidden = !inspectorHidden else detailsOpen = true
                 }) else null,
                 detailsActive = showInlineInspector,
-                onAddPage = null,
                 showExport = useWorkspace,
-                pageMutationEnabled = !uiState.isMutatingPage && !editingText,
                 textEnabled = uiState.pages.isNotEmpty(),
                 onOpenSign = { onOpenSign(selectedPage?.pageIndex ?: 0) },
                 splitEnabled = uiState.pages.size >= 2,
@@ -658,7 +662,8 @@ fun DocumentDetailScreen(
                 onOpenCamera = onOpenCamera,
                 onImportImage = onImportImage,
                 onSelectPage = onSelectPage,
-                onOpenPageEditor = onEditPage,
+                // Straight to the editor is for the workspace; a phone in landscape keeps the preview.
+                onOpenPageEditor = if (useWorkspace) onEditPage else onOpenPageEditor,
                 onReplacePage = onReplacePage,
                 onShareSelectedPage = onShareSelectedPage,
                 onDeleteSelectedPage = { deleteDialogVisible = true },
@@ -1082,10 +1087,8 @@ private fun ReviewTopBar(
     menuEnabled: Boolean,
     onOpenText: () -> Unit,
     onOpenDetails: (() -> Unit)?,
-    onAddPage: (() -> Unit)?,
     showExport: Boolean,
     detailsActive: Boolean = false,
-    pageMutationEnabled: Boolean,
     textEnabled: Boolean,
     onOpenSign: () -> Unit,
     splitEnabled: Boolean,
@@ -1133,11 +1136,6 @@ private fun ReviewTopBar(
                     modifier = Modifier.semantics { selected = detailsActive },
                 ) {
                     Icon(Icons.Outlined.Info, stringResource(R.string.qr_scan_details))
-                }
-                if (onAddPage != null) OutlinedButton(onClick = onAddPage, enabled = pageMutationEnabled) {
-                    Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.document_detail_add_page))
                 }
                 if (showExport) Button(
                     onClick = onOpenExportSheet,
@@ -1479,14 +1477,11 @@ private fun DocumentMasterDetailLayout(
     onSplit: (() -> Unit)? = null,
     onDeleteDocument: () -> Unit = {},
 ) {
-    // The workspace strip holds only pages and the add tile; the phone-landscape list also has
-    // the metrics, tags and header rows above them.
-    val leadingItems = if (workspace) 0 else 1 + (if (uiState.showTagsRow) 1 else 0) + 1
     LaunchedEffect(workspace, selectedPage?.id) {
         if (workspace && draggedPageId == null && selectedPage != null &&
             listState.layoutInfo.visibleItemsInfo.none { it.key == selectedPage.id }
         ) {
-            listState.scrollToItem(selectedPage.pageIndex + leadingItems)
+            listState.scrollToItem(selectedPage.pageIndex)
         }
     }
     // pointerInput only restarts on reorderEnabled, so its lambdas must read the latest values
@@ -1498,6 +1493,7 @@ private fun DocumentMasterDetailLayout(
     val currentOnEndPageDrag by rememberUpdatedState(onEndPageDrag)
     val currentOnCancelPageDrag by rememberUpdatedState(onCancelPageDrag)
     val stripTileWidth = if (portrait) 84.dp else 104.dp
+    val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     val pageTile: @Composable (ScanPage, Modifier) -> Unit = { page, tileModifier ->
         DisposableEffect(page.id) {
@@ -1597,6 +1593,7 @@ private fun DocumentMasterDetailLayout(
                                 compact = false,
                                 onClick = onAddPage,
                                 modifier = Modifier.width(stripTileWidth),
+                                narrow = true,
                             )
                         }
                     }
@@ -1684,14 +1681,16 @@ private fun DocumentMasterDetailLayout(
                     modifier = Modifier
                         .width(with(density) { startBounds.width.toDp() })
                         .height(with(density) { startBounds.height.toDp() })
-                        .offset {
+                        .absoluteOffset {
                             val rawX = startBounds.left - containerBounds.left + dragOffset.x
+                            // The tile is laid out from the container's start, its right edge in RTL.
+                            val origin = if (rightToLeft) containerBounds.width - startBounds.width else 0f
                             val rawY = startBounds.top - containerBounds.top + dragOffset.y
                             // Keep the lifted tile inside the strip along its scrolling axis.
                             IntOffset(
-                                x = (if (portrait) {
+                                x = ((if (portrait) {
                                     rawX.coerceIn(0f, (containerBounds.width - startBounds.width).coerceAtLeast(0f))
-                                } else rawX).roundToInt(),
+                                } else rawX) - origin).roundToInt(),
                                 y = (if (portrait) rawY else {
                                     rawY.coerceIn(0f, (containerBounds.height - startBounds.height).coerceAtLeast(0f))
                                 }).roundToInt(),
@@ -1790,7 +1789,6 @@ private fun DocumentMasterDetailLayout(
                             onSign = { onOpenSign(selectedPage.pageIndex) },
                             onShare = onShareSelectedPage,
                             onDelete = onDeleteSelectedPage,
-                            showTextAction = true,
                         )
                     }
                     Box(
@@ -1918,8 +1916,10 @@ private fun PageActionBar(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 2.dp,
     ) {
+        // The buttons share the width, so a long translation shrinks or wraps instead of pushing
+        // Delete, the last one, off the end.
         Row(
-            modifier = Modifier.padding(6.dp),
+            modifier = Modifier.padding(6.dp).widthIn(max = 460.dp).height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             PageActionButton(Icons.Outlined.Edit, stringResource(R.string.document_detail_edit), enabled, onEdit, highlighted = true)
@@ -1938,7 +1938,7 @@ private fun PageActionBar(
 }
 
 @Composable
-private fun PageActionButton(
+private fun RowScope.PageActionButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     enabled: Boolean,
@@ -1957,21 +1957,15 @@ private fun PageActionButton(
         enabled = enabled,
         color = container,
         shape = RoundedCornerShape(18.dp),
-        modifier = Modifier.widthIn(min = 68.dp),
+        modifier = Modifier.weight(1f).fillMaxHeight(),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = tint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            EditorToolLabel(text = label, color = tint)
         }
     }
 }
@@ -2032,7 +2026,11 @@ private fun DocumentWorkspaceInspector(
         }
         selectedText?.kind?.let { Text(stringResource(it.labelRes), style = MaterialTheme.typography.labelLarge) }
         OutlinedButton(onClick = onMoveToFolder, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Outlined.Folder, null, Modifier.size(18.dp))
+            Icon(
+                if (uiState.currentGroup == null) Icons.Outlined.FolderOff else Icons.Outlined.Folder,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
             Spacer(Modifier.width(8.dp))
             Text(uiState.currentGroup?.title ?: stringResource(R.string.shared_no_folder), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
@@ -2534,7 +2532,8 @@ private fun PageOverviewTile(
                     text = pageLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    // "Page 1 · Front" needs a second line in the workspace's narrow strip.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
@@ -2554,6 +2553,8 @@ private fun AddPageTile(
     compact: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Filmstrip tile: too small for words, so only the plus; the content description says the rest. */
+    narrow: Boolean = false,
 ) {
     val tileShape = MaterialTheme.shapes.large
     val dashColor = MaterialTheme.colorScheme.outline.copy(alpha = if (enabled) 0.7f else 0.35f)
@@ -2617,6 +2618,7 @@ private fun AddPageTile(
             // Mirrors PageOverviewTile's 8dp padding, paper area and centered label.
             Column(
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(
@@ -2624,23 +2626,28 @@ private fun AddPageTile(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    addBadge(48.dp)
-                    Spacer(Modifier.height(10.dp))
+                    addBadge(if (narrow) 40.dp else 48.dp)
+                    if (!narrow) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            stringResource(R.string.document_detail_scan_or_import),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                if (!narrow) {
                     Text(
-                        stringResource(R.string.document_detail_scan_or_import),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.document_detail_add_page),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = accent,
+                        maxLines = 1,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
                     )
                 }
-                Text(
-                    text = stringResource(R.string.document_detail_add_page),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accent,
-                    maxLines = 1,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
             }
         }
     }
@@ -2702,6 +2709,7 @@ internal fun resolvePageReorderTargetIndex(
     dragCenter: Offset,
     visibleBounds: Rect?,
     horizontal: Boolean = false,
+    reversed: Boolean = false,
 ): Int? {
     if (draggedPageId !in pageIds || pageIds.size < 2) {
         return null
@@ -2723,7 +2731,11 @@ internal fun resolvePageReorderTargetIndex(
 
     if (visibleTargets.isEmpty()) {
         if (visibleBounds != null) {
-            val before = if (horizontal) dragCenter.x < visibleBounds.center.x else dragCenter.y < visibleBounds.center.y
+            val before = when {
+                !horizontal -> dragCenter.y < visibleBounds.center.y
+                reversed -> dragCenter.x > visibleBounds.center.x
+                else -> dragCenter.x < visibleBounds.center.x
+            }
             return if (before) 0 else remainingPageIds.size
         }
         return null
@@ -2733,7 +2745,7 @@ internal fun resolvePageReorderTargetIndex(
     // If the drag point is below every visible page, append right after the last
     // visible one (any pages below it are further down and keep higher indices).
     val match = visibleTargets.firstOrNull { (_, bounds) ->
-        dragCenter.isBeforePageCenter(bounds, horizontal)
+        dragCenter.isBeforePageCenter(bounds, horizontal, reversed)
     }
     val targetInRemaining = match?.first ?: (visibleTargets.last().first + 1)
 
@@ -2752,10 +2764,10 @@ private fun resolvePageReorderTargetPageId(
     return remainingPageIds.getOrNull(targetIndex) ?: remainingPageIds.lastOrNull()
 }
 
-private fun Offset.isBeforePageCenter(bounds: Rect, horizontal: Boolean = false): Boolean {
+private fun Offset.isBeforePageCenter(bounds: Rect, horizontal: Boolean, reversed: Boolean): Boolean {
     val center = bounds.center
     // A filmstrip is one row: only the position along it matters.
-    if (horizontal) return x < center.x
+    if (horizontal) return if (reversed) x > center.x else x < center.x
     if (y < center.y) {
         return true
     }
@@ -2770,17 +2782,19 @@ private fun Rect.edgeScrollDelta(
     thresholdPx: Float,
     maxScrollDeltaPx: Float,
     horizontal: Boolean = false,
+    reversed: Boolean = false,
 ): Float {
+    val direction = if (reversed) -1f else 1f
     val start = if (horizontal) left else top
     val end = if (horizontal) right else bottom
     val topRatio = ((start + thresholdPx - pointer) / thresholdPx).coerceIn(0f, 1f)
     if (topRatio > 0f) {
-        return -maxScrollDeltaPx * topRatio
+        return -maxScrollDeltaPx * topRatio * direction
     }
 
     val bottomRatio = ((pointer - (end - thresholdPx)) / thresholdPx).coerceIn(0f, 1f)
     if (bottomRatio > 0f) {
-        return maxScrollDeltaPx * bottomRatio
+        return maxScrollDeltaPx * bottomRatio * direction
     }
 
     return 0f
@@ -2870,7 +2884,6 @@ private fun PagePreviewToolbar(
     onSign: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
-    showTextAction: Boolean = true,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val roomy = maxWidth >= 560.dp
@@ -2905,7 +2918,7 @@ private fun PagePreviewToolbar(
                 PagePreviewToolButton(Icons.Outlined.Edit, stringResource(R.string.document_detail_edit_page), enabled, onEdit)
             }
             PagePreviewToolButton(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake_page), enabled, onRetake)
-            if (showTextAction) PagePreviewToolButton(
+            PagePreviewToolButton(
                 ScanlyIcons.RecognizeText, stringResource(R.string.document_detail_extract_text), enabled, onText,
             )
             PagePreviewToolButton(Icons.Outlined.Draw, stringResource(R.string.document_detail_sign_document), enabled, onSign)

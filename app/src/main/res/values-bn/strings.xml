@@ -2138,14 +2138,12 @@
     <string name="library_wide_column_modified">পরিবর্তিত</string>
     <string name="library_wide_open">খুলুন</string>
     <string name="library_wide_no_selection_title">একটি নথি বেছে নিন</string>
-    <string name="library_wide_no_selection_body">বিস্তারিত এখানে দেখতে একটি নথিতে ট্যাপ করুন। খুলতে আবার ট্যাপ করুন।</string>
     <string name="document_find_text">নথিতে খুঁজুন</string>
     <string name="document_find_previous">আগের মিল</string>
     <string name="document_find_next">পরের মিল</string>
     <string name="document_find_position">%1$d / %2$d</string>
     <string name="library_side_navigation">লাইব্রেরির পাশের প্যানেল</string>
     <string name="library_resize_sidebar">লাইব্রেরির পাশের প্যানেলের আকার বদলান</string>
-    <string name="library_resize_details">বিবরণ প্যানেলের আকার বদলান</string>
     <string name="page_editor_tool_rotate">ঘোরান</string>
     <string name="id_large_copy">বড় কপি</string>
     <string name="id_large_copy_detail">সামনে ও পিছনের অংশ বড় করে একই পাতায়।</string>

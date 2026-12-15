@@ -1,10 +1,11 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.navigation.GroupDetailDestination
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.rememberUpdatedState
@@ -14,12 +15,9 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.LayoutDirection
 import `in`.c1ph3rj.scanly.feature.components.documentContextMenu
-import androidx.annotation.StringRes
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import `in`.c1ph3rj.scanly.domain.model.DocumentKind
-import `in`.c1ph3rj.scanly.feature.components.DocumentSideSheet
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.lazy.LazyListState
@@ -69,25 +67,19 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOff
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -125,7 +117,6 @@ import `in`.c1ph3rj.scanly.feature.components.CachedThumbnail
 import `in`.c1ph3rj.scanly.feature.components.DocumentCard
 import `in`.c1ph3rj.scanly.feature.components.LibraryCardStyle
 import `in`.c1ph3rj.scanly.feature.components.formatLibraryModifiedDate
-import `in`.c1ph3rj.scanly.feature.components.toRelativeDate
 import `in`.c1ph3rj.scanly.core.common.DocumentPresentationFormatter
 
 /** What the sidebar has picked: every document, the ones outside folders, or one folder. */
@@ -155,22 +146,15 @@ internal sealed interface LibraryWideScope {
 /** The library needs this much width (beside the rail) for sidebar + list. */
 internal val LibraryWideMinWidth = 760.dp
 
-/** Below this the details pane is left out and a tap opens the document straight away. */
-internal val LibraryDetailsPaneMinWidth = 1020.dp
-
 private val DefaultSidebarWidth = 236.dp
 private val MinSidebarWidth = 168.dp
 private val MaxSidebarWidth = 304.dp
-private val MinDetailsWidth = 224.dp
-private val MaxDetailsWidth = 440.dp
 private val ResizeHandleWidth = 16.dp
 private val MinDocumentListWidth = 384.dp
-internal val LibraryDetailsPaneWidth = 332.dp
-
 /**
- * Large-screen Library (Expanded windows): a sidebar of sections and folders, a list of
- * documents with columns, and a details pane for the selected document. Nothing here leaves
- * the screen until the person opens a document; dialogs and sheets stay with [LibraryScreen].
+ * Large-screen Library: a sidebar of sections and folders (chips in narrower windows) and the
+ * documents as a list with columns or a grid. A tap opens the document, whose own screen has the
+ * Details panel. Dialogs and sheets stay with [LibraryScreen].
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -180,10 +164,6 @@ internal fun LibraryWideLayout(
     documentKinds: Map<String, DocumentKind>,
     scopeKey: String,
     onScopeChange: (String) -> Unit,
-    focusedId: String?,
-    onFocusDocument: (String?) -> Unit,
-    inspectorOpen: Boolean,
-    onInspectorOpen: (Boolean) -> Unit,
     selectionMode: Boolean,
     onSelectionModeChange: (Boolean) -> Unit,
     checkedIds: List<String>,
@@ -193,10 +173,10 @@ internal fun LibraryWideLayout(
     listState: LazyListState,
     gridLayout: Boolean,
     onLayoutChange: (Boolean) -> Unit,
-    onOpenSearch: (String?) -> Unit,
+    onOpenSearch: (LibraryWideScope) -> Unit,
+    onOpenFolder: (groupId: String, action: String?) -> Unit,
     onOpenTrash: () -> Unit,
     onOpenDocument: (String) -> Unit,
-    onAddPages: (String) -> Unit,
     onSort: () -> Unit,
     onNewDocument: (groupId: String?) -> Unit,
     onNewFolder: () -> Unit,
@@ -229,34 +209,19 @@ internal fun LibraryWideLayout(
             }
             .sortedWith(documentComparator(uiState.sortOption))
     }
+    // The date column shows what the list is sorted by.
+    val byCreatedDate = uiState.sortOption == LibrarySortOption.NewestCreated ||
+        uiState.sortOption == LibrarySortOption.OldestCreated
     val unfiledCount = remember(uiState.allDocuments, groupsById) {
         uiState.allDocuments.count { it.groupId == null || it.groupId !in groupsById }
     }
     var sidebarExpanded by rememberSaveable { mutableStateOf(true) }
-    var detailsExpanded by rememberSaveable { mutableStateOf(true) }
     var preferredSidebarWidth by rememberSaveable { mutableStateOf(DefaultSidebarWidth.value) }
-    var preferredDetailsWidth by rememberSaveable { mutableStateOf(LibraryDetailsPaneWidth.value) }
     val canShowSidebar = availableWidth >= LibraryWideMinWidth
-    // A tap opens the document everywhere, so the Library has no inspector of its own: the
-    // document screen's Details panel is the one place for a document's details.
-    val canDockDetails = false
     val showSidebar = canShowSidebar && sidebarExpanded
-    val showDetails = canDockDetails && detailsExpanded && !selectionMode
-    val handlesWidth = ResizeHandleWidth * ((if (showSidebar) 1 else 0) + (if (showDetails) 1 else 0))
-    val sidePaneBudget = availableWidth - MinDocumentListWidth - handlesWidth - 12.dp
-    val desiredDetailsWidth = preferredDetailsWidth.dp.coerceIn(MinDetailsWidth, MaxDetailsWidth)
-    val sidebarLimit = (sidePaneBudget - if (showDetails) desiredDetailsWidth else 0.dp)
+    val sidebarLimit = (availableWidth - MinDocumentListWidth - ResizeHandleWidth - 12.dp)
         .coerceIn(MinSidebarWidth, MaxSidebarWidth)
     val sidebarWidth = preferredSidebarWidth.dp.coerceIn(MinSidebarWidth, sidebarLimit)
-    val detailsLimit = (sidePaneBudget - if (showSidebar) sidebarWidth else 0.dp)
-        .coerceIn(MinDetailsWidth, MaxDetailsWidth)
-    val detailsWidth = desiredDetailsWidth.coerceAtMost(detailsLimit)
-    val selected = documents.firstOrNull { it.id == focusedId }
-    val recentDocuments = remember(uiState.allDocuments) {
-        uiState.allDocuments.sortedByDescending { it.updatedAtMillis }.take(4)
-    }
-    // The list is already sorted by last modified, so a "Recent" strip would repeat its top rows.
-    val showRecent = false
     val eligibleIds = remember(documents) { documents.filter { it.pageCount > 0 }.map { it.id } }
     val eligibleSet = remember(eligibleIds) { eligibleIds.toHashSet() }
     val checked = remember(checkedIds, eligibleSet) { checkedIds.filter { it in eligibleSet } }
@@ -266,8 +231,11 @@ internal fun LibraryWideLayout(
     val scopeGroup = (scope as? LibraryWideScope.Folder)?.let { groupsById[it.groupId] }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    LaunchedEffect(checkedIds, checked) {
-        if (checkedIds != checked) onCheckedChange(checked)
+    // Document types load after the documents; an empty type list right after a restore must not
+    // clear the selection.
+    val scopeLoaded = scope !is LibraryWideScope.Kind || documentKinds.isNotEmpty()
+    LaunchedEffect(checkedIds, checked, scopeLoaded) {
+        if (scopeLoaded && checkedIds != checked) onCheckedChange(checked)
     }
 
     fun closeSelection() {
@@ -279,8 +247,6 @@ internal fun LibraryWideLayout(
     fun selectScope(next: LibraryWideScope) {
         if (next != scope) {
             closeSelection()
-            onFocusDocument(null)
-            onInspectorOpen(false)
             onScopeChange(next.toKey())
         }
     }
@@ -304,21 +270,6 @@ internal fun LibraryWideLayout(
     }
 
     BackHandler(enabled = selectionMode, onBack = ::closeSelection)
-    if (inspectorOpen && !canDockDetails && selected != null) {
-        DocumentSideSheet(onDismiss = { onInspectorOpen(false) }) {
-            LibraryDetailsPane(
-                document = selected,
-                folderTitle = selected.groupId?.let { groupsById[it]?.title },
-                onOpen = { onInspectorOpen(false); onOpenDocument(selected.id) },
-                onAddPages = { onInspectorOpen(false); onAddPages(selected.id) },
-                onRename = { onInspectorOpen(false); onRenameDocument(selected) },
-                onMove = { onInspectorOpen(false); onMoveDocument(selected) },
-                onDelete = { onInspectorOpen(false); onDeleteDocument(selected) },
-                onClose = { onInspectorOpen(false) },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
     Row(
         modifier = Modifier.fillMaxSize()
             .pointerInput(selectionMode) {
@@ -334,7 +285,7 @@ internal fun LibraryWideLayout(
                 if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) return@onPreviewKeyEvent false
                 when {
                     event.key == Key.K && !selectionMode -> {
-                        onOpenSearch(scopeGroup?.id)
+                        onOpenSearch(scope)
                         true
                     }
                     event.key == Key.A && selectionMode -> {
@@ -396,17 +347,18 @@ internal fun LibraryWideLayout(
                         sortOption = uiState.sortOption,
                         gridLayout = gridLayout,
                         folder = scopeGroup,
-                        onOpenSearch = { onOpenSearch(scopeGroup?.id) },
+                        onOpenSearch = { onOpenSearch(scope) },
                         selectionMode = selectionMode,
-                        onSelectDocuments = { onSelectionModeChange(true); onInspectorOpen(false) },
+                        onSelectDocuments = { onSelectionModeChange(true) },
                         canSelect = eligibleIds.isNotEmpty(),
-                        onNewDocument = if (showSidebar) null else ({ onNewDocument(scopeGroup?.id) }),
+                        // The sidebar and the empty card each have their own.
+                        onNewDocument = if (showSidebar || documents.isEmpty()) null else ({ onNewDocument(scopeGroup?.id) }),
                         sidebarVisible = showSidebar,
                         onToggleSidebar = if (canShowSidebar) ({ sidebarExpanded = !sidebarExpanded }) else null,
-                        detailsVisible = showDetails,
-                        onToggleDetails = if (canDockDetails && !selectionMode) ({ detailsExpanded = !detailsExpanded }) else null,
                         onSort = onSort,
                         onLayoutChange = onLayoutChange,
+                        onAddToFolder = { scopeGroup?.let { onOpenFolder(it.id, GroupDetailDestination.ADD_DOCUMENTS) } },
+                        onExportFolder = { scopeGroup?.let { onOpenFolder(it.id, GroupDetailDestination.EXPORT) } },
                         onRenameFolder = { scopeGroup?.let(onRenameGroup) },
                         onDeleteFolder = { scopeGroup?.let(onDeleteGroup) },
                     )
@@ -455,12 +407,8 @@ internal fun LibraryWideLayout(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                         ) {
-                            if (showRecent) item(key = "recent", span = { GridItemSpan(maxLineSpan) }) {
-                                RecentDocumentStrip(recentDocuments, ::onDocumentTap)
-                            }
                             items(documents, key = { it.id }) { document ->
-                                val isSelected = if (selectionMode) document.id in checkedSet else
-                                    (canDockDetails || inspectorOpen) && document.id == focusedId
+                                val isSelected = selectionMode && document.id in checkedSet
                                 Box(
                                     modifier = Modifier
                                         .padding(2.dp)
@@ -497,17 +445,14 @@ internal fun LibraryWideLayout(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp),
                         ) {
-                            if (showRecent) item(key = "recent") {
-                                RecentDocumentStrip(recentDocuments, ::onDocumentTap)
-                            }
-                            item(key = "columns") { LibraryWideColumnLabels() }
+                            item(key = "columns") { LibraryWideColumnLabels(byCreatedDate) }
                             items(documents, key = { it.id }) { document ->
                                 LibraryWideDocumentRow(
                                     document = document,
                                     folderTitle = document.groupId?.let { groupsById[it]?.title },
                                     showFolder = scope !is LibraryWideScope.Folder,
-                                    selected = if (selectionMode) document.id in checkedSet else
-                                        (canDockDetails || inspectorOpen) && document.id == focusedId,
+                                    selected = selectionMode && document.id in checkedSet,
+                                    byCreatedDate = byCreatedDate,
                                     selectionMode = selectionMode,
                                     onClick = { onDocumentTap(document) },
                                     onOpen = { onOpenDocument(document.id) },
@@ -519,26 +464,6 @@ internal fun LibraryWideLayout(
                             }
                         }
                     }
-                }
-                if (showDetails) {
-                    LibraryPaneResizeHandle(
-                        label = stringResource(R.string.library_resize_details),
-                        width = detailsWidth,
-                        minWidth = MinDetailsWidth,
-                        maxWidth = detailsLimit,
-                        expandsTowardEnd = false,
-                        onWidthChange = { preferredDetailsWidth = it.value },
-                    )
-                    LibraryDetailsPane(
-                        document = selected,
-                        folderTitle = selected?.groupId?.let { groupsById[it]?.title },
-                        onOpen = { selected?.let { onOpenDocument(it.id) } },
-                        onAddPages = { selected?.let { onAddPages(it.id) } },
-                        onRename = { selected?.let(onRenameDocument) },
-                        onMove = { selected?.let(onMoveDocument) },
-                        onDelete = { selected?.let(onDeleteDocument) },
-                        modifier = Modifier.width(detailsWidth).fillMaxHeight(),
-                    )
                 }
             }
         }
@@ -693,7 +618,7 @@ private fun LibrarySidebar(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
-                    IconButton(onClick = onNewFolder, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onNewFolder) {
                         Icon(
                             Icons.Outlined.CreateNewFolder,
                             contentDescription = stringResource(R.string.library_folder_shelf_new_folder),
@@ -725,7 +650,7 @@ private fun LibrarySidebar(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
         )
         SidebarItem(
-            icon = Icons.Outlined.Delete,
+            icon = ScanlyIcons.RecentlyDeleted,
             label = stringResource(R.string.recently_deleted_recently_deleted),
             count = null,
             selected = false,
@@ -752,7 +677,7 @@ private fun SidebarItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(role = Role.Tab, onClick = onClick)
@@ -787,41 +712,6 @@ private fun SidebarItem(
 }
 
 // ─── List ─────────────────────────────────────────────────────────────────────
-
-@Composable
-private fun RecentDocumentStrip(documents: List<ScanDocument>, onSelect: (ScanDocument) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
-        Text(
-            stringResource(R.string.home_recent_documents),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
-        )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(documents, key = { it.id }) { document ->
-                Surface(
-                    onClick = { onSelect(document) },
-                    modifier = Modifier.width(132.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Row(
-                        Modifier.padding(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        LibraryWideCover(document, Modifier.width(32.dp))
-                        Text(
-                            document.title,
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun LibraryScopeChips(
@@ -886,10 +776,10 @@ private fun LibraryWideListHeader(
     onNewDocument: (() -> Unit)?,
     sidebarVisible: Boolean,
     onToggleSidebar: (() -> Unit)?,
-    detailsVisible: Boolean,
-    onToggleDetails: (() -> Unit)?,
     onSort: () -> Unit,
     onLayoutChange: (Boolean) -> Unit,
+    onAddToFolder: () -> Unit,
+    onExportFolder: () -> Unit,
     onRenameFolder: () -> Unit,
     onDeleteFolder: () -> Unit,
 ) {
@@ -926,12 +816,6 @@ private fun LibraryWideListHeader(
             if (canSelect && !selectionMode) TextButton(onClick = onSelectDocuments) {
                 Text(stringResource(R.string.recently_deleted_select))
             }
-            if (onToggleDetails != null) IconToggleButton(
-                checked = detailsVisible,
-                onCheckedChange = { onToggleDetails() },
-            ) {
-                Icon(Icons.Outlined.Info, stringResource(R.string.qr_scan_details))
-            }
             if (folder != null) {
                 var menuOpen by remember { mutableStateOf(false) }
                 Box {
@@ -939,6 +823,23 @@ private fun LibraryWideListHeader(
                         Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.shared_more_options))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.group_detail_add_documents_2)) },
+                            leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                            onClick = {
+                                menuOpen = false
+                                onAddToFolder()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.group_detail_export_and_share)) },
+                            leadingIcon = { Icon(ScanlyIcons.Export, contentDescription = null) },
+                            enabled = documentCount > 0,
+                            onClick = {
+                                menuOpen = false
+                                onExportFolder()
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.group_detail_rename_folder)) },
                             leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
@@ -976,7 +877,7 @@ private fun LibraryWideListHeader(
 }
 
 @Composable
-private fun LibraryWideColumnLabels() {
+private fun LibraryWideColumnLabels(byCreatedDate: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -988,10 +889,10 @@ private fun LibraryWideColumnLabels() {
             modifier = Modifier.weight(1f).padding(start = 54.dp),
         )
         Text(
-            text = stringResource(R.string.library_wide_column_modified),
+            text = stringResource(if (byCreatedDate) R.string.qr_history_created else R.string.library_wide_column_modified),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(ModifiedColumnWidth + 48.dp),
+            modifier = Modifier.width(ModifiedColumnWidth + 24.dp).padding(start = 12.dp),
         )
     }
     HorizontalDivider(
@@ -1010,6 +911,7 @@ private fun LibraryWideDocumentRow(
     showFolder: Boolean,
     selected: Boolean,
     selectionMode: Boolean,
+    byCreatedDate: Boolean,
     onClick: () -> Unit,
     onOpen: () -> Unit,
     onRename: () -> Unit,
@@ -1019,7 +921,8 @@ private fun LibraryWideDocumentRow(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val contextMenuModifier = documentContextMenu(!selectionMode) { menuOpen = true }
-    val modified = remember(document.updatedAtMillis) { formatLibraryModifiedDate(document.updatedAtMillis) }
+    val shownMillis = if (byCreatedDate) document.createdAtMillis else document.updatedAtMillis
+    val shownDate = remember(shownMillis) { formatLibraryModifiedDate(shownMillis) }
     val pages = pluralStringResource(R.plurals.common_pages, document.pageCount, document.pageCount)
     val subtitle = if (showFolder && folderTitle != null) {
         stringResource(R.string.common_two_parts, pages, folderTitle)
@@ -1063,14 +966,16 @@ private fun LibraryWideDocumentRow(
             )
         }
         Text(
-            text = modified,
+            text = shownDate,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             modifier = Modifier.width(ModifiedColumnWidth).padding(start = 12.dp),
         )
-        if (selectionMode) Checkbox(checked = selected, onCheckedChange = null, enabled = document.pageCount > 0)
-        else DocumentMoreMenu(
+        // Same 48 dp slot as the menu button, so the date column stays put in selection mode.
+        if (selectionMode) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            Checkbox(checked = selected, onCheckedChange = null, enabled = document.pageCount > 0)
+        } else DocumentMoreMenu(
             open = menuOpen,
             onOpenChange = { menuOpen = it },
             onOpen = onOpen,
@@ -1159,216 +1064,5 @@ private fun LibraryWideCover(
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
-    }
-}
-
-// ─── Details pane ─────────────────────────────────────────────────────────────
-
-@Composable
-internal fun LibraryDetailsPane(
-    document: ScanDocument?,
-    folderTitle: String?,
-    onOpen: () -> Unit,
-    onAddPages: (() -> Unit)? = null,
-    onRename: (() -> Unit)? = null,
-    onMove: (() -> Unit)? = null,
-    onDelete: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
-    onClose: (() -> Unit)? = null,
-    @StringRes deleteLabelRes: Int = R.string.library_card_presentation_delete,
-) {
-    if (document == null) {
-        Column(
-            modifier = modifier.padding(32.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(64.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.TouchApp, contentDescription = null, modifier = Modifier.size(28.dp))
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.library_wide_no_selection_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.library_wide_no_selection_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-        }
-        return
-    }
-    Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 20.dp),
-    ) {
-        if (onClose != null) IconButton(onClick = onClose, modifier = Modifier.align(Alignment.End)) {
-            Icon(Icons.Filled.Close, stringResource(R.string.zoomable_image_close))
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 156.dp, max = 230.dp)
-                .height(230.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .clickable(onClick = onOpen),
-            contentAlignment = Alignment.Center,
-        ) {
-            LibraryWideCover(
-                document = document,
-                displaySize = PreviewDisplaySize.DETAIL,
-                contentScale = ContentScale.Fit,
-                cornerRadius = 4.dp,
-                modifier = Modifier.padding(vertical = 20.dp).fillMaxHeight(),
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = document.title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = pluralStringResource(R.plurals.common_pages, document.pageCount, document.pageCount),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
-        // Stacked, so long translations of "Add page" are never cut off in the narrow pane.
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.library_wide_open), maxLines = 1)
-            }
-            if (onAddPages != null) FilledTonalButton(onClick = onAddPages, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Icon(Icons.Outlined.AddAPhoto, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.document_detail_add_page), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        DetailsLabel(stringResource(R.string.qr_scan_details))
-        DetailsRow(
-            label = stringResource(R.string.home_folder),
-            value = folderTitle ?: stringResource(R.string.shared_no_folder),
-            icon = Icons.Outlined.Folder,
-            onClick = onMove,
-        )
-        DetailsRow(
-            label = stringResource(R.string.document_detail_pages),
-            value = document.pageCount.toString(),
-            icon = Icons.Outlined.Inventory2,
-        )
-        DetailsRow(
-            label = stringResource(R.string.qr_history_created),
-            value = remember(document.createdAtMillis) { document.createdAtMillis.toRelativeDate() },
-        )
-        DetailsRow(
-            label = stringResource(R.string.library_wide_column_modified),
-            value = remember(document.updatedAtMillis) { document.updatedAtMillis.toRelativeDate() },
-        )
-        Spacer(Modifier.height(16.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-        Spacer(Modifier.height(8.dp))
-        if (onRename != null) DetailsAction(
-            Icons.Outlined.Edit, stringResource(R.string.library_card_presentation_rename), onRename,
-        )
-        if (onMove != null) DetailsAction(
-            Icons.AutoMirrored.Filled.DriveFileMove,
-            stringResource(R.string.library_card_presentation_move_to_folder),
-            onMove,
-        )
-        if (onDelete != null) DetailsAction(
-            Icons.Outlined.Delete,
-            stringResource(deleteLabelRes),
-            onDelete,
-            destructive = true,
-        )
-    }
-}
-
-@Composable
-private fun DetailsLabel(text: String) {
-    Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
-    )
-}
-
-@Composable
-private fun DetailsRow(
-    label: String,
-    value: String,
-    icon: ImageVector? = null,
-    onClick: (() -> Unit)? = null,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 40.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(96.dp),
-        )
-        if (icon != null && onClick != null) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(6.dp))
-        }
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun DetailsAction(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    destructive: Boolean = false,
-) {
-    val color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = color)
     }
 }

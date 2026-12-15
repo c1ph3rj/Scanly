@@ -1,13 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.navigation.GroupDetailDestination
 import androidx.compose.material.icons.outlined.Search
-import `in`.c1ph3rj.scanly.feature.components.DocumentSideSheet
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.VerticalDivider
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
@@ -61,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -126,7 +121,8 @@ fun GroupDetailRoute(
     onOpenDocument: (String) -> Unit,
     viewModel: GroupDetailViewModel = hiltViewModel(),
     onSearchFolder: (String) -> Unit = {},
-    onAddPages: (String) -> Unit = {},
+    /** [GroupDetailDestination.ADD_DOCUMENTS] or [GroupDetailDestination.EXPORT]: open that sheet first. */
+    initialAction: String? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val exportDestination by viewModel.exportDestination.collectAsStateWithLifecycle()
@@ -164,7 +160,7 @@ fun GroupDetailRoute(
         onCancelExport = viewModel::cancelExport,
         exportDestinationLabel = exportDestination?.exportLabel,
         onSearch = uiState.group?.let { group -> { onSearchFolder(group.id) } },
-        onAddPages = onAddPages,
+        initialAction = initialAction,
     )
 }
 
@@ -189,19 +185,17 @@ private fun GroupDetailScreen(
     onCancelExport: () -> Unit,
     exportDestinationLabel: String?,
     onSearch: (() -> Unit)?,
-    onAddPages: (String) -> Unit,
+    initialAction: String?,
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var showExportSheet by remember { mutableStateOf(false) }
+    var showExportSheet by rememberSaveable { mutableStateOf(initialAction == GroupDetailDestination.EXPORT) }
     var exportFormat by rememberSaveable { mutableStateOf<GroupExportFormat?>(null) }
     var pdfOptions by rememberPdfExportOptions()
-    var showAddSheet by remember { mutableStateOf(false) }
+    var showAddSheet by rememberSaveable { mutableStateOf(initialAction == GroupDetailDestination.ADD_DOCUMENTS) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var removeTarget by remember { mutableStateOf<ScanDocument?>(null) }
-    var focusedId by rememberSaveable { mutableStateOf<String?>(null) }
-    var inspectorOpen by rememberSaveable { mutableStateOf(false) }
 
     val windowSizeInfo = rememberWindowSizeInfo()
     val group = uiState.group
@@ -303,37 +297,9 @@ private fun GroupDetailScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            // Same rule as the Library: a tap opens the document; its screen has the details.
-            val canPreview = false
-            val dockPreview = canPreview && maxWidth >= LibraryDetailsPaneMinWidth && LocalDensity.current.fontScale < 1.5f
-            val selectedDocument = uiState.documents.firstOrNull { it.id == focusedId }
-            fun openOrPreview(document: ScanDocument) {
-                if (!canPreview || (dockPreview && document.id == focusedId)) onOpenDocument(document.id)
-                else {
-                    focusedId = document.id
-                    inspectorOpen = !dockPreview
-                }
-            }
-            val details: @Composable (Modifier, (() -> Unit)?) -> Unit = { modifier, onClose ->
-                LibraryDetailsPane(
-                    document = selectedDocument,
-                    folderTitle = group?.title,
-                    onOpen = { selectedDocument?.let { inspectorOpen = false; onOpenDocument(it.id) } },
-                    onAddPages = { selectedDocument?.let { inspectorOpen = false; onAddPages(it.id) } },
-                    onDelete = { inspectorOpen = false; removeTarget = selectedDocument },
-                    onClose = onClose,
-                    modifier = modifier,
-                    deleteLabelRes = R.string.library_card_presentation_remove_from_folder,
-                )
-            }
-            if (inspectorOpen && !dockPreview && selectedDocument != null) {
-                DocumentSideSheet(onDismiss = { inspectorOpen = false }) {
-                    details(Modifier.fillMaxSize(), { inspectorOpen = false })
-                }
-            }
-            val detailsWidth = if (dockPreview) LibraryDetailsPaneWidth else 0.dp
+            // Wide windows: a cover grid sized like the Library's, so covers never balloon.
             val gridWidth = minOf(maxWidth, windowSizeInfo.wideContentMaxWidth.takeOrElse { maxWidth }) -
-                windowSizeInfo.horizontalPadding * 2 - detailsWidth
+                windowSizeInfo.horizontalPadding * 2
             val gridColumns = adaptiveColumnCount(gridWidth, 148.dp, minColumns = 2)
             val documentRows = remember(uiState.documents, gridColumns, isCompactWidth) {
                 if (isCompactWidth) null else uiState.documents.chunked(gridColumns)
@@ -385,21 +351,15 @@ private fun GroupDetailScreen(
                                         .animateItem(),
                                 ) {
                                     rowItems.forEach { document ->
-                                        val selected = canPreview && document.id == focusedId
                                         DocumentCard(
                                             document = document,
-                                            onOpen = { openOrPreview(document) },
+                                            onOpen = { onOpenDocument(document.id) },
                                             onDelete = { removeTarget = document },
                                             showRename = false,
                                             deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
                                             deleteIsRemoveFromFolder = true,
                                             style = LibraryCardStyle.Preview,
-                                            fittedCover = canPreview,
-                                            enableContextMenu = canPreview,
-                                            modifier = Modifier.weight(1f)
-                                                .clip(MaterialTheme.shapes.large)
-                                                .then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
-                                                .semantics { this.selected = selected },
+                                            modifier = Modifier.weight(1f),
                                         )
                                     }
                                     val emptyCells = gridColumns - rowItems.size
@@ -433,10 +393,6 @@ private fun GroupDetailScreen(
                             }
                         }
                     }
-                    if (dockPreview) {
-                        VerticalDivider()
-                        details(Modifier.width(LibraryDetailsPaneWidth).fillMaxHeight(), null)
-                    }
                 }
             }
 
@@ -465,7 +421,7 @@ private fun GroupDetailScreen(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(
-                            end = detailsWidth + 16.dp,
+                            end = 16.dp,
                             bottom = innerPadding.calculateBottomPadding() + 16.dp,
                         ),
                 )

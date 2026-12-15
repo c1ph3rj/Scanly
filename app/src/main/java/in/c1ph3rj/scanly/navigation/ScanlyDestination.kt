@@ -79,11 +79,12 @@ object ToolsImageTextDestination {
 
 object LibrarySearchDestination {
     const val route = "library/search"
-    const val folderArgument = "folder"
-    const val routePattern = "$route?$folderArgument={$folderArgument}"
+    const val scopeArgument = "scope"
+    const val routePattern = "$route?$scopeArgument={$scopeArgument}"
 
-    fun route(folderId: String?): String =
-        if (folderId == null) route else "$route?$folderArgument=" + Uri.encode(folderId)
+    /** [scopeKey] is a Library scope (a folder, unfiled scans or a document type) to start filtered by. */
+    fun route(scopeKey: String?): String =
+        if (scopeKey == null) route else "$route?$scopeArgument=" + Uri.encode(scopeKey)
 }
 
 /** Recently deleted: trashed folders and documents (7 days) and pages (2 days). */
@@ -226,7 +227,13 @@ object SettingsModelBenchmarkDestination {
 object GroupDetailDestination {
     private const val base = "group"
     const val groupIdArgument = "groupId"
-    const val routePattern = "$base/{$groupIdArgument}"
+    const val actionArgument = "action"
+    const val routePattern = "$base/{$groupIdArgument}?$actionArgument={$actionArgument}"
 
-    fun route(groupId: String): String = "$base/$groupId"
+    /** Opens the folder with its add-documents or export sheet already showing. */
+    const val ADD_DOCUMENTS = "add"
+    const val EXPORT = "export"
+
+    fun route(groupId: String, action: String? = null): String =
+        if (action == null) "$base/$groupId" else "$base/$groupId?$actionArgument=$action"
 }

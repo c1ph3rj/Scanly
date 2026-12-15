@@ -153,10 +153,12 @@ class LibrarySearchViewModel @Inject constructor(
     val query: StateFlow<String> = savedStateHandle.getStateFlow(QUERY_KEY, "")
     private val scope = MutableStateFlow(SearchScope.EVERYWHERE)
     private val filters = MutableStateFlow(
-        SearchFilters(
-            folder = savedStateHandle.get<String>(LibrarySearchDestination.folderArgument)
-                ?.let(FolderFilter::In) ?: FolderFilter.Any,
-        ),
+        when (val start = LibraryWideScope.fromKey(savedStateHandle.get<String>(LibrarySearchDestination.scopeArgument).orEmpty())) {
+            LibraryWideScope.All -> SearchFilters()
+            LibraryWideScope.Unfiled -> SearchFilters(folder = FolderFilter.None)
+            is LibraryWideScope.Folder -> SearchFilters(folder = FolderFilter.In(start.groupId))
+            is LibraryWideScope.Kind -> SearchFilters(kind = start.kind)
+        },
     )
 
     fun observePreviewPage(pageId: String): Flow<ScanPage?> = observePageUseCase(pageId)

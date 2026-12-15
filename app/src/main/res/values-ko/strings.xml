@@ -2104,14 +2104,12 @@
     <string name="library_wide_column_modified">수정됨</string>
     <string name="library_wide_open">열기</string>
     <string name="library_wide_no_selection_title">문서 선택</string>
-    <string name="library_wide_no_selection_body">문서를 탭하면 여기에 세부정보가 표시됩니다. 한 번 더 탭하면 열립니다.</string>
     <string name="document_find_text">문서에서 찾기</string>
     <string name="document_find_previous">이전 일치 항목</string>
     <string name="document_find_next">다음 일치 항목</string>
     <string name="document_find_position">%1$d / %2$d</string>
     <string name="library_side_navigation">라이브러리 사이드바</string>
     <string name="library_resize_sidebar">라이브러리 사이드바 크기 조절</string>
-    <string name="library_resize_details">세부정보 창 크기 조절</string>
     <string name="page_editor_tool_rotate">회전</string>
     <string name="id_large_copy">확대 복사</string>
     <string name="id_large_copy_detail">앞뒷면을 한 장에 맞게 확대합니다.</string>

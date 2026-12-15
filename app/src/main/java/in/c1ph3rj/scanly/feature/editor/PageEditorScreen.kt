@@ -249,7 +249,7 @@ fun PageEditorScreen(
                     onOpenSign = onOpenSign,
                     onRetake = onRetakePage,
                     onDelete = { deleteDialogVisible = true },
-                    preview = { previewModifier ->
+                    preview = { previewModifier, filterOnly ->
                         Surface(
                             modifier = previewModifier,
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -260,7 +260,7 @@ fun PageEditorScreen(
                                 cropQuad = uiState.cropQuad,
                                 rotationDegrees = uiState.rotationDegrees,
                                 selectedFilter = uiState.selectedFilter,
-                                filterAdjustments = uiState.filterAdjustments,
+                                filterAdjustments = if (filterOnly) PageFilterAdjustments.Default else uiState.filterAdjustments,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }

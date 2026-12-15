@@ -2138,14 +2138,12 @@
     <string name="library_wide_column_modified">ಬದಲಾಯಿಸಲಾಗಿದೆ</string>
     <string name="library_wide_open">ತೆರೆಯಿರಿ</string>
     <string name="library_wide_no_selection_title">ದಾಖಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
-    <string name="library_wide_no_selection_body">ವಿವರಗಳನ್ನು ಇಲ್ಲಿ ನೋಡಲು ದಾಖಲೆಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. ತೆರೆಯಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
     <string name="document_find_text">ದಾಖಲೆಯಲ್ಲಿ ಹುಡುಕಿ</string>
     <string name="document_find_previous">ಹಿಂದಿನ ಹೊಂದಾಣಿಕೆ</string>
     <string name="document_find_next">ಮುಂದಿನ ಹೊಂದಾಣಿಕೆ</string>
     <string name="document_find_position">%1$d / %2$d</string>
     <string name="library_side_navigation">ಲೈಬ್ರರಿ ಪಾರ್ಶ್ವಪಟ್ಟಿ</string>
     <string name="library_resize_sidebar">ಲೈಬ್ರರಿ ಪಾರ್ಶ್ವಪಟ್ಟಿಯ ಗಾತ್ರ ಬದಲಿಸಿ</string>
-    <string name="library_resize_details">ವಿವರಗಳ ಫಲಕದ ಗಾತ್ರ ಬದಲಿಸಿ</string>
     <string name="page_editor_tool_rotate">ತಿರುಗಿಸಿ</string>
     <string name="id_large_copy">ದೊಡ್ಡ ಪ್ರತಿ</string>
     <string name="id_large_copy_detail">ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗವನ್ನು ಒಂದೇ ಹಾಳೆಯಲ್ಲಿ ದೊಡ್ಡದಾಗಿ ತೋರಿಸಿ.</string>

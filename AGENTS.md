@@ -78,9 +78,9 @@ Typed routes (real flows):
 - `preview/page/{pageId}` — page preview
 - `editor/page/{pageId}` — page editor (live preview; full-screen Filters + Adjust overlays; retake/delete)
 - `crop/page/{pageId}` — AI Detect, rotate, four-point crop, reset, apply
-- `group/{groupId}` — group detail
+- `group/{groupId}?action={add|export}` — group detail, optionally with that sheet open
 - `legal/{documentType}` — privacy/licenses viewer
-- `library/search` — name + page-text search
+- `library/search?scope={scope}` — name + page-text search, optionally started in a Library scope
 - `library/trash` — Recently deleted (folders, documents, pages; opened from Settings; purged on app start and on open)
 - `document/{documentId}/text?page={page}&query={query}` — extracted text (Text / On page views)
 - `settings/tags`, `settings/naming` — manage tags (`TagsManageRoute`) and naming templates (`NamingTemplatesRoute`); tags are edited per document from document detail, filtered in search via `SearchFilters.tagIds`; templates feed `TitleSuggestionOption` lists (`buildTitleSuggestionOptions`) and `SuggestDocumentTitleUseCase()`

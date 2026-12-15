@@ -12,7 +12,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,7 +26,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.automirrored.outlined.List
@@ -94,7 +92,9 @@ fun LibraryRoute(
     onOpenDocument: (String) -> Unit,
     onOpenScanSession: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
+    /** Takes the Library scope to search in, as [LibraryWideScope.toKey]; null searches everything. */
     onOpenSearch: (String?) -> Unit,
+    onOpenFolder: (groupId: String, action: String?) -> Unit,
     onMergeDocuments: (List<String>) -> Unit,
     viewModel: LibraryViewModel = hiltViewModel(),
     tabRequest: LibraryTab? = null,
@@ -137,7 +137,8 @@ fun LibraryRoute(
         onOpenScanSession = onOpenScanSession,
         onOpenGroup = onOpenGroup,
         onOpenSearch = { onOpenSearch(null) },
-        onSearchFolder = { onOpenSearch(it) },
+        onSearchScope = onOpenSearch,
+        onOpenFolder = onOpenFolder,
         tabRequest = tabRequest,
         onMergeDocuments = onMergeDocuments,
         documentKinds = if (rememberWindowSizeInfo().useNavigationRail) {
@@ -177,14 +178,13 @@ fun LibraryScreen(
     titleSuggestionOptions: List<TitleSuggestionOption> = emptyList(),
     onSuggestGroupTitle: suspend (GroupTitleFormat) -> String,
     onOpenTrash: () -> Unit = {},
-    onSearchFolder: (String) -> Unit = { onOpenSearch() },
+    onSearchScope: (scopeKey: String) -> Unit = { onOpenSearch() },
+    onOpenFolder: (groupId: String, action: String?) -> Unit = { groupId, _ -> onOpenGroup(groupId) },
     tabRequest: LibraryTab? = null,
     onMergeDocuments: (List<String>) -> Unit = {},
     documentKinds: Map<String, DocumentKind> = emptyMap(),
 ) {
     var workspaceScope by rememberSaveable { mutableStateOf(LibraryWideScope.All.toKey()) }
-    var focusedDocumentId by rememberSaveable { mutableStateOf<String?>(null) }
-    var inspectorOpen by rememberSaveable { mutableStateOf(false) }
     var selectionMode by rememberSaveable { mutableStateOf(false) }
     var checkedDocumentIds by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     val workspaceGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -200,13 +200,15 @@ fun LibraryScreen(
     var deleteGroupTarget by remember { mutableStateOf<DocumentGroup?>(null) }
     var moveDocTarget by remember { mutableStateOf<ScanDocument?>(null) }
     val windowSizeInfo = rememberWindowSizeInfo()
-    var gridLayout by rememberSaveable { mutableStateOf(windowSizeInfo.widthClass != WindowWidthClass.Expanded) }
+    // Only the wide layout has a column list worth starting with; a phone in landscape is just as
+    // wide but keeps the grid.
+    var gridLayout by rememberSaveable {
+        mutableStateOf(windowSizeInfo.widthClass != WindowWidthClass.Expanded || windowSizeInfo.isHeightConstrained)
+    }
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(tabRequest) {
         if (tabRequest != null) {
             workspaceScope = LibraryWideScope.All.toKey()
-            focusedDocumentId = null
-            inspectorOpen = false
             selectionMode = false
             checkedDocumentIds = arrayListOf()
         }
@@ -284,10 +286,6 @@ fun LibraryScreen(
                         documentKinds = documentKinds,
                         scopeKey = workspaceScope,
                         onScopeChange = { workspaceScope = it },
-                        focusedId = focusedDocumentId,
-                        onFocusDocument = { focusedDocumentId = it },
-                        inspectorOpen = inspectorOpen,
-                        onInspectorOpen = { inspectorOpen = it },
                         selectionMode = selectionMode,
                         onSelectionModeChange = { selectionMode = it },
                         checkedIds = checkedDocumentIds,
@@ -297,10 +295,10 @@ fun LibraryScreen(
                         listState = workspaceListState,
                         gridLayout = gridLayout,
                         onLayoutChange = { gridLayout = it },
-                        onOpenSearch = { id -> if (id == null) onOpenSearch() else onSearchFolder(id) },
+                        onOpenSearch = { onSearchScope(it.toKey()) },
+                        onOpenFolder = onOpenFolder,
                         onOpenTrash = onOpenTrash,
                         onOpenDocument = onOpenDocument,
-                        onAddPages = onOpenScanSession,
                         onSort = { showSortSheet = true },
                         onNewDocument = { groupId ->
                             newDocGroupId = groupId

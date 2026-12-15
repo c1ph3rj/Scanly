@@ -2104,14 +2104,12 @@
     <string name="library_wide_column_modified">更新日</string>
     <string name="library_wide_open">開く</string>
     <string name="library_wide_no_selection_title">書類を選択</string>
-    <string name="library_wide_no_selection_body">書類をタップすると、ここに詳細が表示されます。もう一度タップすると開きます。</string>
     <string name="document_find_text">文書内を検索</string>
     <string name="document_find_previous">前の一致</string>
     <string name="document_find_next">次の一致</string>
     <string name="document_find_position">%1$d / %2$d</string>
     <string name="library_side_navigation">ライブラリのサイドバー</string>
     <string name="library_resize_sidebar">ライブラリのサイドバーの幅を変更</string>
-    <string name="library_resize_details">詳細ペインの幅を変更</string>
     <string name="page_editor_tool_rotate">回転</string>
     <string name="id_large_copy">拡大コピー</string>
     <string name="id_large_copy_detail">表と裏を拡大して1枚に配置します。</string>

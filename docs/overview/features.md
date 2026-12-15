@@ -28,14 +28,14 @@ Complete inventory of Scanly features as of **v1.0.22**.
 - Open document detail or group detail from any list item
 - **All tab semantics:** foldered documents appear under their group, not in the main All list (unless searching)
 
-On tablets, the Library uses a sidebar or filter chips for document types and folders. In an expanded window, selecting a scan opens its details beside the list or in a side sheet. Drag the dividers to resize the Library sidebar and Details panes, or use their toolbar buttons to hide and show them. Use **Select** to check several scans and open **Merge PDFs** with those scans in selection order.
+On tablets, the Library uses a sidebar or filter chips for document types and folders. Tapping a scan opens it; its Details panel is part of the document screen. Drag the divider to resize the sidebar, or hide it from the toolbar. A folder's menu has **Add documents** and **Export and share**. Use **Select** to check several scans and open **Merge PDFs** with those scans in selection order.
 
 ### Search inside scans
 
 - ML Kit Text Recognition v2 reads pages on-device using the bundled model; page images and recognized text are not uploaded
 - Library search can match recognized or corrected page text as well as document and folder names
 - Results include highlighted excerpts and page numbers; documents with page-text matches rank above name-only matches
-- Search launched from a folder starts with that folder's filter. Expanded search previews a document cover or the selected page hit and opens the matching page in the reader.
+- Search launched from a folder, unfiled scans or a document type starts with that filter. Expanded search previews a document cover or the selected page hit and opens the matching page in the reader.
 - Prefix matching, accent/case folding, exact quoted phrases, typo-tolerant names, correction suggestions, and filters for Everywhere / Names / Text in pages and document type
 - Open extracted text in **Text** view or **On page** view; copy, share, edit recognized text, or inspect text regions over the scan
 - Page indexing runs in the background after capture, import, retake, or edits; search indicates when pages are still being indexed
