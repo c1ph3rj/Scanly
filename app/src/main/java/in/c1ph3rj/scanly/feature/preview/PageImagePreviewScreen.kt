@@ -1,5 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.preview
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
@@ -205,9 +209,33 @@ fun PageImagePreviewScreen(
         color = MaterialTheme.colorScheme.background,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            // Short landscape windows: dock the actions on the side, where the pillarboxed page
+            // leaves room, instead of covering the bottom quarter of the page.
+            val sideDock = window.isLandscape && window.isHeightConstrained
+            // While the controls show, fit the page between them so the top bar and the dock never
+            // sit on the page's text (on foldables and tablets it filled the whole height). Tapping
+            // the page hides them and gives it the full screen again.
+            var topChromeHeight by remember { mutableIntStateOf(0) }
+            var dockHeight by remember { mutableIntStateOf(0) }
+            var dockWidth by remember { mutableIntStateOf(0) }
+            val density = LocalDensity.current
+            val pageInsetTop by animateDpAsState(
+                targetValue = with(density) { if (chromeVisible && !sideDock) topChromeHeight.toDp() else 0.dp },
+                label = "preview_inset_top",
+            )
+            val pageInsetBottom by animateDpAsState(
+                targetValue = with(density) { if (chromeVisible && !sideDock) dockHeight.toDp() else 0.dp },
+                label = "preview_inset_bottom",
+            )
+            val pageInsetEnd by animateDpAsState(
+                targetValue = with(density) { if (chromeVisible && sideDock) dockWidth.toDp() else 0.dp },
+                label = "preview_inset_end",
+            )
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = pageInsetTop, bottom = pageInsetBottom, end = pageInsetEnd),
                 key = { index -> pages[index].id },
                 userScrollEnabled = visibleZoomState?.isZoomActive != true,
             ) { pageIndex ->
@@ -234,6 +262,7 @@ fun PageImagePreviewScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onSizeChanged { topChromeHeight = it.height }
                         .statusBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -266,12 +295,14 @@ fun PageImagePreviewScreen(
                 }
             }
 
-            // Short landscape windows: dock the actions on the side, where the pillarboxed page
-            // leaves room, instead of covering the bottom quarter of the page.
-            val sideDock = window.isLandscape && window.isHeightConstrained
             AnimatedVisibility(
                 visible = chromeVisible,
-                modifier = Modifier.align(if (sideDock) Alignment.CenterEnd else Alignment.BottomCenter),
+                modifier = Modifier
+                    .align(if (sideDock) Alignment.CenterEnd else Alignment.BottomCenter)
+                    .onSizeChanged {
+                        dockHeight = it.height
+                        dockWidth = it.width
+                    },
                 enter = fadeIn() + if (sideDock) slideInHorizontally { it / 3 } else slideInVertically { it / 3 },
                 exit = fadeOut() + if (sideDock) slideOutHorizontally { it / 3 } else slideOutVertically { it / 3 },
             ) {

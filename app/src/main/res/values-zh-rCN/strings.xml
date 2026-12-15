@@ -720,7 +720,6 @@
     <string name="settings_light">浅色</string>
     <string name="settings_system">跟随系统</string>
     <string name="settings_tap_to_check">"点按即可检查 %1$s"</string>
-    <string name="settings_you_are_on_latest_is">当前版本为 %1$s，最新版本为 %2$s。</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s 已在 %2$s 上推出。"</string>
     <string name="settings_checking">正在检查 %1$s...</string>
     <string name="settings_check_for_updates">检查更新</string>

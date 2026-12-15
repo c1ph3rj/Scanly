@@ -10,7 +10,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -448,47 +448,45 @@ private fun CropActionRow(
     enabled: Boolean,
     isDetecting: Boolean,
 ) {
-    LazyRow(
+    // Four tools always fit a phone when they share the width; capped so tablets don't stretch them.
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 18.dp),
-        // Centred when the tools fit (tablets), like the editor's action row.
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        contentPadding = PaddingValues(horizontal = 2.dp),
+            .padding(bottom = 18.dp)
+            .wrapContentWidth()
+            .widthIn(max = 112.dp * 4 + 8.dp * 3)
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item {
-            CropActionButton(
-                label = stringResource(R.string.page_crop_left),
-                icon = Icons.AutoMirrored.Filled.RotateLeft,
-                onClick = onRotateLeft,
-                enabled = enabled,
-            )
-        }
-        item {
-            CropActionButton(
-                label = stringResource(R.string.page_crop_right),
-                icon = Icons.AutoMirrored.Filled.RotateRight,
-                onClick = onRotateRight,
-                enabled = enabled,
-            )
-        }
-        item {
-            CropActionButton(
-                label = if (isDetecting) stringResource(R.string.page_crop_detecting) else stringResource(R.string.page_crop_ai_detect),
-                icon = ScanlyIcons.DetectEdges,
-                onClick = onDetectDocument,
-                enabled = enabled || isDetecting,
-                forceDisabled = isDetecting,
-            )
-        }
-        item {
-            CropActionButton(
-                label = stringResource(R.string.page_crop_reset),
-                icon = Icons.Outlined.RestartAlt,
-                onClick = onResetCrop,
-                enabled = enabled,
-            )
-        }
+        CropActionButton(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            label = stringResource(R.string.page_crop_left),
+            icon = Icons.AutoMirrored.Filled.RotateLeft,
+            onClick = onRotateLeft,
+            enabled = enabled,
+        )
+        CropActionButton(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            label = stringResource(R.string.page_crop_right),
+            icon = Icons.AutoMirrored.Filled.RotateRight,
+            onClick = onRotateRight,
+            enabled = enabled,
+        )
+        CropActionButton(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            label = if (isDetecting) stringResource(R.string.page_crop_detecting) else stringResource(R.string.page_crop_ai_detect),
+            icon = ScanlyIcons.DetectEdges,
+            onClick = onDetectDocument,
+            enabled = enabled || isDetecting,
+            forceDisabled = isDetecting,
+        )
+        CropActionButton(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            label = stringResource(R.string.page_crop_reset),
+            icon = Icons.Outlined.RestartAlt,
+            onClick = onResetCrop,
+            enabled = enabled,
+        )
     }
 }
 
@@ -497,6 +495,7 @@ private fun CropActionButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     forceDisabled: Boolean = false,
 ) {
@@ -505,7 +504,7 @@ private fun CropActionButton(
     Surface(
         onClick = onClick,
         enabled = interactive,
-        modifier = Modifier.width(104.dp),
+        modifier = modifier,
         color = colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(1.dp, colorScheme.outlineVariant),
@@ -529,10 +528,9 @@ private fun CropActionButton(
                     tint = if (interactive) colorScheme.primary else colorScheme.onSurface.copy(alpha = 0.28f),
                 )
             }
-            Text(
+            EditorToolLabel(
                 text = label,
                 color = if (interactive) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.38f),
-                style = MaterialTheme.typography.labelLarge,
             )
         }
     }
@@ -563,6 +561,11 @@ internal fun PageCropEditor(
     var activeHandle by remember { mutableStateOf<CropHandle?>(null) }
     var dragOffset by remember { mutableStateOf<Offset?>(null) }
 
+    // The page is inset so corner handles stay whole when it fills the preview edge to edge. Only
+    // the image is inset: drags are still read over the whole pane, so the outer half of a handle
+    // can be grabbed too.
+    val handleInsetPx = with(LocalDensity.current) { CropHandleInset.toPx() }
+
     Box(
         modifier = modifier
             .background(Color.Black)
@@ -582,11 +585,12 @@ internal fun PageCropEditor(
         }
 
         val imageBitmap = previewBitmap!!
-        val previewRect = remember(editorSize, imageBitmap) {
+        val previewRect = remember(editorSize, imageBitmap, handleInsetPx) {
             computePreviewRect(
                 containerSize = editorSize,
                 imageWidth = imageBitmap.width,
                 imageHeight = imageBitmap.height,
+                insetPx = handleInsetPx,
             )
         }
         val handlePositions = remember(cropQuad, previewRect) {
@@ -618,7 +622,9 @@ internal fun PageCropEditor(
         Image(
             bitmap = imageBitmap,
             contentDescription = stringResource(R.string.page_crop_page_crop_preview),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(CropHandleInset),
             contentScale = ContentScale.Fit,
         )
 
@@ -839,10 +845,11 @@ private fun computePreviewRect(
     containerSize: IntSize,
     imageWidth: Int,
     imageHeight: Int,
+    insetPx: Float,
 ): PreviewRect {
     val scale = min(
-        containerSize.width / imageWidth.toFloat(),
-        containerSize.height / imageHeight.toFloat(),
+        (containerSize.width - insetPx * 2f).coerceAtLeast(0f) / imageWidth,
+        (containerSize.height - insetPx * 2f).coerceAtLeast(0f) / imageHeight,
     )
     val previewWidth = imageWidth * scale
     val previewHeight = imageHeight * scale
@@ -980,3 +987,6 @@ private data class MagnifierPlacement(
 
 private val LensBackdrop = Color(0xF0121212)
 private val LensBorder = Color.White.copy(alpha = 0.88f)
+
+/** Room around the page in the crop editor so corner handles are never clipped. */
+private val CropHandleInset = 14.dp

@@ -479,6 +479,15 @@ class ScanSessionViewModel @Inject constructor(
                         draft = draft,
                         capturedPageId = result.value,
                     ) ?: run {
+                        // With auto-capture on, ID card and book captures are confirmed on the preview
+                        // itself (Pip / status line name the next side or page), so a message would only
+                        // repeat it. With it off, that line just says auto-capture is off.
+                        if (
+                            draft.scanMode != ScanMode.DOCUMENT &&
+                            _uiState.value.liveDetection.autoCaptureEnabled
+                        ) {
+                            return@run null
+                        }
                         ScanSessionEvent.ShowMessage(
                             captureSuccessMessage(
                                 draft = draft,

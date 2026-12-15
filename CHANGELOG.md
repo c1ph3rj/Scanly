@@ -20,6 +20,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic document detection reuses device calibration across launches and recalibrates after an app or system update.
 - Filter previews and thumbnails show a shimmer while they render, and the main preview fades in when ready. Moving a slider keeps the current preview on screen until the updated one is ready.
 
+### Fixed
+
+- ID card scanning: "Front of card" / "Back of card" sits just above the card frame instead of over the preview, and the frame leaves room for Pip's coaching bubble, so nothing overlaps the card in landscape or on tablets. The corner brackets follow the frame's rounded corners, **Front only** reads as a button, and the landscape camera preview stays clear of the status bar and gesture handle.
+- Camera: capture confirmations no longer cover the shutter and **Done**. While auto-capture is on, ID card and book captures are confirmed on the preview only, instead of in a second, repeated message.
+- The page editor's and crop screen's tool buttons share the screen width, so **Retake** and **Reset** are no longer cut off on phones. Longer translated labels shrink or wrap to fit.
+- The filter name badge on the Filters preview is gone (the title already shows it), and the Adjust badge stays readable over the black letterbox. "Apply filter to all pages" uses sentence case.
+- Home, Library, Tools and Settings no longer scroll their content under the clock and status icons. The bottom bar's **Scan** label lines up with the other tabs, and the bar no longer rides up on top of the keyboard.
+- A document's tags sit with its folder and date chips instead of a section gap below them.
+- PDF export: switching on password protection no longer turns the empty password field red before anything is typed.
+- PDF tools: the **Phone storage** card lines up with the search field, and **Add PDF to library** no longer says "No scans yet" when you have scans.
+- An empty folder shows one **Add documents** button instead of two.
+- About: when no update is available it says Scanly is up to date, instead of naming an older release as "latest".
+- Page review: while the controls show, the page fits between the top bar and the action dock, so "Page 1 of 2" and the back button no longer sit on the page (foldables and tablets). Tap the page to hide them and see it full screen.
+- Crop: corner handles stay whole when the page fills the preview; they were cut in half at the edges.
+- Tools in phone landscape: the Scan a document card stacks its art over the title, so it no longer reads "Scan a docu…".
+- Storage: the legend rows (Library files, Database & search index, Temporary exports) are evenly spaced.
+- Sign: the page switcher matches the one on the Extracted text screen and reads "Page 1 of 2" to screen readers.
+- Help & FAQ section headings match the Settings headings.
+
+### Changed
+
+- The side navigation on foldables, tablets and desktop windows no longer shows the Scanly logo; the Scan button now leads the rail.
+
 ### Technical
 
 - Searchable PDFs: `PdfExportOptions.searchableText`. The export repository draws pages with `PdfDocument` as before, then PdfBox-Android adds a render-mode-3 (invisible) text layer per page (`PdfTextLayerWriter`) before any encryption. Text is written as UTF-16 code units in an embedded glyphless Type 0 font (`GlyphlessFont`: Identity-H, every code drawn with one empty glyph, identity ToUnicode), so no script needs real glyphs; each line is sized and stretched to its recognized box, right-to-left runs are written in visual order, and corrected text is aligned to the recognized lines with a word diff (`SearchableTextPlanner`). Only text read from the page's current image is used. `ReadTextForSearchablePdfUseCase` reads stale pages first (`PageTextRepository.recognizeGroup` and `PageTextDao.getPendingPagesForGroup` for folders). If the layer can't be written, the PDF is saved without it.

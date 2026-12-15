@@ -78,6 +78,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -326,7 +327,13 @@ fun ScanSessionScreen(
         containerColor = Color.Black,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
+            // In portrait the capture dock (and mode chips) sit at the bottom; keep messages above them.
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(bottom = if (windowSizeInfo.isLandscape) 0.dp else CameraSnackbarPortraitLift),
+            )
         },
     ) { innerPadding ->
         if (uiState.missingDocument) {
@@ -430,7 +437,11 @@ private fun CameraCaptureLayout(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    // Keep the preview (and the labels drawn on it) clear of the status bar and gesture handle.
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(vertical = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 CameraPreviewViewport(
@@ -686,7 +697,14 @@ private fun IdCardGuideOverlay(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier) {
-        val guideWidth = minOf(maxWidth * 0.82f, maxHeight * 0.70f * DocumentQuadPolicy.ID_CARD_ASPECT_RATIO)
+        // The frame stays centred (live detection expects the card there) but never grows into the
+        // bands above and below it, which hold the side label and Pip's coaching bubble.
+        val maxGuideHeight = (maxHeight - IdCardGuideReservedBand * 2).coerceAtLeast(maxHeight * 0.4f)
+        val guideWidth = minOf(
+            maxWidth * 0.82f,
+            maxHeight * 0.70f * DocumentQuadPolicy.ID_CARD_ASPECT_RATIO,
+            maxGuideHeight * DocumentQuadPolicy.ID_CARD_ASPECT_RATIO,
+        )
         val guideHeight = guideWidth / DocumentQuadPolicy.ID_CARD_ASPECT_RATIO
         Canvas(modifier = Modifier.fillMaxSize()) {
             val guideWidthPx = guideWidth.toPx()
@@ -708,49 +726,71 @@ private fun IdCardGuideOverlay(
                 cornerRadius = cornerRadius,
                 style = Stroke(width = 1.5.dp.toPx()),
             )
+            // Corner brackets follow the frame's rounded corners instead of poking out past them.
             val arm = 26.dp.toPx()
-            val stroke = 3.dp.toPx()
+            val radius = cornerRadius.x
+            val bracketStroke = Stroke(width = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
             val corners = listOf(
                 guideRect.topLeft to Offset(1f, 1f),
                 guideRect.topRight to Offset(-1f, 1f),
                 guideRect.bottomRight to Offset(-1f, -1f),
                 guideRect.bottomLeft to Offset(1f, -1f),
             )
-            corners.forEach { (corner, direction) ->
-                drawLine(Color.White, corner, corner + Offset(arm * direction.x, 0f), stroke)
-                drawLine(Color.White, corner, corner + Offset(0f, arm * direction.y), stroke)
+            corners.forEach { (corner, d) ->
+                val bracket = Path().apply {
+                    moveTo(corner.x + arm * d.x, corner.y)
+                    lineTo(corner.x + radius * d.x, corner.y)
+                    quadraticTo(corner.x, corner.y, corner.x, corner.y + radius * d.y)
+                    lineTo(corner.x, corner.y + arm * d.y)
+                }
+                drawPath(bracket, Color.White, style = bracketStroke)
             }
         }
-        Column(
+        // Sits just above the frame so it reads as the frame's title. Below the frame it collided
+        // with Pip's coaching bubble.
+        Row(
             modifier = Modifier
                 .align(Alignment.Center)
-                .offset(y = guideHeight / 2 + 30.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = when (side) {
-                    IdCardSide.FRONT -> stringResource(R.string.scan_mode_id_front_of_card)
-                    IdCardSide.BACK -> stringResource(R.string.scan_mode_id_back_of_card)
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    val gap = 10.dp.roundToPx()
+                    val y = -(guideHeight.roundToPx() / 2 + gap + placeable.height / 2)
+                    layout(placeable.width, placeable.height) { placeable.place(0, y) }
                 },
-                color = Color.White,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = Color.Black.copy(alpha = 0.6f),
+            ) {
+                Text(
+                    text = when (side) {
+                        IdCardSide.FRONT -> stringResource(R.string.scan_mode_id_front_of_card)
+                        IdCardSide.BACK -> stringResource(R.string.scan_mode_id_back_of_card)
+                    },
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
             if (canSkipBack) {
                 Surface(
                     onClick = onSkipBack,
                     shape = CircleShape,
                     color = Color.Black.copy(alpha = 0.6f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.4f)),
+                    // Accent outline and text set the action apart from the side label next to it.
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                     modifier = Modifier.heightIn(min = 40.dp),
                 ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                         Text(
                             text = stringResource(R.string.scan_mode_id_skip_back),
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -1705,6 +1745,12 @@ private fun ImageProxy.toDetectionFrame(): DetectionFrame? {
 private val OverlayFill = Color(0x2EFFFFFF)
 private val OverlayGrid = Color(0x22FFFFFF)
 private val OverlayGuide = Color(0xC2FFFFFF)
+
+/** Space kept clear above and below the ID card frame for the side label and the coaching bubble. */
+private val IdCardGuideReservedBand = 76.dp
+
+/** Capture dock (144dp) plus the scan mode chips above it. */
+private val CameraSnackbarPortraitLift = 204.dp
 private val OverlayWarning = Color(0xFFFFC857)
 private const val RgbaPixelStride = 4
 private const val CameraPreviewTag = "ScanCameraPreview"

@@ -720,7 +720,6 @@
     <string name="settings_light">லைட்</string>
     <string name="settings_system">சிஸ்டம்</string>
     <string name="settings_tap_to_check">"%1$s-இல் சரிபார்க்கத் தட்டவும்"</string>
-    <string name="settings_you_are_on_latest_is">நீங்கள் பயன்படுத்துவது %1$s. சமீபத்தியது %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s, %2$s-இல் கிடைக்கிறது."</string>
     <string name="settings_checking">%1$s-இல் சரிபார்க்கிறது...</string>
     <string name="settings_check_for_updates">புதுப்பிப்புகளைச் சரிபார்</string>

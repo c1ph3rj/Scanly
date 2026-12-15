@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -451,7 +452,8 @@ private fun UsageContent(
             totalBytes = usage.totalBytes,
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Rows share one height (the Clear button's 48dp touch target), so the spacing stays even.
+        Column {
             StorageLegendRow(
                 label = stringResource(R.string.storage_library_files),
                 bytes = usage.documentsBytes,
@@ -524,7 +526,9 @@ private fun StorageLegendRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

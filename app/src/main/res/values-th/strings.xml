@@ -720,7 +720,6 @@
     <string name="settings_light">สว่าง</string>
     <string name="settings_system">ตามระบบ</string>
     <string name="settings_tap_to_check">แตะเพื่อตรวจสอบ %1$s</string>
-    <string name="settings_you_are_on_latest_is">คุณใช้เวอร์ชัน %1$s เวอร์ชันล่าสุดคือ %2$s</string>
     <string name="settings_scanly_is_available_on">Scanly %1$s พร้อมให้ดาวน์โหลดใน %2$s แล้ว</string>
     <string name="settings_checking">กำลังตรวจสอบ %1$s…</string>
     <string name="settings_check_for_updates">ตรวจหาอัปเดต</string>

@@ -720,7 +720,6 @@
     <string name="settings_light">밝게</string>
     <string name="settings_system">시스템 설정</string>
     <string name="settings_tap_to_check">"탭하여 %1$s 확인"</string>
-    <string name="settings_you_are_on_latest_is">현재 버전: %1$s · 최신 버전: %2$s</string>
     <string name="settings_scanly_is_available_on">"%2$s에서 Scanly %1$s 버전을 받을 수 있어요."</string>
     <string name="settings_checking">%1$s 확인 중...</string>
     <string name="settings_check_for_updates">업데이트 확인</string>

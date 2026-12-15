@@ -681,8 +681,10 @@ internal fun SettingsUpdateRow(
             stringResource(R.string.settings_scanly_is_available_on, checkResult!!.latestRelease.tagName, sourceLabel)
         }
 
+        // No update means this build is current (a debug/side-loaded build can even be newer than
+        // the newest release), so don't name an older release as "latest".
         checkResult != null -> {
-            stringResource(R.string.settings_you_are_on_latest_is, formatVersionLabel(checkResult.installedVersionName), checkResult.latestRelease.tagName)
+            stringResource(R.string.app_update_scanly_is_up_to_date, formatVersionLabel(checkResult.installedVersionName))
         }
 
         else -> stringResource(R.string.settings_tap_to_check, sourceLabel)

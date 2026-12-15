@@ -720,7 +720,6 @@
     <string name="settings_light">లైట్</string>
     <string name="settings_system">సిస్టమ్</string>
     <string name="settings_tap_to_check">"%1$sను చెక్ చేయడానికి నొక్కండి"</string>
-    <string name="settings_you_are_on_latest_is">మీ వెర్షన్ %1$s. తాజా వెర్షన్ %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s, %2$sలో అందుబాటులో ఉంది."</string>
     <string name="settings_checking">%1$sను చెక్ చేస్తోంది...</string>
     <string name="settings_check_for_updates">అప్‌డేట్‌ల కోసం చెక్ చేయండి</string>

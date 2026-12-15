@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -25,8 +27,10 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoFilter
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -51,7 +55,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
@@ -520,48 +527,70 @@ private fun EditorActionRow(
     enabled: Boolean,
     customizeActive: Boolean,
 ) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 18.dp),
-        // Centred when the five buttons fit (tablets); a phone still scrolls them from the start.
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        contentPadding = PaddingValues(horizontal = 2.dp),
-    ) {
-        item {
-            EditorActionButton(label = stringResource(R.string.page_crop_crop), icon = Icons.Filled.Crop, onClick = onOpenCrop, enabled = enabled)
-        }
-        item {
-            EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Outlined.PhotoFilter, onClick = onOpenFilters, enabled = enabled)
-        }
-        item {
+    val actions: List<@Composable (Modifier) -> Unit> = listOf(
+        { m -> EditorActionButton(label = stringResource(R.string.page_crop_crop), icon = Icons.Filled.Crop, onClick = onOpenCrop, enabled = enabled, modifier = m) },
+        { m -> EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Outlined.PhotoFilter, onClick = onOpenFilters, enabled = enabled, modifier = m) },
+        { m ->
             EditorActionButton(
                 label = if (customizeActive) stringResource(R.string.filter_customize_adjusted) else stringResource(R.string.filter_customize_adjust),
                 icon = Icons.Outlined.Tune,
                 onClick = onOpenCustomize,
                 enabled = enabled,
+                modifier = m,
             )
-        }
-        item {
-            EditorActionButton(label = stringResource(R.string.document_detail_retake), icon = Icons.Outlined.CameraAlt, onClick = onRetake, enabled = enabled)
-        }
-        item {
+        },
+        { m -> EditorActionButton(label = stringResource(R.string.document_detail_retake), icon = Icons.Outlined.CameraAlt, onClick = onRetake, enabled = enabled, modifier = m) },
+        { m ->
             EditorActionButton(
                 label = stringResource(R.string.library_card_presentation_delete),
                 icon = Icons.Outlined.Delete,
                 onClick = onDelete,
                 enabled = enabled,
                 contentColor = MaterialTheme.colorScheme.error,
+                modifier = m,
             )
+        },
+    )
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val gap = 8.dp
+        val fits = maxWidth >= EditorActionMinWidth * actions.size + gap * (actions.size - 1)
+        if (fits) {
+            // All five share the width, so none is cut off at the edge (and tablets don't stretch them).
+            Row(
+                // One height for all, so a label that wraps doesn't leave its button taller than the rest.
+                modifier = Modifier
+                    .widthIn(max = EditorActionMaxWidth * actions.size + gap * (actions.size - 1))
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                actions.forEach { action -> action(Modifier.weight(1f).fillMaxHeight()) }
+            }
+        } else {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                contentPadding = PaddingValues(horizontal = 2.dp),
+            ) {
+                items(actions.size) { index -> actions[index](Modifier.width(EditorActionMinWidth)) }
+            }
         }
     }
 }
+
+private val EditorActionMinWidth = 64.dp
+private val EditorActionMaxWidth = 112.dp
 
 @Composable
 private fun EditorActionButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     contentColor: Color? = null,
 ) {
@@ -570,8 +599,7 @@ private fun EditorActionButton(
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier
-            .width(104.dp),
+        modifier = modifier,
         color = colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(1.dp, colorScheme.outlineVariant),
@@ -586,13 +614,38 @@ private fun EditorActionButton(
                 contentDescription = null,
                 tint = if (enabled) resolvedContentColor else colorScheme.onSurface.copy(alpha = 0.28f),
             )
-            Text(
+            EditorToolLabel(
                 text = label,
                 color = if (enabled) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.38f),
-                style = MaterialTheme.typography.labelLarge,
             )
         }
     }
+}
+
+/**
+ * Label under an editor or crop tool icon. The tools share the screen width, so translations that
+ * are longer than the English label shrink to fit, and wrap between words, before being cut off.
+ */
+@Composable
+internal fun EditorToolLabel(
+    text: String,
+    color: Color,
+) {
+    Text(
+        text = text,
+        color = color,
+        style = MaterialTheme.typography.labelLarge,
+        textAlign = TextAlign.Center,
+        // A single word never wraps: two lines would break it in the middle instead of shrinking it.
+        maxLines = if (text.any(Char::isWhitespace)) 2 else 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 9.sp,
+            maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+            stepSize = 0.5.sp,
+        ),
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
 }
 
 private fun PageFilterPreset.toEditorLabel(): String = when (this) {

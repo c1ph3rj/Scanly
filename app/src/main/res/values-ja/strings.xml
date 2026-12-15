@@ -720,7 +720,6 @@
     <string name="settings_light">ライト</string>
     <string name="settings_system">システム</string>
     <string name="settings_tap_to_check">"タップして %1$s を確認"</string>
-    <string name="settings_you_are_on_latest_is">現在のバージョンは %1$s です。最新は %2$s です。</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s が %2$s で入手できます。"</string>
     <string name="settings_checking">%1$s を確認しています...</string>
     <string name="settings_check_for_updates">アップデートを確認</string>

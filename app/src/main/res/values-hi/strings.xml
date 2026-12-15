@@ -720,7 +720,6 @@
     <string name="settings_light">हल्की</string>
     <string name="settings_system">सिस्टम</string>
     <string name="settings_tap_to_check">"%1$s देखने के लिए टैप करें"</string>
-    <string name="settings_you_are_on_latest_is">आपके पास %1$s है. सबसे नया वर्शन %2$s है.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s, %2$s पर उपलब्ध है."</string>
     <string name="settings_checking">%1$s की जांच हो रही है...</string>
     <string name="settings_check_for_updates">अपडेट देखें</string>
