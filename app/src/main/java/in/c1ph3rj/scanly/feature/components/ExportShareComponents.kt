@@ -119,6 +119,10 @@ internal fun PdfPasswordFields(
     onConfirmationChanged: (String) -> Unit,
     onPasswordVisibilityChanged: () -> Unit,
 ) {
+    // An empty field is "not filled in yet", not a mistake: keep the hint (and Continue disabled)
+    // instead of turning the field red the moment password protection is switched on.
+    val shownPasswordError = passwordError?.takeIf { password.isNotEmpty() }
+    val shownConfirmationError = confirmationError?.takeIf { passwordConfirmation.isNotEmpty() }
     Column(
         Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -131,7 +135,7 @@ internal fun PdfPasswordFields(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.export_share_pdf_password)) },
             singleLine = true,
-            isError = passwordError != null,
+            isError = shownPasswordError != null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = if (passwordVisible) {
                 VisualTransformation.None
@@ -151,7 +155,7 @@ internal fun PdfPasswordFields(
                 }
             },
             supportingText = {
-                Text(passwordError ?: stringResource(R.string.export_share_4_64_characters_send_it))
+                Text(shownPasswordError ?: stringResource(R.string.export_share_4_64_characters_send_it))
             },
         )
         OutlinedTextField(
@@ -162,10 +166,11 @@ internal fun PdfPasswordFields(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.export_share_confirm_password)) },
             singleLine = true,
-            isError = confirmationError != null,
+            isError = shownConfirmationError != null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation(),
             supportingText = {
+                // Empty: "Confirm the password" as a neutral prompt; red only once something is typed.
                 Text(confirmationError ?: stringResource(R.string.export_share_passwords_match))
             },
         )

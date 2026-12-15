@@ -172,7 +172,9 @@ fun ToolsScreen(
                             ToolsSection(label = stringResource(R.string.home_scan)) {
                                 ToolsScanHero(
                                     tool = scanTools.first(),
-                                    tall = richCards,
+                                    // A narrow start pane (phone landscape) can't fit art, title and arrow
+                                    // in one row: "Scan a docu…". Stack them there too.
+                                    tall = richCards || startPaneWidth < ToolsHeroRowMinWidth,
                                     onClick = { onTool(scanTools.first()) },
                                 )
                                 ToolsTileGrid(
@@ -504,6 +506,9 @@ private fun ToolsFeatureCard(
  * The camera action as a highlighted card on tablets: it is the tool people come here for most.
  * [tall] stacks the icon over the text for the narrow start pane, so the title never truncates.
  */
+/** Narrowest pane where the hero's art, two-line title and arrow still fit side by side. */
+private val ToolsHeroRowMinWidth = 300.dp
+
 @Composable
 private fun ToolsScanHero(
     tool: ToolItem,
@@ -525,7 +530,7 @@ private fun ToolsScanHero(
             text = tool.caption,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = if (tall) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -539,12 +544,13 @@ private fun ToolsScanHero(
     ToolCard(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (tall) 184.dp else 104.dp),
+            // Tall grows if a narrow pane wraps the caption; the row variant keeps its fixed height.
+            .then(if (tall) Modifier.heightIn(min = 184.dp) else Modifier.height(104.dp)),
         onClick = onClick,
         color = MaterialTheme.colorScheme.surface,
     ) {
         if (tall) {
-            Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     ToolArtStage(
                         id = tool.id,
@@ -553,7 +559,7 @@ private fun ToolsScanHero(
                     Spacer(Modifier.weight(1f))
                     arrow()
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.height(12.dp))
                 title()
                 caption()
             }

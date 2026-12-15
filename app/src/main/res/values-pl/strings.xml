@@ -720,7 +720,6 @@
     <string name="settings_light">Jasny</string>
     <string name="settings_system">Systemowy</string>
     <string name="settings_tap_to_check">"Kliknij, by sprawdzić: %1$s"</string>
-    <string name="settings_you_are_on_latest_is">Masz wersję %1$s. Najnowsza to %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s jest dostępne w: %2$s."</string>
     <string name="settings_checking">Sprawdzanie: %1$s...</string>
     <string name="settings_check_for_updates">Sprawdź aktualizacje</string>

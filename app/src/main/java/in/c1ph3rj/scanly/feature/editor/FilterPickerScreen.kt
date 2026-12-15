@@ -385,22 +385,7 @@ private fun FilterLivePreviewPane(
                 previewBitmap,
                 stringResource(R.string.filter_picker_filter_preview, selectedFilter.toDisplayLabel()),
             )
-
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(12.dp),
-                color = Color.Black.copy(alpha = 0.55f),
-                shape = CircleShape,
-            ) {
-                Text(
-                    text = selectedFilter.toDisplayLabel(),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            // No filter-name badge here: the top bar already names the selected filter.
         }
     }
 }

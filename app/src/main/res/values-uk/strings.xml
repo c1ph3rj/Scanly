@@ -720,7 +720,6 @@
     <string name="settings_light">"Світла"</string>
     <string name="settings_system">"Система"</string>
     <string name="settings_tap_to_check">"Натисніть, щоб перевірити %1$s"</string>
-    <string name="settings_you_are_on_latest_is">"Ви використовуєте %1$s. Остання версія — %2$s."</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s доступний на %2$s."</string>
     <string name="settings_checking">"Перевірка %1$s..."</string>
     <string name="settings_check_for_updates">"Перевірте наявність оновлень"</string>

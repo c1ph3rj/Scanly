@@ -484,11 +484,13 @@ private fun CustomizePreviewPane(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(12.dp),
+                // Opaque enough to read over the black letterbox as well as over the page.
                 color = if (comparing) {
                     colorScheme.primary.copy(alpha = 0.92f)
                 } else {
-                    Color.Black.copy(alpha = 0.55f)
+                    Color(0xE6252A29)
                 },
+                border = if (comparing) null else BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                 shape = CircleShape,
             ) {
                 Text(

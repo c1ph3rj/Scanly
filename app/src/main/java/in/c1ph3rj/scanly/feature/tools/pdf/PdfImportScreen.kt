@@ -161,6 +161,8 @@ fun PdfImportRoute(
                     subtitle = stringResource(R.string.pdf_import_turn_a_pdf_into_a),
                     stepText = stringResource(R.string.pdf_compress_step_1_of_3_choose),
                     documents = emptyList(),
+                    // No library list here, so "No scans yet" would be wrong for someone with scans.
+                    emptyLibraryHint = null,
                     onBack = onPickerBack,
                     onPickDevice = { devicePicker.launch(arrayOf("application/pdf")) },
                     onPickLibrary = {},

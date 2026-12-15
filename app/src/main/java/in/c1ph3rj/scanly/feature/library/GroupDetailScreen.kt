@@ -399,7 +399,8 @@ private fun GroupDetailScreen(
             }
 
             // Hidden while exporting: it sat on top of the progress bar's Cancel button.
-            if (uiState.exportProgress == null) {
+            // Hidden while empty too: the empty card already has the same "Add documents" button.
+            if (uiState.exportProgress == null && hasDocuments) {
                 ScanlyExtendedFab(
                     text = stringResource(R.string.group_detail_add_documents_2),
                     onClick = { showAddSheet = true },

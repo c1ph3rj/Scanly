@@ -720,7 +720,6 @@
     <string name="settings_light">"પ્રકાશ"</string>
     <string name="settings_system">"સિસ્ટમ"</string>
     <string name="settings_tap_to_check">"%1$s તપાસવા માટે ટેપ કરો"</string>
-    <string name="settings_you_are_on_latest_is">"તમે %1$s પર છો. નવીનતમ %2$s છે."</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s %2$s પર ઉપલબ્ધ છે."</string>
     <string name="settings_checking">"%1$s તપાસી રહ્યું છે..."</string>
     <string name="settings_check_for_updates">"અપડેટ્સ માટે તપાસો"</string>

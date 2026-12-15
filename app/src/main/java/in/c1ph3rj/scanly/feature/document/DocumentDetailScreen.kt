@@ -652,18 +652,18 @@ fun DocumentDetailScreen(
                 return@LazyColumn
             }
 
+            // Folder/date chips and tags form one header block, so tags don't get the full section gap.
             item(key = "document_metrics", contentType = "metrics") {
-                DocumentMetricsRow(
-                    groupLabel = uiState.currentGroup?.title,
-                    updatedDate = documentUpdatedDate,
-                    onMoveToFolder = { moveSheetVisible = true },
-                )
-            }
-
-            // Hidden until the user has made a tag; before that, ⋮ › Edit tags is the way in.
-            if (uiState.showTagsRow) {
-                item(key = "document_tags", contentType = "tags") {
-                    DocumentTagsRow(tags = uiState.tags, onEditTags = { tagSheetVisible = true })
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    DocumentMetricsRow(
+                        groupLabel = uiState.currentGroup?.title,
+                        updatedDate = documentUpdatedDate,
+                        onMoveToFolder = { moveSheetVisible = true },
+                    )
+                    // Hidden until the user has made a tag; before that, ⋮ › Edit tags is the way in.
+                    if (uiState.showTagsRow) {
+                        DocumentTagsRow(tags = uiState.tags, onEditTags = { tagSheetVisible = true })
+                    }
                 }
             }
 
@@ -1371,16 +1371,15 @@ private fun DocumentMasterDetailLayout(
                 }
 
                 item(key = "document_metrics") {
-                    DocumentMetricsRow(
-                        groupLabel = uiState.currentGroup?.title,
-                        updatedDate = documentUpdatedDate,
-                        onMoveToFolder = onMoveToFolder,
-                    )
-                }
-
-                if (uiState.showTagsRow) {
-                    item(key = "document_tags") {
-                        DocumentTagsRow(tags = uiState.tags, onEditTags = onEditTags)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        DocumentMetricsRow(
+                            groupLabel = uiState.currentGroup?.title,
+                            updatedDate = documentUpdatedDate,
+                            onMoveToFolder = onMoveToFolder,
+                        )
+                        if (uiState.showTagsRow) {
+                            DocumentTagsRow(tags = uiState.tags, onEditTags = onEditTags)
+                        }
                     }
                 }
 

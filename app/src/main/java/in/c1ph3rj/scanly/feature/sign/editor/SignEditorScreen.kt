@@ -73,6 +73,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -84,6 +86,7 @@ import `in`.c1ph3rj.scanly.domain.model.textContent
 import `in`.c1ph3rj.scanly.feature.sign.manage.SavedSignatureImage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import `in`.c1ph3rj.scanly.R
+import `in`.c1ph3rj.scanly.core.common.appString
 import androidx.compose.ui.res.stringResource
 
 /** Gap between the editor edges and the page sheet. */
@@ -727,9 +730,11 @@ private fun PageSwitcher(
 ) {
     Surface(
         modifier = modifier,
+        // Same look as the page stepper on the Extracted text screen (it used to be a light pill).
         shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.92f),
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 4.dp,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -737,11 +742,12 @@ private fun PageSwitcher(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(R.string.onboarding_previous_page),
-                    tint = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = if (current > 0) 1f else 0.35f),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (current > 0) 1f else 0.38f),
                 )
             }
             Text(
                 text = "${current + 1} / $count",
+                modifier = Modifier.semantics { contentDescription = appString(R.string.document_detail_page_of, current + 1, count) },
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -749,7 +755,7 @@ private fun PageSwitcher(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(R.string.sign_editor_next_page),
-                    tint = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = if (current < count - 1) 1f else 0.35f),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (current < count - 1) 1f else 0.38f),
                 )
             }
         }

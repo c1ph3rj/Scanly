@@ -43,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalUriHandler
@@ -150,11 +151,13 @@ fun SettingsFaqScreen(
                     }
                     for ((category, items) in sections) {
                         item(key = "faq_header_$category") {
+                            // Same heading style as the Settings groups (SettingsGroup).
                             Text(
-                                text = category,
-                                style = MaterialTheme.typography.labelLarge,
+                                text = category.uppercase(LocalConfiguration.current.locales[0]),
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp),
                             )
                         }
                         itemsIndexed(items = items, key = { _, faq -> faq.id }) { index, faq ->

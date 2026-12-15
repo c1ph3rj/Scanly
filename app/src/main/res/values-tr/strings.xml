@@ -720,7 +720,6 @@
     <string name="settings_light">Açık</string>
     <string name="settings_system">Sistem</string>
     <string name="settings_tap_to_check">"Kontrol etmek için dokunun: %1$s"</string>
-    <string name="settings_you_are_on_latest_is">Kullandığınız sürüm: %1$s. En son sürüm: %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s şurada kullanıma sunuldu: %2$s."</string>
     <string name="settings_checking">Kontrol ediliyor: %1$s...</string>
     <string name="settings_check_for_updates">Güncellemeleri kontrol et</string>

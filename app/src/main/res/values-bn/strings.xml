@@ -720,7 +720,6 @@
     <string name="settings_light">হালকা</string>
     <string name="settings_system">সিস্টেম</string>
     <string name="settings_tap_to_check">"%1$s দেখতে ট্যাপ করুন"</string>
-    <string name="settings_you_are_on_latest_is">আপনার ভার্সন %1$s। সর্বশেষ ভার্সন %2$s।</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s %2$s-এ উপলভ্য।"</string>
     <string name="settings_checking">%1$s দেখা হচ্ছে...</string>
     <string name="settings_check_for_updates">আপডেট আছে কিনা দেখুন</string>

@@ -479,6 +479,9 @@ class ScanSessionViewModel @Inject constructor(
                         draft = draft,
                         capturedPageId = result.value,
                     ) ?: run {
+                        // ID card and book captures are confirmed on the preview itself (Pip / status line
+                        // name the next side or page), so a snackbar would only repeat it over the shutter.
+                        if (draft.scanMode != ScanMode.DOCUMENT) return@run null
                         ScanSessionEvent.ShowMessage(
                             captureSuccessMessage(
                                 draft = draft,

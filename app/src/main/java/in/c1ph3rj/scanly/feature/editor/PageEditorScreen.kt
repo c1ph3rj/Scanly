@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -51,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -520,42 +523,60 @@ private fun EditorActionRow(
     enabled: Boolean,
     customizeActive: Boolean,
 ) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 18.dp),
-        // Centred when the five buttons fit (tablets); a phone still scrolls them from the start.
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        contentPadding = PaddingValues(horizontal = 2.dp),
-    ) {
-        item {
-            EditorActionButton(label = stringResource(R.string.page_crop_crop), icon = Icons.Filled.Crop, onClick = onOpenCrop, enabled = enabled)
-        }
-        item {
-            EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Outlined.PhotoFilter, onClick = onOpenFilters, enabled = enabled)
-        }
-        item {
+    val actions: List<@Composable (Modifier) -> Unit> = listOf(
+        { m -> EditorActionButton(label = stringResource(R.string.page_crop_crop), icon = Icons.Filled.Crop, onClick = onOpenCrop, enabled = enabled, modifier = m) },
+        { m -> EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Outlined.PhotoFilter, onClick = onOpenFilters, enabled = enabled, modifier = m) },
+        { m ->
             EditorActionButton(
                 label = if (customizeActive) stringResource(R.string.filter_customize_adjusted) else stringResource(R.string.filter_customize_adjust),
                 icon = Icons.Outlined.Tune,
                 onClick = onOpenCustomize,
                 enabled = enabled,
+                modifier = m,
             )
-        }
-        item {
-            EditorActionButton(label = stringResource(R.string.document_detail_retake), icon = Icons.Outlined.CameraAlt, onClick = onRetake, enabled = enabled)
-        }
-        item {
+        },
+        { m -> EditorActionButton(label = stringResource(R.string.document_detail_retake), icon = Icons.Outlined.CameraAlt, onClick = onRetake, enabled = enabled, modifier = m) },
+        { m ->
             EditorActionButton(
                 label = stringResource(R.string.library_card_presentation_delete),
                 icon = Icons.Outlined.Delete,
                 onClick = onDelete,
                 enabled = enabled,
                 contentColor = MaterialTheme.colorScheme.error,
+                modifier = m,
             )
+        },
+    )
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val gap = 8.dp
+        val fits = maxWidth >= EditorActionMinWidth * actions.size + gap * (actions.size - 1)
+        if (fits) {
+            // All five share the width, so none is cut off at the edge (and tablets don't stretch them).
+            Row(
+                modifier = Modifier.widthIn(max = EditorActionMaxWidth * actions.size + gap * (actions.size - 1)),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                actions.forEach { action -> action(Modifier.weight(1f)) }
+            }
+        } else {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                contentPadding = PaddingValues(horizontal = 2.dp),
+            ) {
+                items(actions.size) { index -> actions[index](Modifier.width(EditorActionMinWidth)) }
+            }
         }
     }
 }
+
+private val EditorActionMinWidth = 64.dp
+private val EditorActionMaxWidth = 112.dp
 
 @Composable
 private fun EditorActionButton(
@@ -564,14 +585,14 @@ private fun EditorActionButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
     contentColor: Color? = null,
+    modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val resolvedContentColor = contentColor ?: colorScheme.primary
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier
-            .width(104.dp),
+        modifier = modifier,
         color = colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(1.dp, colorScheme.outlineVariant),
@@ -590,6 +611,9 @@ private fun EditorActionButton(
                 text = label,
                 color = if (enabled) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.38f),
                 style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
     }
