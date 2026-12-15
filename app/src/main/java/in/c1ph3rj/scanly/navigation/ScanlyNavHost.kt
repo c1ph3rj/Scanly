@@ -1,6 +1,7 @@
 package `in`.c1ph3rj.scanly.navigation
 
 import android.net.Uri
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.core.ui.ScanlyTestTags
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
@@ -8,7 +9,6 @@ import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.domain.model.PdfToolSource
 import `in`.c1ph3rj.scanly.feature.camera.ScanSessionDestination
 import `in`.c1ph3rj.scanly.feature.camera.ScanSessionRoute
-import `in`.c1ph3rj.scanly.feature.components.ScanlyAppLogo
 import `in`.c1ph3rj.scanly.feature.document.DocumentDestination
 import `in`.c1ph3rj.scanly.feature.document.DocumentDetailRoute
 import `in`.c1ph3rj.scanly.feature.editor.PageCropDestination
@@ -97,9 +97,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -107,11 +110,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -133,6 +134,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -178,7 +180,7 @@ private val bottomNavItems get() = listOf(
     BottomNavItem(
         route = ScanlyDestination.Tools.route,
         label = appString(R.string.settings_hub_sub_screens_tools),
-        icon = Icons.Outlined.Handyman,
+        icon = ScanlyIcons.Tools,
     ),
     BottomNavItem(
         route = ScanlyDestination.Settings.route,
@@ -297,17 +299,21 @@ private fun ScanlyNavigationBar(
             ) {
                 bottomNavItems.forEachIndexed { index, item ->
                     if (index == bottomNavItems.size / 2) {
-                        Box(
+                        // Same stack as CompactNavItem (30dp icon slot + 2dp gap + label), so the
+                        // label lines up with its neighbours instead of being pinned to the bottom.
+                        Column(
                             modifier = Modifier.weight(1f).height(navHeight),
-                            contentAlignment = Alignment.BottomCenter,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
                         ) {
+                            Spacer(Modifier.height(32.dp))
                             Text(
                                 text = stringResource(R.string.home_scan),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .padding(bottom = 8.dp)
-                                    .clearAndSetSemantics {},
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.clearAndSetSemantics {},
                             )
                         }
                     }
@@ -399,7 +405,7 @@ private fun CaptureButton(
         shadowElevation = 3.dp,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.DocumentScanner, contentDescription = null, modifier = Modifier.size(24.dp))
+            Icon(ScanlyIcons.Scan, contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -427,7 +433,7 @@ private fun CaptureChooserSheet(onDismiss: () -> Unit) {
                 modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
             )
             CaptureChoiceRow(
-                icon = Icons.Outlined.DocumentScanner,
+                icon = ScanlyIcons.Scan,
                 title = stringResource(R.string.scanly_nav_host_scan_with_camera),
                 subtitle = stringResource(R.string.scanly_nav_host_capture_pages_now),
                 onClick = {
@@ -499,7 +505,7 @@ private fun ScanlyNavigationRail(
     isDetailScreen: Boolean = false,
 ) {
     val windowSizeInfo = rememberWindowSizeInfo()
-    // Short windows (phone landscape, small split screen) drop the logo and tighten spacing so
+    // Short windows (phone landscape, small split screen) drop the Scan label and tighten spacing so
     // every destination stays reachable; the column scrolls if even that does not fit.
     val compact = windowSizeInfo.isHeightConstrained
     val railColor = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -538,10 +544,6 @@ private fun ScanlyNavigationRail(
             .padding(vertical = if (compact) 8.dp else 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (!compact) {
-            ScanlyAppLogo(size = 44.dp)
-            Spacer(modifier = Modifier.height(20.dp))
-        }
         Surface(
             onClick = { chooserVisible = true },
             modifier = Modifier
@@ -554,7 +556,7 @@ private fun ScanlyNavigationRail(
             shadowElevation = 2.dp,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.DocumentScanner, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(ScanlyIcons.Scan, contentDescription = null, modifier = Modifier.size(24.dp))
             }
         }
         if (!compact) {
@@ -634,6 +636,22 @@ private fun RailNavItem(
 
 private val RailWidth = 80.dp
 
+/**
+ * Tabs scroll edge to edge; without this their headings slide under the clock and status icons.
+ * Paints the page colour behind the status bar, over the scrolled content.
+ */
+@Composable
+private fun Modifier.statusBarScrim(): Modifier {
+    val statusBars = WindowInsets.statusBars
+    val color = MaterialTheme.colorScheme.background
+    return drawWithContent {
+        drawContent()
+        val top = statusBars.getTop(this).toFloat()
+        if (top > 0f) drawRect(color = color, size = Size(size.width, top))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TopLevelDestinationShell(
     useTabletNavigationRail: Boolean,
@@ -649,8 +667,13 @@ private fun TopLevelDestinationShell(
         val risePx = with(LocalDensity.current) { CaptureButtonRise.roundToPx() }
         Layout(
             content = {
-                Box(propagateMinConstraints = true) { content() }
-                ScanlyNavigationBar(currentRoute = currentRoute, onNavigate = onNavigate)
+                Box(propagateMinConstraints = true, modifier = Modifier.statusBarScrim()) { content() }
+                // With the keyboard up (e.g. naming a new scan) the bar would ride up on top of it.
+                if (WindowInsets.isImeVisible) {
+                    Spacer(Modifier)
+                } else {
+                    ScanlyNavigationBar(currentRoute = currentRoute, onNavigate = onNavigate)
+                }
             },
             modifier = Modifier
                 .fillMaxSize()
@@ -684,7 +707,8 @@ private fun TopLevelDestinationShell(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.background),
+                .background(MaterialTheme.colorScheme.background)
+                .statusBarScrim(),
         ) {
             content()
         }

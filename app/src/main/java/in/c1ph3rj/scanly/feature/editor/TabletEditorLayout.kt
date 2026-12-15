@@ -1,5 +1,11 @@
 package `in`.c1ph3rj.scanly.feature.editor
 
+import androidx.compose.material.icons.automirrored.filled.RotateRight
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.PhotoFilter
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,12 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Draw
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.PhotoFilter
-import androidx.compose.material.icons.filled.RotateRight
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -99,29 +99,29 @@ internal fun TabletEditorBody(
 
     val tools: @Composable (Boolean) -> Unit = { vertical ->
         EditorToolButton(Icons.Filled.Crop, stringResource(R.string.page_crop_crop), false, enabled, vertical, onClick = onOpenCrop)
-        EditorToolButton(Icons.Filled.RotateRight, stringResource(R.string.page_editor_tool_rotate), false, enabled, vertical, onClick = onOpenCrop)
+        EditorToolButton(Icons.AutoMirrored.Filled.RotateRight, stringResource(R.string.page_editor_tool_rotate), false, enabled, vertical, onClick = onOpenCrop)
         EditorToolButton(
-            Icons.Filled.PhotoFilter,
+            Icons.Outlined.PhotoFilter,
             stringResource(R.string.filter_picker_filters),
             activeTool == TabletEditorTool.Filters,
             enabled,
             vertical,
         ) { onActiveToolChange(TabletEditorTool.Filters) }
         EditorToolButton(
-            Icons.Filled.Tune,
+            Icons.Outlined.Tune,
             stringResource(R.string.filter_customize_adjust),
             activeTool == TabletEditorTool.Adjust,
             enabled,
             vertical,
         ) { onActiveToolChange(TabletEditorTool.Adjust) }
         if (onOpenSign != null) {
-            EditorToolButton(Icons.Filled.Draw, stringResource(R.string.page_image_preview_sign), false, enabled, vertical, onClick = onOpenSign)
+            EditorToolButton(Icons.Outlined.Draw, stringResource(R.string.page_image_preview_sign), false, enabled, vertical, onClick = onOpenSign)
         }
     }
     val pageActions: @Composable (Boolean) -> Unit = { vertical ->
-        EditorToolButton(Icons.Filled.PhotoCamera, stringResource(R.string.document_detail_retake), false, enabled, vertical, onClick = onRetake)
+        EditorToolButton(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake), false, enabled, vertical, onClick = onRetake)
         EditorToolButton(
-            Icons.Filled.DeleteOutline,
+            Icons.Outlined.Delete,
             stringResource(R.string.library_card_presentation_delete),
             false,
             enabled,

@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FolderOff
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -70,13 +70,13 @@ fun FolderDeleteDialog(
         )
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             FolderDeleteOption(
-                icon = Icons.Outlined.FolderOff,
+                icon = ScanlyIcons.RemoveFolder,
                 title = stringResource(R.string.folder_delete_delete_folder_only),
                 subtitle = stringResource(R.string.folder_delete_keep_the_in_your_library, documents),
                 onClick = { onDelete(false) },
             )
             FolderDeleteOption(
-                icon = Icons.Outlined.DeleteOutline,
+                icon = Icons.Outlined.Delete,
                 title = stringResource(R.string.folder_delete_delete_folder_and_documents),
                 subtitle = stringResource(R.string.folder_delete_both_go_to_recently_deleted, TrashKind.FOLDER.retentionLabel()),
                 destructive = true,

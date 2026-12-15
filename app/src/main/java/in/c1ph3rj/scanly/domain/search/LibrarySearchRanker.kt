@@ -86,11 +86,11 @@ object LibrarySearchRanker {
                     FolderFilter.None -> document.groupId == null
                     is FolderFilter.In -> document.groupId == folder.groupId
                 } &&
-                (filters.tagIds.isEmpty() || documentTagIds[document.id].orEmpty().containsAll(filters.tagIds))
+                (!filters.filtersTags || filters.acceptsTags(documentTagIds[document.id].orEmpty()))
         }
         if (query.isBlank) {
             // Blank query + filters = browse every document they allow, newest first by default.
-            if (!filters.narrows) return LibrarySearchResults(query.raw)
+            if (!filters.browses) return LibrarySearchResults(query.raw)
             val sort = filters.sort.takeIf { it != SearchSort.BEST_MATCH } ?: SearchSort.NEWEST
             return LibrarySearchResults(
                 query = query.raw,

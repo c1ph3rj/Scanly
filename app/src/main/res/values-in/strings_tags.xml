@@ -32,4 +32,11 @@
     <string name="tags_manage_options">"Opsi untuk %1$s"</string>
     <string name="tags_manage_name_blank">"Masukkan nama tag."</string>
     <string name="tags_manage_name_taken">"Tag bernama “%1$s” sudah ada."</string>
+    <string name="filter_all_documents">Semua dokumen</string>
+    <string name="filter_untagged">Tanpa tag</string>
+    <string name="filter_all_tags">Semua tag</string>
+    <string name="filter_any_tags">Salah satu tag</string>
+    <string name="filter_find">Cari</string>
+    <string name="filter_tags_empty">Buka dokumen dan pilih “%1$s” dari menu untuk menambahkan tag pertama.</string>
+    <string name="search_clear_filters">Hapus filter</string>
 </resources>

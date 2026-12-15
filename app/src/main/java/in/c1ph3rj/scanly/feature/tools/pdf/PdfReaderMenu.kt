@@ -1,12 +1,11 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.ContentCut
-import androidx.compose.material.icons.automirrored.outlined.BrandingWatermark
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.Draw
@@ -46,10 +45,10 @@ enum class PdfReaderTool(
 ) {
     SIGN(R.string.page_image_preview_sign, Icons.Outlined.Draw, ToolActionId.PdfSign),
     COMPRESS(R.string.pdf_compress_compress, Icons.Outlined.Compress, ToolActionId.PdfCompress),
-    MERGE(R.string.pdf_reader_tool_merge_with_other_pdfs, Icons.Outlined.Merge, ToolActionId.PdfMerge),
+    MERGE(R.string.pdf_reader_tool_merge_with_other_pdfs, ScanlyIcons.Merge, ToolActionId.PdfMerge),
     SPLIT(R.string.pdf_reader_tool_split_into_parts, Icons.Outlined.ContentCut, ToolActionId.PdfSplit),
     PASSWORD(R.string.pdf_reader_tool_password_protect, Icons.Outlined.Lock, ToolActionId.PdfPassword),
-    WATERMARK(R.string.pdf_reader_tool_add_watermark, Icons.AutoMirrored.Outlined.BrandingWatermark, ToolActionId.PdfWatermark),
+    WATERMARK(R.string.pdf_reader_tool_add_watermark, ScanlyIcons.Watermark, ToolActionId.PdfWatermark),
     TO_IMAGES(R.string.pdf_reader_tool_save_pages_as_images, Icons.Outlined.Image, ToolActionId.PdfToImages),
     IMPORT(R.string.pdf_reader_tool_add_to_scanly_library, Icons.Outlined.LibraryAdd, ToolActionId.PdfImport),
     ;

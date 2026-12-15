@@ -226,6 +226,7 @@ class DefaultPageImageProcessor @Inject constructor(
      */
     private suspend fun detectStillImageQuad(bitmap: Bitmap, scanMode: ScanMode): DocumentCornerQuad? {
         val quad = detectModelStillImageQuad(bitmap, scanMode) ?: return null
+        if (scanMode != ScanMode.DOCUMENT) return quad
         return runCatchingCancellable {
             FlatPageQuadPolicy.resolve(quad, bitmap.toPixelGrid())
         }.getOrDefault(quad)

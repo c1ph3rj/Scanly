@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
+import androidx.compose.material.icons.outlined.Description
 import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -106,6 +106,7 @@ fun PdfFilePickerScreen(
     deviceIcon: ImageVector = Icons.Outlined.FolderOpen,
     itemNoun: String = stringResource(R.string.pdf_file_picker_pdfs),
     countLabel: (Int) -> String = ::formatMergeFileCount,
+    /** Shown when the library list is empty; null for tools that never list library documents. */
     emptyLibraryHint: String? = stringResource(R.string.pdf_file_picker_no_scans_yet_pick_a),
     noPagesHint: String = stringResource(R.string.pdf_file_picker_your_scans_have_no_pages),
     selectedOrder: List<String>? = null,
@@ -171,9 +172,10 @@ fun PdfFilePickerScreen(
                 item(key = "device") {
                     ToolCard(
                         onClick = onPickDevice,
+                        // 8dp list padding + 12dp = the header's 20dp, so the card lines up with the search field.
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 4.dp)
+                            .padding(horizontal = 12.dp)
                             .padding(bottom = 8.dp),
                     ) {
                         Row(
@@ -406,7 +408,7 @@ fun PdfPaperThumbnail(
             modifier = Modifier.fillMaxSize(),
             placeholderIcon = {
                 Icon(
-                    Icons.Filled.Description,
+                    Icons.Outlined.Description,
                     contentDescription = null,
                     tint = Color(0xFF6B757C),
                     modifier = Modifier.size(width * 0.45f),

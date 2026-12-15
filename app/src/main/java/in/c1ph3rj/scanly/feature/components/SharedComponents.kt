@@ -5,6 +5,11 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -48,11 +53,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOff
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
@@ -1097,7 +1097,7 @@ fun MoveToFolderSheet(
 
             FolderPickerRow(
                 label = stringResource(R.string.shared_no_folder),
-                icon = Icons.Filled.FolderOff,
+                icon = Icons.Outlined.FolderOff,
                 selected = currentGroupId == null,
                 onClick = { onSelectFolder(null) },
             )
@@ -1110,7 +1110,7 @@ fun MoveToFolderSheet(
                     items(groups, key = { it.id }) { group ->
                         FolderPickerRow(
                             label = group.title,
-                            icon = Icons.Filled.Folder,
+                            icon = Icons.Outlined.Folder,
                             selected = currentGroupId == group.id,
                             onClick = { onSelectFolder(group.id) },
                         )
@@ -1162,7 +1162,7 @@ fun MoveToFolderSheet(
             } else {
                 FolderPickerRow(
                     label = stringResource(R.string.shared_create_new_folder),
-                    icon = Icons.Filled.CreateNewFolder,
+                    icon = Icons.Outlined.CreateNewFolder,
                     selected = false,
                     onClick = { creatingFolder = true },
                 )
@@ -1337,7 +1337,7 @@ fun GroupCard(
                     },
                     placeholderIcon = {
                         Icon(
-                            imageVector = Icons.Filled.Folder,
+                            imageVector = Icons.Outlined.Folder,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(32.dp),
@@ -1372,7 +1372,7 @@ fun GroupCard(
                     },
                     placeholderIcon = {
                         Icon(
-                            imageVector = Icons.Filled.Folder,
+                            imageVector = Icons.Outlined.Folder,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(28.dp),
@@ -1828,10 +1828,10 @@ private fun LibraryCardOverflowMenu(
                 leadingIcon = {
                     Icon(
                         imageVector = when (action) {
-                            LibraryCardSecondaryAction.Rename -> Icons.Filled.Edit
+                            LibraryCardSecondaryAction.Rename -> Icons.Outlined.Edit
                             LibraryCardSecondaryAction.Move -> Icons.AutoMirrored.Filled.DriveFileMove
-                            LibraryCardSecondaryAction.RemoveFromFolder -> Icons.Filled.FolderOff
-                            LibraryCardSecondaryAction.Delete -> Icons.Filled.DeleteOutline
+                            LibraryCardSecondaryAction.RemoveFromFolder -> Icons.Outlined.FolderOff
+                            LibraryCardSecondaryAction.Delete -> Icons.Outlined.Delete
                         },
                         contentDescription = null,
                         tint = if (destructive) {

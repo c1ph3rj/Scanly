@@ -28,8 +28,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.outlined.Compare
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -376,7 +376,7 @@ private fun CustomizeTopBar(
                     onPressedChange = onComparePressedChange,
                 )
                 ChromeIconButton(
-                    icon = Icons.Filled.RestartAlt,
+                    icon = Icons.Outlined.RestartAlt,
                     contentDescription = stringResource(R.string.filter_customize_reset_adjustments),
                     onClick = onReset,
                     enabled = resetEnabled,
@@ -445,7 +445,7 @@ private fun CompareIconButton(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Filled.Compare,
+                imageVector = Icons.Outlined.Compare,
                 contentDescription = stringResource(R.string.filter_customize_hold_to_compare_with_filter),
                 tint = contentColor,
             )
@@ -484,11 +484,13 @@ private fun CustomizePreviewPane(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(12.dp),
+                // Opaque enough to read over the black letterbox as well as over the page.
                 color = if (comparing) {
                     colorScheme.primary.copy(alpha = 0.92f)
                 } else {
-                    Color.Black.copy(alpha = 0.55f)
+                    Color(0xE6252A29)
                 },
+                border = if (comparing) null else BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                 shape = CircleShape,
             ) {
                 Text(

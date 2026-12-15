@@ -32,4 +32,11 @@
     <string name="tags_manage_options">"%1$s ಆಯ್ಕೆಗಳು"</string>
     <string name="tags_manage_name_blank">"ಟ್ಯಾಗ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ."</string>
     <string name="tags_manage_name_taken">"“%1$s” ಹೆಸರಿನ ಟ್ಯಾಗ್ ಈಗಾಗಲೇ ಇದೆ."</string>
+    <string name="filter_all_documents">ಎಲ್ಲಾ ದಾಖಲೆಗಳು</string>
+    <string name="filter_untagged">ಟ್ಯಾಗ್ ಇಲ್ಲದವು</string>
+    <string name="filter_all_tags">ಎಲ್ಲಾ ಟ್ಯಾಗ್‌ಗಳು</string>
+    <string name="filter_any_tags">ಯಾವುದಾದರೂ ಒಂದು</string>
+    <string name="filter_find">ಹುಡುಕಿ</string>
+    <string name="filter_tags_empty">ಮೊದಲ ಟ್ಯಾಗ್ ಸೇರಿಸಲು ದಾಖಲೆಯನ್ನು ತೆರೆದು ಮೆನುವಿನಲ್ಲಿ “%1$s” ಆಯ್ಕೆಮಾಡಿ.</string>
+    <string name="search_clear_filters">ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ</string>
 </resources>

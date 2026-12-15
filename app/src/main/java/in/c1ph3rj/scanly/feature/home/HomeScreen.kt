@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.home
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material3.*
@@ -640,7 +640,7 @@ fun QuickActionsRow(
     ) {
         QuickActionCard(
             title = stringResource(R.string.home_scan),
-            icon = Icons.Outlined.DocumentScanner,
+            icon = ScanlyIcons.Scan,
             onClick = onScan,
             accentContainerColor = MaterialTheme.colorScheme.primaryContainer,
             accentContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -873,7 +873,7 @@ private fun EmptyHomeCard(
         description = stringResource(R.string.home_scan_your_first_page_and),
         actionLabel = stringResource(R.string.home_start_scanning),
         onAction = onCreateDocument,
-        actionIcon = Icons.Outlined.DocumentScanner,
+        actionIcon = ScanlyIcons.Scan,
         modifier = modifier,
     )
 }

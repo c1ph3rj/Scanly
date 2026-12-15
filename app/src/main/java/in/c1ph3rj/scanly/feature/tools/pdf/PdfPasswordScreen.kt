@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Visibility
 import `in`.c1ph3rj.scanly.feature.tools.ToolSecondaryButton
 import androidx.activity.compose.BackHandler
@@ -24,11 +27,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -403,7 +402,7 @@ private fun SetPasswordStep(
                 }
                 ToolNote(
                     text = stringResource(R.string.pdf_password_scanly_can_t_recover_this),
-                    icon = Icons.Filled.Warning,
+                    icon = Icons.Outlined.Warning,
                     warning = true,
                 )
             }
@@ -412,7 +411,7 @@ private fun SetPasswordStep(
                     text = stringResource(R.string.pdf_password_lock_pdf),
                     onClick = onLock,
                     enabled = lengthOk && matches,
-                    icon = Icons.Filled.Lock,
+                    icon = Icons.Outlined.Lock,
                 )
             }
         }
@@ -453,7 +452,7 @@ private fun UnlockPasswordStep(
                         modifier = Modifier.width(120.dp),
                         overlay = {
                             Icon(
-                                imageVector = Icons.Filled.Lock,
+                                imageVector = Icons.Outlined.Lock,
                                 contentDescription = stringResource(R.string.pdf_password_locked_pdf),
                                 tint = PaperInk,
                                 modifier = Modifier.size(36.dp),
@@ -505,7 +504,7 @@ private fun UnlockPasswordStep(
                     text = stringResource(R.string.pdf_password_remove_password),
                     onClick = onRemove,
                     enabled = password.isNotBlank(),
-                    icon = Icons.Filled.LockOpen,
+                    icon = Icons.Outlined.LockOpen,
                 )
             }
         }
@@ -519,7 +518,7 @@ private fun PasswordVisibilityToggle(
 ) {
     IconButton(onClick = onToggle) {
         Icon(
-            imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+            imageVector = if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
             contentDescription = if (visible) stringResource(R.string.export_share_hide_password) else stringResource(R.string.export_share_show_password),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -621,7 +620,7 @@ private fun BoxScope.PasswordResultBadge(locked: Boolean) {
         size = 40.dp,
     ) {
         Icon(
-            imageVector = if (locked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+            imageVector = if (locked) Icons.Outlined.Lock else Icons.Outlined.LockOpen,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(18.dp),

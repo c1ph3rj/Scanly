@@ -6,16 +6,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -83,6 +79,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -157,14 +154,14 @@ fun OnboardingScreen(
     val navEnabled = enabled && !pager.isScrollInProgress
     val goTo: (Int) -> Unit = { target ->
         if (navEnabled) scope.launch {
-            if (motion) pager.animateScrollToPage(target, animationSpec = tween(520, easing = EmphasizedEasing))
+            if (motion) pager.animateScrollToPage(target, animationSpec = tween(360, easing = EmphasizedEasing))
             else pager.scrollToPage(target)
         }
     }
     // One opening sequence: header, scene, copy and controls arrive in turn.
     val intro = remember { Animatable(if (motion) 0f else 1f) }
     LaunchedEffect(motion) {
-        if (motion) intro.animateTo(1f, tween(900, easing = LinearEasing)) else intro.snapTo(1f)
+        if (motion) intro.animateTo(1f, tween(380, easing = LinearEasing)) else intro.snapTo(1f)
     }
     BackHandler(enabled = enabled && pageIndex > 0) { goTo(pageIndex - 1) }
     LaunchedEffect(uiState.errorMessage) {
@@ -181,6 +178,7 @@ fun OnboardingScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             val mode = resolveOnboardingLayoutMode(maxWidth.value, maxHeight.value)
+            val roomyPhone = maxWidth >= 360.dp && maxHeight >= 740.dp
             val short = maxHeight < 480.dp
             val inset = if (maxWidth < 360.dp) 20.dp else 24.dp
             Column(
@@ -196,7 +194,7 @@ fun OnboardingScreen(
                     Text(stringResource(R.string.onboarding_scanly), fontWeight = FontWeight.Bold,
                         fontSize = 22.sp, letterSpacing = (-0.6).sp, color = MaterialTheme.colorScheme.onBackground)
                     Spacer(Modifier.weight(1f))
-                    AnimatedVisibility(pageIndex < lastIndex, enter = fadeIn(tween(200)), exit = fadeOut(tween(160))) {
+                    AnimatedVisibility(pageIndex < lastIndex, enter = fadeIn(tween(if (motion) 150 else 0)), exit = fadeOut(tween(if (motion) 100 else 0))) {
                         TextButton(
                             onClick = { goTo(lastIndex) }, enabled = navEnabled,
                             modifier = Modifier.testTag("onboarding_skip"),
@@ -207,12 +205,47 @@ fun OnboardingScreen(
                     }
                 }
                 val pagerDescription = stringResource(R.string.onboarding_page_of_3_2, pageIndex + 1)
-                HorizontalPager(
-                    state = pager, userScrollEnabled = enabled, beyondViewportPageCount = 1,
-                    modifier = Modifier.weight(1f).fillMaxWidth().testTag("onboarding_pager")
-                        .semantics { stateDescription = pagerDescription },
-                ) { index ->
-                    StoryPage(OnboardingPage.entries[index], pager, index, mode, inset, motion, intro)
+                val density = LocalDensity.current
+                val anchorPaper = mode == OnboardingLayoutMode.COMPACT &&
+                    roomyPhone && density.fontScale <= 1.15f &&
+                    LocalConfiguration.current.locales[0].language == "en"
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+                    val boardHeight = minOf((maxWidth - inset * 2) / 1.197f, maxHeight * 0.49f)
+                    HorizontalPager(
+                        state = pager, userScrollEnabled = enabled, beyondViewportPageCount = 1,
+                        modifier = Modifier.fillMaxSize().testTag("onboarding_pager")
+                            .semantics { stateDescription = pagerDescription },
+                    ) { index ->
+                        if (anchorPaper) {
+                            Column(
+                                Modifier.fillMaxSize().padding(horizontal = inset),
+                            ) {
+                                Spacer(Modifier.height(boardHeight + 24.dp))
+                                StoryCopy(OnboardingPage.entries[index], index, compact = false,
+                                    drift = { Modifier }, modifier = Modifier.weight(1f)
+                                        .verticalScroll(rememberScrollState()).padding(bottom = 8.dp))
+                            }
+                        } else {
+                            StoryPage(OnboardingPage.entries[index], pager, index, mode, inset, motion, intro)
+                        }
+                    }
+                    // The overlay does not take pointer input. Swiping anywhere in the content
+                    // still belongs to the pager; the copy scrolls below a single fixed board.
+                    if (anchorPaper) {
+                        Box(
+                            Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(horizontal = inset).testTag("onboarding_illustration_ready"),
+                        ) {
+                            PaperTrailScene(
+                                chapter = pageIndex,
+                                position = { pager.currentPage + pager.currentPageOffsetFraction },
+                                active = true,
+                                motion = motion,
+                                modifier = Modifier.fillMaxWidth().height(boardHeight),
+                            )
+                        }
+                    }
                 }
                 Column(
                     Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = inset)
@@ -224,8 +257,8 @@ fun OnboardingScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         AnimatedVisibility(
                             visible = pageIndex > 0,
-                            enter = fadeIn(tween(200)) + expandHorizontally(tween(320, easing = EmphasizedEasing)),
-                            exit = fadeOut(tween(140)) + shrinkHorizontally(tween(320, easing = EmphasizedEasing)),
+                            enter = fadeIn(tween(if (motion) 140 else 0)) + expandHorizontally(tween(if (motion) 180 else 0, easing = EmphasizedEasing)),
+                            exit = fadeOut(tween(if (motion) 100 else 0)) + shrinkHorizontally(tween(if (motion) 180 else 0, easing = EmphasizedEasing)),
                         ) {
                             FilledTonalIconButton(
                                 onClick = { goTo(pageIndex - 1) }, enabled = navEnabled,
@@ -242,7 +275,7 @@ fun OnboardingScreen(
                             }
                         }
                         PrimaryAction(
-                            last = pageIndex == lastIndex, completing = uiState.isCompleting, enabled = navEnabled,
+                            last = pageIndex == lastIndex, completing = uiState.isCompleting, enabled = navEnabled, motion = motion,
                             onClick = { if (pageIndex == lastIndex) onComplete() else goTo(pageIndex + 1) },
                             modifier = Modifier.weight(1f),
                         )
@@ -255,12 +288,13 @@ fun OnboardingScreen(
 
 @Composable
 private fun PrimaryAction(
-    last: Boolean, completing: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
+    last: Boolean, completing: Boolean, enabled: Boolean, motion: Boolean,
+    onClick: () -> Unit, modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (pressed) 0.97f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "cta_press",
+        if (pressed && motion) 0.985f else 1f, tween(if (motion) 120 else 0), label = "cta_press",
     )
     Button(
         onClick = onClick, enabled = enabled, interactionSource = interaction,
@@ -278,8 +312,8 @@ private fun PrimaryAction(
         else AnimatedContent(
             targetState = last,
             transitionSpec = {
-                (fadeIn(tween(220, delayMillis = 60)) + slideInVertically(tween(280, easing = EmphasizedEasing)) { it / 2 })
-                    .togetherWith(fadeOut(tween(120)) + slideOutVertically(tween(200)) { -it / 2 })
+                fadeIn(tween(if (motion) 150 else 0))
+                    .togetherWith(fadeOut(tween(if (motion) 100 else 0)))
             },
             contentAlignment = Alignment.Center,
             label = "cta_label",
@@ -344,17 +378,13 @@ private fun StoryPage(
         val distance = {
             if (motion) ((pager.currentPage - index) + pager.currentPageOffsetFraction).coerceIn(-1f, 1f) else 0f
         }
-        // The scene sinks back a little as it leaves; the words trail behind it at their own pace.
-        val sceneMotion = Modifier.graphicsLayer {
-            val d = distance().absoluteValue
-            alpha = 1f - 0.35f * d
-            scaleX = 1f - 0.06f * d; scaleY = 1f - 0.06f * d
-        }.entrance(intro, 0.1f, 0.65f, rise = 30.dp)
+        // Compact fallback and wide panes scroll normally; the scene has no parallax or spring.
+        val sceneMotion = Modifier
         val drift: (Dp) -> Modifier = { amount ->
             Modifier.graphicsLayer {
                 val d = distance()
-                translationX = -d * amount.toPx()
-                alpha = 1f - d.absoluteValue
+                translationX = -d * (amount * 0.15f).toPx()
+                alpha = 1f - 0.38f * d.absoluteValue
             }
         }
         if (mode == OnboardingLayoutMode.WIDE) {
@@ -368,7 +398,7 @@ private fun StoryPage(
                     Modifier.weight(1.1f).fillMaxHeight(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Scene(page, settled, motion, (viewport - 16.dp).coerceAtLeast(0.dp), sceneMotion)
+                    Scene(index, settled, motion, (viewport - 16.dp).coerceAtLeast(0.dp), sceneMotion)
                 }
             }
         } else {
@@ -383,7 +413,7 @@ private fun StoryPage(
                     .heightIn(min = viewport).padding(top = 8.dp, bottom = 8.dp),
                 verticalArrangement = if (mode == OnboardingLayoutMode.MEDIUM) Arrangement.Center else Arrangement.Top,
             ) {
-                Scene(page, settled, motion, sceneHeight,
+                Scene(index, settled, motion, sceneHeight,
                     Modifier.padding(horizontal = inset + 8.dp).then(sceneMotion))
                 Spacer(Modifier.height(if (viewport < 560.dp) 16.dp else 28.dp))
                 StoryCopy(page, index, compact = pageWidth < 360.dp, drift = drift,
@@ -394,12 +424,10 @@ private fun StoryPage(
 }
 
 @Composable
-private fun Scene(page: OnboardingPage, settled: Boolean, motion: Boolean, height: Dp, modifier: Modifier) {
-    val artwork = modifier.fillMaxWidth()
-    when (page) {
-        OnboardingPage.CAPTURE -> CaptureScene(settled, motion, height, artwork)
-        OnboardingPage.FIND -> FindScene(settled, motion, height, artwork)
-        OnboardingPage.SHARE -> FinishScene(settled, motion, height, artwork)
+private fun Scene(index: Int, settled: Boolean, motion: Boolean, height: Dp, modifier: Modifier) {
+    Box(modifier.fillMaxWidth().testTag("onboarding_illustration_ready")) {
+        PaperTrailScene(index, position = { index.toFloat() }, active = settled, motion = motion,
+            modifier = Modifier.fillMaxWidth().height(height))
     }
 }
 

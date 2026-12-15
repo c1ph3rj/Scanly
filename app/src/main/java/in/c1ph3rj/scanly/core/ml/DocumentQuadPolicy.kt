@@ -64,6 +64,10 @@ object DocumentQuadPolicy {
         return ((centreScore * 0.42f) + (ratioScore * 0.34f) + (geometry * 0.24f)).coerceIn(0f, 1f)
     }
 
+    internal fun isCardShape(quad: DocumentCornerQuad, aspect: Float): Boolean =
+        normalizedAspectRatio(quad.estimatedAspectRatio(aspect)) in 1.30f..1.90f &&
+            centreOffset(quad) <= 0.18f
+
     /** Largest of the x / y distances between the quad's centroid and the frame centre. */
     internal fun centreOffset(quad: DocumentCornerQuad): Float {
         val points = listOf(quad.topLeft, quad.topRight, quad.bottomRight, quad.bottomLeft)

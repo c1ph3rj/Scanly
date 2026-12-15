@@ -720,7 +720,6 @@
     <string name="settings_light">ಲೈಟ್</string>
     <string name="settings_system">ಸಿಸ್ಟಂ</string>
     <string name="settings_tap_to_check">"%1$s ಪರಿಶೀಲಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ"</string>
-    <string name="settings_you_are_on_latest_is">ನೀವು %1$s ಬಳಸುತ್ತಿದ್ದೀರಿ. ಇತ್ತೀಚಿನದು %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s, %2$s ನಲ್ಲಿ ಲಭ್ಯವಿದೆ."</string>
     <string name="settings_checking">%1$s ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...</string>
     <string name="settings_check_for_updates">ಅಪ್‌ಡೇಟ್‌ಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ</string>
@@ -2148,4 +2147,8 @@
     <string name="library_resize_sidebar">ಲೈಬ್ರರಿ ಪಾರ್ಶ್ವಪಟ್ಟಿಯ ಗಾತ್ರ ಬದಲಿಸಿ</string>
     <string name="library_resize_details">ವಿವರಗಳ ಫಲಕದ ಗಾತ್ರ ಬದಲಿಸಿ</string>
     <string name="page_editor_tool_rotate">ತಿರುಗಿಸಿ</string>
+    <string name="id_large_copy">ದೊಡ್ಡ ಪ್ರತಿ</string>
+    <string name="id_large_copy_detail">ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗವನ್ನು ಒಂದೇ ಹಾಳೆಯಲ್ಲಿ ದೊಡ್ಡದಾಗಿ ತೋರಿಸಿ.</string>
+    <string name="book_side_by_side">ಅಕ್ಕಪಕ್ಕದಲ್ಲಿ ಎರಡು</string>
+    <string name="book_stacked">ಮೇಲೆ ಕೆಳಗೆ ಎರಡು</string>
 </resources>

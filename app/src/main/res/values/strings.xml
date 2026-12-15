@@ -426,7 +426,7 @@
     <string name="filter_picker_filter_thumbnail">"%1$s filter thumbnail"</string>
     <string name="filter_picker_analyzing_the_page_to_tune">Analyzing the page to tune each filter.</string>
     <string name="filter_picker_filter_only_crop_rotation_and">Filter only. Crop, rotation, and adjust stay per page.</string>
-    <string name="filter_picker_apply_filter_to_all_pages">Apply Filter To All Pages</string>
+    <string name="filter_picker_apply_filter_to_all_pages">Apply filter to all pages</string>
     <string name="filter_picker_tap_a_preset_to_update">Tap a preset to update the live preview. Save from the editor when finished.</string>
     <string name="filter_picker_filters">Filters</string>
     <string name="filter_picker_filter_preview">"%1$s filter preview"</string>
@@ -794,7 +794,6 @@
     <string name="settings_light">Light</string>
     <string name="settings_system">System</string>
     <string name="settings_tap_to_check">"Tap to check %1$s"</string>
-    <string name="settings_you_are_on_latest_is">You are on %1$s. Latest is %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s is available on %2$s."</string>
     <string name="settings_checking">Checking %1$s...</string>
     <string name="settings_check_for_updates">Check for updates</string>
@@ -2337,4 +2336,8 @@
     <string name="library_resize_sidebar">Resize Library sidebar</string>
     <string name="library_resize_details">Resize Details pane</string>
     <string name="page_editor_tool_rotate">Rotate</string>
+    <string name="id_large_copy">Large copy</string>
+    <string name="id_large_copy_detail">Front and back enlarged to fit one sheet.</string>
+    <string name="book_side_by_side">Two side by side</string>
+    <string name="book_stacked">Two stacked</string>
 </resources>

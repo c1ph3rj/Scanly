@@ -1,5 +1,14 @@
 package `in`.c1ph3rj.scanly.feature.preview
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Share
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -29,12 +38,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Draw
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -205,9 +209,33 @@ fun PageImagePreviewScreen(
         color = MaterialTheme.colorScheme.background,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            // Short landscape windows: dock the actions on the side, where the pillarboxed page
+            // leaves room, instead of covering the bottom quarter of the page.
+            val sideDock = window.isLandscape && window.isHeightConstrained
+            // While the controls show, fit the page between them so the top bar and the dock never
+            // sit on the page's text (on foldables and tablets it filled the whole height). Tapping
+            // the page hides them and gives it the full screen again.
+            var topChromeHeight by remember { mutableIntStateOf(0) }
+            var dockHeight by remember { mutableIntStateOf(0) }
+            var dockWidth by remember { mutableIntStateOf(0) }
+            val density = LocalDensity.current
+            val pageInsetTop by animateDpAsState(
+                targetValue = with(density) { if (chromeVisible && !sideDock) topChromeHeight.toDp() else 0.dp },
+                label = "preview_inset_top",
+            )
+            val pageInsetBottom by animateDpAsState(
+                targetValue = with(density) { if (chromeVisible && !sideDock) dockHeight.toDp() else 0.dp },
+                label = "preview_inset_bottom",
+            )
+            val pageInsetEnd by animateDpAsState(
+                targetValue = with(density) { if (chromeVisible && sideDock) dockWidth.toDp() else 0.dp },
+                label = "preview_inset_end",
+            )
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = pageInsetTop, bottom = pageInsetBottom, end = pageInsetEnd),
                 key = { index -> pages[index].id },
                 userScrollEnabled = visibleZoomState?.isZoomActive != true,
             ) { pageIndex ->
@@ -234,6 +262,7 @@ fun PageImagePreviewScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onSizeChanged { topChromeHeight = it.height }
                         .statusBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -266,12 +295,14 @@ fun PageImagePreviewScreen(
                 }
             }
 
-            // Short landscape windows: dock the actions on the side, where the pillarboxed page
-            // leaves room, instead of covering the bottom quarter of the page.
-            val sideDock = window.isLandscape && window.isHeightConstrained
             AnimatedVisibility(
                 visible = chromeVisible,
-                modifier = Modifier.align(if (sideDock) Alignment.CenterEnd else Alignment.BottomCenter),
+                modifier = Modifier
+                    .align(if (sideDock) Alignment.CenterEnd else Alignment.BottomCenter)
+                    .onSizeChanged {
+                        dockHeight = it.height
+                        dockWidth = it.width
+                    },
                 enter = fadeIn() + if (sideDock) slideInHorizontally { it / 3 } else slideInVertically { it / 3 },
                 exit = fadeOut() + if (sideDock) slideOutHorizontally { it / 3 } else slideOutVertically { it / 3 },
             ) {
@@ -316,11 +347,11 @@ private fun PreviewBottomActionBar(
     onDelete: () -> Unit,
 ) {
     val actions: List<PreviewDockAction> = listOf(
-        PreviewDockAction(Icons.Filled.Share, stringResource(R.string.document_detail_share_2), onShare),
-        PreviewDockAction(Icons.Filled.Edit, stringResource(R.string.document_detail_edit), onEdit),
-        PreviewDockAction(Icons.Filled.Draw, stringResource(R.string.page_image_preview_sign), onSign),
-        PreviewDockAction(Icons.Filled.PhotoCamera, stringResource(R.string.document_detail_retake), onRetake),
-        PreviewDockAction(Icons.Filled.DeleteOutline, stringResource(R.string.library_card_presentation_delete), onDelete, destructive = true),
+        PreviewDockAction(Icons.Outlined.Share, stringResource(R.string.document_detail_share_2), onShare),
+        PreviewDockAction(Icons.Outlined.Edit, stringResource(R.string.document_detail_edit), onEdit),
+        PreviewDockAction(Icons.Outlined.Draw, stringResource(R.string.page_image_preview_sign), onSign),
+        PreviewDockAction(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake), onRetake),
+        PreviewDockAction(Icons.Outlined.Delete, stringResource(R.string.library_card_presentation_delete), onDelete, destructive = true),
     )
     // A floating dock: phone-wide on phones, a compact centred bar on tablets rather than five
     // actions spread across the whole screen; a vertical dock on short landscape windows.

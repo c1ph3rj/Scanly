@@ -720,7 +720,6 @@
     <string name="settings_light">Hell</string>
     <string name="settings_system">System</string>
     <string name="settings_tap_to_check">"Tippen, um %1$s zu prüfen"</string>
-    <string name="settings_you_are_on_latest_is">Du nutzt %1$s. Neueste Version ist %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s ist bei %2$s verfügbar."</string>
     <string name="settings_checking">%1$s wird geprüft…</string>
     <string name="settings_check_for_updates">Nach Updates suchen</string>
@@ -2148,4 +2147,8 @@
     <string name="library_resize_sidebar">Größe der Bibliotheksseitenleiste ändern</string>
     <string name="library_resize_details">Größe des Detailbereichs ändern</string>
     <string name="page_editor_tool_rotate">Drehen</string>
+    <string name="id_large_copy">Große Kopie</string>
+    <string name="id_large_copy_detail">Vorder- und Rückseite vergrößert auf einem Blatt.</string>
+    <string name="book_side_by_side">Zwei nebeneinander</string>
+    <string name="book_stacked">Zwei übereinander</string>
 </resources>

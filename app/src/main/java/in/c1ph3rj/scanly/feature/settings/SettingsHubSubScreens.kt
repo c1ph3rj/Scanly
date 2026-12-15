@@ -1,5 +1,11 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.ui.res.pluralStringResource
 import android.content.ActivityNotFoundException
 
@@ -9,16 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.DocumentScanner
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.QrCode2
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -225,7 +221,7 @@ fun SettingsDetectionScreen(
             item("tools") {
                 SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_tools)) {
                     SettingsNavigationRow(
-                        icon = Icons.Filled.Speed,
+                        icon = Icons.Outlined.Speed,
                         title = stringResource(R.string.model_benchmark_model_benchmark),
                         subtitle = stringResource(R.string.settings_hub_sub_screens_compare_all_models_on_local),
                         onClick = onOpenModelBenchmark,
@@ -312,21 +308,21 @@ fun SettingsWidgetsScreen(
             item("widgets") {
                 SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_home_screen)) {
                     SettingsNavigationRow(
-                        icon = Icons.Filled.Widgets,
+                        icon = ScanlyIcons.ActionsBar,
                         title = stringResource(R.string.settings_hub_sub_screens_actions_bar),
                         subtitle = stringResource(R.string.settings_hub_sub_screens_scan_import_qr_library),
                         onClick = onAddActionsWidget,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsNavigationRow(
-                        icon = Icons.Filled.DocumentScanner,
+                        icon = ScanlyIcons.Scan,
                         title = stringResource(R.string.settings_hub_sub_screens_scan_widget),
                         subtitle = stringResource(R.string.settings_hub_sub_screens_start_a_new_document_scan),
                         onClick = onAddScanWidget,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsNavigationRow(
-                        icon = Icons.Filled.QrCode2,
+                        icon = Icons.Outlined.QrCode2,
                         title = stringResource(R.string.settings_hub_sub_screens_qr_widget),
                         subtitle = stringResource(R.string.settings_hub_sub_screens_open_the_qr_tool),
                         onClick = onAddQrWidget,
@@ -431,7 +427,7 @@ fun SettingsAboutScreen(
                 SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_help)) {
                     if (faqCount > 0) {
                         SettingsNavigationRow(
-                            icon = Icons.AutoMirrored.Filled.HelpOutline,
+                            icon = ScanlyIcons.Help,
                             title = stringResource(R.string.settings_detail_screens_help_faq),
                             subtitle = pluralStringResource(R.plurals.common_topics, faqCount, faqCount),
                             onClick = onOpenFaqs,
@@ -439,13 +435,13 @@ fun SettingsAboutScreen(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                     SettingsLinkRow(
-                        icon = Icons.Filled.Email,
+                        icon = Icons.Outlined.Email,
                         title = stringResource(R.string.settings_hub_sub_screens_contact_support),
                         onClick = onContactSupport,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsLinkRow(
-                        icon = Icons.Filled.Public,
+                        icon = Icons.Outlined.Public,
                         title = stringResource(R.string.settings_hub_sub_screens_project_website),
                         onClick = onOpenWebsite,
                     )
@@ -454,20 +450,20 @@ fun SettingsAboutScreen(
             item("legal") {
                 SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_legal)) {
                     SettingsNavigationRow(
-                        icon = Icons.Filled.Policy,
+                        icon = ScanlyIcons.Privacy,
                         title = stringResource(R.string.settings_hub_sub_screens_privacy_policy),
                         onClick = { onOpenLegalDocument(LegalDocumentType.Privacy) },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsNavigationRow(
-                        icon = Icons.Filled.Gavel,
+                        icon = ScanlyIcons.Terms,
                         title = stringResource(R.string.settings_hub_sub_screens_terms_conditions),
                         onClick = { onOpenLegalDocument(LegalDocumentType.Terms) },
                     )
                     if (licenseCount > 0) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         SettingsNavigationRow(
-                            icon = Icons.Filled.Code,
+                            icon = Icons.Outlined.Code,
                             title = stringResource(R.string.settings_detail_screens_open_source),
                             subtitle = pluralStringResource(R.plurals.common_libraries, licenseCount, licenseCount),
                             onClick = onOpenLicenses,

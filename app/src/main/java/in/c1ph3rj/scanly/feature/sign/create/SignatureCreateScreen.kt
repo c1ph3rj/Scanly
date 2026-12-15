@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.sign.create
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -27,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -497,7 +497,7 @@ private fun SignatureUploadArea(
                 onClick = onChooseFile,
             )
             SignatureSourceRow(
-                icon = Icons.Outlined.DocumentScanner,
+                icon = ScanlyIcons.Scan,
                 title = stringResource(R.string.signature_create_scanned_page),
                 caption = stringResource(R.string.signature_create_use_a_page_you_scanned),
                 onClick = onOpenScanned,

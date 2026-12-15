@@ -96,6 +96,17 @@ class ScanModeCaptureTest {
     // ── Glare ───────────────────────────────────────────────────────────────────
 
     @Test
+    fun brightPaperOutsideTheRotatedCardDoesNotCountAsGlare() {
+        val bytes = ByteArray(100 * 100 * 4) { index ->
+            if ((index / 4) % 100 in 30..69) 120.toByte() else 255.toByte()
+        }
+        val frame = `in`.c1ph3rj.scanly.core.ml.DetectionFrame(100, 100, 90, bytes)
+        val card = rect(.1f, .3f, .9f, .7f)
+        assertEquals(0f, CaptureFrameQualityAnalyzer.analyze(frame, card = card).centreHighlightFraction, .001f)
+        assertTrue(CaptureFrameQualityAnalyzer.analyze(frame).centreHighlightFraction > .04f)
+    }
+
+    @Test
     fun glareIsOnlyReportedWhenTheModeAsksAndASubjectIsThere() {
         val quality = CaptureFrameQuality(
             meanLuminance = 140f,
@@ -130,6 +141,17 @@ class ScanModeCaptureTest {
     }
 
     // ── ID front/back resume ────────────────────────────────────────────────────
+
+    @Test
+    fun retakeKeepsTheRequestedSideEvenWhenAnotherCardIsPending() {
+        val pages = listOf(
+            idPage("f", 0, "one", IdCardSide.FRONT, createdAt = 1),
+            idPage("b", 1, "one", IdCardSide.BACK, createdAt = 2),
+            idPage("next", 2, "two", IdCardSide.FRONT, createdAt = 3),
+        )
+        assertEquals(IdCardCaptureState("one", IdCardSide.FRONT), resolveIdCaptureState(pages, "f"))
+        assertEquals(IdCardCaptureState("one", IdCardSide.BACK), resolveIdCaptureState(pages, "b"))
+    }
 
     @Test
     fun resumesTheBackOfACardWhoseFrontIsSaved() {

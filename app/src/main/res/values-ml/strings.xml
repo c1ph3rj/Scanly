@@ -720,7 +720,6 @@
     <string name="settings_light">"വെളിച്ചം"</string>
     <string name="settings_system">"സിസ്റ്റം"</string>
     <string name="settings_tap_to_check">"%1$s പരിശോധിക്കാൻ ടാപ്പ് ചെയ്യുക"</string>
-    <string name="settings_you_are_on_latest_is">"നിങ്ങൾ %1$s-ലാണ്. ഏറ്റവും പുതിയത് %2$s ആണ്."</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s %2$s-ൽ ലഭ്യമാണ്."</string>
     <string name="settings_checking">"%1$s പരിശോധിക്കുന്നു..."</string>
     <string name="settings_check_for_updates">"അപ്ഡേറ്റുകൾക്കായി പരിശോധിക്കുക"</string>
@@ -2148,4 +2147,8 @@
     <string name="library_resize_sidebar">ലൈബ്രറി സൈഡ്‌ബാറിന്റെ വലുപ്പം മാറ്റുക</string>
     <string name="library_resize_details">വിശദാംശ പാനലിന്റെ വലുപ്പം മാറ്റുക</string>
     <string name="page_editor_tool_rotate">തിരിക്കുക</string>
+    <string name="id_large_copy">വലിയ പകർപ്പ്</string>
+    <string name="id_large_copy_detail">മുൻവശവും പിൻവശവും വലുതാക്കി ഒരേ ഷീറ്റിൽ.</string>
+    <string name="book_side_by_side">രണ്ടെണ്ണം അടുത്തടുത്ത്</string>
+    <string name="book_stacked">രണ്ടെണ്ണം മുകളിലും താഴെയും</string>
 </resources>

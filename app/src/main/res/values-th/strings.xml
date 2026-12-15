@@ -720,7 +720,6 @@
     <string name="settings_light">สว่าง</string>
     <string name="settings_system">ตามระบบ</string>
     <string name="settings_tap_to_check">แตะเพื่อตรวจสอบ %1$s</string>
-    <string name="settings_you_are_on_latest_is">คุณใช้เวอร์ชัน %1$s เวอร์ชันล่าสุดคือ %2$s</string>
     <string name="settings_scanly_is_available_on">Scanly %1$s พร้อมให้ดาวน์โหลดใน %2$s แล้ว</string>
     <string name="settings_checking">กำลังตรวจสอบ %1$s…</string>
     <string name="settings_check_for_updates">ตรวจหาอัปเดต</string>
@@ -2114,4 +2113,8 @@
     <string name="library_resize_sidebar">ปรับขนาดแถบด้านข้างคลังเอกสาร</string>
     <string name="library_resize_details">ปรับขนาดแผงรายละเอียด</string>
     <string name="page_editor_tool_rotate">หมุน</string>
+    <string name="id_large_copy">สำเนาขยาย</string>
+    <string name="id_large_copy_detail">ขยายด้านหน้าและด้านหลังให้พอดีกับกระดาษแผ่นเดียว</string>
+    <string name="book_side_by_side">สองหน้าเคียงกัน</string>
+    <string name="book_stacked">สองหน้าบนล่าง</string>
 </resources>

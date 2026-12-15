@@ -118,6 +118,21 @@ class OnboardingScreenTest {
         composeRule.runOnIdle { assertEquals(1, completions) }
     }
 
+    @Test fun paperTrail_keepsOneIllustrationInTheSamePlaceAcrossChapters() {
+        show()
+        val tag = "onboarding_illustration_ready"
+        fun board() = composeRule.onNodeWithTag(tag, useUnmergedTree = true)
+        val captureBounds = board().fetchSemanticsNode().boundsInRoot
+        capture("paper-trail-capture")
+        composeRule.onNodeWithTag("onboarding_continue").performClick()
+        composeRule.onNodeWithTag("onboarding_search_preview").assertIsDisplayed()
+        capture("paper-trail-find")
+        assertEquals(captureBounds, board().fetchSemanticsNode().boundsInRoot)
+        composeRule.onNodeWithTag("onboarding_continue").performClick()
+        composeRule.onNodeWithTag("onboarding_art_finish").assertIsDisplayed()
+        capture("paper-trail-finish")
+        assertEquals(captureBounds, board().fetchSemanticsNode().boundsInRoot)
+    }
     @Test fun swipe_changesPageAndSkipDoesNotComplete() {
         var completions = 0
         show(onComplete = { completions++ })

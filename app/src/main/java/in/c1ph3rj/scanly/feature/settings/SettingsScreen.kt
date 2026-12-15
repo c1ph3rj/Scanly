@@ -1,9 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.ui.res.pluralStringResource
 import `in`.c1ph3rj.scanly.feature.library.retentionLabel
 import `in`.c1ph3rj.scanly.domain.trash.TrashKind
-import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.expandVertically
@@ -22,16 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CropFree
-import androidx.compose.material.icons.automirrored.outlined.ManageSearch
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.Feedback
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -65,9 +55,6 @@ import `in`.c1ph3rj.scanly.R
 import androidx.compose.ui.res.stringResource
 import `in`.c1ph3rj.scanly.core.common.appString
 import `in`.c1ph3rj.scanly.core.common.AppLocales
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
 
 @Composable
 fun SettingsRoute(
@@ -213,7 +200,7 @@ fun SettingsScreen(
     val preferencesGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_preferences)) {
             SettingsNavigationRow(
-                icon = Icons.Filled.Palette,
+                icon = ScanlyIcons.Appearance,
                 title = stringResource(R.string.settings_hub_sub_screens_appearance),
                 subtitle = appearanceSubtitle,
                 onClick = onOpenAppearance,
@@ -222,7 +209,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.Language,
+                icon = ScanlyIcons.Language,
                 title = stringResource(R.string.settings_language),
                 subtitle = languageSubtitle,
                 onClick = onOpenLanguage,
@@ -231,7 +218,6 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.Palette,
                 title = stringResource(R.string.settings_pip_your_helper),
                 subtitle = pipPreferences.settingsSummary(),
                 onClick = onOpenPip,
@@ -242,7 +228,7 @@ fun SettingsScreen(
     val libraryGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.library_library)) {
             SettingsNavigationRow(
-                icon = Icons.Filled.Storage,
+                icon = ScanlyIcons.Storage,
                 title = stringResource(R.string.settings_storage),
                 subtitle = storageSubtitle,
                 onClick = onOpenStorage,
@@ -251,7 +237,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.RestoreFromTrash,
+                icon = ScanlyIcons.RecentlyDeleted,
                 title = stringResource(R.string.recently_deleted_recently_deleted),
                 subtitle = stringResource(R.string.settings_pages_kept_documents_and_folders, TrashKind.PAGE.retentionLabel(), TrashKind.DOCUMENT.retentionLabel()),
                 onClick = onOpenRecentlyDeleted,
@@ -260,7 +246,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.AutoMirrored.Filled.Label,
+                icon = ScanlyIcons.Tag,
                 title = stringResource(R.string.tags_settings_entry_title),
                 subtitle = stringResource(R.string.tags_settings_entry_summary),
                 onClick = onOpenTags,
@@ -269,7 +255,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.DriveFileRenameOutline,
+                icon = ScanlyIcons.NamingTemplate,
                 title = stringResource(R.string.naming_settings_entry_title),
                 subtitle = stringResource(R.string.naming_settings_entry_summary),
                 onClick = onOpenNamingTemplates,
@@ -279,7 +265,7 @@ fun SettingsScreen(
     val scanningGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_intelligence)) {
             SettingsNavigationRow(
-                icon = Icons.Outlined.CropFree,
+                icon = ScanlyIcons.DetectEdges,
                 title = stringResource(R.string.settings_hub_sub_screens_document_detection),
                 subtitle = detectionSubtitle,
                 onClick = onOpenDetection,
@@ -288,7 +274,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.AutoMirrored.Outlined.ManageSearch,
+                icon = ScanlyIcons.RecognizeText,
                 title = stringResource(R.string.settings_text_recognition),
                 subtitle = textRecognitionSubtitle,
                 onClick = onOpenTextRecognition,
@@ -298,7 +284,7 @@ fun SettingsScreen(
     val homeScreenGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_home_screen)) {
             SettingsNavigationRow(
-                icon = Icons.Filled.Widgets,
+                icon = ScanlyIcons.Widgets,
                 title = stringResource(R.string.settings_hub_sub_screens_widgets),
                 subtitle = stringResource(R.string.settings_actions_scan_and_qr),
                 onClick = onOpenWidgets,
@@ -309,7 +295,7 @@ fun SettingsScreen(
         SettingsGroup(title = stringResource(R.string.settings_more)) {
             if (!content?.faqs.isNullOrEmpty()) {
                 SettingsNavigationRow(
-                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    icon = ScanlyIcons.Help,
                     title = stringResource(R.string.settings_detail_screens_help_faq),
                     subtitle = pluralStringResource(R.plurals.common_topics, content.faqs.size, content.faqs.size),
                     onClick = onOpenFaqs,
@@ -319,14 +305,14 @@ fun SettingsScreen(
                 )
             }
             SettingsNavigationRow(
-                icon = Icons.Filled.Feedback,
+                icon = ScanlyIcons.Feedback,
                 title = stringResource(R.string.feedback_title),
                 subtitle = stringResource(R.string.feedback_summary),
                 onClick = onOpenFeedback,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SettingsNavigationRow(
-                icon = Icons.Outlined.StarOutline,
+                icon = ScanlyIcons.Rate,
                 title = stringResource(R.string.home_rating_prompt_rate_scanly),
                 subtitle = stringResource(R.string.settings_leave_a_rating_on_google),
                 onClick = onRateApp,
@@ -335,7 +321,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.Info,
+                icon = ScanlyIcons.About,
                 title = stringResource(R.string.settings_hub_sub_screens_about),
                 subtitle = content?.appVersionLabel?.let { stringResource(R.string.settings_scanly, it) }
                     ?: stringResource(R.string.settings_version_updates_and_legal),

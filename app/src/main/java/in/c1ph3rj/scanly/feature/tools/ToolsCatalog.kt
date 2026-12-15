@@ -1,16 +1,13 @@
 package `in`.c1ph3rj.scanly.feature.tools
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.QrCodeScanner
-import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.automirrored.outlined.ManageSearch
-import androidx.compose.material.icons.automirrored.outlined.BrandingWatermark
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.Image
@@ -73,7 +70,7 @@ val scanTools: List<ToolItem> get() = listOf(
         id = ToolActionId.Scan,
         title = appString(R.string.tools_catalog_scan_a_document),
         caption = appString(R.string.tools_catalog_camera_with_edge_detection),
-        icon = Icons.Outlined.DocumentScanner,
+        icon = ScanlyIcons.Scan,
         accent = true,
     ),
 )
@@ -131,7 +128,7 @@ val pdfTools: List<ToolItem> get() = listOf(
         id = ToolActionId.PdfMerge,
         title = appString(R.string.tools_catalog_merge),
         caption = appString(R.string.tools_catalog_combine_files),
-        icon = Icons.Outlined.Merge,
+        icon = ScanlyIcons.Merge,
         route = ToolsPdfMergeDestination.route,
     ),
     ToolItem(
@@ -166,7 +163,7 @@ val pdfTools: List<ToolItem> get() = listOf(
         id = ToolActionId.PdfWatermark,
         title = appString(R.string.pdf_watermark_watermark),
         caption = appString(R.string.tools_catalog_stamp_text),
-        icon = Icons.AutoMirrored.Outlined.BrandingWatermark,
+        icon = ScanlyIcons.Watermark,
         route = ToolsPdfWatermarkDestination.route,
     ),
 )
@@ -187,7 +184,7 @@ val utilityTools: List<ToolItem> get() = listOf(
         id = ToolActionId.ImageText,
         title = appString(R.string.image_text_image_to_text),
         caption = appString(R.string.tools_catalog_photos_scans),
-        icon = Icons.AutoMirrored.Outlined.ManageSearch,
+        icon = ScanlyIcons.RecognizeText,
         route = ToolsImageTextDestination.route,
     ),
     ToolItem(

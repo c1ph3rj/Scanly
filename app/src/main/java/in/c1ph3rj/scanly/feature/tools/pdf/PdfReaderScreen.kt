@@ -1,5 +1,10 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -66,13 +71,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FitScreen
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.filled.ViewCarousel
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -320,7 +320,7 @@ private fun PdfReaderPasswordOverlay(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 ToolIconWell(
-                    icon = Icons.Filled.Lock,
+                    icon = Icons.Outlined.Lock,
                     size = 56.dp,
                     iconSize = 26.dp,
                     accent = true,
@@ -343,7 +343,7 @@ private fun PdfReaderPasswordOverlay(
                     trailingIcon = {
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
-                                imageVector = if (showPassword) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                imageVector = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                 contentDescription = if (showPassword) stringResource(R.string.export_share_hide_password) else stringResource(R.string.export_share_show_password),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -814,13 +814,13 @@ private fun ReaderBottomChrome(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ReaderBottomAction(
-                    icon = Icons.Filled.GridView,
+                    icon = Icons.Outlined.GridView,
                     label = stringResource(R.string.document_detail_pages),
                     onClick = onOpenPages,
                     modifier = Modifier.weight(1f),
                 )
                 ReaderBottomAction(
-                    icon = if (layout == PdfReaderLayout.Paged) Icons.Filled.ViewAgenda else Icons.Filled.ViewCarousel,
+                    icon = if (layout == PdfReaderLayout.Paged) Icons.Outlined.ViewAgenda else Icons.Outlined.ViewCarousel,
                     label = pdfReaderLayoutActionLabel(layout),
                     onClick = onToggleLayout,
                     modifier = Modifier.weight(1f),
@@ -835,7 +835,7 @@ private fun ReaderBottomChrome(
                 }
                 if (canShare) {
                     ReaderBottomAction(
-                        icon = Icons.Filled.Share,
+                        icon = Icons.Outlined.Share,
                         label = stringResource(R.string.document_detail_share_2),
                         onClick = onShare,
                         modifier = Modifier.weight(1f),

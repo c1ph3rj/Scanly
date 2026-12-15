@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Info
@@ -73,8 +75,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddAPhoto
@@ -725,7 +725,7 @@ private fun LibrarySidebar(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
         )
         SidebarItem(
-            icon = Icons.Filled.DeleteOutline,
+            icon = Icons.Outlined.Delete,
             label = stringResource(R.string.recently_deleted_recently_deleted),
             count = null,
             selected = false,
@@ -865,7 +865,7 @@ private fun LibraryScopeChips(
             AssistChip(
                 onClick = onOpenTrash,
                 label = { Text(stringResource(R.string.recently_deleted_recently_deleted)) },
-                leadingIcon = { Icon(Icons.Filled.DeleteOutline, null, Modifier.size(18.dp)) },
+                leadingIcon = { Icon(Icons.Outlined.Delete, null, Modifier.size(18.dp)) },
             )
         }
     }
@@ -941,7 +941,7 @@ private fun LibraryWideListHeader(
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.group_detail_rename_folder)) },
-                            leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                             onClick = {
                                 menuOpen = false
                                 onRenameFolder()
@@ -953,7 +953,7 @@ private fun LibraryWideListHeader(
                                 Text(stringResource(R.string.group_detail_delete_folder), color = MaterialTheme.colorScheme.error)
                             },
                             leadingIcon = {
-                                Icon(Icons.Filled.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                             },
                             onClick = {
                                 menuOpen = false
@@ -1106,7 +1106,7 @@ private fun DocumentMoreMenu(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.library_card_presentation_rename)) },
-                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                 onClick = { onOpenChange(false); onRename() },
             )
             DropdownMenuItem(
@@ -1118,7 +1118,7 @@ private fun DocumentMoreMenu(
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.library_card_presentation_delete), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = {
-                    Icon(Icons.Filled.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                 },
                 onClick = { onOpenChange(false); onDelete() },
             )
@@ -1285,7 +1285,7 @@ internal fun LibraryDetailsPane(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         Spacer(Modifier.height(8.dp))
         if (onRename != null) DetailsAction(
-            Icons.Filled.Edit, stringResource(R.string.library_card_presentation_rename), onRename,
+            Icons.Outlined.Edit, stringResource(R.string.library_card_presentation_rename), onRename,
         )
         if (onMove != null) DetailsAction(
             Icons.AutoMirrored.Filled.DriveFileMove,
@@ -1293,7 +1293,7 @@ internal fun LibraryDetailsPane(
             onMove,
         )
         if (onDelete != null) DetailsAction(
-            Icons.Filled.DeleteOutline,
+            Icons.Outlined.Delete,
             stringResource(deleteLabelRes),
             onDelete,
             destructive = true,

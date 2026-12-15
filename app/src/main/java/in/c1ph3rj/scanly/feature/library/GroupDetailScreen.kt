@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import androidx.compose.material.icons.outlined.Search
 import `in`.c1ph3rj.scanly.feature.components.DocumentSideSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -7,7 +8,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.material.icons.filled.Search
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import `in`.c1ph3rj.scanly.feature.components.LibraryCardStyle
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
@@ -42,16 +46,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -253,13 +252,13 @@ private fun GroupDetailScreen(
                 onNavigateUp = onNavigateUp,
                 actions = {
                     if (onSearch != null) IconButton(onClick = onSearch) {
-                        Icon(Icons.Filled.Search, stringResource(R.string.home_search_names_and_text_in))
+                        Icon(Icons.Outlined.Search, stringResource(R.string.home_search_names_and_text_in))
                     }
                     IconButton(
                         onClick = { showExportSheet = true },
                         enabled = hasDocuments && uiState.exportProgress == null,
                     ) {
-                        Icon(Icons.Outlined.FileUpload, contentDescription = stringResource(R.string.group_detail_export_and_share))
+                        Icon(ScanlyIcons.Export, contentDescription = stringResource(R.string.group_detail_export_and_share))
                     }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
@@ -271,7 +270,7 @@ private fun GroupDetailScreen(
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.group_detail_rename_folder)) },
-                                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                                 onClick = {
                                     showMenu = false
                                     showRenameDialog = true
@@ -286,7 +285,7 @@ private fun GroupDetailScreen(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        Icons.Filled.DeleteOutline,
+                                        Icons.Outlined.Delete,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error,
                                     )
@@ -458,7 +457,8 @@ private fun GroupDetailScreen(
             }
 
             // Hidden while exporting: it sat on top of the progress bar's Cancel button.
-            if (uiState.exportProgress == null) {
+            // Hidden while empty too: the empty card already has the same "Add documents" button.
+            if (uiState.exportProgress == null && hasDocuments) {
                 ScanlyExtendedFab(
                     text = stringResource(R.string.group_detail_add_documents_2),
                     onClick = { showAddSheet = true },
@@ -643,11 +643,11 @@ private fun GroupStatsHeader(documentCount: Int, totalPageCount: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MetricChip(
             label = pluralStringResource(R.plurals.common_documents, documentCount, documentCount),
-            icon = Icons.Filled.Description,
+            icon = Icons.Outlined.Description,
         )
         MetricChip(
             label = pluralStringResource(R.plurals.common_pages, totalPageCount, totalPageCount),
-            icon = Icons.Filled.ContentCopy,
+            icon = Icons.Outlined.ContentCopy,
         )
     }
 }

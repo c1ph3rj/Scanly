@@ -720,7 +720,6 @@
     <string name="settings_light">లైట్</string>
     <string name="settings_system">సిస్టమ్</string>
     <string name="settings_tap_to_check">"%1$sను చెక్ చేయడానికి నొక్కండి"</string>
-    <string name="settings_you_are_on_latest_is">మీ వెర్షన్ %1$s. తాజా వెర్షన్ %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s, %2$sలో అందుబాటులో ఉంది."</string>
     <string name="settings_checking">%1$sను చెక్ చేస్తోంది...</string>
     <string name="settings_check_for_updates">అప్‌డేట్‌ల కోసం చెక్ చేయండి</string>
@@ -2148,4 +2147,8 @@
     <string name="library_resize_sidebar">లైబ్రరీ సైడ్‌బార్ వెడల్పు మార్చండి</string>
     <string name="library_resize_details">వివరాల ప్యానెల్ వెడల్పు మార్చండి</string>
     <string name="page_editor_tool_rotate">తిప్పు</string>
+    <string name="id_large_copy">పెద్ద కాపీ</string>
+    <string name="id_large_copy_detail">ముందు, వెనుక వైపులను పెద్దగా ఒకే షీట్‌లో చూపండి.</string>
+    <string name="book_side_by_side">రెండు పక్కపక్కన</string>
+    <string name="book_stacked">రెండు పైన కింద</string>
 </resources>

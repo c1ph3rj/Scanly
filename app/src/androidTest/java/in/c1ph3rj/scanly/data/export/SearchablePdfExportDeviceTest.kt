@@ -26,6 +26,10 @@ import `in`.c1ph3rj.scanly.data.text.PageTextLayoutCodec
 import `in`.c1ph3rj.scanly.domain.model.PageTextBlock
 import `in`.c1ph3rj.scanly.domain.model.PageTextLine
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
+import `in`.c1ph3rj.scanly.domain.model.BookExportLayout
+import `in`.c1ph3rj.scanly.domain.model.IdCardExportLayout
+import `in`.c1ph3rj.scanly.domain.model.IdCardSide
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.model.TextBox
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -70,6 +74,75 @@ class SearchablePdfExportDeviceTest {
     fun tearDown() {
         database.close()
         workDirectory.deleteRecursively()
+    }
+
+    @Test
+    fun enlargedCardFillsA4FrontAboveBack() = runBlocking {
+        val dao = database.scanPageDao()
+        val pages = dao.getPages(DOCUMENT_ID)
+        dao.updateAll(pages.mapIndexed { index, page ->
+            val side = if (index == 0) IdCardSide.FRONT else IdCardSide.BACK
+            val image = Bitmap.createBitmap(856, 540, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(image)
+            canvas.drawColor(if (index == 0) Color.rgb(25, 72, 109) else Color.rgb(15, 103, 90))
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+            paint.textSize = 28f
+            canvas.drawText("SCANLY    /    LAYOUT SAMPLE", 56f, 76f, paint)
+            paint.textSize = 100f
+            canvas.drawText(side.name, 56f, 302f, paint)
+            paint.textSize = 32f
+            canvas.drawText("856 × 540 px", 56f, 474f, paint)
+            val file = File(workDirectory, "sample-$side.jpg")
+            file.outputStream().use { image.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+            image.recycle()
+            page.copy(
+                processedImagePath = file.absolutePath,
+                scanMode = ScanMode.ID_CARD.storageValue,
+                idCardPairId = "sample", idCardSide = side.storageValue,
+            )
+        })
+        val file = export("large-card.pdf", PdfExportOptions(
+            idCardLayout = IdCardExportLayout.LARGE_COPY, searchableText = false,
+        ))
+        val rendered = render(file, 0)
+        try {
+            assertEquals(1190, rendered.width)
+            assertEquals(1684, rendered.height)
+            // Near the right margin, outside the old physical-size print area.
+            val front = rendered.getPixel(1100, 400)
+            val back = rendered.getPixel(1100, 1200)
+            assertTrue(Color.blue(front) > Color.green(front))
+            assertTrue(Color.green(back) > Color.blue(back))
+            assertEquals(Color.WHITE, rendered.getPixel(600, 842))
+        } finally {
+            rendered.recycle()
+        }
+    }
+
+    @Test
+    fun combinedSheetsKeepBothTextLayers() = runBlocking {
+        val dao = database.scanPageDao()
+        val pages = dao.getPages(DOCUMENT_ID)
+        for (mode in listOf(ScanMode.ID_CARD, ScanMode.BOOK)) {
+            dao.updateAll(pages.mapIndexed { i, page ->
+                page.copy(
+                    scanMode = mode.storageValue,
+                    idCardPairId = "pair".takeIf { mode == ScanMode.ID_CARD },
+                    idCardSide = (if (i == 0) IdCardSide.FRONT else IdCardSide.BACK).storageValue
+                        .takeIf { mode == ScanMode.ID_CARD },
+                )
+            })
+            val file = export("combined-$mode.pdf", PdfExportOptions(
+                idCardLayout = IdCardExportLayout.LARGE_COPY,
+                bookLayout = BookExportLayout.SIDE_BY_SIDE,
+            ))
+            PDDocument.load(file).use { document ->
+                assertEquals(1, document.numberOfPages)
+                val text = PDFTextStripper().getText(document)
+                assertTrue(text.contains("Total"))
+                assertTrue(text.contains("Corrected words"))
+            }
+        }
     }
 
     @Test
