@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoFilter
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -53,8 +55,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
@@ -558,10 +562,13 @@ private fun EditorActionRow(
         if (fits) {
             // All five share the width, so none is cut off at the edge (and tablets don't stretch them).
             Row(
-                modifier = Modifier.widthIn(max = EditorActionMaxWidth * actions.size + gap * (actions.size - 1)),
+                // One height for all, so a label that wraps doesn't leave its button taller than the rest.
+                modifier = Modifier
+                    .widthIn(max = EditorActionMaxWidth * actions.size + gap * (actions.size - 1))
+                    .height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(gap),
             ) {
-                actions.forEach { action -> action(Modifier.weight(1f)) }
+                actions.forEach { action -> action(Modifier.weight(1f).fillMaxHeight()) }
             }
         } else {
             LazyRow(
@@ -583,9 +590,9 @@ private fun EditorActionButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     contentColor: Color? = null,
-    modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val resolvedContentColor = contentColor ?: colorScheme.primary
@@ -607,16 +614,38 @@ private fun EditorActionButton(
                 contentDescription = null,
                 tint = if (enabled) resolvedContentColor else colorScheme.onSurface.copy(alpha = 0.28f),
             )
-            Text(
+            EditorToolLabel(
                 text = label,
                 color = if (enabled) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.38f),
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
     }
+}
+
+/**
+ * Label under an editor or crop tool icon. The tools share the screen width, so translations that
+ * are longer than the English label shrink to fit, and wrap between words, before being cut off.
+ */
+@Composable
+internal fun EditorToolLabel(
+    text: String,
+    color: Color,
+) {
+    Text(
+        text = text,
+        color = color,
+        style = MaterialTheme.typography.labelLarge,
+        textAlign = TextAlign.Center,
+        // A single word never wraps: two lines would break it in the middle instead of shrinking it.
+        maxLines = if (text.any(Char::isWhitespace)) 2 else 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 9.sp,
+            maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+            stepSize = 0.5.sp,
+        ),
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
 }
 
 private fun PageFilterPreset.toEditorLabel(): String = when (this) {

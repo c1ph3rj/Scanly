@@ -9,7 +9,7 @@ Navigation is implemented with **Navigation Compose** in `ScanlyNavHost.kt`. Rou
 | Form factor | Chrome |
 | --- | --- |
 | Phone | `Scaffold` + bottom `NavigationBar` |
-| Tablet | Destination-owned `NavigationRail` (92 dp) on top-level screens, led by the Scan button (no app logo) |
+| Tablet | Destination-owned `NavigationRail` (80 dp) on top-level screens, led by the Scan button (no app logo) |
 
 - **Start destination:** `home`
 - **Tab switches:** no transition animation

@@ -23,8 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - ID card scanning: "Front of card" / "Back of card" sits just above the card frame instead of over the preview, and the frame leaves room for Pip's coaching bubble, so nothing overlaps the card in landscape or on tablets. The corner brackets follow the frame's rounded corners, **Front only** reads as a button, and the landscape camera preview stays clear of the status bar and gesture handle.
-- Camera: capture confirmations no longer cover the shutter and **Done**. ID card and book captures are confirmed on the preview only, instead of in a second, repeated message.
-- The page editor's and crop screen's tool buttons share the screen width, so **Retake** and **Reset** are no longer cut off on phones.
+- Camera: capture confirmations no longer cover the shutter and **Done**. While auto-capture is on, ID card and book captures are confirmed on the preview only, instead of in a second, repeated message.
+- The page editor's and crop screen's tool buttons share the screen width, so **Retake** and **Reset** are no longer cut off on phones. Longer translated labels shrink or wrap to fit.
 - The filter name badge on the Filters preview is gone (the title already shows it), and the Adjust badge stays readable over the black letterbox. "Apply filter to all pages" uses sentence case.
 - Home, Library, Tools and Settings no longer scroll their content under the clock and status icons. The bottom bar's **Scan** label lines up with the other tabs, and the bar no longer rides up on top of the keyboard.
 - A document's tags sit with its folder and date chips instead of a section gap below them.

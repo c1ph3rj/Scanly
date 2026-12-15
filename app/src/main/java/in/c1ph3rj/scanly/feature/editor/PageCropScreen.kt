@@ -10,7 +10,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -69,7 +68,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -456,25 +454,26 @@ private fun CropActionRow(
             .fillMaxWidth()
             .padding(bottom = 18.dp)
             .wrapContentWidth()
-            .widthIn(max = 112.dp * 4 + 8.dp * 3),
+            .widthIn(max = 112.dp * 4 + 8.dp * 3)
+            .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CropActionButton(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             label = stringResource(R.string.page_crop_left),
             icon = Icons.AutoMirrored.Filled.RotateLeft,
             onClick = onRotateLeft,
             enabled = enabled,
         )
         CropActionButton(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             label = stringResource(R.string.page_crop_right),
             icon = Icons.AutoMirrored.Filled.RotateRight,
             onClick = onRotateRight,
             enabled = enabled,
         )
         CropActionButton(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             label = if (isDetecting) stringResource(R.string.page_crop_detecting) else stringResource(R.string.page_crop_ai_detect),
             icon = ScanlyIcons.DetectEdges,
             onClick = onDetectDocument,
@@ -482,7 +481,7 @@ private fun CropActionRow(
             forceDisabled = isDetecting,
         )
         CropActionButton(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             label = stringResource(R.string.page_crop_reset),
             icon = Icons.Outlined.RestartAlt,
             onClick = onResetCrop,
@@ -496,9 +495,9 @@ private fun CropActionButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     forceDisabled: Boolean = false,
-    modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val interactive = enabled && !forceDisabled
@@ -529,13 +528,9 @@ private fun CropActionButton(
                     tint = if (interactive) colorScheme.primary else colorScheme.onSurface.copy(alpha = 0.28f),
                 )
             }
-            Text(
+            EditorToolLabel(
                 text = label,
                 color = if (interactive) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.38f),
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
     }
@@ -566,185 +561,188 @@ internal fun PageCropEditor(
     var activeHandle by remember { mutableStateOf<CropHandle?>(null) }
     var dragOffset by remember { mutableStateOf<Offset?>(null) }
 
-    // The inset keeps corner handles whole when the page fills the preview edge to edge (the
-    // rounded container clips anything outside it, which cut the handles in half).
-    Box(modifier = modifier.background(Color.Black)) {
+    // The page is inset so corner handles stay whole when it fills the preview edge to edge. Only
+    // the image is inset: drags are still read over the whole pane, so the outer half of a handle
+    // can be grabbed too.
+    val handleInsetPx = with(LocalDensity.current) { CropHandleInset.toPx() }
+
+    Box(
+        modifier = modifier
+            .background(Color.Black)
+            .onSizeChanged { editorSize = it },
+    ) {
+        if (previewBitmap == null) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.filter_customize_loading_preview),
+                    color = Color.White,
+                )
+            }
+            return@Box
+        }
+
+        val imageBitmap = previewBitmap!!
+        val previewRect = remember(editorSize, imageBitmap, handleInsetPx) {
+            computePreviewRect(
+                containerSize = editorSize,
+                imageWidth = imageBitmap.width,
+                imageHeight = imageBitmap.height,
+                insetPx = handleInsetPx,
+            )
+        }
+        val handlePositions = remember(cropQuad, previewRect) {
+            cropQuad.toHandleOffsets(previewRect)
+        }
+        val magnifierPlacement = remember(
+            activeHandle,
+            dragOffset,
+            editorSize,
+        ) {
+            val handle = activeHandle ?: return@remember null
+            val focusPoint = dragOffset ?: handlePositions[handle] ?: return@remember null
+            resolveMagnifierPlacement(
+                containerSize = editorSize,
+                lensSizePx = magnifierSizePx,
+                paddingPx = magnifierPaddingPx,
+                protectedRadiusPx = magnifierProtectionRadiusPx,
+                activeHandle = handle,
+                focusOffset = focusPoint,
+            )
+        }
+        val latestPreviewRect = rememberUpdatedState(previewRect)
+        val latestHandlePositions = rememberUpdatedState(handlePositions)
+        // pointerInput(Unit) captures its lambdas once; read the latest callback so the
+        // actionsEnabled gating at the call sites applies to in-flight drags too.
+        val latestOnHandleMoved = rememberUpdatedState(onHandleMoved)
+        val latestHandleSelectionRadius = rememberUpdatedState(handleSelectionRadiusPx)
+
+        Image(
+            bitmap = imageBitmap,
+            contentDescription = stringResource(R.string.page_crop_page_crop_preview),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(CropHandleInset),
+            contentScale = ContentScale.Fit,
+        )
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(CropHandleInset)
-                .onSizeChanged { editorSize = it },
+                .pointerInput(Unit) {
+                    var draggingHandle: CropHandle? = null
+                    detectDragGestures(
+                        onDragStart = { startOffset ->
+                            draggingHandle = nearestHandle(
+                                startOffset = startOffset,
+                                handles = latestHandlePositions.value,
+                                maxDistance = latestHandleSelectionRadius.value,
+                            )
+                            activeHandle = draggingHandle
+                            dragOffset = draggingHandle?.let { handle ->
+                                latestHandlePositions.value[handle]
+                            } ?: latestPreviewRect.value.clampOffset(startOffset)
+                        },
+                        onDragEnd = {
+                            draggingHandle = null
+                            activeHandle = null
+                            dragOffset = null
+                        },
+                        onDragCancel = {
+                            draggingHandle = null
+                            activeHandle = null
+                            dragOffset = null
+                        },
+                        onDrag = { change, _ ->
+                            val handle = draggingHandle ?: return@detectDragGestures
+                            change.consume()
+                            val clampedOffset = latestPreviewRect.value.clampOffset(change.position)
+                            dragOffset = clampedOffset
+                            latestOnHandleMoved.value(
+                                handle,
+                                latestPreviewRect.value.toNormalizedPointClamped(clampedOffset),
+                            )
+                        },
+                    )
+                },
         ) {
-            if (previewBitmap == null) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(R.string.filter_customize_loading_preview),
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val polygonPath = Path().apply {
+                    moveTo(handlePositions[CropHandle.TOP_LEFT]!!.x, handlePositions[CropHandle.TOP_LEFT]!!.y)
+                    lineTo(handlePositions[CropHandle.TOP_RIGHT]!!.x, handlePositions[CropHandle.TOP_RIGHT]!!.y)
+                    lineTo(handlePositions[CropHandle.BOTTOM_RIGHT]!!.x, handlePositions[CropHandle.BOTTOM_RIGHT]!!.y)
+                    lineTo(handlePositions[CropHandle.BOTTOM_LEFT]!!.x, handlePositions[CropHandle.BOTTOM_LEFT]!!.y)
+                    close()
+                }
+
+                val dimPath = Path().apply {
+                    addRect(
+                        Rect(
+                            left = 0f,
+                            top = 0f,
+                            right = size.width,
+                            bottom = size.height,
+                        ),
+                    )
+                    addPath(polygonPath)
+                    fillType = PathFillType.EvenOdd
+                }
+                drawPath(
+                    path = dimPath,
+                    color = Color.Black.copy(alpha = 0.48f),
+                    style = Fill,
+                )
+                drawPath(
+                    path = polygonPath,
+                    color = accentColor,
+                    style = Stroke(width = 2.5.dp.toPx()),
+                )
+
+                handlePositions.forEach { (handle, point) ->
+                    val isActiveHandle = handle == activeHandle
+                    drawCircle(
                         color = Color.White,
+                        radius = if (isActiveHandle) 8.5.dp.toPx() else 7.dp.toPx(),
+                        center = point,
                     )
-                }
-                return@Box
-            }
-
-            val imageBitmap = previewBitmap!!
-            val previewRect = remember(editorSize, imageBitmap) {
-                computePreviewRect(
-                    containerSize = editorSize,
-                    imageWidth = imageBitmap.width,
-                    imageHeight = imageBitmap.height,
-                )
-            }
-            val handlePositions = remember(cropQuad, previewRect) {
-                cropQuad.toHandleOffsets(previewRect)
-            }
-            val magnifierPlacement = remember(
-                activeHandle,
-                dragOffset,
-                editorSize,
-            ) {
-                val handle = activeHandle ?: return@remember null
-                val focusPoint = dragOffset ?: handlePositions[handle] ?: return@remember null
-                resolveMagnifierPlacement(
-                    containerSize = editorSize,
-                    lensSizePx = magnifierSizePx,
-                    paddingPx = magnifierPaddingPx,
-                    protectedRadiusPx = magnifierProtectionRadiusPx,
-                    activeHandle = handle,
-                    focusOffset = focusPoint,
-                )
-            }
-            val latestPreviewRect = rememberUpdatedState(previewRect)
-            val latestHandlePositions = rememberUpdatedState(handlePositions)
-            // pointerInput(Unit) captures its lambdas once; read the latest callback so the
-            // actionsEnabled gating at the call sites applies to in-flight drags too.
-            val latestOnHandleMoved = rememberUpdatedState(onHandleMoved)
-            val latestHandleSelectionRadius = rememberUpdatedState(handleSelectionRadiusPx)
-
-            Image(
-                bitmap = imageBitmap,
-                contentDescription = stringResource(R.string.page_crop_page_crop_preview),
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit,
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        var draggingHandle: CropHandle? = null
-                        detectDragGestures(
-                            onDragStart = { startOffset ->
-                                draggingHandle = nearestHandle(
-                                    startOffset = startOffset,
-                                    handles = latestHandlePositions.value,
-                                    maxDistance = latestHandleSelectionRadius.value,
-                                )
-                                activeHandle = draggingHandle
-                                dragOffset = draggingHandle?.let { handle ->
-                                    latestHandlePositions.value[handle]
-                                } ?: latestPreviewRect.value.clampOffset(startOffset)
-                            },
-                            onDragEnd = {
-                                draggingHandle = null
-                                activeHandle = null
-                                dragOffset = null
-                            },
-                            onDragCancel = {
-                                draggingHandle = null
-                                activeHandle = null
-                                dragOffset = null
-                            },
-                            onDrag = { change, _ ->
-                                val handle = draggingHandle ?: return@detectDragGestures
-                                change.consume()
-                                val clampedOffset = latestPreviewRect.value.clampOffset(change.position)
-                                dragOffset = clampedOffset
-                                latestOnHandleMoved.value(
-                                    handle,
-                                    latestPreviewRect.value.toNormalizedPointClamped(clampedOffset),
-                                )
-                            },
-                        )
-                    },
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val polygonPath = Path().apply {
-                        moveTo(handlePositions[CropHandle.TOP_LEFT]!!.x, handlePositions[CropHandle.TOP_LEFT]!!.y)
-                        lineTo(handlePositions[CropHandle.TOP_RIGHT]!!.x, handlePositions[CropHandle.TOP_RIGHT]!!.y)
-                        lineTo(handlePositions[CropHandle.BOTTOM_RIGHT]!!.x, handlePositions[CropHandle.BOTTOM_RIGHT]!!.y)
-                        lineTo(handlePositions[CropHandle.BOTTOM_LEFT]!!.x, handlePositions[CropHandle.BOTTOM_LEFT]!!.y)
-                        close()
-                    }
-
-                    val dimPath = Path().apply {
-                        addRect(
-                            Rect(
-                                left = 0f,
-                                top = 0f,
-                                right = size.width,
-                                bottom = size.height,
-                            ),
-                        )
-                        addPath(polygonPath)
-                        fillType = PathFillType.EvenOdd
-                    }
-                    drawPath(
-                        path = dimPath,
-                        color = Color.Black.copy(alpha = 0.48f),
-                        style = Fill,
-                    )
-                    drawPath(
-                        path = polygonPath,
+                    drawCircle(
                         color = accentColor,
-                        style = Stroke(width = 2.5.dp.toPx()),
-                    )
-
-                    handlePositions.forEach { (handle, point) ->
-                        val isActiveHandle = handle == activeHandle
-                        drawCircle(
-                            color = Color.White,
-                            radius = if (isActiveHandle) 8.5.dp.toPx() else 7.dp.toPx(),
-                            center = point,
-                        )
-                        drawCircle(
-                            color = accentColor,
-                            radius = if (isActiveHandle) 12.dp.toPx() else 10.dp.toPx(),
-                            center = point,
-                            style = Stroke(width = if (isActiveHandle) 2.5.dp.toPx() else 2.dp.toPx()),
-                        )
-                    }
-                }
-
-                if (activeHandle != null && dragOffset != null && magnifierPlacement != null) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val lensCenter = Offset(
-                            x = magnifierPlacement.left + (magnifierSizePx / 2f),
-                            y = magnifierPlacement.top + (magnifierSizePx / 2f),
-                        )
-                        drawLine(
-                            color = accentColor.copy(alpha = 0.28f),
-                            start = lensCenter,
-                            end = dragOffset!!,
-                            strokeWidth = 1.4.dp.toPx(),
-                        )
-                    }
-                    CropMagnifier(
-                        imageBitmap = imageBitmap,
-                        previewRect = previewRect,
-                        focusOffset = dragOffset!!,
-                        activeHandle = activeHandle!!,
-                        lensSizeDp = 96.dp,
-                        modifier = Modifier
-                            .offset {
-                                IntOffset(
-                                    x = magnifierPlacement.left.roundToInt(),
-                                    y = magnifierPlacement.top.roundToInt(),
-                                )
-                            },
+                        radius = if (isActiveHandle) 12.dp.toPx() else 10.dp.toPx(),
+                        center = point,
+                        style = Stroke(width = if (isActiveHandle) 2.5.dp.toPx() else 2.dp.toPx()),
                     )
                 }
+            }
+
+            if (activeHandle != null && dragOffset != null && magnifierPlacement != null) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val lensCenter = Offset(
+                        x = magnifierPlacement.left + (magnifierSizePx / 2f),
+                        y = magnifierPlacement.top + (magnifierSizePx / 2f),
+                    )
+                    drawLine(
+                        color = accentColor.copy(alpha = 0.28f),
+                        start = lensCenter,
+                        end = dragOffset!!,
+                        strokeWidth = 1.4.dp.toPx(),
+                    )
+                }
+                CropMagnifier(
+                    imageBitmap = imageBitmap,
+                    previewRect = previewRect,
+                    focusOffset = dragOffset!!,
+                    activeHandle = activeHandle!!,
+                    lensSizeDp = 96.dp,
+                    modifier = Modifier
+                        .offset {
+                            IntOffset(
+                                x = magnifierPlacement.left.roundToInt(),
+                                y = magnifierPlacement.top.roundToInt(),
+                            )
+                        },
+                )
             }
         }
     }
@@ -847,10 +845,11 @@ private fun computePreviewRect(
     containerSize: IntSize,
     imageWidth: Int,
     imageHeight: Int,
+    insetPx: Float,
 ): PreviewRect {
     val scale = min(
-        containerSize.width / imageWidth.toFloat(),
-        containerSize.height / imageHeight.toFloat(),
+        (containerSize.width - insetPx * 2f).coerceAtLeast(0f) / imageWidth,
+        (containerSize.height - insetPx * 2f).coerceAtLeast(0f) / imageHeight,
     )
     val previewWidth = imageWidth * scale
     val previewHeight = imageHeight * scale

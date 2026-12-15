@@ -503,7 +503,7 @@ private fun ScanlyNavigationRail(
     onNavigate: (String) -> Unit,
 ) {
     val windowSizeInfo = rememberWindowSizeInfo()
-    // Short windows (phone landscape, small split screen) drop the logo and tighten spacing so
+    // Short windows (phone landscape, small split screen) drop the Scan label and tighten spacing so
     // every destination stays reachable; the column scrolls if even that does not fit.
     val compact = windowSizeInfo.isHeightConstrained
     val railColor = MaterialTheme.colorScheme.surfaceContainerLowest

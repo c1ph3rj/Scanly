@@ -502,13 +502,13 @@ private fun ToolsFeatureCard(
     }
 }
 
+/** Narrowest pane where the hero's art, two-line title and arrow still fit side by side. */
+private val ToolsHeroRowMinWidth = 300.dp
+
 /**
  * The camera action as a highlighted card on tablets: it is the tool people come here for most.
  * [tall] stacks the icon over the text for the narrow start pane, so the title never truncates.
  */
-/** Narrowest pane where the hero's art, two-line title and arrow still fit side by side. */
-private val ToolsHeroRowMinWidth = 300.dp
-
 @Composable
 private fun ToolsScanHero(
     tool: ToolItem,
