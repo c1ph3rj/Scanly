@@ -1,6 +1,6 @@
 ﻿# Screens and ViewModels
 
-Every feature screen in Scanly **v1.0.22** and its responsibilities.
+Every feature screen in Scanly **v1.0.23** and its responsibilities.
 
 ## Screen inventory
 
@@ -39,6 +39,8 @@ Every feature screen in Scanly **v1.0.22** and its responsibilities.
 | Language | `SettingsLanguageScreen` | — | `settings/language` | Choose a pending language and tap Apply to save it through `AppLocales` |
 | Pip settings | `SettingsPipScreen` | `PipViewModel` | `settings/pip` | Pip master switch, Home tips, camera coaching, export cheers, animation |
 | Storage | `SettingsStorageScreen` | `SettingsViewModel` | `settings/storage` | Usage, export destination, clear temporary exports, clean empty items, clear data |
+| Tags | `TagsManageRoute` | `TagsManageViewModel` | `settings/tags` | Create, rename and delete tags with document counts |
+| Naming templates | `NamingTemplatesRoute` | `NamingTemplatesViewModel` | `settings/naming` | Saved name patterns, live preview, default name for new documents |
 | Model benchmark | `ModelBenchmarkRoute` | `ModelBenchmarkViewModel` | `settings/model-benchmark` | Per-image overview with polygon overlays on scaled previews for each corner model, plus gate/pipeline stats |
 | FAQs | `SettingsFaqScreen` | `SettingsViewModel` | `settings/faq` | Bundled FAQ content |
 | Licenses | `SettingsLicensesScreen` | `SettingsViewModel` | `settings/licenses` | Third-party license list |
@@ -104,7 +106,8 @@ Hosted in `MainActivity`, not tied to a single screen:
 
 - `ObservePageUseCase`, `ObserveDocumentPagesUseCase`
 - `DeletePageUseCase`
-- Share uses processed image path via FileProvider
+- Share opens `SharePageSheet` when the document has more than one page: this page (processed image via FileProvider) or the whole document
+- `PrepareDocumentPdfShareUseCase` and `ReadTextForSearchablePdfUseCase` make the whole-document PDF with `defaultPdfExportOptions`
 
 ### GroupDetailViewModel
 
@@ -152,6 +155,7 @@ Hosted in `MainActivity`, not tied to a single screen:
 | `SharedComponents.kt` | Paper document/group cards, overflow/long-press actions, thumbnails |
 | `FabComponents.kt` | FAB menus for create/scan/import |
 | `ExportShareComponents.kt` | Export and share bottom sheets |
+| `SharePageSheet.kt` | Share sheet for an open page: this page or the whole document |
 
 `core/ui/`:
 
@@ -171,7 +175,7 @@ On tablet landscape (and other wide landscape windows that opt into tool two-pan
 
 | Screen | Left pane | Right pane |
 | --- | --- | --- |
-| Page editor | Live cropped preview | Vertical tool rail (Crop, Filters, Adjust, Retake, Delete) |
+| Page editor | Live cropped preview | Tool panel: filters and adjustments in place, plus Crop, Rotate, Sign, Retake, Delete (a dock under the page on upright tablets) |
 | Page crop | Interactive crop canvas | Vertical rail (AI Detect, rotate, reset) |
 | Filters | Live filter preview | Scope switch + 2-column preset grid |
 | Adjust | Live adjusted preview | Scrollable sliders |

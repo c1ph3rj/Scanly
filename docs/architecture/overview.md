@@ -1,6 +1,6 @@
 ﻿# Architecture Overview
 
-How Scanly is structured at **v1.0.22**. For navigation detail see [navigation.md](navigation.md). For screen inventory see [screens.md](screens.md).
+How Scanly is structured at **v1.0.23**. For navigation detail see [navigation.md](navigation.md). For screen inventory see [screens.md](screens.md).
 
 ## Layer diagram
 
@@ -161,7 +161,7 @@ DocumentDetailViewModel / GroupDetailViewModel
 ```text
 LibrarySearchViewModel
   → PageTextRepository → Room page_texts + FTS4 index
-    → TextIndexScheduler → WorkManager TextIndexWorker → SelectablePageTextRecognizer (ML Kit, or experimental Indra OCR with ML Kit fallback)
+    → TextIndexScheduler → WorkManager TextIndexWorker → SelectablePageTextRecognizer (Indra OCR with ML Kit fallback, or ML Kit)
 ```
 
 ### Document signing

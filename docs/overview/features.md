@@ -1,6 +1,6 @@
 ﻿# Features
 
-Complete inventory of Scanly features as of **v1.0.22**.
+Complete inventory of Scanly features as of **v1.0.23**.
 
 ## Home dashboard
 
@@ -32,7 +32,7 @@ On tablets, the Library uses a sidebar or filter chips for document types and fo
 
 ### Search inside scans
 
-- ML Kit Text Recognition v2 reads pages on-device using the bundled model; page images and recognized text are not uploaded
+- Indra OCR reads pages on-device, with the bundled ML Kit model as the fallback (or the engine you pick in **Settings › Text recognition**); page images and recognized text are not uploaded
 - Library search can match recognized or corrected page text as well as document and folder names
 - Results include highlighted excerpts and page numbers; documents with page-text matches rank above name-only matches
 - Search launched from a folder, unfiled scans or a document type starts with that filter. Expanded search previews a document cover or the selected page hit and opens the matching page in the reader.
@@ -61,6 +61,12 @@ On tablets, the Library uses a sidebar or filter chips for document types and fo
 - Portrait and landscape layouts with theme-aligned controls (v1.0.9)
 - Live camera keeps a clean overlay (no permanent model/latency HUD); use **Model benchmark** for measurements
 
+### Scan modes
+
+- **Document, ID card and Book** — switch above the shutter (beside the preview in landscape). Each document remembers its mode; a retake uses the page's own mode
+- **ID card** — a card-shaped guide, front then back linked as one card, **Front only** to skip the back, and a glare warning that holds auto-capture
+- **Book** — one page per capture inside a dashed guide, with the facing page trimmed off. After each capture the camera waits for the page to turn, for hands-free scanning
+
 ## Gallery import
 
 - Import up to **50 images** per pick from the system image picker (`ImageImportSupport`, `ACTION_GET_CONTENT`): gallery apps such as Gallery and Google Photos appear alongside Files, Downloads and Drive
@@ -72,6 +78,7 @@ On tablets, the Library uses a sidebar or filter chips for document types and fo
 Fourth bottom-nav tab, grouped into **Scan**, **PDF**, and **Utilities**:
 
 - **Scan a document** — create a document and open the camera session
+- **Scan ID card** and **Scan book** — open the camera in that mode
 - **Images to PDF** — gallery import (max 50 images) into a new document
 - **QR & barcode** — opens straight into scanning; Create is a tab on the same screen
 - **Image to text** — pick photos (max 50) or a Scanly scan; photos become a new document, then the [Extracted text](#search-inside-scans) screen reads them on-device
@@ -136,6 +143,8 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 - **NEEDS_REVIEW** indicator when corner detection fails
 - **Export and share:**
   - **Export PDF** previews the scan and lets you set searchable text (on by default), an open password, footer page numbers, orientation, page size, and margins
+  - **ID cards** can be exported as **Large copy** (front and back enlarged on one sheet, the default), **ID copy** (real card size) or **Separate pages**
+  - **Book pages** can go **Two side by side** (the default), **Two stacked**, or on separate pages
   - **Continue** opens **Save or share**. **Save PDF** writes to the folder shown on the tile. **Share PDF** opens the Android share sheet
   - **Save images ZIP** exports JPEGs in an archive, and **Share pages** sends the images directly
 
@@ -180,7 +189,7 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 ## Tags
 
 - Any number of tags per document, alongside its folder; names are unique ignoring case
-- Search › Filters › Tags (documents must carry every chosen tag); queries match tag names, and `-word` exclusions apply to tags
+- Search › Filters › Tags (match any or all of the chosen tags, or find untagged documents); queries match tag names, and `-word` exclusions apply to tags
 - **Settings › Tags** (`settings/tags`): create, rename, delete with live document counts; deleting a tag keeps its documents
 - Tags survive Recently deleted, are copied by Split into documents, and are cleared by Clear all data
 

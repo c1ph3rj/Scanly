@@ -6,22 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.23] - 2026-12-15
+
 ### Added
 
+- **Indra OCR v1.2.0 is the default text recognition engine** — when the build ships the Indra models, new pages are read with Indra OCR (Datalab Indra v1.2.0, LiteRT FP16) and ML Kit is the fallback for any page Indra can't read, takes too long on, or stops on. People who picked an engine in **Settings › Text recognition** keep their choice; builds without the Indra models keep ML Kit as the default. Pages read before the update keep their text until **Re-read existing pages**.
+- **Scan modes: Document, ID card and Book** — a switcher in the camera (a pill above the shutter in portrait, a rail beside the preview in landscape) picks what you are scanning. Each document remembers its mode, so adding pages later opens the camera in the same mode. Retakes always use the page's own mode.
+- **ID card mode** — a card-shaped guide (85.6 × 54 mm, ID-1) darkens everything around it. Detection accepts smaller cards held near the centre, and auto-capture holds for a shorter time. After the front is saved the camera asks for the back, and the two sides are linked as one card. **Front only** ends a card without its back. If you leave mid-card, scanning resumes at the back. A glare warning ("tilt it slightly") holds auto-capture when a lamp's hot spot sits on the card. ID pages default to the Natural colour filter and are labelled "Front" / "Back" in the page grid.
+- **ID copy PDF layout** — for documents with ID card pages, the PDF options offer **ID copy**: front and back stacked on one page at real card size, ready to print. Auto fit pages print on A4. **Separate pages** keeps one page per side. Image exports are unchanged.
+- **Book mode** — one page per capture. It is tuned for open books: a "Frame one page" hint, and the gutter trim to the dominant page now also applies to the saved photo, so the page stays trimmed after saving. Curved page edges are tolerated. After each capture the camera waits for the page to turn and reads "Page saved. Turn the page", for hands-free page-by-page scanning. Book pages default to the Magic colour filter.
+- **Share images into Scanly** — select one or several images in Photos, Files, a chat app or any app that shares images, and choose Scanly. A sheet asks where they go: **New document**, or a document in your library to add them to as pages. They go through the same import as the in-app photo picker (detection, Auto filter, up to 50 images at a time), then the document opens.
+- **Tags** — label documents with any number of tags alongside their folder (a receipt can be both *Travel* and *Reimbursable*). **Edit tags** in the ⋮ menu picks or creates tags; once any tag exists, documents also show their tags under the folder and date. Search › Filters supports matching any or all selected tags. Typing a tag's name finds its documents, and `-word` exclusions apply to tags too. **Settings › Tags** creates, renames and deletes tags; deleting a tag keeps its documents. Split documents keep their tags.
+- **Naming templates** — **Settings › Naming templates** saves reusable name patterns such as `Receipt {date}` or `{iso} Invoice {n}` (tokens: date, time, date and time, ISO date, year, month, day, weekday, and a counter that keeps names unique), with a live preview. Templates join the built-in formats in **Suggest name**, and one can be made the default for new documents, the Scan shortcut, and imported or shared images. With no templates, names are suggested exactly as before. **Clear all data** keeps templates, like other settings.
+- **Tools › Scan** adds **Scan ID card** and **Scan book**, which open the camera in that mode. Each has its own illustration and a caption that wraps in narrow layouts.
 - Search filters now show the current date, folder, tags, type and sort order together. Choose documents with any or all selected tags, find untagged documents, or sort the library without entering a search. Longer folder and tag lists are searchable.
-
 - **Searchable PDFs** — PDF options have a **Searchable text** switch (on by default). The text read from each page is laid invisibly over its image, so the PDF can be searched, and its words selected and copied, in any PDF app, while the pages look exactly the same. It works for every language Scanly reads, uses your corrections from the Text screen, and is kept in password-protected PDFs and in folder exports (merged PDF or ZIP). Pages whose text hasn't been read yet are read first, on this phone ("Reading page 2 of 5…"); that step can be cancelled. Turn the switch off for image-only PDFs.
-
 - **Library on tablets and large screens** — in landscape, use the sidebar to browse folders, unfiled scans, and document types; tap a document to open it. Drag the divider to resize the sidebar, or hide it from the toolbar. Select multiple scans to review their order and merge them into a PDF. A folder's menu adds documents to it or exports it. Small tablets held upright (7" to 11") keep the phone's Library and bottom bar, with wider cards so full titles show.
 - **One document workspace on every tablet** — the page fills the screen beside a page strip (a filmstrip along the bottom when held upright), with **Pages | Text**, one page counter, and labelled **Edit, Retake, Sign, Share, Delete** buttons under the page. **Export & share** is always a button in the top bar. **Details** (folder, tags, dates, rename, split, delete) docks beside the page on wide screens and opens as a side sheet elsewhere. Find text across the document and step through matches in Text. Library Search starts in the folder or document type you were browsing and previews the selected page match before opening it.
 - **Tablet page editor** — **Edit** opens the editor straight away. The page takes most of the screen, and every tool sits in one panel next to it (a dock under the page when held upright): pick a filter or adjust brightness, contrast and more in place (hold Compare to see the page without adjustments), or open Crop, Rotate and Sign, retake or delete the page.
-
 - **Share** on an open page asks what to send: **This page** as an image, or the **Whole document** as a PDF. Single-page documents share straight away.
 - **Larger ID card and book PDFs** — ID cards have a new **Large copy** layout: front and back enlarged to fill one sheet, now the default for documents with ID cards. **ID copy** (real card size) and **Separate pages** are still there. Documents with book pages can put two pages on a sheet, **Two side by side** (the default) or **Two stacked**.
 - ID card and Book modes look for the card or page inside the camera guide, and Book mode shows a dashed page guide. The glare warning now checks the card itself, so bright paper behind a card no longer holds back auto-capture. Pip and the status line name the side or page to scan next.
 
 ### Changed
 
+- The document ⋮ menu groups Compress, Merge, Split into PDFs, Password protect, Add watermark and Save pages as images in one **PDF tools** sheet. Compact rows pair short descriptions with the same 2.5D illustrations as the Tools tab. Each tool works on a copy of the scan.
 - On tablet-sized windows with room for the navigation rail, tap Library from a document, folder, Search, or extracted text to return to Library. Small tablets held upright use the bottom bar, like phones.
 - Welcome and the introduction use a centred column on tablets held upright and switch to side-by-side panes in landscape. The welcome language list on tablets uses two columns when space allows.
 - Onboarding keeps language search stable when the keyboard opens, fits more of each introduction on short windows, and centers the optional camera prompt in landscape. Home and Settings show their main actions earlier in short windows, Library labels can wrap, and tool cards and PDF and QR actions adapt to larger text.
@@ -31,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Automatic document detection reuses device calibration across launches and recalibrates after an app or system update.
 - Filter previews and thumbnails show a shimmer while they render, and the main preview fades in when ready. Moving a slider keeps the current preview on screen until the updated one is ready.
 - The filter list stays in place when the selected preset is already visible.
+- The side navigation on foldables, tablets and desktop windows no longer shows the Scanly logo; the Scan button now leads the rail.
 
 ### Fixed
 
@@ -55,39 +65,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An ID card lying on a sheet of paper is cropped to the card instead of the whole sheet, and card corners are placed more precisely.
 - Book mode no longer includes the strip of the facing page next to the page you are scanning.
 
-### Changed
-
-- The side navigation on foldables, tablets and desktop windows no longer shows the Scanly logo; the Scan button now leads the rail.
-
-### Technical
-
-- Searchable PDFs: `PdfExportOptions.searchableText`. The export repository draws pages with `PdfDocument` as before, then PdfBox-Android adds a render-mode-3 (invisible) text layer per page (`PdfTextLayerWriter`) before any encryption. Text is written as UTF-16 code units in an embedded glyphless Type 0 font (`GlyphlessFont`: Identity-H, every code drawn with one empty glyph, identity ToUnicode), so no script needs real glyphs; each line is sized and stretched to its recognized box, right-to-left runs are written in visual order, and corrected text is aligned to the recognized lines with a word diff (`SearchableTextPlanner`). Only text read from the page's current image is used. `ReadTextForSearchablePdfUseCase` reads stale pages first (`PageTextRepository.recognizeGroup` and `PageTextDao.getPendingPagesForGroup` for folders). If the layer can't be written, the PDF is saved without it.
-
-## [1.0.23] - In development
-
-### Added
-
-- **Indra OCR v1.2.0 is the default text recognition engine** — when the build ships the Indra models, new pages are read with Indra OCR (Datalab Indra v1.2.0, LiteRT FP16) and ML Kit is the fallback for any page Indra can't read, takes too long on, or stops on. People who picked an engine in **Settings › Text recognition** keep their choice; builds without the Indra models keep ML Kit as the default. Pages read before the update keep their text until **Re-read existing pages**.
-
-- **Scan modes: Document, ID card and Book** — a switcher in the camera (a pill above the shutter in portrait, a rail beside the preview in landscape) picks what you are scanning. Each document remembers its mode, so adding pages later opens the camera in the same mode. Retakes always use the page's own mode.
-- **ID card mode** — a card-shaped guide (85.6 × 54 mm, ID-1) darkens everything around it. Detection accepts smaller cards held near the centre, and auto-capture holds for a shorter time. After the front is saved the camera asks for the back, and the two sides are linked as one card. **Front only** ends a card without its back. If you leave mid-card, scanning resumes at the back. A glare warning ("tilt it slightly") holds auto-capture when a lamp's hot spot sits on the card. ID pages default to the Natural colour filter and are labelled "Front" / "Back" in the page grid.
-- **ID copy PDF layout** — for documents with ID card pages, the PDF options offer **ID copy**: front and back stacked on one page at real card size, ready to print. Auto fit pages print on A4. **Separate pages** keeps one page per side. Image exports are unchanged.
-- **Book mode** — one page per capture. It is tuned for open books: a "Frame one page" hint, and the gutter trim to the dominant page now also applies to the saved photo, so the page stays trimmed after saving. Curved page edges are tolerated. After each capture the camera waits for the page to turn and reads "Page saved. Turn the page", for hands-free page-by-page scanning. Book pages default to the Magic colour filter.
-- **Share images into Scanly** — select one or several images in Photos, Files, a chat app or any app that shares images, and choose Scanly. A sheet asks where they go: **New document**, or a document in your library to add them to as pages. They go through the same import as the in-app photo picker (detection, Auto filter, up to 50 images at a time), then the document opens.
-- **Tags** — label documents with any number of tags alongside their folder (a receipt can be both *Travel* and *Reimbursable*). **Edit tags** in the ⋮ menu picks or creates tags; once any tag exists, documents also show their tags under the folder and date. Search › Filters supports matching any or all selected tags. Typing a tag's name finds its documents, and `-word` exclusions apply to tags too. **Settings › Tags** creates, renames and deletes tags; deleting a tag keeps its documents. Split documents keep their tags.
-- **Naming templates** — **Settings › Naming templates** saves reusable name patterns such as `Receipt {date}` or `{iso} Invoice {n}` (tokens: date, time, date and time, ISO date, year, month, day, weekday, and a counter that keeps names unique), with a live preview. Templates join the built-in formats in **Suggest name**, and one can be made the default for new documents, the Scan shortcut, and imported or shared images. With no templates, names are suggested exactly as before. **Clear all data** keeps templates, like other settings.
-- **Tools › Scan** adds **Scan ID card** and **Scan book**, which open the camera in that mode. Each has its own illustration and a caption that wraps in narrow layouts.
-
-### Changed
-
-- The document ⋮ menu groups Compress, Merge, Split into PDFs, Password protect, Add watermark and Save pages as images in one **PDF tools** sheet. Compact rows pair short descriptions with the same 2.5D illustrations as the Tools tab. Each tool works on a copy of the scan.
-
 ### Technical
 
 - Version `1.0.23` (version code `23`). Room schema **13** (`MIGRATION_12_13`): `documents.preferredScanMode`, `scan_pages.scanMode`, `scan_pages.idCardPairId`, `scan_pages.idCardSide`. Existing documents and pages become `document`.
 - Room schema **14** (`MIGRATION_13_14`): `tags` (unique case-insensitive `nameKey`), `document_tags` (cascades with documents and tags), `naming_templates`. New routes `settings/tags` and `settings/naming`.
 - Image shares (`ACTION_SEND` / `ACTION_SEND_MULTIPLE`, `image/*`) are parsed by `IncomingImages`, copied to `cache/incoming_images/{batch}/` by `StageSharedImagesUseCase` (so the import doesn't depend on the sender's grant), and imported through `ImportImagesUseCase` from `LaunchActionViewModel`. Only `content://` URIs from other apps are read; `file://` and Scanly's own providers are refused. Batches are deleted after import or dismissal, on **Clear all data**, and as leftovers on the next launch; they count toward Storage usage.
 - Live detection rules are now per mode (`CaptureModeStrategy`): quad limits (`LiveQuadRules`), gate policy (`LiveGatePolicy`), gutter analysis (`BookAnalysis`), stability timings and glare checks. Document mode keeps the previous values exactly.
+- Searchable PDFs: `PdfExportOptions.searchableText`. The export repository draws pages with `PdfDocument` as before, then PdfBox-Android adds a render-mode-3 (invisible) text layer per page (`PdfTextLayerWriter`) before any encryption. Text is written as UTF-16 code units in an embedded glyphless Type 0 font (`GlyphlessFont`: Identity-H, every code drawn with one empty glyph, identity ToUnicode), so no script needs real glyphs; each line is sized and stretched to its recognized box, right-to-left runs are written in visual order, and corrected text is aligned to the recognized lines with a word diff (`SearchableTextPlanner`). Only text read from the page's current image is used. `ReadTextForSearchablePdfUseCase` reads stale pages first (`PageTextRepository.recognizeGroup` and `PageTextDao.getPendingPagesForGroup` for folders). If the layer can't be written, the PDF is saved without it.
 
 ## [1.0.22] - 2026-11-20
 

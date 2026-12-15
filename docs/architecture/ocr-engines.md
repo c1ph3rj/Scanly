@@ -4,10 +4,10 @@ Scanly reads the text on each page on the phone and stores it for search, the Te
 
 | Engine | Code | Notes |
 | --- | --- | --- |
-| ML Kit (default) | `data/text/MlKitPageTextRecognizer.kt` | Google ML Kit text recognition, bundled with the app. |
-| Indra OCR (experimental) | `data/text/indra/` | LiteRT detection, orientation, script and recognition models with OpenCV preprocessing, from `assets/models/indra/`. Multi-script (base, CJK, right-to-left and world recognizers). Slower than ML Kit. |
+| ML Kit (fallback) | `data/text/MlKitPageTextRecognizer.kt` | Google ML Kit text recognition, bundled with the app. |
+| Indra OCR (default when its models are in the build) | `data/text/indra/` | LiteRT detection, orientation, script and recognition models with OpenCV preprocessing, from `assets/models/indra/`. Multi-script (base, CJK, right-to-left and world recognizers). Slower than ML Kit. |
 
-The engine is chosen in Settings (`ocr_engine` DataStore key, default `ML_KIT`). `SelectablePageTextRecognizer` is the only recognizer the repository sees. It reads the selected engine for every page, so a change applies to the next page read, and it runs the fallback rules below. `DefaultPageTextRepository.recognizeSource` stores the result and its provenance.
+The engine is chosen in Settings (`ocr_engine` DataStore key; with no choice saved, `INDRA` when the build ships its models, otherwise `ML_KIT`). `SelectablePageTextRecognizer` is the only recognizer the repository sees. It reads the selected engine for every page, so a change applies to the next page read, and it runs the fallback rules below. `DefaultPageTextRepository.recognizeSource` stores the result and its provenance.
 
 ## Fallback ladder
 

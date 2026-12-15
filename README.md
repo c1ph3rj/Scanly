@@ -40,6 +40,11 @@ It is designed for a practical, local-only scanning workflow:
 - document filters (Magic Color, Natural, Vivid, Screen, Grayscale, B&W, Whiteboard, Faded Text, and Auto) with an adjustable intensity; paper presets use a paper-aware lighting model, and Screen and Vivid use global color looks
 - in-app PDF reader (title, page n of m, paged or continuous, pinch-zoom) that hands its file to any offline PDF tool (merge, compress, password, watermark, sign, PDF to images)
 - open PDFs from other apps with **Open in Scanly** (Files, mail, chat, cloud apps)
+- scan modes for documents, ID cards (front and back on one sheet) and books (one page at a time, hands-free)
+- searchable PDF export: the words in a scan can be found, selected and copied in any PDF app
+- tags alongside folders, and reusable naming templates
+- share images from other apps straight into a new or existing document
+- layouts for phones, foldables and tablets
 - on-device OCR and searchable page text, with editable text corrections and extracted-text reading
 - sign PDFs or scanned pages with saved signatures, initials, dates, text, and checkboxes
 - Pip, an optional pixel helper for empty screens, camera coaching, and a daily tip (all switchable in Settings)
@@ -47,7 +52,7 @@ It is designed for a practical, local-only scanning workflow:
 - direct export saving to `Downloads/Scanly` or a user-selected folder
 - settings with look & feel (including pure black AMOLED), configurable document detection models, storage usage, clear-all-data, Help & FAQ, and license info
 
-**Current version:** `1.0.22` (version code `22`) — see [VERSION.md](VERSION.md) and [CHANGELOG.md](CHANGELOG.md).
+**Current version:** `1.0.23` (version code `23`) — see [VERSION.md](VERSION.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 

@@ -40,6 +40,10 @@ Uses Android `PdfDocument` for page rendering. When the PDF is searchable or pas
 | Page size | Auto fit, A3, A4, A5, B4, B5, Letter, Tabloid, Legal, Executive, Postcard, American foolscap, European foolscap |
 | Orientation | Auto per page, portrait, landscape |
 | Margins | None, small, large |
+| ID card layout | Large copy, ID copy (real card size), separate pages |
+| Book layout | Two side by side, two stacked, separate pages |
+
+`defaultPdfExportOptions` picks Large copy for documents with ID card pages and Two side by side for documents with book pages.
 
 Fixed paper sizes are encoded in PostScript points (72 points per inch), so exported PDFs retain real print dimensions. Auto fit uses each source image's aspect ratio with an A4-length long edge. When numbering is enabled, the renderer reserves a footer instead of drawing over the scan.
 

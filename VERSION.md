@@ -11,13 +11,13 @@ See also [docs/releases.md](docs/releases.md) for release policy and history wit
 | Application ID | `in.c1ph3rj.scanly` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
-| Room schema version | `13` |
-| Release status | In development |
+| Room schema version | `14` |
+| Release status | Internal testing (prepared 2026-12-15); not yet public |
 | Branch | `feature/v1.0.23` |
 
 The version shown in **Settings** is read from `versionName` in `app/build.gradle.kts`.
 
-**Database:** Room schema **13**. Schemas **8–10** add Recently deleted (`MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`), schema **11** records the OCR engine for each page (`MIGRATION_10_11`), schema **12** adds derived search text and rebuilds the page-text index (`MIGRATION_11_12`), and schema **13** adds scan modes (`MIGRATION_12_13`: the document's preferred mode, each page's mode, and the ID card pair and side). Migrations run automatically; existing pages are re-indexed in the background without being read again.
+**Database:** Room schema **14**. Schemas **8–10** add Recently deleted (`MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`), schema **11** records the OCR engine for each page (`MIGRATION_10_11`), schema **12** adds derived search text and rebuilds the page-text index (`MIGRATION_11_12`), schema **13** adds scan modes (`MIGRATION_12_13`: the document's preferred mode, each page's mode, and the ID card pair and side), and schema **14** adds tags and naming templates (`MIGRATION_13_14`). Migrations run automatically; existing pages are re-indexed in the background without being read again.
 
 ## Versioning Policy
 
@@ -28,9 +28,9 @@ The version shown in **Settings** is read from `versionName` in `app/build.gradl
 
 ## Release History
 
-### 1.0.23 (version code 23) — in development
+### 1.0.23 (version code 23)
 
-Scan modes: ID card (card guide, front then back, glare warning, ID copy PDF layout at real card size) and Book (one page per capture, gutter trim kept on the saved page, hands-free page turns), with a camera mode switcher and Tools shortcuts. Room schema 13. See [CHANGELOG.md](CHANGELOG.md) for details.
+Scan modes for ID cards (front then back, glare warning, Large copy and ID copy PDF layouts) and books (one page per capture, hands-free page turns, two pages per sheet), searchable PDFs, Indra OCR as the default text engine with ML Kit fallback, tags, naming templates, sharing images into Scanly, sharing one page or the whole document, and new tablet and large-screen layouts for the Library, documents and the page editor. Room schema 14. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ### 1.0.22 (version code 22)
 

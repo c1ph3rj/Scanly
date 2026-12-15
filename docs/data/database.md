@@ -1,6 +1,6 @@
 # Database (Room)
 
-Scanly persists document metadata in a **Room** database at schema version **12**.
+Scanly persists document metadata in a **Room** database at schema version **14**.
 
 ## Database file
 
@@ -8,7 +8,7 @@ Scanly persists document metadata in a **Room** database at schema version **12*
 | --- | --- |
 | Class | `ScanlyDatabase` |
 | Path | `databases/scanly.db` (+ `-wal`, `-shm`) under app internal storage |
-| Schema version | `12` |
+| Schema version | `14` |
 | `exportSchema` | `false` |
 
 Location: `app/src/main/java/in/c1ph3rj/scanly/data/local/db/ScanlyDatabase.kt`
@@ -24,6 +24,7 @@ Location: `app/src/main/java/in/c1ph3rj/scanly/data/local/db/ScanlyDatabase.kt`
 | `pageCount` | INTEGER | Denormalized count |
 | `coverThumbnailPath` | TEXT? | Path to cover thumb |
 | `preferredFilterPreset` | TEXT? | Default filter for new pages |
+| `preferredScanMode` | TEXT | Camera mode for new pages: `document` (default), ID card or book. Added in schema 13 |
 | `rootDirectoryPath` | TEXT | App-private document directory |
 | `createdAtMillis` | INTEGER | Creation timestamp |
 | `updatedAtMillis` | INTEGER | Last modification |
@@ -49,6 +50,9 @@ Indexes: `updatedAtMillis`, `groupId`
 | `filterSaturation` | REAL | Post-filter saturation tweak (`-1..1`, default 0) |
 | `filterSharpness` | REAL | Post-filter sharpness (`0..1`, default 0) |
 | `filterIntensity` | REAL | Preset strength (`0..1.5`, default 1; `1` is the tuned look, `0` is lighting correction only). Added in schema 5 |
+| `scanMode` | TEXT | Mode the page was captured in (default `document`). Added in schema 13 |
+| `idCardPairId` | TEXT? | Links the front and back of one card. Added in schema 13 |
+| `idCardSide` | TEXT? | Which side of the card the page is. Added in schema 13 |
 | `processingState` | TEXT | `CAPTURED`, `PROCESSED`, or `NEEDS_REVIEW` |
 | `createdAtMillis` | INTEGER | Creation timestamp |
 
@@ -81,6 +85,18 @@ Saved signatures and initials with source type, app-private image path, dimensio
 
 One row per signed Scanly page, containing serialized marks, the clean base-image path, and update time. `pageId` is the primary key and cascades with its `scan_pages` row. The visible `processed` image contains the composite; the base image lets the user edit or remove marks later.
 
+### `tags` (`TagEntity`)
+
+User-made tags: `id`, `name`, `nameKey` and `createdAtMillis`. `nameKey` is unique, so two tags can't differ only by case or spacing. Added in schema 14.
+
+### `document_tags` (`DocumentTagEntity`)
+
+Links documents and tags. The primary key is (`documentId`, `tagId`), and rows cascade with either side. Documents in Recently deleted keep their rows, so restoring one brings its tags back. Added in schema 14.
+
+### `naming_templates` (`NamingTemplateEntity`)
+
+Saved name patterns: `id`, `pattern`, `isDefault`, `createdAtMillis` and `updatedAtMillis`. At most one row is the default. Added in schema 14.
+
 ## DAOs
 
 | DAO | Key operations |
@@ -91,6 +107,8 @@ One row per signed Scanly page, containing serialized marks, the clean base-imag
 | `PageTextDao` | Read/write per-page OCR text, FTS search, and index progress |
 | `SignatureDao` | Observe, save, and delete saved signatures |
 | `PageMarkupDao` | Read/write per-page markups |
+| `TagDao` | Tags with document counts, and the tags on each document |
+| `NamingTemplateDao` | Saved naming templates and the default |
 
 ## Migrations
 
@@ -155,6 +173,18 @@ Adds `documents.releasedFromGroupId` for "Delete folder only".
 
 Adds `page_texts.engine`, `requestedEngine` and `fallbackReason` (nullable `TEXT`). Rows with non-empty text are marked `ML_KIT` in both engine columns, since every earlier read used ML Kit. Blank rows stay NULL.
 
+### `MIGRATION_11_12`
+
+Adds `page_texts.derivedText` and `derivedVersion`, and rebuilds the FTS4 index. Existing pages are re-derived in the background without being read again.
+
+### `MIGRATION_12_13`
+
+Adds `documents.preferredScanMode`, and `scan_pages.scanMode`, `idCardPairId` and `idCardSide`. Existing documents and pages become `document`.
+
+### `MIGRATION_13_14`
+
+Creates `tags`, `document_tags` and `naming_templates`. Existing rows are untouched.
+
 ## Repository mapping
 
 | Repository | DAOs used |
@@ -170,12 +200,13 @@ Adds `page_texts.engine`, `requestedEngine` and `fallbackReason` (nullable `TEXT
 
 ## Upgrade notes
 
-- Upgrading from v1.0.0: Room migrates automatically from schema 1 or 2 through schema 12.
+- Upgrading from v1.0.0: Room migrates automatically from schema 1 or 2 through schema 14.
 - Existing documents remain; they appear ungrouped until moved into a collection.
 - Upgrading from schema 5: Room runs `MIGRATION_5_6` and `MIGRATION_6_7`; page-text indexing resumes in the background.
 - Upgrading from schema 6: `MIGRATION_6_7` adds saved signatures and editable page markups.
 - Upgrading from schema 10: `MIGRATION_10_11` adds the OCR provenance columns; pages are not re-read automatically.
 - Upgrading from schema 11: `MIGRATION_11_12` adds derived search text and rebuilds the page-text index; existing pages are re-derived in the background without being read again.
+- Upgrading from schema 12: `MIGRATION_12_13` adds scan modes and `MIGRATION_13_14` adds tags and naming templates.
 - No manual migration steps required.
 
 See [../releases.md](../releases.md) and [../../VERSION.md](../../VERSION.md).

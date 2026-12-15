@@ -6,19 +6,36 @@ Version policy and release history for Scanly.
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.22` |
-| Version code | `22` |
+| Version name | `1.0.23` |
+| Version code | `23` |
 | Application ID | `in.c1ph3rj.scanly` |
-| Room schema | `12` |
+| Room schema | `14` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
-| Prepared for release | 2026-11-20 |
+| Prepared for release | 2026-12-15 |
+| Status | Internal testing; 1.0.22 is the current public release |
 
 Canonical source: `versionCode` and `versionName` in `app/build.gradle.kts`.
 
 The version shown in Settings reads `versionName` via `DefaultSettingsRepository`.
 
 ### Release highlights
+
+Version **1.0.23** (relative to `1.0.22`):
+
+- Scan modes: Document, ID card and Book, switched in the camera and remembered per document; **Scan ID card** and **Scan book** in Tools
+- ID cards print as **Large copy** (default), **ID copy** (real card size) or **Separate pages**; book pages can go two to a sheet
+- Searchable PDFs, on by default, in every language Scanly reads
+- Indra OCR v1.2.0 is the default text engine, with ML Kit as the fallback; an engine you chose yourself is kept
+- Tags and naming templates, each with its own Settings page; search filters match any or all tags, or untagged documents
+- Share images from other apps into a new or existing document
+- **Share** on an open page offers this page (image) or the whole document (PDF)
+- Tablet and large-screen layouts for the Library, document workspace and page editor
+- Full-page PDF export setup with a scan preview
+- Cards lying on paper are cropped to the card, and book pages no longer include a strip of the facing page
+- Room schemas 13 (scan modes) and 14 (tags, naming templates)
+
+See the compact [v1.0.23 release notes](release-notes/v1.0.23.md) for the in-app update dialog.
 
 Version **1.0.22** (relative to `1.0.21`):
 
@@ -101,6 +118,15 @@ The compact GitHub release description used by the in-app update dialog is avail
 - Keep [VERSION.md](../VERSION.md) aligned with Gradle values.
 
 ## Recent releases
+
+### 1.0.23 (code 23) — 2026-12-15 (internal testing)
+
+- ID card and Book scan modes with print-ready PDF layouts
+- Searchable PDFs; Indra OCR by default with ML Kit fallback
+- Tags, naming templates, and sharing images into Scanly
+- Share one page or the whole document
+- Tablet and large-screen layouts
+- Room schema 14
 
 ### 1.0.22 (code 22) — 2026-11-20
 
@@ -223,6 +249,13 @@ Major feature release:
 Full details: [CHANGELOG.md](../CHANGELOG.md)
 
 ## Upgrade notes
+
+### From 1.0.22 to 1.0.23 (schema 14)
+
+- `MIGRATION_12_13` adds scan modes: `documents.preferredScanMode`, and `scan_pages.scanMode`, `idCardPairId` and `idCardSide`. Existing documents and pages become `document`.
+- `MIGRATION_13_14` adds the `tags`, `document_tags` and `naming_templates` tables. Existing rows are unchanged.
+- New pages are read with Indra OCR unless you picked an engine yourself. Pages already read keep their text until **Re-read existing pages**.
+- No manual migration steps are required.
 
 ### From 1.0.21 to 1.0.22 (schema 12)
 

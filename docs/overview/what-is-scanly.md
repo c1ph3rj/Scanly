@@ -46,7 +46,7 @@ As the project grew, Scanly became more than a camera screen. I added the surrou
 
 - Home gives quick access to recent documents, folders, scanning, importing, and creating new items.
 - Library lets you search, sort, rename, delete, and organise documents.
-- Search can find words recognized on scanned pages; the bundled ML Kit model runs on-device.
+- Search can find words recognized on scanned pages; recognition (Indra OCR, with ML Kit as the fallback) runs on-device.
 - Tools brings scanning, gallery import, QR scanning and generation, and PDF utilities into one place.
 - PDF utilities support reading, merging, compressing, password protection, watermarking, and signing.
 - Saved signatures and initials can be reused on PDFs or placed on scans, where they remain editable.
@@ -71,7 +71,7 @@ Scanly is a single-module Android application built with Kotlin and Jetpack Comp
 - `core/` contains shared UI, machine learning, OpenCV processing, and utilities.
 - `di/` contains the Hilt dependency wiring.
 
-The main technologies are Kotlin, Jetpack Compose, Material 3, CameraX, ML Kit Text Recognition, LiteRT, OpenCV, Room, DataStore, WorkManager, Hilt, and Coroutines with Flow.
+The main technologies are Kotlin, Jetpack Compose, Material 3, CameraX, Indra OCR and ML Kit Text Recognition, LiteRT, OpenCV, Room, DataStore, WorkManager, Hilt, and Coroutines with Flow.
 
 The processing path is intentionally local and layered. A captured image is normalised, checked, analysed for document corners, perspective-corrected, enhanced, and then saved as a processed page with a thumbnail. The raw capture remains available underneath that result.
 

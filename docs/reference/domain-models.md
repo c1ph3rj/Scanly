@@ -39,7 +39,7 @@ Legacy storage values are read through `PageFilterPreset.fromStorage` and remapp
 
 | Model | File | Purpose |
 | --- | --- | --- |
-| `PdfExportOptions` | `PdfExportOptions.kt` | Searchable text, password, page numbers, page size, orientation, margins |
+| `PdfExportOptions` | `PdfExportOptions.kt` | Searchable text, password, page numbers, page size, orientation, margins, ID card and book layouts |
 | `ExportArtifact` | `ExportArtifact.kt` | Export result with file path and metadata |
 | `ShareArtifact` | `ShareArtifact.kt` | Share-ready artifact with URI info |
 | `SavedExport` | `SavedExport.kt` | Final shared-storage name, destination label, and URI |

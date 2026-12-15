@@ -1,6 +1,6 @@
 ﻿# Testing
 
-Test coverage and how to run tests in Scanly **v1.0.22**.
+Test coverage and how to run tests in Scanly **v1.0.23**.
 
 For edge-to-edge changes, check Welcome, Settings › Language, and the full-screen image and PDF previews with gesture and three-button navigation. Include a landscape display cutout and verify that controls stay inside the safe area. Check older Android for transparent system bars and Android 15 or later for the enforced layout.
 
@@ -19,7 +19,7 @@ For edge-to-edge changes, check Welcome, Settings › Language, and the full-scr
 
 ## Unit tests (`app/src/test/`)
 
-**83 JVM test source files** (73 test classes plus 10 in-memory repository fakes under `testing/`) cover core logic:
+**137 JVM test source files** (124 test classes; the rest are in-memory fakes and helpers) cover core logic:
 
 | Area | Test files |
 | --- | --- |
@@ -58,6 +58,9 @@ app/src/test/java/in/c1ph3rj/scanly/{matching/package}/YourTest.kt
 | `OpenCvPageFilterProcessorTest.kt` | Device-side OpenCV filter engine checks (flatten, color marks, preview/save parity) |
 | `ExampleInstrumentedTest.kt` | Package name smoke test |
 | `LibraryRedesignTest.kt` | Library screen layout and key actions |
+| `ScanModeMigrationTest.kt`, `TagsAndNamingTemplatesMigrationTest.kt`, `PageTextMigrationTest.kt` | Room migrations for scan modes, tags and naming templates, and page text |
+| `SearchablePdfExportDeviceTest.kt` | Searchable PDF export |
+| `GuidedCaptureDeviceTest.kt` | Card and book detection inside the camera guide |
 
 Device UI tests use Android Test Orchestrator and clear app data between cases. Full run/install instructions: [running-and-testing.md](running-and-testing.md).
 
@@ -76,8 +79,8 @@ These call shipped use cases with in-memory fakes (no device):
 
 Still not covered on-device or with real I/O (prioritized):
 
-1. **Persistence integration** — Room migrations, repository round-trips
-2. **Export end-to-end** — PDF/ZIP bytes from the real exporter and save-to-destination
+1. **Persistence integration** — repository round-trips
+2. **Export end-to-end** — ZIP bytes from the real exporter and save-to-destination
 3. **Page-text recognition integration** — bundled ML Kit recognition and background indexing on representative scans
 4. **Capture instrumented** — Camera session on device (gate + multi-model path)
 5. **Settings DataStore** — preference round-trips against real DataStore (JVM tests cover use-case persistence against an in-memory settings store)
