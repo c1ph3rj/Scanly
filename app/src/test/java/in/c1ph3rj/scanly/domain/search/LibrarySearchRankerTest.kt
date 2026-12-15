@@ -11,6 +11,7 @@ import `in`.c1ph3rj.scanly.domain.model.ScanDocument
 import `in`.c1ph3rj.scanly.domain.model.SearchFilters
 import `in`.c1ph3rj.scanly.domain.model.SearchScope
 import `in`.c1ph3rj.scanly.domain.model.SearchSort
+import `in`.c1ph3rj.scanly.domain.model.TagMatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -235,6 +236,41 @@ class LibrarySearchRankerTest {
         assertEquals(setOf("lease", "inv"), ids("travel"))
         assertEquals(setOf("lease"), ids("travel", "work"))
         assertTrue(ids("missing").isEmpty())
+    }
+
+    @Test
+    fun anyTagCombinesWithFolderAndClearingTheLastTagStopsFiltering() {
+        val filters = SearchFilters(tagIds = setOf("work", "travel"), tagMatch = TagMatch.ANY)
+        val tags = mapOf("lease" to setOf("work"), "inv" to setOf("travel"), "other" to setOf("home"))
+        fun ids(selection: SearchFilters) = LibrarySearchRanker.rank(
+            SearchQuery.parse(""), documents, groups, emptyMap(), null, SearchScope.EVERYWHERE,
+            selection, documentTagIds = tags,
+        ).nameMatches.map { it.document.id }.toSet()
+        assertEquals(setOf("lease", "inv"), ids(filters))
+        assertEquals(setOf("inv"), ids(filters.copy(folder = FolderFilter.None)))
+        assertEquals(SearchFilters(), filters.withTags(emptySet()))
+    }
+
+    @Test
+    fun untaggedExcludesTaggedPagesEvenWhenTheirTextMatches() {
+        val filters = SearchFilters(tagMatch = TagMatch.UNTAGGED)
+        assertEquals(1, filters.activeCount)
+        assertTrue(filters.narrows)
+        val results = LibrarySearchRanker.rank(
+            SearchQuery.parse("zebra"), documents, groups, emptyMap(), hits, SearchScope.TEXT,
+            filters, documentTagIds = mapOf("lease" to setOf("work")),
+        )
+        assertEquals(listOf("inv"), results.textMatches.map { it.document.id })
+        assertEquals(SearchFilters(tagIds = setOf("work")), filters.withTags(setOf("work")))
+    }
+
+    @Test
+    fun sortingAloneBrowsesAllDocumentsWithoutAQuery() {
+        val results = LibrarySearchRanker.rank(
+            SearchQuery.parse(""), documents, groups, emptyMap(), null, SearchScope.EVERYWHERE,
+            SearchFilters(sort = SearchSort.OLDEST),
+        )
+        assertEquals(listOf("lease", "inv", "notes", "other"), results.nameMatches.map { it.document.id })
     }
 
     @Test

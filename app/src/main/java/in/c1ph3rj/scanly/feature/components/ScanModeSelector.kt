@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.components
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material3.Icon
@@ -174,7 +174,7 @@ private fun ModeLabel(label: String, selected: Boolean, color: Color) {
 
 val ScanMode.selectorIcon: ImageVector
     get() = when (this) {
-        ScanMode.DOCUMENT -> Icons.Outlined.DocumentScanner
+        ScanMode.DOCUMENT -> ScanlyIcons.Scan
         ScanMode.ID_CARD -> Icons.Outlined.Badge
         ScanMode.BOOK -> Icons.AutoMirrored.Outlined.MenuBook
     }

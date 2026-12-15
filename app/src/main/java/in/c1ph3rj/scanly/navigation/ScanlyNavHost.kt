@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.navigation
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.core.ui.ScanlyTestTags
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
@@ -106,11 +107,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -177,7 +176,7 @@ private val bottomNavItems get() = listOf(
     BottomNavItem(
         route = ScanlyDestination.Tools.route,
         label = appString(R.string.settings_hub_sub_screens_tools),
-        icon = Icons.Outlined.Handyman,
+        icon = ScanlyIcons.Tools,
     ),
     BottomNavItem(
         route = ScanlyDestination.Settings.route,
@@ -398,7 +397,7 @@ private fun CaptureButton(
         shadowElevation = 3.dp,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.DocumentScanner, contentDescription = null, modifier = Modifier.size(24.dp))
+            Icon(ScanlyIcons.Scan, contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -426,7 +425,7 @@ private fun CaptureChooserSheet(onDismiss: () -> Unit) {
                 modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
             )
             CaptureChoiceRow(
-                icon = Icons.Outlined.DocumentScanner,
+                icon = ScanlyIcons.Scan,
                 title = stringResource(R.string.scanly_nav_host_scan_with_camera),
                 subtitle = stringResource(R.string.scanly_nav_host_capture_pages_now),
                 onClick = {
@@ -552,7 +551,7 @@ private fun ScanlyNavigationRail(
             shadowElevation = 2.dp,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.DocumentScanner, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(ScanlyIcons.Scan, contentDescription = null, modifier = Modifier.size(24.dp))
             }
         }
         if (!compact) {

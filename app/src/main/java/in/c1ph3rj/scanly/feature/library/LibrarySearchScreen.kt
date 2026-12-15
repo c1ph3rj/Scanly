@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.domain.search.SearchQuery
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -7,20 +9,20 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AssistChip
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.ShortText
+import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.AltRoute
+import androidx.compose.material.icons.automirrored.outlined.AltRoute
 import androidx.compose.material.icons.outlined.RequestQuote
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.draw.clip
 import androidx.compose.animation.animateContentSize
@@ -60,11 +62,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -170,7 +172,7 @@ fun LibrarySearchBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Filled.Search,
+                imageVector = Icons.Outlined.Search,
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -297,7 +299,9 @@ fun LibrarySearchScreen(
             availableKinds = uiState.availableKinds,
             kindCounts = uiState.kindCounts,
             folders = uiState.folders,
-            resultCount = results.documentCount,
+            resultCount = results.documentCount + results.folders.size,
+            hasQuery = !SearchQuery.parse(uiState.query).isBlank,
+            searching = !results.isTextSearchComplete,
             showsResults = uiState.isSearchActive,
             onFiltersChange = onFiltersChange,
             onDismiss = { showFilters = false },
@@ -405,6 +409,7 @@ fun LibrarySearchScreen(
                     results.isEmpty && results.isTextSearchComplete -> item(key = "empty") {
                         NoResultsCard(
                             query = uiState.query,
+                            onResetFilters = if (uiState.filters.narrows) ({ onFiltersChange(SearchFilters()) }) else null,
                             stillReading = uiState.isIndexing && uiState.scope != SearchScope.NAMES,
                             suggestion = uiState.suggestion,
                             onApplySuggestion = onQueryChange,
@@ -511,33 +516,36 @@ private fun SearchFilterRow(
     onFiltersChange: (SearchFilters) -> Unit,
     horizontalPadding: androidx.compose.ui.unit.Dp,
 ) {
-    val scrollState = rememberScrollState()
-    // Filter chips sit at the end of the row; bring a newly added one into view.
-    LaunchedEffect(filters.activeCount) {
-        if (filters.activeCount > 0) scrollState.animateScrollTo(scrollState.maxValue)
-    }
+    val active = filters.activeCount
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(scrollState)
-            .padding(horizontal = horizontalPadding, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = horizontalPadding, end = horizontalPadding, top = 6.dp,
+            bottom = if (active == 0) 6.dp else 0.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SearchScope.entries.forEach { option ->
-            val selected = option == scope
-            FilterChip(
-                selected = selected,
-                onClick = { onScopeChange(option) },
-                label = { Text(option.label) },
-                shape = CircleShape,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.inverseSurface,
-                    selectedLabelColor = MaterialTheme.colorScheme.inverseOnSurface,
-                ),
-            )
+        Row(
+            Modifier.weight(1f).horizontalScroll(rememberScrollState()).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            SearchScope.entries.forEach { option ->
+                val selected = option == scope
+                val colors = MaterialTheme.colorScheme
+                Box(
+                    Modifier.heightIn(min = 48.dp).selectable(selected, role = Role.RadioButton) { onScopeChange(option) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        option.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        modifier = Modifier
+                            .background(if (selected) colors.primaryContainer else Color.Transparent, CircleShape)
+                            .padding(horizontal = 9.dp, vertical = 7.dp),
+                    )
+                }
+            }
         }
-        val active = filters.activeCount
         FilterChip(
             selected = active > 0,
             onClick = onOpenFilters,
@@ -548,7 +556,14 @@ private fun SearchFilterRow(
                 contentDescription = if (active > 0) appString(R.string.library_search_filters_on, active) else appString(R.string.filter_picker_filters)
             },
         )
-        ActiveFilterChips(filters = filters, folders = folders, onFiltersChange = onFiltersChange, tags = tags)
+    }
+    if (active > 0) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = horizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ActiveFilterChips(filters = filters, folders = folders, onFiltersChange = onFiltersChange, tags = tags)
+        }
     }
 }
 
@@ -592,7 +607,7 @@ private fun CompletionRow(
 /** Heading for browsing without a query: the type's plural when only a type is chosen. */
 private fun browseTitle(filters: SearchFilters): String {
     val onlyKind = filters.kind != null && !filters.copy(kind = null).narrows
-    return if (onlyKind) filters.kind!!.pluralLabel() else appString(R.string.library_documents)
+    return if (onlyKind) filters.kind.pluralLabel() else appString(R.string.library_documents)
 }
 
 @Composable
@@ -952,11 +967,11 @@ private fun SearchLanding(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     Column(Modifier.padding(vertical = 6.dp)) {
-                        SearchTip(Icons.Outlined.ShortText, stringResource(R.string.library_search_type_part_of_a_word), stringResource(R.string.library_search_lea_finds_lease_and_leasing))
+                        SearchTip(Icons.AutoMirrored.Outlined.ShortText, stringResource(R.string.library_search_type_part_of_a_word), stringResource(R.string.library_search_lea_finds_lease_and_leasing))
                         SearchTip(Icons.Outlined.FormatQuote, stringResource(R.string.library_search_use_quotes_for_a_phrase), stringResource(R.string.library_search_security_deposit_in_that_order))
                         SearchTip(Icons.Outlined.Spellcheck, stringResource(R.string.library_search_small_typos_are_fine), stringResource(R.string.library_search_you_ll_get_the_closest))
                         SearchTip(Icons.Outlined.Block, stringResource(R.string.library_search_leave_a_word_out), stringResource(R.string.library_search_lease_draft_skips_anything_that))
-                        SearchTip(Icons.Outlined.AltRoute, stringResource(R.string.library_search_either_word), stringResource(R.string.library_search_rent_or_lease_finds_pages))
+                        SearchTip(Icons.AutoMirrored.Outlined.AltRoute, stringResource(R.string.library_search_either_word), stringResource(R.string.library_search_rent_or_lease_finds_pages))
                     }
                 }
             }
@@ -1009,19 +1024,20 @@ private fun DocumentKind.pluralLabel(): String = "${label}s"
 
 private fun DocumentKind.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
     DocumentKind.INVOICE -> Icons.Outlined.RequestQuote
-    DocumentKind.RECEIPT -> Icons.Outlined.ReceiptLong
+    DocumentKind.RECEIPT -> Icons.AutoMirrored.Outlined.ReceiptLong
     DocumentKind.CONTRACT -> Icons.Outlined.Gavel
     DocumentKind.STATEMENT -> Icons.Outlined.AccountBalance
     DocumentKind.LETTER -> Icons.Outlined.MailOutline
     DocumentKind.CERTIFICATE -> Icons.Outlined.WorkspacePremium
     DocumentKind.ID_DOCUMENT -> Icons.Outlined.Badge
-    DocumentKind.FORM -> Icons.Outlined.Assignment
+    DocumentKind.FORM -> Icons.AutoMirrored.Outlined.Assignment
     DocumentKind.RESUME -> Icons.Outlined.Person
 }
 
 @Composable
 fun NoResultsCard(
     query: String,
+    onResetFilters: (() -> Unit)? = null,
     stillReading: Boolean = false,
     suggestion: String? = null,
     onApplySuggestion: (String) -> Unit = {},
@@ -1036,7 +1052,7 @@ fun NoResultsCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (`in`.c1ph3rj.scanly.feature.pip.LocalPipPreferences.current.enabled) {
+            if (onResetFilters == null && `in`.c1ph3rj.scanly.feature.pip.LocalPipPreferences.current.enabled) {
                 `in`.c1ph3rj.scanly.feature.pip.PipSays(
                     line = if (stillReading) {
                         `in`.c1ph3rj.scanly.feature.pip.PipLines.SEARCH_STILL_READING
@@ -1053,7 +1069,7 @@ fun NoResultsCard(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Filled.Search,
+                    imageVector = Icons.Outlined.Search,
                     contentDescription = null,
                     modifier = Modifier.size(48.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1064,7 +1080,9 @@ fun NoResultsCard(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(
+            if (onResetFilters != null) {
+                FilledTonalButton(onClick = onResetFilters) { Text(stringResource(R.string.search_clear_filters)) }
+            } else Text(
                 text = stringResource(R.string.library_search_nothing_matches_try_fewer_words, query.trim()),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

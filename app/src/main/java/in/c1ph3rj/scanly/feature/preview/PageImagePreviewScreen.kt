@@ -1,5 +1,10 @@
 package `in`.c1ph3rj.scanly.feature.preview
 
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Share
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -29,12 +34,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Draw
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -316,11 +316,11 @@ private fun PreviewBottomActionBar(
     onDelete: () -> Unit,
 ) {
     val actions: List<PreviewDockAction> = listOf(
-        PreviewDockAction(Icons.Filled.Share, stringResource(R.string.document_detail_share_2), onShare),
-        PreviewDockAction(Icons.Filled.Edit, stringResource(R.string.document_detail_edit), onEdit),
-        PreviewDockAction(Icons.Filled.Draw, stringResource(R.string.page_image_preview_sign), onSign),
-        PreviewDockAction(Icons.Filled.PhotoCamera, stringResource(R.string.document_detail_retake), onRetake),
-        PreviewDockAction(Icons.Filled.DeleteOutline, stringResource(R.string.library_card_presentation_delete), onDelete, destructive = true),
+        PreviewDockAction(Icons.Outlined.Share, stringResource(R.string.document_detail_share_2), onShare),
+        PreviewDockAction(Icons.Outlined.Edit, stringResource(R.string.document_detail_edit), onEdit),
+        PreviewDockAction(Icons.Outlined.Draw, stringResource(R.string.page_image_preview_sign), onSign),
+        PreviewDockAction(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake), onRetake),
+        PreviewDockAction(Icons.Outlined.Delete, stringResource(R.string.library_card_presentation_delete), onDelete, destructive = true),
     )
     // A floating dock: phone-wide on phones, a compact centred bar on tablets rather than five
     // actions spread across the whole screen; a vertical dock on short landscape windows.

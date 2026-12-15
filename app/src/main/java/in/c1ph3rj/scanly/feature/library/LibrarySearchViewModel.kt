@@ -77,10 +77,10 @@ data class LibrarySearchUiState(
     val kindFilter: DocumentKind? get() = filters.kind
 
     /** A typed query, or filters chosen to browse by. */
-    val isSearchActive: Boolean get() = !SearchQuery.parse(query).isBlank || filters.narrows
+    val isSearchActive: Boolean get() = !SearchQuery.parse(query).isBlank || filters.browses
 
     /** No query, just filters: every document they allow is listed. */
-    val isBrowsing: Boolean get() = SearchQuery.parse(query).isBlank && filters.narrows
+    val isBrowsing: Boolean get() = SearchQuery.parse(query).isBlank && filters.browses
     val highlightWords: List<String> get() = SearchQuery.parse(query).allWords
     val isIndexing: Boolean get() = indexProgress?.isComplete == false
 }

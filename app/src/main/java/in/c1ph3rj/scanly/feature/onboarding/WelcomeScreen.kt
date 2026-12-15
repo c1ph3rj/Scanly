@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.onboarding
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -40,7 +41,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Close
@@ -283,7 +283,7 @@ private fun WelcomeHeader(compact: Boolean, showChips: Boolean, centered: Boolea
                 horizontalArrangement = Arrangement.spacedBy(8.dp, align),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FeatureChip(Icons.Outlined.DocumentScanner, stringResource(R.string.onboarding_page_capture))
+                FeatureChip(ScanlyIcons.Scan, stringResource(R.string.onboarding_page_capture))
                 FeatureChip(Icons.Outlined.Search, stringResource(R.string.onboarding_page_find))
                 FeatureChip(Icons.Outlined.TaskAlt, stringResource(R.string.onboarding_page_share))
             }

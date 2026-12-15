@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -213,7 +213,7 @@ private fun FaqSearchField(
         shape = MaterialTheme.shapes.extraLarge,
         placeholder = { Text(stringResource(R.string.settings_detail_screens_search_help)) },
         leadingIcon = {
-            Icon(imageVector = Icons.Filled.Search, contentDescription = null)
+            Icon(imageVector = Icons.Outlined.Search, contentDescription = null)
         },
         trailingIcon = {
             if (query.isNotEmpty()) {

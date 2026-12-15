@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.tags
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,10 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -214,7 +214,7 @@ private fun TagRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.Label,
+            imageVector = ScanlyIcons.Tag,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(22.dp),
@@ -246,7 +246,7 @@ private fun TagRow(
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = { Text(renameLabel) },
-                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                     onClick = {
                         menuOpen = false
                         onRename()
@@ -258,7 +258,7 @@ private fun TagRow(
                     },
                     leadingIcon = {
                         Icon(
-                            Icons.Filled.DeleteOutline,
+                            Icons.Outlined.Delete,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                         )

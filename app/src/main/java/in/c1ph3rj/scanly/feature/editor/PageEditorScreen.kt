@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.editor
 
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Tune
 import `in`.c1ph3rj.scanly.feature.library.TrashCopy
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -25,13 +28,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.PhotoFilter
+import androidx.compose.material.icons.outlined.PhotoFilter
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -262,14 +262,14 @@ fun PageEditorScreen(
                                 enabled = !uiState.isSaving,
                             )
                             EditorRailAction(
-                                icon = Icons.Filled.PhotoFilter,
+                                icon = Icons.Outlined.PhotoFilter,
                                 label = stringResource(R.string.filter_picker_filters),
                                 subtitle = uiState.selectedFilter.toEditorLabel(),
                                 onClick = { filtersVisible = true },
                                 enabled = !uiState.isSaving,
                             )
                             EditorRailAction(
-                                icon = Icons.Filled.Tune,
+                                icon = Icons.Outlined.Tune,
                                 label = if (uiState.filterAdjustments.isDefault) {
                                     stringResource(R.string.filter_customize_adjust)
                                 } else {
@@ -281,14 +281,14 @@ fun PageEditorScreen(
                                 emphasized = !uiState.filterAdjustments.isDefault,
                             )
                             EditorRailAction(
-                                icon = Icons.Filled.PhotoCamera,
+                                icon = Icons.Outlined.CameraAlt,
                                 label = stringResource(R.string.document_detail_retake),
                                 subtitle = stringResource(R.string.page_editor_capture_this_page_again),
                                 onClick = onRetakePage,
                                 enabled = !uiState.isSaving,
                             )
                             EditorRailAction(
-                                icon = Icons.Filled.DeleteOutline,
+                                icon = Icons.Outlined.Delete,
                                 label = stringResource(R.string.document_detail_delete_page),
                                 subtitle = stringResource(R.string.page_editor_remove_from_document),
                                 onClick = { deleteDialogVisible = true },
@@ -532,23 +532,23 @@ private fun EditorActionRow(
             EditorActionButton(label = stringResource(R.string.page_crop_crop), icon = Icons.Filled.Crop, onClick = onOpenCrop, enabled = enabled)
         }
         item {
-            EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Filled.PhotoFilter, onClick = onOpenFilters, enabled = enabled)
+            EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Outlined.PhotoFilter, onClick = onOpenFilters, enabled = enabled)
         }
         item {
             EditorActionButton(
                 label = if (customizeActive) stringResource(R.string.filter_customize_adjusted) else stringResource(R.string.filter_customize_adjust),
-                icon = Icons.Filled.Tune,
+                icon = Icons.Outlined.Tune,
                 onClick = onOpenCustomize,
                 enabled = enabled,
             )
         }
         item {
-            EditorActionButton(label = stringResource(R.string.document_detail_retake), icon = Icons.Filled.PhotoCamera, onClick = onRetake, enabled = enabled)
+            EditorActionButton(label = stringResource(R.string.document_detail_retake), icon = Icons.Outlined.CameraAlt, onClick = onRetake, enabled = enabled)
         }
         item {
             EditorActionButton(
                 label = stringResource(R.string.library_card_presentation_delete),
-                icon = Icons.Filled.DeleteOutline,
+                icon = Icons.Outlined.Delete,
                 onClick = onDelete,
                 enabled = enabled,
                 contentColor = MaterialTheme.colorScheme.error,

@@ -1,5 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import `in`.c1ph3rj.scanly.feature.components.LibraryCardStyle
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
@@ -34,16 +38,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -240,7 +239,7 @@ private fun GroupDetailScreen(
                         onClick = { showExportSheet = true },
                         enabled = hasDocuments && uiState.exportProgress == null,
                     ) {
-                        Icon(Icons.Outlined.FileUpload, contentDescription = stringResource(R.string.group_detail_export_and_share))
+                        Icon(ScanlyIcons.Export, contentDescription = stringResource(R.string.group_detail_export_and_share))
                     }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
@@ -252,7 +251,7 @@ private fun GroupDetailScreen(
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.group_detail_rename_folder)) },
-                                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                                 onClick = {
                                     showMenu = false
                                     showRenameDialog = true
@@ -267,7 +266,7 @@ private fun GroupDetailScreen(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        Icons.Filled.DeleteOutline,
+                                        Icons.Outlined.Delete,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error,
                                     )
@@ -585,11 +584,11 @@ private fun GroupStatsHeader(documentCount: Int, totalPageCount: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MetricChip(
             label = pluralStringResource(R.plurals.common_documents, documentCount, documentCount),
-            icon = Icons.Filled.Description,
+            icon = Icons.Outlined.Description,
         )
         MetricChip(
             label = pluralStringResource(R.plurals.common_pages, totalPageCount, totalPageCount),
-            icon = Icons.Filled.ContentCopy,
+            icon = Icons.Outlined.ContentCopy,
         )
     }
 }

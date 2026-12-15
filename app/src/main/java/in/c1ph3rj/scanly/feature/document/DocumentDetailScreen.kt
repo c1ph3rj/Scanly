@@ -1,5 +1,13 @@
 package `in`.c1ph3rj.scanly.feature.document
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FolderOff
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Share
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.model.IdCardExportLayout
@@ -40,26 +48,15 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Handyman
-import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.FitScreen
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Draw
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.FolderZip
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInFull
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -657,7 +654,7 @@ fun DocumentDetailScreen(
 
             item(key = "document_metrics", contentType = "metrics") {
                 DocumentMetricsRow(
-                    groupLabel = uiState.currentGroup?.title ?: stringResource(R.string.shared_no_folder),
+                    groupLabel = uiState.currentGroup?.title,
                     updatedDate = documentUpdatedDate,
                     onMoveToFolder = { moveSheetVisible = true },
                 )
@@ -1001,7 +998,7 @@ private fun ReviewTopBar(
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.document_detail_share_page)) },
                                 leadingIcon = {
-                                    Icon(Icons.Filled.Share, contentDescription = null)
+                                    Icon(Icons.Outlined.Share, contentDescription = null)
                                 },
                                 onClick = {
                                     showMenu = false
@@ -1012,7 +1009,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.document_detail_export_share)) },
                             leadingIcon = {
-                                Icon(Icons.Outlined.FileUpload, contentDescription = null)
+                                Icon(ScanlyIcons.Export, contentDescription = null)
                             },
                             enabled = exportEnabled,
                             onClick = {
@@ -1023,7 +1020,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.document_detail_sign_document)) },
                             leadingIcon = {
-                                Icon(Icons.Filled.Draw, contentDescription = null)
+                                Icon(Icons.Outlined.Draw, contentDescription = null)
                             },
                             enabled = textEnabled,
                             onClick = {
@@ -1034,7 +1031,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.document_detail_extract_text)) },
                             leadingIcon = {
-                                Icon(Icons.AutoMirrored.Outlined.ManageSearch, contentDescription = null)
+                                Icon(ScanlyIcons.RecognizeText, contentDescription = null)
                             },
                             enabled = textEnabled,
                             onClick = {
@@ -1058,7 +1055,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.document_menu_pdf_tools)) },
                             leadingIcon = {
-                                Icon(Icons.Outlined.Handyman, contentDescription = null)
+                                Icon(ScanlyIcons.Tools, contentDescription = null)
                             },
                             trailingIcon = {
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
@@ -1074,7 +1071,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.document_detail_rename_document)) },
                             leadingIcon = {
-                                Icon(Icons.Filled.Edit, contentDescription = null)
+                                Icon(Icons.Outlined.Edit, contentDescription = null)
                             },
                             onClick = {
                                 showMenu = false
@@ -1084,7 +1081,7 @@ private fun ReviewTopBar(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.tags_document_edit)) },
                             leadingIcon = {
-                                Icon(Icons.AutoMirrored.Filled.Label, contentDescription = null)
+                                Icon(ScanlyIcons.Tag, contentDescription = null)
                             },
                             onClick = {
                                 showMenu = false
@@ -1100,7 +1097,7 @@ private fun ReviewTopBar(
                             },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Filled.DeleteOutline,
+                                    imageVector = Icons.Outlined.Delete,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.error,
                                 )
@@ -1154,7 +1151,7 @@ private fun AddPageSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             ExportActionRow(
-                icon = Icons.Filled.CameraAlt,
+                icon = Icons.Outlined.CameraAlt,
                 title = stringResource(R.string.scan_session_capture),
                 description = stringResource(R.string.document_detail_open_the_camera_to_scan),
                 enabled = true,
@@ -1215,7 +1212,7 @@ private fun ExportShareSheet(
                 onClick = onSaveImageArchive,
             )
             ExportActionRow(
-                icon = Icons.Filled.Share,
+                icon = Icons.Outlined.Share,
                 title = stringResource(R.string.document_detail_share_pages),
                 enabled = !exportInProgress,
                 onClick = onShareImages,
@@ -1375,7 +1372,7 @@ private fun DocumentMasterDetailLayout(
 
                 item(key = "document_metrics") {
                     DocumentMetricsRow(
-                        groupLabel = uiState.currentGroup?.title ?: stringResource(R.string.shared_no_folder),
+                        groupLabel = uiState.currentGroup?.title,
                         updatedDate = documentUpdatedDate,
                         onMoveToFolder = onMoveToFolder,
                     )
@@ -1563,7 +1560,7 @@ private fun DocumentMasterDetailLayout(
 
 @Composable
 private fun DocumentMetricsRow(
-    groupLabel: String,
+    groupLabel: String?,
     updatedDate: String?,
     onMoveToFolder: () -> Unit,
 ) {
@@ -1576,8 +1573,8 @@ private fun DocumentMetricsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MetricChip(
-            label = groupLabel,
-            icon = Icons.Filled.Folder,
+            label = groupLabel ?: stringResource(R.string.shared_no_folder),
+            icon = if (groupLabel == null) Icons.Outlined.FolderOff else Icons.Outlined.Folder,
             onClick = onMoveToFolder,
             modifier = Modifier.weight(1f, fill = false),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1701,7 +1698,7 @@ private fun EmptyDocumentCard(
         description = stringResource(R.string.document_detail_scan_a_page_or_import, ImageImportSupport.MAX_IMAGES_PER_IMPORT),
         actionLabel = stringResource(R.string.document_detail_scan_a_page),
         onAction = onCapture,
-        actionIcon = Icons.Filled.CameraAlt,
+        actionIcon = Icons.Outlined.CameraAlt,
         actionEnabled = actionsEnabled,
         secondaryActionLabel = stringResource(R.string.document_detail_import_images),
         onSecondaryAction = onUploadImage,
@@ -1830,28 +1827,28 @@ private fun ReviewActionDock(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ReviewToolButton(
-                icon = Icons.Filled.Edit,
+                icon = Icons.Outlined.Edit,
                 label = stringResource(R.string.document_detail_edit),
                 enabled = enabled,
                 onClick = onEdit,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.Filled.PhotoCamera,
+                icon = Icons.Outlined.CameraAlt,
                 label = stringResource(R.string.document_detail_retake),
                 enabled = enabled,
                 onClick = onReplace,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.AutoMirrored.Outlined.ManageSearch,
+                icon = ScanlyIcons.RecognizeText,
                 label = stringResource(R.string.qr_payload_text),
                 enabled = enabled,
                 onClick = onText,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.Filled.Share,
+                icon = Icons.Outlined.Share,
                 label = stringResource(R.string.document_detail_share_2),
                 enabled = enabled,
                 onClick = onShare,
@@ -1860,7 +1857,7 @@ private fun ReviewActionDock(
                 contentColor = MaterialTheme.colorScheme.primary,
             )
             ReviewToolButton(
-                icon = Icons.Filled.DeleteOutline,
+                icon = Icons.Outlined.Delete,
                 label = stringResource(R.string.library_card_presentation_delete),
                 enabled = enabled,
                 onClick = onDelete,
@@ -2369,20 +2366,20 @@ private fun PagePreviewToolbar(
                     enabled = enabled,
                     contentPadding = PaddingValues(horizontal = 16.dp),
                 ) {
-                    Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.document_detail_edit))
                 }
                 Spacer(Modifier.width(4.dp))
             } else {
-                PagePreviewToolButton(Icons.Filled.Edit, stringResource(R.string.document_detail_edit_page), enabled, onEdit)
+                PagePreviewToolButton(Icons.Outlined.Edit, stringResource(R.string.document_detail_edit_page), enabled, onEdit)
             }
-            PagePreviewToolButton(Icons.Filled.PhotoCamera, stringResource(R.string.document_detail_retake_page), enabled, onRetake)
-            PagePreviewToolButton(Icons.AutoMirrored.Outlined.ManageSearch, stringResource(R.string.document_detail_extract_text), enabled, onText)
-            PagePreviewToolButton(Icons.Filled.Draw, stringResource(R.string.document_detail_sign_document), enabled, onSign)
-            PagePreviewToolButton(Icons.Filled.Share, stringResource(R.string.document_detail_share_page), enabled, onShare)
+            PagePreviewToolButton(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake_page), enabled, onRetake)
+            PagePreviewToolButton(ScanlyIcons.RecognizeText, stringResource(R.string.document_detail_extract_text), enabled, onText)
+            PagePreviewToolButton(Icons.Outlined.Draw, stringResource(R.string.document_detail_sign_document), enabled, onSign)
+            PagePreviewToolButton(Icons.Outlined.Share, stringResource(R.string.document_detail_share_page), enabled, onShare)
             PagePreviewToolButton(
-                icon = Icons.Filled.DeleteOutline,
+                icon = Icons.Outlined.Delete,
                 contentDescription = stringResource(R.string.document_detail_delete_page),
                 enabled = enabled,
                 onClick = onDelete,

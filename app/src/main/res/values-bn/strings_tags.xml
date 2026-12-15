@@ -32,4 +32,11 @@
     <string name="tags_manage_options">"%1$s-এর বিকল্প"</string>
     <string name="tags_manage_name_blank">"একটি ট্যাগের নাম লিখুন।"</string>
     <string name="tags_manage_name_taken">"“%1$s” নামে একটি ট্যাগ আগে থেকেই আছে।"</string>
+    <string name="filter_all_documents">সব নথি</string>
+    <string name="filter_untagged">ট্যাগবিহীন</string>
+    <string name="filter_all_tags">সবগুলো মিলবে</string>
+    <string name="filter_any_tags">যেকোনো একটি মিলবে</string>
+    <string name="filter_find">খুঁজুন</string>
+    <string name="filter_tags_empty">প্রথম ট্যাগ যোগ করতে একটি নথি খুলে মেনু থেকে “%1$s” বেছে নিন।</string>
+    <string name="search_clear_filters">ফিল্টার সরান</string>
 </resources>

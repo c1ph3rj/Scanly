@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.camera
 
+import androidx.compose.material.icons.outlined.Description
 import android.Manifest
 import android.content.Context
 import android.hardware.display.DisplayManager
@@ -48,11 +49,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FlashlightOn
-import androidx.compose.material.icons.filled.FlashlightOff
+import androidx.compose.material.icons.outlined.FlashlightOn
+import androidx.compose.material.icons.outlined.FlashlightOff
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Grid3x3
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -926,7 +926,7 @@ private fun RecentCaptureStack(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Description,
+                    imageVector = Icons.Outlined.Description,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.48f),
                     modifier = Modifier.size(22.dp),
@@ -1033,7 +1033,7 @@ private fun CaptureControlStrip(
 ) {
     val controls: @Composable () -> Unit = {
         TopControlButton(
-            icon = if (torchEnabled) Icons.Filled.FlashlightOn else Icons.Filled.FlashlightOff,
+            icon = if (torchEnabled) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
             label = if (torchEnabled) stringResource(R.string.scan_session_turn_flash_off) else stringResource(R.string.scan_session_turn_flash_on),
             active = torchEnabled,
             enabled = torchAvailable,

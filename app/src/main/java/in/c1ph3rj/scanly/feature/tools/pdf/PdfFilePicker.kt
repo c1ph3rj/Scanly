@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
+import androidx.compose.material.icons.outlined.Description
 import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -406,7 +406,7 @@ fun PdfPaperThumbnail(
             modifier = Modifier.fillMaxSize(),
             placeholderIcon = {
                 Icon(
-                    Icons.Filled.Description,
+                    Icons.Outlined.Description,
                     contentDescription = null,
                     tint = Color(0xFF6B757C),
                     modifier = Modifier.size(width * 0.45f),

@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.editor
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -27,11 +28,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.RotateLeft
 import androidx.compose.material.icons.automirrored.filled.RotateRight
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -226,7 +226,7 @@ fun PageCropScreen(
                         EditorSideBadge(text = stringResource(R.string.trash_use_cases_page, uiState.page.pageIndex + 1))
                         Spacer(modifier = Modifier.height(4.dp))
                         EditorRailAction(
-                            icon = Icons.Filled.AutoAwesome,
+                            icon = ScanlyIcons.DetectEdges,
                             label = if (uiState.isDetecting) stringResource(R.string.page_crop_detecting_2) else stringResource(R.string.page_crop_ai_detect),
                             subtitle = stringResource(R.string.page_crop_find_the_document_corners),
                             onClick = onDetectDocument,
@@ -258,7 +258,7 @@ fun PageCropScreen(
                             enabled = actionsEnabled,
                         )
                         EditorRailAction(
-                            icon = Icons.Filled.RestartAlt,
+                            icon = Icons.Outlined.RestartAlt,
                             label = stringResource(R.string.page_crop_reset_crop),
                             subtitle = stringResource(R.string.page_crop_full_frame_corners),
                             onClick = onResetCrop,
@@ -475,7 +475,7 @@ private fun CropActionRow(
         item {
             CropActionButton(
                 label = if (isDetecting) stringResource(R.string.page_crop_detecting) else stringResource(R.string.page_crop_ai_detect),
-                icon = Icons.Filled.AutoAwesome,
+                icon = ScanlyIcons.DetectEdges,
                 onClick = onDetectDocument,
                 enabled = enabled || isDetecting,
                 forceDisabled = isDetecting,
@@ -484,7 +484,7 @@ private fun CropActionRow(
         item {
             CropActionButton(
                 label = stringResource(R.string.page_crop_reset),
-                icon = Icons.Filled.RestartAlt,
+                icon = Icons.Outlined.RestartAlt,
                 onClick = onResetCrop,
                 enabled = enabled,
             )

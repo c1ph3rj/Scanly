@@ -1,5 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -25,14 +29,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -173,7 +172,7 @@ fun SettingsTextRecognitionScreen(
         actions = {
             IconButton(onClick = { showHelp = true }) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                    imageVector = ScanlyIcons.Help,
                     contentDescription = stringResource(R.string.settings_text_recognition_about_text_recognition),
                 )
             }
@@ -212,7 +211,7 @@ fun SettingsTextRecognitionScreen(
                     DatalabCreditCard(onOpenDatalab = onOpenDatalab)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsLinkRow(
-                        icon = Icons.Filled.TextFields,
+                        icon = Icons.Outlined.TextFields,
                         title = stringResource(R.string.settings_text_recognition_google_ml_kit),
                         subtitle = stringResource(R.string.settings_text_recognition_on_device_text_recognition_v2),
                         onClick = onOpenMlKit,
@@ -261,7 +260,7 @@ private fun TextRecognitionHelpSheet(defaultEngine: OcrEngine, onDismiss: () -> 
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.TextFields,
+                        imageVector = Icons.Outlined.TextFields,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp),
@@ -300,7 +299,7 @@ private fun TextRecognitionHelpSheet(defaultEngine: OcrEngine, onDismiss: () -> 
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     OcrFactRow(
-                        icon = Icons.Filled.Lock,
+                        icon = Icons.Outlined.Lock,
                         title = stringResource(R.string.settings_text_recognition_stays_on_your_phone),
                         body = stringResource(R.string.settings_text_recognition_both_engines_run_on_the),
                     )
@@ -312,7 +311,7 @@ private fun TextRecognitionHelpSheet(defaultEngine: OcrEngine, onDismiss: () -> 
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     OcrFactRow(
-                        icon = Icons.Filled.EditNote,
+                        icon = Icons.Outlined.EditNote,
                         title = stringResource(R.string.settings_text_recognition_your_edits_are_kept),
                         body = stringResource(R.string.settings_text_recognition_switching_engines_only_affects_new),
                     )
@@ -544,7 +543,7 @@ private fun ScriptCoverageBlock(group: OcrScriptCoverage) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                imageVector = Icons.Filled.Language,
+                imageVector = ScanlyIcons.Language,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp),

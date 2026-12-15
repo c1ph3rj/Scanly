@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.components
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.Share
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
@@ -32,11 +34,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.CropLandscape
 import androidx.compose.material.icons.outlined.CropPortrait
 import androidx.compose.material.icons.outlined.FolderZip
@@ -268,7 +268,7 @@ internal fun PdfExportFlow(
                 PdfOptionToggle(
                     title = stringResource(R.string.export_share_searchable_text),
                     enabled = options.searchableText,
-                    icon = { Icon(Icons.AutoMirrored.Outlined.ManageSearch, null, tint = MaterialTheme.colorScheme.primary) },
+                    icon = { Icon(ScanlyIcons.RecognizeText, null, tint = MaterialTheme.colorScheme.primary) },
                     onToggle = { onOptionsChanged(options.copy(searchableText = it)) },
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -711,7 +711,7 @@ private fun ExportDestinationTile(
                     Icon(Icons.Filled.ArrowDownward, null, Modifier.padding(top = 4.dp).size(18.dp), tint = colors.onPrimary)
                 }
             } else {
-                Icon(Icons.Filled.Share, null, Modifier.size(38.dp), tint = colors.primary)
+                Icon(Icons.Outlined.Share, null, Modifier.size(38.dp), tint = colors.primary)
             }
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             if (description != null) {

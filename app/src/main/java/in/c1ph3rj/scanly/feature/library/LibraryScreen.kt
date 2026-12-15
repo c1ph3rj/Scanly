@@ -1,5 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOff
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,16 +38,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOff
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SortByAlpha
-import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material3.*
@@ -687,7 +683,7 @@ private fun LibrarySearchLauncher(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(22.dp))
+            Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(22.dp))
             Text(
                 stringResource(R.string.home_search_names_and_text_in),
                 style = MaterialTheme.typography.bodyLarge,
@@ -959,12 +955,12 @@ private fun LibrarySortSheet(
 }
 
 private fun LibrarySortOption.sortIcon(): ImageVector = when (this) {
-    LibrarySortOption.RecentlyUpdated -> Icons.Filled.Update
-    LibrarySortOption.OldestUpdated -> Icons.Filled.History
-    LibrarySortOption.NameAscending,
-    LibrarySortOption.NameDescending -> Icons.Filled.SortByAlpha
-    LibrarySortOption.NewestCreated -> Icons.Filled.Event
-    LibrarySortOption.OldestCreated -> Icons.Filled.DateRange
+    LibrarySortOption.RecentlyUpdated -> ScanlyIcons.RecentlyUpdated
+    LibrarySortOption.OldestUpdated -> ScanlyIcons.OldestUpdated
+    LibrarySortOption.NameAscending -> ScanlyIcons.NameAscending
+    LibrarySortOption.NameDescending -> ScanlyIcons.NameDescending
+    LibrarySortOption.NewestCreated -> ScanlyIcons.NewestCreated
+    LibrarySortOption.OldestCreated -> ScanlyIcons.OldestCreated
 }
 
 @Composable
@@ -1047,7 +1043,7 @@ fun NewDocumentDialog(
                 )
                 DestinationRow(
                     label = stringResource(R.string.shared_no_folder),
-                    icon = Icons.Filled.FolderOff,
+                    icon = Icons.Outlined.FolderOff,
                     selected = selectedGroupId == null,
                     onClick = { selectedGroupId = null },
                 )
@@ -1060,7 +1056,7 @@ fun NewDocumentDialog(
                     items(groups, key = { it.id }) { group ->
                         DestinationRow(
                             label = group.title,
-                            icon = Icons.Filled.Folder,
+                            icon = Icons.Outlined.Folder,
                             selected = selectedGroupId == group.id,
                             onClick = { selectedGroupId = group.id },
                         )

@@ -32,4 +32,11 @@
     <string name="tags_manage_options">"%1$s के विकल्प"</string>
     <string name="tags_manage_name_blank">"टैग का नाम लिखें।"</string>
     <string name="tags_manage_name_taken">"“%1$s” नाम का टैग पहले से मौजूद है।"</string>
+    <string name="filter_all_documents">सभी दस्तावेज़</string>
+    <string name="filter_untagged">बिना टैग वाले</string>
+    <string name="filter_all_tags">सभी टैग</string>
+    <string name="filter_any_tags">कोई भी टैग</string>
+    <string name="filter_find">खोजें</string>
+    <string name="filter_tags_empty">पहला टैग जोड़ने के लिए कोई दस्तावेज़ खोलें और मेन्यू में “%1$s” चुनें।</string>
+    <string name="search_clear_filters">फ़िल्टर हटाएँ</string>
 </resources>
