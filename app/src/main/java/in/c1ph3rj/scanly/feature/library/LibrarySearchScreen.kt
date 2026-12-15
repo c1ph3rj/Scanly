@@ -1,8 +1,17 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.domain.model.ScanPage
+import `in`.c1ph3rj.scanly.feature.components.PagePreview
+import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.ui.platform.LocalDensity
 import `in`.c1ph3rj.scanly.domain.search.SearchQuery
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -26,8 +35,6 @@ import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.draw.clip
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -222,7 +229,7 @@ fun LibrarySearchRoute(
     onBack: () -> Unit,
     onOpenDocument: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
-    onOpenPageText: (documentId: String, pageIndex: Int, query: String) -> Unit,
+    onOpenPageText: (documentId: String, pageIndex: Int, query: String, pageId: String) -> Unit,
     viewModel: LibrarySearchViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -244,6 +251,10 @@ fun LibrarySearchRoute(
         onQuerySubmitted = viewModel::rememberCurrentQuery,
         onRemoveRecent = viewModel::removeRecentSearch,
         onClearRecent = viewModel::clearRecentSearches,
+        previewPage = { pageId ->
+            remember(viewModel, pageId) { viewModel.observePreviewPage(pageId) }
+                .collectAsStateWithLifecycle(initialValue = null).value
+        },
     )
 }
 
@@ -256,7 +267,7 @@ fun LibrarySearchScreen(
     completions: List<Completion> = emptyList(),
     onOpenDocument: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
-    onOpenPageText: (documentId: String, pageIndex: Int, query: String) -> Unit,
+    onOpenPageText: (documentId: String, pageIndex: Int, query: String, pageId: String) -> Unit,
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
     onScopeChange: (SearchScope) -> Unit,
@@ -265,6 +276,7 @@ fun LibrarySearchScreen(
     onQuerySubmitted: () -> Unit = {},
     onRemoveRecent: (String) -> Unit = {},
     onClearRecent: () -> Unit = {},
+    previewPage: @Composable (String) -> ScanPage? = { null },
 ) {
     val window = rememberWindowSizeInfo()
     val focusRequester = remember { FocusRequester() }
@@ -277,6 +289,16 @@ fun LibrarySearchScreen(
         initialFocusDone = true
     }
     val results = uiState.results
+    val listState = rememberLazyListState()
+    var focusedDocumentId by rememberSaveable { mutableStateOf<String?>(null) }
+    var focusedPageId by rememberSaveable { mutableStateOf<String?>(null) }
+    var focusedQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    val focusedDocument = remember(results, focusedDocumentId, focusedQuery, query) {
+        if (focusedQuery != query || results.query != uiState.query) null else
+            sequenceOf(results.textMatches, results.nameMatches, results.closeMatches)
+                .flatten().firstOrNull { it.document.id == focusedDocumentId }
+    }
+    val focusedHit = focusedDocument?.pageHits?.firstOrNull { it.pageId == focusedPageId }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var fieldFocused by remember { mutableStateOf(false) }
     val openDocument: (String) -> Unit = { focusManager.clearFocus(); onQuerySubmitted(); onOpenDocument(it) }
@@ -290,7 +312,7 @@ fun LibrarySearchScreen(
             MatchTier.OCR_VARIANT -> (listOf(uiState.query) + hit.snippet.highlightedParts).distinct().joinToString(" ")
             else -> uiState.query
         }
-        onOpenPageText(hit.documentId, hit.pageIndex, pageQuery)
+        onOpenPageText(hit.documentId, hit.pageIndex, pageQuery, hit.pageId)
     }
 
     if (showFilters) {
@@ -378,127 +400,247 @@ fun LibrarySearchScreen(
             }
         },
     ) { padding ->
-        Box(
+        BoxWithConstraints(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentAlignment = Alignment.TopCenter,
         ) {
-            LazyColumn(
-                // Cap before filling: fillMaxSize first would pin the width and ignore the cap.
-                modifier = Modifier
-                    .widthIn(max = window.contentMaxWidth)
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = window.horizontalPadding,
-                    end = window.horizontalPadding,
-                    top = 16.dp,
-                    bottom = 32.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                when {
-                    uiState.isLoading -> Unit
-                    !uiState.isSearchActive -> item(key = "landing") {
-                        SearchLanding(
-                            uiState = uiState,
-                            onRecent = { recent -> onQueryChange(recent); focusManager.clearFocus() },
-                            onRemoveRecent = onRemoveRecent,
-                            onClearRecent = onClearRecent,
-                            onBrowseKind = { kind -> focusManager.clearFocus(); onKindChange(kind) },
-                        )
-                    }
-                    results.isEmpty && results.isTextSearchComplete -> item(key = "empty") {
-                        NoResultsCard(
-                            query = uiState.query,
-                            onResetFilters = if (uiState.filters.narrows) ({ onFiltersChange(SearchFilters()) }) else null,
-                            stillReading = uiState.isIndexing && uiState.scope != SearchScope.NAMES,
-                            suggestion = uiState.suggestion,
-                            onApplySuggestion = onQueryChange,
-                        )
-                    }
-                    else -> {
-                        item(key = "summary") {
-                            ResultSummary(uiState, Modifier.animateItem())
+            val split = window.widthClass == WindowWidthClass.Expanded && !window.isHeightConstrained &&
+                maxWidth >= 720.dp && LocalDensity.current.fontScale < 1.6f && uiState.isSearchActive
+            val selectDocument: (String) -> Unit = { id ->
+                if (split) {
+                    focusManager.clearFocus()
+                    focusedDocumentId = id
+                    focusedPageId = null
+                    focusedQuery = query
+                } else openDocument(id)
+            }
+            val selectHit: (PageTextHit) -> Unit = { hit ->
+                if (split) {
+                    focusManager.clearFocus()
+                    focusedDocumentId = hit.documentId
+                    focusedPageId = hit.pageId
+                    focusedQuery = query
+                } else openPage(hit)
+            }
+            val previewWidth = if (maxWidth >= 1020.dp) 356.dp else 292.dp
+            Row(Modifier.widthIn(max = if (split) 1240.dp else window.contentMaxWidth).fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentPadding = PaddingValues(
+                        start = window.horizontalPadding,
+                        end = window.horizontalPadding,
+                        top = 16.dp,
+                        bottom = 32.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    when {
+                        uiState.isLoading -> Unit
+                        !uiState.isSearchActive -> item(key = "landing") {
+                            SearchLanding(
+                                uiState = uiState,
+                                onRecent = { recent -> onQueryChange(recent); focusManager.clearFocus() },
+                                onRemoveRecent = onRemoveRecent,
+                                onClearRecent = onClearRecent,
+                                onBrowseKind = { kind -> focusManager.clearFocus(); onKindChange(kind) },
+                            )
                         }
-                        if (uiState.isIndexing && uiState.scope != SearchScope.NAMES) {
-                            item(key = "indexing") {
-                                IndexingNotice(uiState.indexProgress?.pendingPages ?: 0, Modifier.animateItem())
-                            }
+                        results.isEmpty && results.isTextSearchComplete -> item(key = "empty") {
+                            NoResultsCard(
+                                query = uiState.query,
+                                onResetFilters = if (uiState.filters.narrows) ({ onFiltersChange(SearchFilters()) }) else null,
+                                stillReading = uiState.isIndexing && uiState.scope != SearchScope.NAMES,
+                                suggestion = uiState.suggestion,
+                                onApplySuggestion = onQueryChange,
+                            )
                         }
-                        if (results.textMatches.isNotEmpty() && results.nameMatches.isNotEmpty()) {
-                            item(key = "text_heading") {
-                                ResultSectionTitle(stringResource(R.string.library_search_found_in_pages), Modifier.animateItem())
+                        else -> {
+                            item(key = "summary") {
+                                ResultSummary(uiState, Modifier.animateItem())
                             }
-                        }
-                        results.textMatches.forEach { result ->
-                            // Same key as in the names section, so a document that turns out to
-                            // match inside its pages visibly slides up rather than popping in.
-                            item(key = "doc_${result.document.id}") {
-                                TextResultCard(
-                                    result = result,
-                                    onOpenDocument = { openDocument(result.document.id) },
-                                    onOpenPage = openPage,
-                                    modifier = Modifier.animateItem(),
-                                )
-                            }
-                        }
-                        if (results.nameMatches.isNotEmpty()) {
-                            item(key = "name_heading") {
-                                ResultSectionTitle(
-                                    when {
-                                        uiState.isBrowsing -> browseTitle(uiState.filters)
-                                        results.textMatches.isEmpty() -> stringResource(R.string.library_documents)
-                                        else -> stringResource(R.string.library_search_matching_names)
-                                    },
-                                    Modifier.animateItem().padding(top = if (results.textMatches.isEmpty()) 0.dp else 8.dp),
-                                )
-                            }
-                            itemsIndexed(results.nameMatches, key = { _, result -> "doc_${result.document.id}" }) { index, result ->
-                                LibraryListItem(
-                                    first = index == 0,
-                                    last = index == results.nameMatches.lastIndex,
-                                    modifier = Modifier.animateItem(),
-                                ) {
-                                    NameResultRow(result, onOpen = { openDocument(result.document.id) })
+                            if (uiState.isIndexing && uiState.scope != SearchScope.NAMES) {
+                                item(key = "indexing") {
+                                    IndexingNotice(uiState.indexProgress?.pendingPages ?: 0, Modifier.animateItem())
                                 }
                             }
-                        }
-                        if (results.closeMatches.isNotEmpty()) {
-                            val hasExactResults = results.textMatches.isNotEmpty() || results.nameMatches.isNotEmpty()
-                            item(key = "close_heading") {
-                                CloseMatchesHeading(
-                                    closeTerms = results.closeTerms,
-                                    modifier = Modifier.animateItem().padding(top = if (hasExactResults) 8.dp else 0.dp),
-                                )
+                            if (results.textMatches.isNotEmpty() && results.nameMatches.isNotEmpty()) {
+                                item(key = "text_heading") {
+                                    ResultSectionTitle(stringResource(R.string.library_search_found_in_pages), Modifier.animateItem())
+                                }
                             }
-                            results.closeMatches.forEach { result ->
+                            results.textMatches.forEach { result ->
+                                // Same key as in the names section, so a document that turns out to
+                                // match inside its pages visibly slides up rather than popping in.
                                 item(key = "doc_${result.document.id}") {
                                     TextResultCard(
                                         result = result,
-                                        onOpenDocument = { openDocument(result.document.id) },
-                                        onOpenPage = openPage,
+                                        onOpenDocument = { selectDocument(result.document.id) },
+                                        onOpenPage = selectHit,
                                         modifier = Modifier.animateItem(),
                                     )
                                 }
                             }
-                        }
-                        if (results.folders.isNotEmpty()) {
-                            item(key = "folder_heading") {
-                                ResultSectionTitle(stringResource(R.string.library_folders), Modifier.animateItem().padding(top = 8.dp))
-                            }
-                            itemsIndexed(results.folders, key = { _, folder -> "folder_${folder.group.id}" }) { index, folder ->
-                                LibraryListItem(
-                                    first = index == 0,
-                                    last = index == results.folders.lastIndex,
-                                    modifier = Modifier.animateItem(),
-                                ) {
-                                    FolderResultRow(folder, onOpen = { focusManager.clearFocus(); onOpenGroup(folder.group.id) })
+                            if (results.nameMatches.isNotEmpty()) {
+                                item(key = "name_heading") {
+                                    ResultSectionTitle(
+                                        when {
+                                            uiState.isBrowsing -> browseTitle(uiState.filters)
+                                            results.textMatches.isEmpty() -> stringResource(R.string.library_documents)
+                                            else -> stringResource(R.string.library_search_matching_names)
+                                        },
+                                        Modifier.animateItem().padding(top = if (results.textMatches.isEmpty()) 0.dp else 8.dp),
+                                    )
+                                }
+                                itemsIndexed(results.nameMatches, key = { _, result -> "doc_${result.document.id}" }) { index, result ->
+                                    LibraryListItem(
+                                        first = index == 0,
+                                        last = index == results.nameMatches.lastIndex,
+                                        modifier = Modifier.animateItem(),
+                                    ) {
+                                        NameResultRow(result, onOpen = { selectDocument(result.document.id) })
+                                    }
                                 }
                             }
-                        }
-                        item(key = "privacy") {
-                            PrivacyFootnote(Modifier.animateItem())
+                            if (results.closeMatches.isNotEmpty()) {
+                                val hasExactResults = results.textMatches.isNotEmpty() || results.nameMatches.isNotEmpty()
+                                item(key = "close_heading") {
+                                    CloseMatchesHeading(
+                                        closeTerms = results.closeTerms,
+                                        modifier = Modifier.animateItem().padding(top = if (hasExactResults) 8.dp else 0.dp),
+                                    )
+                                }
+                                results.closeMatches.forEach { result ->
+                                    item(key = "doc_${result.document.id}") {
+                                        TextResultCard(
+                                            result = result,
+                                            onOpenDocument = { selectDocument(result.document.id) },
+                                            onOpenPage = selectHit,
+                                            modifier = Modifier.animateItem(),
+                                        )
+                                    }
+                                }
+                            }
+                            if (results.folders.isNotEmpty()) {
+                                item(key = "folder_heading") {
+                                    ResultSectionTitle(stringResource(R.string.library_folders), Modifier.animateItem().padding(top = 8.dp))
+                                }
+                                itemsIndexed(results.folders, key = { _, folder -> "folder_${folder.group.id}" }) { index, folder ->
+                                    LibraryListItem(
+                                        first = index == 0,
+                                        last = index == results.folders.lastIndex,
+                                        modifier = Modifier.animateItem(),
+                                    ) {
+                                        FolderResultRow(folder, onOpen = { focusManager.clearFocus(); onOpenGroup(folder.group.id) })
+                                    }
+                                }
+                            }
+                            item(key = "privacy") {
+                                PrivacyFootnote(Modifier.animateItem())
+                            }
                         }
                     }
+                }
+                if (split) {
+                    VerticalDivider()
+                    SearchResultPreview(
+                        result = focusedDocument?.takeIf { focusedPageId == null || focusedHit != null },
+                        hit = focusedHit,
+                        page = focusedHit?.let { previewPage(it.pageId) },
+                        onSelectHit = selectHit,
+                        onOpen = {
+                            if (focusedHit != null) openPage(focusedHit)
+                            else focusedDocument?.let { openDocument(it.document.id) }
+                        },
+                        modifier = Modifier.width(previewWidth).fillMaxHeight(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchResultPreview(
+    result: DocumentSearchResult?,
+    hit: PageTextHit?,
+    page: ScanPage?,
+    onSelectHit: (PageTextHit) -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier,
+) {
+    Surface(modifier, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        if (result == null) {
+            Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.library_wide_no_selection_title), textAlign = TextAlign.Center)
+            }
+        } else {
+            val document = result.document
+            val index = result.pageHits.indexOf(hit)
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    document.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (hit != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { result.pageHits.getOrNull(index - 1)?.let(onSelectHit) },
+                            enabled = index > 0,
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.onboarding_previous_page))
+                        }
+                        Text(
+                            stringResource(R.string.document_detail_page_of, hit.pageIndex + 1, document.pageCount),
+                            modifier = Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
+                        )
+                        IconButton(
+                            onClick = { result.pageHits.getOrNull(index + 1)?.let(onSelectHit) },
+                            enabled = index < result.pageHits.lastIndex,
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.sign_editor_next_page))
+                        }
+                    }
+                }
+                val previewModifier = Modifier.weight(1f).fillMaxWidth()
+                val highlightStyle = matchHighlightStyle()
+                if (hit == null) {
+                    DocumentThumbnail(
+                        thumbnailPath = document.coverThumbnailPath,
+                        title = document.title,
+                        contentRevision = document.updatedAtMillis,
+                        displaySize = PreviewDisplaySize.DETAIL,
+                        modifier = previewModifier,
+                        minHeight = 0.dp,
+                        aspectRatio = null,
+                    )
+                } else if (page != null) {
+                    PagePreview(page, PreviewDisplaySize.DETAIL, previewModifier, minHeight = 0.dp)
+                } else {
+                    Box(previewModifier, contentAlignment = Alignment.Center) {
+                        Text(hit.snippet.toAnnotatedString(highlightStyle), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                if (hit != null && page != null) Text(
+                    hit.snippet.toAnnotatedString(highlightStyle),
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Button(
+                    onClick = onOpen,
+                    enabled = hit == null || page != null,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(
+                        if (hit == null) R.string.library_search_open_document else R.string.library_wide_open,
+                    ))
                 }
             }
         }
@@ -1022,7 +1164,7 @@ private fun SearchTip(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
 
 private fun DocumentKind.pluralLabel(): String = "${label}s"
 
-private fun DocumentKind.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
+internal fun DocumentKind.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
     DocumentKind.INVOICE -> Icons.Outlined.RequestQuote
     DocumentKind.RECEIPT -> Icons.AutoMirrored.Outlined.ReceiptLong
     DocumentKind.CONTRACT -> Icons.Outlined.Gavel

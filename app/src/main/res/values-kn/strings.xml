@@ -2133,8 +2133,22 @@
     <string name="document_page_label_id_front">%1$s · ಮುಂಭಾಗ</string>
     <string name="document_page_label_id_back">%1$s · ಹಿಂಭಾಗ</string>
     <string name="pip_camera_too_shiny_tilt_the_card">ತುಂಬಾ ಹೊಳೆಯುತ್ತಿದೆ! ಕಾರ್ಡ್ ಅನ್ನು ಸ್ವಲ್ಪ ಓರೆ ಮಾಡು.</string>
+    <string name="library_wide_all_documents">ಎಲ್ಲಾ ದಾಖಲೆಗಳು</string>
+    <string name="library_wide_column_name">ಹೆಸರು</string>
+    <string name="library_wide_column_modified">ಬದಲಾಯಿಸಲಾಗಿದೆ</string>
+    <string name="library_wide_open">ತೆರೆಯಿರಿ</string>
+    <string name="library_wide_no_selection_title">ದಾಖಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="document_find_text">ದಾಖಲೆಯಲ್ಲಿ ಹುಡುಕಿ</string>
+    <string name="document_find_previous">ಹಿಂದಿನ ಹೊಂದಾಣಿಕೆ</string>
+    <string name="document_find_next">ಮುಂದಿನ ಹೊಂದಾಣಿಕೆ</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">ಲೈಬ್ರರಿ ಪಾರ್ಶ್ವಪಟ್ಟಿ</string>
+    <string name="library_resize_sidebar">ಲೈಬ್ರರಿ ಪಾರ್ಶ್ವಪಟ್ಟಿಯ ಗಾತ್ರ ಬದಲಿಸಿ</string>
+    <string name="page_editor_tool_rotate">ತಿರುಗಿಸಿ</string>
     <string name="id_large_copy">ದೊಡ್ಡ ಪ್ರತಿ</string>
     <string name="id_large_copy_detail">ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗವನ್ನು ಒಂದೇ ಹಾಳೆಯಲ್ಲಿ ದೊಡ್ಡದಾಗಿ ತೋರಿಸಿ.</string>
     <string name="book_side_by_side">ಅಕ್ಕಪಕ್ಕದಲ್ಲಿ ಎರಡು</string>
     <string name="book_stacked">ಮೇಲೆ ಕೆಳಗೆ ಎರಡು</string>
+    <string name="share_sheet_this_page">ಈ ಪುಟ</string>
+    <string name="share_sheet_whole_document">ಸಂಪೂರ್ಣ ದಾಖಲೆ</string>
 </resources>

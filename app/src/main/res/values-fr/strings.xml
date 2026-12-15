@@ -2167,8 +2167,22 @@
     <string name="document_page_label_id_front">%1$s · Recto</string>
     <string name="document_page_label_id_back">%1$s · Verso</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Ça brille trop ! Inclinez un peu la carte.</string>
+    <string name="library_wide_all_documents">Tous les documents</string>
+    <string name="library_wide_column_name">Nom</string>
+    <string name="library_wide_column_modified">Modifié</string>
+    <string name="library_wide_open">Ouvrir</string>
+    <string name="library_wide_no_selection_title">Sélectionnez un document</string>
+    <string name="document_find_text">Rechercher dans le document</string>
+    <string name="document_find_previous">Résultat précédent</string>
+    <string name="document_find_next">Résultat suivant</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Barre latérale de la bibliothèque</string>
+    <string name="library_resize_sidebar">Redimensionner la barre latérale</string>
+    <string name="page_editor_tool_rotate">Pivoter</string>
     <string name="id_large_copy">Copie agrandie</string>
     <string name="id_large_copy_detail">Recto et verso agrandis sur une feuille.</string>
     <string name="book_side_by_side">Deux côte à côte</string>
     <string name="book_stacked">Deux superposées</string>
+    <string name="share_sheet_this_page">Cette page</string>
+    <string name="share_sheet_whole_document">Document entier</string>
 </resources>

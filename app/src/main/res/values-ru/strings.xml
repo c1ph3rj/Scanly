@@ -2201,8 +2201,22 @@
     <string name="document_page_label_id_front">%1$s · Лицевая</string>
     <string name="document_page_label_id_back">%1$s · Обратная</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Слишком бликует! Чуть наклоните карту.</string>
+    <string name="library_wide_all_documents">Все документы</string>
+    <string name="library_wide_column_name">Название</string>
+    <string name="library_wide_column_modified">Изменён</string>
+    <string name="library_wide_open">Открыть</string>
+    <string name="library_wide_no_selection_title">Выберите документ</string>
+    <string name="document_find_text">Найти в документе</string>
+    <string name="document_find_previous">Предыдущее совпадение</string>
+    <string name="document_find_next">Следующее совпадение</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Боковая панель библиотеки</string>
+    <string name="library_resize_sidebar">Изменить ширину боковой панели</string>
+    <string name="page_editor_tool_rotate">Повернуть</string>
     <string name="id_large_copy">Увеличенная копия</string>
     <string name="id_large_copy_detail">Обе стороны крупно на одном листе.</string>
     <string name="book_side_by_side">Две рядом</string>
     <string name="book_stacked">Две по вертикали</string>
+    <string name="share_sheet_this_page">Эта страница</string>
+    <string name="share_sheet_whole_document">Весь документ</string>
 </resources>

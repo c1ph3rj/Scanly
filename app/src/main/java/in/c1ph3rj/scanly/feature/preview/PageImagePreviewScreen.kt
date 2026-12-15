@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.preview
 
+import `in`.c1ph3rj.scanly.feature.document.ExportProgressOverlay
+import `in`.c1ph3rj.scanly.feature.components.SharePageSheet
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableIntStateOf
@@ -125,6 +128,8 @@ fun PageImagePreviewRoute(
         onRetakePage = onRetakePage,
         onSignPage = onSignPage,
         onSharePage = viewModel::sharePage,
+        onShareDocument = viewModel::shareDocument,
+        onCancelShare = viewModel::cancelShare,
         onDeletePage = viewModel::deletePage,
         onSelectPage = viewModel::selectPage,
     )
@@ -139,6 +144,8 @@ fun PageImagePreviewScreen(
     onRetakePage: (documentId: String, pageId: String) -> Unit,
     onSignPage: (documentId: String, pageIndex: Int) -> Unit,
     onSharePage: (String) -> Unit,
+    onShareDocument: () -> Unit,
+    onCancelShare: () -> Unit,
     onDeletePage: (String) -> Unit,
     onSelectPage: (String) -> Unit,
 ) {
@@ -185,6 +192,7 @@ fun PageImagePreviewScreen(
     val visiblePage = pages.getOrNull(pagerState.settledPage) ?: page
     val visibleZoomState = zoomStates[visiblePage.id]
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    var shareSheetVisible by rememberSaveable { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<ScanPage?>(null) }
     val window = rememberWindowSizeInfo()
 
@@ -309,7 +317,8 @@ fun PageImagePreviewScreen(
                 PreviewBottomActionBar(
                     enabled = !uiState.isDeleting,
                     vertical = sideDock,
-                    onShare = { onSharePage(visiblePage.id) },
+                    // With one page, the page and the document are the same: nothing to ask.
+                    onShare = { if (pages.size > 1) shareSheetVisible = true else onSharePage(visiblePage.id) },
                     onEdit = { onEditPage(visiblePage.id) },
                     onSign = { onSignPage(visiblePage.documentId, visiblePage.pageIndex) },
                     onRetake = { onRetakePage(visiblePage.documentId, visiblePage.id) },
@@ -317,6 +326,28 @@ fun PageImagePreviewScreen(
                 )
             }
         }
+    }
+
+    if (shareSheetVisible) {
+        SharePageSheet(
+            pageNumber = visiblePage.pageIndex + 1,
+            pageCount = pages.size,
+            onDismiss = { shareSheetVisible = false },
+            onSharePage = {
+                shareSheetVisible = false
+                onSharePage(visiblePage.id)
+            },
+            onShareDocument = {
+                shareSheetVisible = false
+                onShareDocument()
+            },
+        )
+    }
+
+    uiState.shareMessage?.let { message ->
+        // Back stops the part that can be stopped and otherwise waits, as in the document screen.
+        BackHandler(onBack = onCancelShare)
+        ExportProgressOverlay(message = message, onCancel = onCancelShare.takeIf { uiState.canCancelShare })
     }
 
     deleteTarget?.let { target ->

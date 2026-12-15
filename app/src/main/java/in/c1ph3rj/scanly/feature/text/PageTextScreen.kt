@@ -1,5 +1,20 @@
 package `in`.c1ph3rj.scanly.feature.text
 
+import `in`.c1ph3rj.scanly.core.ui.LocalLeaveGuard
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Search
+import `in`.c1ph3rj.scanly.domain.model.HighlightedText
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import android.content.ClipData
 import android.content.Context
@@ -17,7 +32,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -102,7 +116,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -140,8 +153,12 @@ private enum class TextViewMode(@param:StringRes val labelRes: Int) {
 fun PageTextRoute(
     onNavigateUp: () -> Unit,
     viewModel: PageTextViewModel = hiltViewModel(),
+    workspacePageId: String? = null,
+    onWorkspacePageChanged: (String) -> Unit = {},
+    onEditingChanged: (Boolean) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val draft by viewModel.draft.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
@@ -160,12 +177,18 @@ fun PageTextRoute(
         onRestoreRecognized = viewModel::restoreRecognized,
         onClearQuery = viewModel::clearQuery,
         onTextUsed = viewModel::onTextUsed,
+        onQueryChange = viewModel::setQuery,
+        draft = draft,
+        onDraftChange = viewModel::setDraft,
+        workspacePageId = workspacePageId,
+        onWorkspacePageChanged = onWorkspacePageChanged,
+        onEditingChanged = onEditingChanged,
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PageTextScreen(
+internal fun PageTextScreen(
     uiState: PageTextUiState,
     snackbarHostState: SnackbarHostState,
     onNavigateUp: () -> Unit,
@@ -175,21 +198,79 @@ fun PageTextScreen(
     onRestoreRecognized: (pageId: String) -> Unit,
     onClearQuery: () -> Unit,
     onTextUsed: () -> Unit = {},
+    onQueryChange: (String) -> Unit = {},
+    draft: PageTextDraft?,
+    onDraftChange: (PageTextDraft?) -> Unit,
+    workspacePageId: String? = null,
+    onWorkspacePageChanged: (String) -> Unit = {},
+    onEditingChanged: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val window = rememberWindowSizeInfo()
+    val inWorkspace = workspacePageId != null
     val pageCount = uiState.pages.size
     val pagerState = rememberPagerState(
         initialPage = uiState.initialPageIndex.coerceIn(0, (pageCount - 1).coerceAtLeast(0)),
         pageCount = { pageCount },
     )
     var mode by rememberSaveable { mutableStateOf(TextViewMode.TEXT) }
-    var editingPageId by rememberSaveable { mutableStateOf<String?>(null) }
-    var editValue by rememberSaveable { mutableStateOf("") }
+    val editingPageId = draft?.pageId
+    // Mirror keystrokes locally while the ViewModel retains the draft across layout changes.
+    var editValue by remember(editingPageId) { mutableStateOf(draft?.text.orEmpty()) }
     var menuOpen by remember { mutableStateOf(false) }
-    val currentItem = uiState.pages.getOrNull(pagerState.currentPage)
+    val currentIndex = if (inWorkspace) uiState.pages.indexOfFirst { it.page.id == workspacePageId } else pagerState.currentPage
+    val currentItem = uiState.pages.getOrNull(currentIndex)
+    val reportEditing by rememberUpdatedState(onEditingChanged)
+    LaunchedEffect(editingPageId) {
+        if (editingPageId != null) mode = TextViewMode.TEXT
+        reportEditing(editingPageId != null)
+    }
+    DisposableEffect(Unit) { onDispose { reportEditing(false) } }
+    LaunchedEffect(uiState.pages, uiState.isLoading) {
+        if (!uiState.isLoading && editingPageId != null && uiState.pages.none { it.page.id == editingPageId }) {
+            onDraftChange(null)
+        }
+    }
+    // The pager may have been rebuilt (rotation, process restart) on another page than the edit.
+    LaunchedEffect(editingPageId, pageCount) {
+        val index = uiState.pages.indexOfFirst { it.page.id == editingPageId }
+        if (!inWorkspace && index >= 0 && index != pagerState.currentPage) pagerState.scrollToPage(index)
+    }
+    // Leaving an edit, by Back, the up arrow or the navigation rail, asks first when there is
+    // something to lose.
+    var pendingLeave by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val storedText = uiState.pages.firstOrNull { it.page.id == editingPageId }?.text?.text.orEmpty()
+    val hasUnsavedEdit = editingPageId != null && editValue != storedText
+    val leaveEdit: (() -> Unit) -> Unit = { proceed ->
+        if (hasUnsavedEdit) pendingLeave = proceed else {
+            onDraftChange(null)
+            proceed()
+        }
+    }
+    BackHandler(enabled = editingPageId != null) { leaveEdit {} }
+    val leaveGuard = LocalLeaveGuard.current
+    val currentLeaveEdit by rememberUpdatedState(leaveEdit)
+    DisposableEffect(leaveGuard, editingPageId) {
+        leaveGuard.onLeaveRequested = if (editingPageId == null) null else ({ proceed -> currentLeaveEdit(proceed) })
+        onDispose { leaveGuard.onLeaveRequested = null }
+    }
+    pendingLeave?.let { proceed ->
+        AlertDialog(
+            onDismissRequest = { pendingLeave = null },
+            title = { Text(stringResource(R.string.page_crop_discard_changes)) },
+            text = { Text(stringResource(R.string.page_editor_your_edits_to_this_page)) },
+            confirmButton = {
+                TextButton(onClick = { pendingLeave = null; onDraftChange(null); proceed() }) {
+                    Text(stringResource(R.string.page_crop_discard))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingLeave = null }) { Text(stringResource(R.string.page_crop_keep_editing)) }
+            },
+        )
+    }
     val currentText = currentItem?.text?.text.orEmpty()
     val documentTitle = uiState.document?.title.orEmpty()
 
@@ -221,7 +302,34 @@ fun PageTextScreen(
         }
     }
 
+    val highlightWords = uiState.highlightWords
+    val matches = remember(uiState.pages, highlightWords, inWorkspace) {
+        if (!inWorkspace || highlightWords.isEmpty()) emptyList() else uiState.pages.flatMapIndexed { index, item ->
+            SearchHighlights.ranges(item.text?.text.orEmpty(), highlightWords).map { range ->
+                DocumentTextMatch(item.page.id, index, range)
+            }
+        }
+    }
+    var findCursor by rememberSaveable(uiState.query) { mutableStateOf(-1) }
+    val activeMatchIndex = findCursor.takeIf { matches.getOrNull(it)?.pageId == workspacePageId }
+        ?: matches.indexOfFirst { it.pageId == workspacePageId }
+    val activeRange = matches.getOrNull(activeMatchIndex)?.range
+
+    fun stepMatch(direction: Int) {
+        if (matches.isEmpty()) return
+        val index = when {
+            activeMatchIndex >= 0 -> (activeMatchIndex + direction + matches.size) % matches.size
+            direction > 0 -> matches.indexOfFirst { it.pageIndex > currentIndex }.takeIf { it >= 0 } ?: 0
+            else -> matches.indexOfLast { it.pageIndex < currentIndex }.takeIf { it >= 0 } ?: matches.lastIndex
+        }
+        findCursor = index
+        mode = TextViewMode.TEXT
+        onWorkspacePageChanged(matches[index].pageId)
+    }
+
     Scaffold(
+        modifier = if (inWorkspace) Modifier.imePadding() else Modifier,
+        contentWindowInsets = if (inWorkspace) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -233,7 +341,7 @@ fun PageTextScreen(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        if (documentTitle.isNotEmpty()) {
+                        if (!inWorkspace && documentTitle.isNotEmpty()) {
                             Text(
                                 text = documentTitle,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -244,8 +352,11 @@ fun PageTextScreen(
                         }
                     }
                 },
+                windowInsets = if (inWorkspace) WindowInsets(0, 0, 0, 0) else TopAppBarDefaults.windowInsets,
                 navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
+                    if (!inWorkspace) IconButton(
+                        onClick = { if (editingPageId != null) leaveEdit(onNavigateUp) else onNavigateUp() },
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.zoomable_image_back))
                     }
                 },
@@ -305,19 +416,18 @@ fun PageTextScreen(
                     editing = editingPageId != null,
                     hasText = currentText.isNotBlank(),
                     canEdit = currentItem?.text != null,
-                    onCopy = { copy(currentText, appString(R.string.trash_use_cases_page, pagerState.currentPage + 1)) },
-                    onShare = { share(appString(R.string.page_text_page, documentTitle, pagerState.currentPage + 1), currentText) },
+                    onCopy = { copy(currentText, appString(R.string.trash_use_cases_page, currentIndex + 1)) },
+                    onShare = { share(appString(R.string.page_text_page, documentTitle, currentIndex + 1), currentText) },
                     onEdit = {
                         currentItem?.let {
-                            editValue = currentText
-                            editingPageId = it.page.id
+                            onDraftChange(PageTextDraft(it.page.id, currentText))
                             mode = TextViewMode.TEXT
                         }
                     },
-                    onCancelEdit = { editingPageId = null },
+                    onCancelEdit = { onDraftChange(null) },
                     onSaveEdit = {
-                        editingPageId?.let { onSaveEdit(it, editValue) }
-                        editingPageId = null
+                        draft?.let { onSaveEdit(it.pageId, editValue) }
+                        onDraftChange(null)
                     },
                 )
             }
@@ -333,11 +443,12 @@ fun PageTextScreen(
             AnimatedVisibility(running != null) {
                 RecognitionProgress(running)
             }
+            val horizontalPadding = if (inWorkspace) 12.dp else window.horizontalPadding
             Row(
                 modifier = Modifier
                     .widthIn(max = window.contentMaxWidth)
                     .fillMaxWidth()
-                    .padding(horizontal = window.horizontalPadding, vertical = 8.dp),
+                    .padding(horizontal = horizontalPadding, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -355,16 +466,28 @@ fun PageTextScreen(
                 }
                 if (pageCount > 1) {
                     PageStepper(
-                        current = pagerState.currentPage,
+                        current = currentIndex,
                         count = pageCount,
                         enabled = editingPageId == null,
                         onStep = { delta ->
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + delta) }
+                            val target = currentIndex + delta
+                            if (inWorkspace) uiState.pages.getOrNull(target)?.let { onWorkspacePageChanged(it.page.id) }
+                            else scope.launch { pagerState.animateScrollToPage(target) }
                         },
                     )
                 }
             }
-            if (uiState.highlightWords.isNotEmpty()) {
+            if (inWorkspace && editingPageId == null) {
+                DocumentFindBar(
+                    query = uiState.query,
+                    current = activeMatchIndex + 1,
+                    count = matches.size,
+                    onQueryChange = onQueryChange,
+                    onClear = onClearQuery,
+                    onStep = ::stepMatch,
+                    modifier = Modifier.padding(horizontal = horizontalPadding).padding(bottom = 8.dp),
+                )
+            } else if (!inWorkspace && highlightWords.isNotEmpty()) {
                 QueryPill(
                     query = uiState.query,
                     matchesOnPage = countMatches(currentText, uiState.highlightWords),
@@ -374,9 +497,49 @@ fun PageTextScreen(
                         .padding(horizontal = window.horizontalPadding),
                 )
             }
+            val readerPage: @Composable (PageTextItem) -> Unit = { item ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    val pageModifier = Modifier
+                        .widthIn(max = window.contentMaxWidth)
+                        .fillMaxSize()
+                    AnimatedContent(
+                        targetState = mode,
+                        transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                        label = "text-mode",
+                    ) { targetMode ->
+                        when (targetMode) {
+                            TextViewMode.TEXT -> TextModePage(
+                                item = item,
+                                pageCount = pageCount,
+                                highlightWords = uiState.highlightWords,
+                                recognition = uiState.recognition,
+                                editing = editingPageId == item.page.id,
+                                editValue = editValue,
+                                onEditValueChange = { value ->
+                                    editValue = value
+                                    draft?.let { onDraftChange(it.copy(text = value)) }
+                                },
+                                onReadPage = { onReadPage(item.page.id) },
+                                activeRange = activeRange,
+                                findInDocument = inWorkspace && highlightWords.isNotEmpty(),
+                                horizontalPadding = horizontalPadding,
+                                modifier = pageModifier,
+                            )
+                            TextViewMode.PAGE -> OnPageModePage(
+                                item = item,
+                                highlightWords = uiState.highlightWords,
+                                onCopyBlock = { copy(it, "selection") },
+                                horizontalPadding = horizontalPadding,
+                                modifier = pageModifier,
+                            )
+                        }
+                    }
+                }
+            }
             when {
                 uiState.isLoading -> Unit
                 pageCount == 0 -> EmptyDocumentText()
+                inWorkspace -> currentItem?.let { item -> key(item.page.id) { readerPage(item) } }
                 else -> HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
@@ -384,39 +547,55 @@ fun PageTextScreen(
                     beyondViewportPageCount = 1,
                     key = { index -> uiState.pages[index].page.id },
                 ) { index ->
-                    val item = uiState.pages[index]
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                        val pageModifier = Modifier
-                            .widthIn(max = window.contentMaxWidth)
-                            .fillMaxSize()
-                        AnimatedContent(
-                            targetState = mode,
-                            transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
-                            label = "text-mode",
-                        ) { targetMode ->
-                            when (targetMode) {
-                                TextViewMode.TEXT -> TextModePage(
-                                    item = item,
-                                    pageCount = pageCount,
-                                    highlightWords = uiState.highlightWords,
-                                    recognition = uiState.recognition,
-                                    editing = editingPageId == item.page.id,
-                                    editValue = editValue,
-                                    onEditValueChange = { editValue = it },
-                                    onReadPage = { onReadPage(item.page.id) },
-                                    horizontalPadding = window.horizontalPadding,
-                                    modifier = pageModifier,
-                                )
-                                TextViewMode.PAGE -> OnPageModePage(
-                                    item = item,
-                                    highlightWords = uiState.highlightWords,
-                                    onCopyBlock = { copy(it, "selection") },
-                                    horizontalPadding = window.horizontalPadding,
-                                    modifier = pageModifier,
-                                )
-                            }
-                        }
-                    }
+                    readerPage(uiState.pages[index])
+                }
+            }
+        }
+    }
+}
+
+private data class DocumentTextMatch(val pageId: String, val pageIndex: Int, val range: IntRange)
+
+@Composable
+private fun DocumentFindBar(
+    query: String,
+    current: Int,
+    count: Int,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onStep: (Int) -> Unit,
+    modifier: Modifier,
+) {
+    Column(modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            label = { Text(stringResource(R.string.document_find_text)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            leadingIcon = { Icon(Icons.Outlined.Search, null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) IconButton(onClick = onClear) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.library_search_clear_search))
+                }
+            },
+        )
+        if (query.isNotBlank()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    pluralStringResource(R.plurals.common_matches, count, count),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                if (current > 0) Text(
+                    stringResource(R.string.document_find_position, current, count),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                IconButton(onClick = { onStep(-1) }, enabled = count > 0) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.document_find_previous))
+                }
+                IconButton(onClick = { onStep(1) }, enabled = count > 0) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.document_find_next))
                 }
             }
         }
@@ -516,10 +695,28 @@ private fun TextModePage(
     onReadPage: () -> Unit,
     horizontalPadding: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
+    activeRange: IntRange? = null,
+    findInDocument: Boolean = false,
 ) {
     val text = item.text
     val highlight = matchHighlightStyle()
+    val activeHighlight = highlight.copy(
+        background = MaterialTheme.colorScheme.primaryContainer,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
+    val listState = rememberLazyListState()
+    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val viewportOffset = with(LocalDensity.current) { 56.dp.roundToPx() }
+    LaunchedEffect(activeRange, textLayout, item.isStale) {
+        val range = activeRange ?: return@LaunchedEffect
+        val layout = textLayout ?: return@LaunchedEffect
+        if (range.first !in layout.layoutInput.text.indices) return@LaunchedEffect
+        val lineY = layout.getLineTop(layout.getLineForOffset(range.first)).toInt()
+        val bodyIndex = if (item.isStale) 2 else 1
+        listState.scrollToItem(bodyIndex, (lineY - viewportOffset).coerceAtLeast(0))
+    }
     LazyColumn(
+        state = listState,
         modifier = modifier,
         contentPadding = PaddingValues(start = horizontalPadding, end = horizontalPadding, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -583,6 +780,25 @@ private fun TextModePage(
                     onAction = onReadPage,
                     actionEnabled = recognition !is RecognitionStatus.Running,
                 )
+            }
+            findInDocument -> item(key = "body") {
+                val readingText = remember(text.text, highlightWords, highlight, activeRange, activeHighlight) {
+                    buildAnnotatedString {
+                        append(highlightWordPrefixes(text.text, highlightWords, highlight))
+                        activeRange?.let { range ->
+                            HighlightedText(text.text, listOf(range)).toAnnotatedString(activeHighlight)
+                                .spanStyles.forEach { addStyle(it.item, it.start, it.end) }
+                        }
+                    }
+                }
+                SelectionContainer {
+                    Text(
+                        text = readingText,
+                        style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 27.sp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        onTextLayout = { textLayout = it },
+                    )
+                }
             }
             else -> {
                 val paragraphs = if (text.isEdited) {

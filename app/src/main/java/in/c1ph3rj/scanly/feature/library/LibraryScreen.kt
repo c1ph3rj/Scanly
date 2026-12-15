@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.domain.model.DocumentKind
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOff
@@ -11,7 +12,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -26,7 +26,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.automirrored.outlined.List
@@ -93,10 +92,14 @@ fun LibraryRoute(
     onOpenDocument: (String) -> Unit,
     onOpenScanSession: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
-    onOpenSearch: () -> Unit,
+    /** Takes the Library scope to search in, as [LibraryWideScope.toKey]; null searches everything. */
+    onOpenSearch: (String?) -> Unit,
+    onOpenFolder: (groupId: String, action: String?) -> Unit,
+    onMergeDocuments: (List<String>) -> Unit,
     viewModel: LibraryViewModel = hiltViewModel(),
     tabRequest: LibraryTab? = null,
     onTabRequestHandled: () -> Unit = {},
+    onOpenTrash: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val titleSuggestionOptions by viewModel.titleSuggestionOptions.collectAsStateWithLifecycle()
@@ -133,7 +136,15 @@ fun LibraryRoute(
         onOpenDocument = onOpenDocument,
         onOpenScanSession = onOpenScanSession,
         onOpenGroup = onOpenGroup,
-        onOpenSearch = onOpenSearch,
+        onOpenSearch = { onOpenSearch(null) },
+        onSearchScope = onOpenSearch,
+        onOpenFolder = onOpenFolder,
+        tabRequest = tabRequest,
+        onMergeDocuments = onMergeDocuments,
+        documentKinds = if (rememberWindowSizeInfo().useNavigationRail) {
+            viewModel.documentKinds.collectAsStateWithLifecycle().value
+        } else emptyMap(),
+        onOpenTrash = onOpenTrash,
         onGroupSelected = viewModel::selectGroup,
         onTabSelected = viewModel::selectTab,
         onSortSelected = viewModel::selectSortOption,
@@ -166,17 +177,42 @@ fun LibraryScreen(
     onSuggestTitle: suspend (TitleSuggestionOption) -> String,
     titleSuggestionOptions: List<TitleSuggestionOption> = emptyList(),
     onSuggestGroupTitle: suspend (GroupTitleFormat) -> String,
+    onOpenTrash: () -> Unit = {},
+    onSearchScope: (scopeKey: String) -> Unit = { onOpenSearch() },
+    onOpenFolder: (groupId: String, action: String?) -> Unit = { groupId, _ -> onOpenGroup(groupId) },
+    tabRequest: LibraryTab? = null,
+    onMergeDocuments: (List<String>) -> Unit = {},
+    documentKinds: Map<String, DocumentKind> = emptyMap(),
 ) {
+    var workspaceScope by rememberSaveable { mutableStateOf(LibraryWideScope.All.toKey()) }
+    var selectionMode by rememberSaveable { mutableStateOf(false) }
+    var checkedDocumentIds by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    val workspaceGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    val workspaceListState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val workspaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var createDocDialogVisible by rememberSaveable { mutableStateOf(false) }
+    // Folder a new document starts in when it is created from a folder in the wide sidebar.
+    var newDocGroupId by rememberSaveable { mutableStateOf<String?>(null) }
     var createGroupDialogVisible by rememberSaveable { mutableStateOf(false) }
     var renameDocTarget by remember { mutableStateOf<ScanDocument?>(null) }
     var deleteDocTarget by remember { mutableStateOf<ScanDocument?>(null) }
     var renameGroupTarget by remember { mutableStateOf<DocumentGroup?>(null) }
     var deleteGroupTarget by remember { mutableStateOf<DocumentGroup?>(null) }
     var moveDocTarget by remember { mutableStateOf<ScanDocument?>(null) }
-    var gridLayout by rememberSaveable { mutableStateOf(true) }
-    var showSortSheet by rememberSaveable { mutableStateOf(false) }
     val windowSizeInfo = rememberWindowSizeInfo()
+    // Only the wide layout has a column list worth starting with; a phone in landscape is just as
+    // wide but keeps the grid.
+    var gridLayout by rememberSaveable {
+        mutableStateOf(windowSizeInfo.widthClass != WindowWidthClass.Expanded || windowSizeInfo.isHeightConstrained)
+    }
+    var showSortSheet by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(tabRequest) {
+        if (tabRequest != null) {
+            workspaceScope = LibraryWideScope.All.toKey()
+            selectionMode = false
+            checkedDocumentIds = arrayListOf()
+        }
+    }
     val showingFolders = uiState.selectedTab == LibraryTab.Folders && uiState.groups.isNotEmpty()
     val locale = LocalConfiguration.current.locales[0]
     val content by produceState<LibraryContent?>(null, uiState, locale) {
@@ -224,7 +260,10 @@ fun LibraryScreen(
             // so covers stay a comfortable size instead of growing with the window.
             val listWidth = minOf(maxWidth, windowSizeInfo.wideContentMaxWidth.takeOrElse { maxWidth })
             val rowWidth = listWidth - windowSizeInfo.horizontalPadding * 2
-            val documentColumns = adaptiveColumnCount(rowWidth, LibraryGridCellMinWidth, minColumns = 2)
+            // Tablets get roomier cells so a title like "Invoice 2026-11-25 4" fits on two lines
+            // instead of being cut to the part every invoice shares.
+            val gridCellMinWidth = if (windowSizeInfo.isTablet) LibraryTabletGridCellMinWidth else LibraryGridCellMinWidth
+            val documentColumns = adaptiveColumnCount(rowWidth, gridCellMinWidth, minColumns = 2)
             val listColumns = adaptiveColumnCount(rowWidth, LibraryListCellMinWidth, minColumns = 1, maxColumns = 2)
             val folderColumns = adaptiveColumnCount(rowWidth, LibraryFolderCellMinWidth, minColumns = 3, maxColumns = 8)
             val folderGridRows = remember(visibleGroups, folderColumns, showingFolders) {
@@ -235,8 +274,44 @@ fun LibraryScreen(
             val previewGroups = remember(visibleGroups, shelfSlots) {
                 visibleGroups.sortedByDescending { it.updatedAtMillis }.take(shelfSlots - 2)
             }
+            val useWorkspace = windowSizeInfo.useNavigationRail && !showingFolders &&
+                !windowSizeInfo.isHeightConstrained
             if (uiState.isLoading || content == null) {
                 FullScreenLoader(modifier = Modifier.fillMaxSize())
+            } else if (useWorkspace) {
+                workspaceState.SaveableStateProvider("libraryWorkspace") {
+                    LibraryWideLayout(
+                        uiState = uiState,
+                        availableWidth = maxWidth,
+                        documentKinds = documentKinds,
+                        scopeKey = workspaceScope,
+                        onScopeChange = { workspaceScope = it },
+                        selectionMode = selectionMode,
+                        onSelectionModeChange = { selectionMode = it },
+                        checkedIds = checkedDocumentIds,
+                        onCheckedChange = { checkedDocumentIds = ArrayList(it) },
+                        onMergeDocuments = onMergeDocuments,
+                        gridState = workspaceGridState,
+                        listState = workspaceListState,
+                        gridLayout = gridLayout,
+                        onLayoutChange = { gridLayout = it },
+                        onOpenSearch = { onSearchScope(it.toKey()) },
+                        onOpenFolder = onOpenFolder,
+                        onOpenTrash = onOpenTrash,
+                        onOpenDocument = onOpenDocument,
+                        onSort = { showSortSheet = true },
+                        onNewDocument = { groupId ->
+                            newDocGroupId = groupId
+                            createDocDialogVisible = true
+                        },
+                        onNewFolder = { createGroupDialogVisible = true },
+                        onRenameDocument = { renameDocTarget = it },
+                        onDeleteDocument = { deleteDocTarget = it },
+                        onMoveDocument = { moveDocTarget = it },
+                        onRenameGroup = { renameGroupTarget = it },
+                        onDeleteGroup = { deleteGroupTarget = it },
+                    )
+                }
             } else {
                 // Items carry their own horizontal inset so the folder shelf can scroll edge to edge.
                 LazyColumn(
@@ -503,12 +578,16 @@ fun LibraryScreen(
     if (createDocDialogVisible) {
         NewDocumentDialog(
             groups = uiState.groups,
-            initialGroupId = uiState.selectedGroupId,
-            onDismiss = { createDocDialogVisible = false },
+            initialGroupId = newDocGroupId ?: uiState.selectedGroupId,
+            onDismiss = {
+                createDocDialogVisible = false
+                newDocGroupId = null
+            },
             onConfirm = { title, groupId ->
                 // Ignore a second tap that lands before the dialog leaves composition.
                 if (createDocDialogVisible) {
                     createDocDialogVisible = false
+                    newDocGroupId = null
                     onCreateDocument(title, groupId)
                 }
             },
@@ -623,6 +702,7 @@ private val FolderShelfTileWidthLarge = 132.dp
 
 /** Smallest comfortable paper-preview card; two still fit on a 360 dp phone. */
 private val LibraryGridCellMinWidth = 148.dp
+private val LibraryTabletGridCellMinWidth = 196.dp
 
 /** List rows split into two columns once each can be this wide. */
 private val LibraryListCellMinWidth = 340.dp
@@ -662,7 +742,7 @@ private fun LibraryHeader(
 
 /** Looks like a search field but routes to the dedicated search screen. */
 @Composable
-private fun LibrarySearchLauncher(
+internal fun LibrarySearchLauncher(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -736,7 +816,7 @@ private fun LibraryFoldersExpandedHeader(
 }
 
 @Composable
-private fun LibrarySortButton(sortOption: LibrarySortOption, onClick: () -> Unit) {
+internal fun LibrarySortButton(sortOption: LibrarySortOption, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
@@ -757,7 +837,7 @@ private fun LibrarySortButton(sortOption: LibrarySortOption, onClick: () -> Unit
 
 /** Slim 40 dp segmented track; each segment keeps a 48 dp touch target. */
 @Composable
-private fun LibraryLayoutToggle(gridLayout: Boolean, onLayoutChange: (Boolean) -> Unit) {
+internal fun LibraryLayoutToggle(gridLayout: Boolean, onLayoutChange: (Boolean) -> Unit) {
     val trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
     Row(
         modifier = Modifier
@@ -814,7 +894,7 @@ private fun LibraryLayoutToggle(gridLayout: Boolean, onLayoutChange: (Boolean) -
 }
 
 @Composable
-private fun EmptyLibraryTabCard(
+internal fun EmptyLibraryTabCard(
     selectedTab: LibraryTab,
     onCreateDocument: () -> Unit,
     onCreateGroup: () -> Unit,

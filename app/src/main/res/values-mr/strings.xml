@@ -2133,8 +2133,22 @@
     <string name="document_page_label_id_front">%1$s · पुढची</string>
     <string name="document_page_label_id_back">%1$s · मागची</string>
     <string name="pip_camera_too_shiny_tilt_the_card">खूप चमकतंय! कार्ड थोडं तिरकं कर.</string>
+    <string name="library_wide_all_documents">सर्व दस्तऐवज</string>
+    <string name="library_wide_column_name">नाव</string>
+    <string name="library_wide_column_modified">बदलले</string>
+    <string name="library_wide_open">उघडा</string>
+    <string name="library_wide_no_selection_title">दस्तऐवज निवडा</string>
+    <string name="document_find_text">दस्तऐवजात शोधा</string>
+    <string name="document_find_previous">मागील जुळणी</string>
+    <string name="document_find_next">पुढील जुळणी</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">लायब्ररी साइडबार</string>
+    <string name="library_resize_sidebar">लायब्ररी साइडबारचा आकार बदला</string>
+    <string name="page_editor_tool_rotate">फिरवा</string>
     <string name="id_large_copy">मोठी प्रत</string>
     <string name="id_large_copy_detail">पुढील आणि मागील बाजू मोठ्या करून एकाच पत्रकावर.</string>
     <string name="book_side_by_side">दोन शेजारी</string>
     <string name="book_stacked">दोन वरखाली</string>
+    <string name="share_sheet_this_page">हे पेज</string>
+    <string name="share_sheet_whole_document">संपूर्ण दस्तऐवज</string>
 </resources>

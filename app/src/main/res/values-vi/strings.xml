@@ -2099,8 +2099,22 @@
     <string name="document_page_label_id_front">%1$s · Mặt trước</string>
     <string name="document_page_label_id_back">%1$s · Mặt sau</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Bóng quá! Nghiêng thẻ một chút nhé.</string>
+    <string name="library_wide_all_documents">Tất cả tài liệu</string>
+    <string name="library_wide_column_name">Tên</string>
+    <string name="library_wide_column_modified">Đã sửa</string>
+    <string name="library_wide_open">Mở</string>
+    <string name="library_wide_no_selection_title">Chọn một tài liệu</string>
+    <string name="document_find_text">Tìm trong tài liệu</string>
+    <string name="document_find_previous">Kết quả trước</string>
+    <string name="document_find_next">Kết quả tiếp theo</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Thanh bên thư viện</string>
+    <string name="library_resize_sidebar">Đổi kích thước thanh bên thư viện</string>
+    <string name="page_editor_tool_rotate">Xoay</string>
     <string name="id_large_copy">Bản sao lớn</string>
     <string name="id_large_copy_detail">Phóng to mặt trước và mặt sau trên cùng một tờ.</string>
     <string name="book_side_by_side">Hai trang cạnh nhau</string>
     <string name="book_stacked">Hai trang trên dưới</string>
+    <string name="share_sheet_this_page">Trang này</string>
+    <string name="share_sheet_whole_document">Toàn bộ tài liệu</string>
 </resources>

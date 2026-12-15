@@ -82,6 +82,7 @@ fun PdfMergeRoute(
     onNavigateUp: () -> Unit,
     onPreviewPdf: (ExportArtifact) -> Unit,
     initialSource: PdfToolSource? = null,
+    initialDocumentIds: List<String> = emptyList(),
 ) {
     val viewModel: PdfMergeViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,7 +101,12 @@ fun PdfMergeRoute(
     }
 
     // Opened from the reader's menu with that PDF: skip the picker, and back returns to the reader.
-    val fromReader = initialSource != null
+    LaunchedEffect(viewModel, initialDocumentIds) {
+        if (initialDocumentIds.isNotEmpty() && viewModel.seedLibrarySelection(initialDocumentIds)) {
+            goTo(MergeStep.Order)
+        }
+    }
+
     var initialSourceApplied by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialSource) {
         if (initialSource != null && !initialSourceApplied) {

@@ -305,16 +305,19 @@ private fun WatermarkEditor(
             }
         } else {
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                // Pinned preview: ~35% of the space (design: 292dp on an 844dp phone), never tiny.
-                val previewHeight = (maxHeight * 0.4f).coerceIn(180.dp, 300.dp)
+                // Leave the available space to the controls when the window or keyboard makes
+                // the preview too short to show the page and its caption.
+                val previewHeight = (maxHeight * 0.4f).coerceAtMost(300.dp)
                 Column(modifier = Modifier.fillMaxSize()) {
-                    WatermarkPreviewPanel(
-                        uiState = uiState,
-                        modifier = Modifier
-                            .padding(start = 16.dp, end = 16.dp, top = 4.dp)
-                            .fillMaxWidth()
-                            .height(previewHeight),
-                    )
+                    if (previewHeight >= 112.dp) {
+                        WatermarkPreviewPanel(
+                            uiState = uiState,
+                            modifier = Modifier
+                                .padding(start = 16.dp, end = 16.dp, top = 4.dp)
+                                .fillMaxWidth()
+                                .height(previewHeight),
+                        )
+                    }
                     WatermarkControls(
                         uiState = uiState,
                         viewModel = viewModel,

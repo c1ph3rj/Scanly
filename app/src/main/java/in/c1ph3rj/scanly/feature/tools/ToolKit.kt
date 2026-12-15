@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -522,7 +523,7 @@ fun ToolPrimaryButton(
     Surface(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().height(toolButtonHeight()),
+        modifier = modifier.fillMaxWidth().heightIn(min = toolButtonHeight()),
         shape = RoundedCornerShape(ToolTokens.CardRadius),
         color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -545,7 +546,7 @@ fun ToolSecondaryButton(
     Surface(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().height(toolButtonHeight()),
+        modifier = modifier.fillMaxWidth().heightIn(min = toolButtonHeight()),
         shape = RoundedCornerShape(ToolTokens.CardRadius),
         color = Color.Transparent,
         contentColor = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -563,7 +564,7 @@ private fun toolButtonHeight() =
 @Composable
 private fun ToolButtonContent(text: String, icon: ImageVector?, loading: Boolean) {
     Row(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -582,8 +583,7 @@ private fun ToolButtonContent(text: String, icon: ImageVector?, loading: Boolean
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.5.sp),
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -604,6 +604,7 @@ fun <T> ToolSegmented(
 ) {
     Row(
         modifier = modifier
+            .height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(ToolTokens.FieldRadius))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(4.dp)
@@ -616,7 +617,8 @@ fun <T> ToolSegmented(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(ToolTokens.MinTouch)
+                    .heightIn(min = ToolTokens.MinTouch)
+                    .fillMaxHeight()
                     .then(
                         if (isSelected) {
                             Modifier
@@ -639,7 +641,7 @@ fun <T> ToolSegmented(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(horizontal = 6.dp),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                 ) {
                     if (vector != null) {
                         Icon(
@@ -655,8 +657,9 @@ fun <T> ToolSegmented(
                             style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp),
                             fontWeight = FontWeight.SemiBold,
                             color = tint,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }

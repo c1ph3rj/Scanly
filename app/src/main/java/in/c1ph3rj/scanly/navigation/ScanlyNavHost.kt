@@ -1,5 +1,10 @@
 package `in`.c1ph3rj.scanly.navigation
 
+import `in`.c1ph3rj.scanly.feature.library.LibraryWideScope
+import `in`.c1ph3rj.scanly.core.ui.LocalLeaveGuard
+import `in`.c1ph3rj.scanly.core.ui.LeaveGuard
+import androidx.compose.ui.unit.Constraints
+import android.net.Uri
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.core.ui.ScanlyTestTags
@@ -117,7 +122,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -501,6 +505,7 @@ private val CaptureButtonRise = 16.dp
 private fun ScanlyNavigationRail(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
+    isDetailScreen: Boolean = false,
 ) {
     val windowSizeInfo = rememberWindowSizeInfo()
     // Short windows (phone landscape, small split screen) drop the Scan label and tighten spacing so
@@ -574,7 +579,8 @@ private fun ScanlyNavigationRail(
                 item = item,
                 selected = selected,
                 compact = compact,
-                onClick = { if (!selected) onNavigate(item.route) },
+                // From a detail screen the highlighted tab still leads back to that tab.
+                onClick = { if (!selected || isDetailScreen) onNavigate(item.route) },
             )
             Spacer(modifier = Modifier.height(if (compact) 2.dp else 8.dp))
         }
@@ -648,65 +654,114 @@ private fun Modifier.statusBarScrim(): Modifier {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Navigation chrome around a screen. */
+private enum class ShellChrome { BOTTOM_BAR, RAIL, NONE }
+
 @Composable
 private fun TopLevelDestinationShell(
     useTabletNavigationRail: Boolean,
     currentRoute: String,
     onNavigate: (String) -> Unit,
     content: @Composable () -> Unit,
-) {
-    if (!useTabletNavigationRail) {
-        // The bar's measured height includes the transparent strip the capture button rises
-        // into. Content runs under that strip (padding by the full height left an opaque band
-        // of background cutting through the button), so only the button overlaps it.
-        val risePx = with(LocalDensity.current) { CaptureButtonRise.roundToPx() }
-        Layout(
-            content = {
-                Box(propagateMinConstraints = true, modifier = Modifier.statusBarScrim()) { content() }
-                // With the keyboard up (e.g. naming a new scan) the bar would ride up on top of it.
-                if (WindowInsets.isImeVisible) {
-                    Spacer(Modifier)
-                } else {
-                    ScanlyNavigationBar(currentRoute = currentRoute, onNavigate = onNavigate)
-                }
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-        ) { measurables, constraints ->
-            val bar = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
-            val contentHeight = (constraints.maxHeight - (bar.height - risePx).coerceAtLeast(0))
-                .coerceAtLeast(0)
-            val body = measurables[0].measure(
-                constraints.copy(minHeight = contentHeight, maxHeight = contentHeight),
-            )
-            layout(constraints.maxWidth, constraints.maxHeight) {
-                body.place(0, 0)
-                bar.place(0, constraints.maxHeight - bar.height)
-            }
-        }
-        return
-    }
+) = DestinationShell(
+    chrome = if (useTabletNavigationRail) ShellChrome.RAIL else ShellChrome.BOTTOM_BAR,
+    currentRoute = currentRoute,
+    onNavigate = onNavigate,
+    content = content,
+)
 
-    Row(
+/**
+ * Places [content] beside the rail, above the bottom bar, or on its own. There is one call to
+ * [content] whatever the chrome: saved state is keyed by call position, so a second call site
+ * would reset the screen whenever rotating or resizing the window swaps the chrome.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DestinationShell(
+    chrome: ShellChrome,
+    currentRoute: String,
+    onNavigate: (String) -> Unit,
+    isDetailScreen: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    // The bar's measured height includes the transparent strip the capture button rises
+    // into. Content runs under that strip (padding by the full height left an opaque band
+    // of background cutting through the button), so only the button overlaps it.
+    val risePx = with(LocalDensity.current) { CaptureButtonRise.roundToPx() }
+    Layout(
+        content = {
+            // Detail screens have their own top bars and full-screen overlays; only tabs scroll
+            // under the status bar.
+            Box(
+                propagateMinConstraints = true,
+                modifier = if (isDetailScreen) Modifier else Modifier.statusBarScrim(),
+            ) { content() }
+            when {
+                chrome == ShellChrome.RAIL -> ScanlyNavigationRail(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate,
+                    isDetailScreen = isDetailScreen,
+                )
+                // With the keyboard up (e.g. naming a new scan) the bar would ride up on top of it.
+                chrome == ShellChrome.NONE || WindowInsets.isImeVisible -> Spacer(Modifier)
+                else -> ScanlyNavigationBar(currentRoute = currentRoute, onNavigate = onNavigate)
+            }
+        },
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-    ) {
-        ScanlyNavigationRail(
-            currentRoute = currentRoute,
-            onNavigate = onNavigate,
-        )
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.background)
-                .statusBarScrim(),
-        ) {
-            content()
+    ) { measurables, constraints ->
+        val bar = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val rail = chrome == ShellChrome.RAIL
+        val contentWidth = if (rail) (constraints.maxWidth - bar.width).coerceAtLeast(0) else constraints.maxWidth
+        val contentHeight = if (rail) constraints.maxHeight else {
+            (constraints.maxHeight - (bar.height - risePx).coerceAtLeast(0)).coerceAtLeast(0)
         }
+        val body = measurables[0].measure(Constraints.fixed(contentWidth, contentHeight))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            body.placeRelative(if (rail) bar.width else 0, 0)
+            bar.placeRelative(0, if (rail) 0 else constraints.maxHeight - bar.height)
+        }
+    }
+}
+
+/**
+ * Library detail screens (a document, a folder, search, page text) keep the navigation rail on
+ * tablet-sized windows with enough height for the rail. Compact detail destinations are full width.
+ */
+@Composable
+private fun LibraryDetailShell(
+    keepRail: Boolean,
+    navController: NavHostController,
+    content: @Composable () -> Unit,
+) {
+    val leaveGuard = remember { LeaveGuard() }
+    CompositionLocalProvider(LocalLeaveGuard provides leaveGuard) {
+        DestinationShell(
+            chrome = if (keepRail) ShellChrome.RAIL else ShellChrome.NONE,
+            currentRoute = ScanlyDestination.Library.route,
+            onNavigate = { route -> leaveGuard.leave { leaveDetailScreen(navController, route) } },
+            isDetailScreen = true,
+            content = content,
+        )
+    }
+}
+
+/** A rail tap on a detail screen: closes it and shows the tab. */
+private fun leaveDetailScreen(navController: NavHostController, route: String) {
+    // A second tap while the screen is already leaving must not rebuild the tab underneath.
+    if (navController.currentDestination?.route == route) return
+    when (route) {
+        // Home is the start destination: saving and restoring its stack, as a tab switch does,
+        // would bring this very screen straight back.
+        ScanlyDestination.Home.route -> navController.popBackStack(route, inclusive = false)
+        ScanlyDestination.Library.route -> if (!navController.popBackStack(route, inclusive = false)) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id)
+                launchSingleTop = true
+            }
+        }
+        else -> navigateToTopLevel(navController, route)
     }
 }
 
@@ -737,6 +792,8 @@ private fun ScanlyNavHostContent(
     useTabletNavigationRail: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val window = rememberWindowSizeInfo()
+    val keepRailOnDetails = window.useNavigationRail && !window.isHeightConstrained
     // One-shot request from Home's "See all" actions for how the Library should open.
     var libraryTabRequest by remember { mutableStateOf<LibraryTab?>(null) }
     Box(
@@ -796,7 +853,18 @@ private fun ScanlyNavHostContent(
                 LibraryRoute(
                     tabRequest = libraryTabRequest,
                     onTabRequestHandled = { libraryTabRequest = null },
-                    onOpenSearch = { navController.navigateSingleTop(LibrarySearchDestination.route) },
+                    onOpenTrash = { navController.navigateSingleTop(LibraryTrashDestination.route) },
+                    onOpenSearch = { scopeKey ->
+                        navController.navigateSingleTop(LibrarySearchDestination.route(scopeKey))
+                    },
+                    onOpenFolder = { groupId, action ->
+                        navController.navigateSingleTop(GroupDetailDestination.route(groupId, action))
+                    },
+                    onMergeDocuments = { ids ->
+                        navController.navigateSingleTop(
+                            ToolsPdfMergeDestination.route + "?documents=" + Uri.encode(ids.joinToString(",")),
+                        )
+                    },
                     onOpenDocument = { documentId ->
                         navController.navigateSingleTop(DocumentDestination.route(documentId))
                     },
@@ -814,15 +882,27 @@ private fun ScanlyNavHostContent(
         ) {
             RecentlyDeletedRoute(onNavigateUp = navController::navigateUp)
         }
-        composable(route = LibrarySearchDestination.route) {
-            LibrarySearchRoute(
-                onBack = navController::navigateUp,
-                onOpenDocument = { navController.navigateSingleTop(DocumentDestination.route(it)) },
-                onOpenGroup = { navController.navigateSingleTop(GroupDetailDestination.route(it)) },
-                onOpenPageText = { documentId, pageIndex, query ->
-                    navController.navigateSingleTop(PageTextDestination.route(documentId, pageIndex, query))
-                },
-            )
+        composable(
+            route = LibrarySearchDestination.routePattern,
+            arguments = listOf(navArgument(LibrarySearchDestination.scopeArgument) {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            }),
+        ) {
+            LibraryDetailShell(keepRailOnDetails, navController) {
+                LibrarySearchRoute(
+                    onBack = navController::navigateUp,
+                    onOpenDocument = { navController.navigateSingleTop(DocumentDestination.route(it)) },
+                    onOpenGroup = { navController.navigateSingleTop(GroupDetailDestination.route(it)) },
+                    onOpenPageText = { documentId, pageIndex, query, pageId ->
+                        navController.navigateSingleTop(
+                            if (keepRailOnDetails) DocumentDestination.textRoute(documentId, pageIndex, query, pageId)
+                            else PageTextDestination.route(documentId, pageIndex, query),
+                        )
+                    },
+                )
+            }
         }
         composable(
             route = PageTextDestination.routePattern,
@@ -838,7 +918,9 @@ private fun ScanlyNavHostContent(
                 },
             ),
         ) {
-            PageTextRoute(onNavigateUp = navController::navigateUp)
+            LibraryDetailShell(keepRailOnDetails, navController) {
+                PageTextRoute(onNavigateUp = navController::navigateUp)
+            }
         }
         composable(
             route = ScanlyDestination.Tools.route,
@@ -928,11 +1010,15 @@ private fun ScanlyNavHostContent(
             )
         }
         composable(
-            route = pdfToolRoutePattern(ToolsPdfMergeDestination.route),
-            arguments = listOf(pdfToolSourceNavArgument()),
+            route = pdfToolRoutePattern(ToolsPdfMergeDestination.route) + "&documents={documents}",
+            arguments = listOf(
+                pdfToolSourceNavArgument(),
+                navArgument("documents") { type = NavType.StringType; defaultValue = "" },
+            ),
         ) {
             PdfMergeRoute(
                 initialSource = it.pdfToolSource(),
+                initialDocumentIds = it.arguments?.getString("documents").orEmpty().split(',').filter(String::isNotBlank),
                 onNavigateUp = navController::navigateUp,
                 onPreviewPdf = { artifact ->
                     navController.navigateSingleTop(
@@ -1279,33 +1365,56 @@ private fun ScanlyNavHostContent(
         }
         composable(
             route = DocumentDestination.routePattern,
+            arguments = listOf(
+                navArgument(DocumentDestination.documentIdArgument) { type = NavType.StringType },
+                navArgument(DocumentDestination.textPageArgument) {
+                    type = NavType.IntType
+                    defaultValue = -1
+                },
+                navArgument(DocumentDestination.textPageIdArgument) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument(PageTextDestination.queryArgument) {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+            ),
         ) {
             val documentId =
                 it.arguments?.getString(DocumentDestination.documentIdArgument).orEmpty()
-            DocumentDetailRoute(
-                onNavigateUp = navController::navigateUp,
-                onOpenCamera = {
-                    navController.navigateSingleTop(ScanSessionDestination.route(documentId))
-                },
-                onOpenPageEditor = { pageId ->
-                    navController.navigateSingleTop(PageImagePreviewDestination.route(pageId))
-                },
-                onOpenText = { pageIndex ->
-                    navController.navigateSingleTop(PageTextDestination.route(documentId, pageIndex))
-                },
-                onOpenSign = { pageIndex ->
-                    navController.navigateSingleTop(DocumentSignDestination.route(documentId, pageIndex))
-                },
-                onReplacePage = { pageId ->
-                    navController.navigateSingleTop(ScanSessionDestination.route(documentId, replacePageId = pageId))
-                },
-                onSplitDocument = {
-                    navController.navigateSingleTop(DocumentSplitDestination.route(documentId))
-                },
-                onOpenTool = { tool, source ->
-                    navController.navigateSingleTop(pdfToolRoute(pdfReaderToolRoute(tool), source))
-                },
-            )
+            LibraryDetailShell(keepRailOnDetails, navController) {
+                DocumentDetailRoute(
+                    onNavigateUp = navController::navigateUp,
+                    onOpenCamera = {
+                        navController.navigateSingleTop(ScanSessionDestination.route(documentId))
+                    },
+                    onOpenPageEditor = { pageId ->
+                        navController.navigateSingleTop(PageImagePreviewDestination.route(pageId))
+                    },
+                    // Edit in the tablet workspace goes straight to the editor; tapping a page
+                    // on a phone still opens the full-screen preview first.
+                    onEditPage = { pageId ->
+                        navController.navigateSingleTop(PageEditorDestination.route(pageId))
+                    },
+                    onOpenText = { pageIndex ->
+                        navController.navigateSingleTop(PageTextDestination.route(documentId, pageIndex))
+                    },
+                    onOpenSign = { pageIndex ->
+                        navController.navigateSingleTop(DocumentSignDestination.route(documentId, pageIndex))
+                    },
+                    onReplacePage = { pageId ->
+                        navController.navigateSingleTop(ScanSessionDestination.route(documentId, replacePageId = pageId))
+                    },
+                    onSplitDocument = {
+                        navController.navigateSingleTop(DocumentSplitDestination.route(documentId))
+                    },
+                    onOpenTool = { tool, source ->
+                        navController.navigateSingleTop(pdfToolRoute(pdfReaderToolRoute(tool), source))
+                    },
+                )
+            }
         }
         composable(
             route = DocumentSplitDestination.routePattern,
@@ -1410,6 +1519,9 @@ private fun ScanlyNavHostContent(
                 onRetakePage = { documentId, pageId ->
                     navController.navigateSingleTop(ScanSessionDestination.route(documentId, replacePageId = pageId))
                 },
+                onOpenSign = { documentId, pageIndex ->
+                    navController.navigateSingleTop(DocumentSignDestination.route(documentId, pageIndex))
+                },
             )
         }
         composable(
@@ -1430,14 +1542,27 @@ private fun ScanlyNavHostContent(
                 navArgument(GroupDetailDestination.groupIdArgument) {
                     type = NavType.StringType
                 },
+                navArgument(GroupDetailDestination.actionArgument) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
             ),
         ) {
-            GroupDetailRoute(
-                onNavigateUp = navController::navigateUp,
-                onOpenDocument = { documentId ->
-                    navController.navigateSingleTop(DocumentDestination.route(documentId))
-                },
-            )
+            LibraryDetailShell(keepRailOnDetails, navController) {
+                GroupDetailRoute(
+                    onNavigateUp = navController::navigateUp,
+                    onSearchFolder = { folderId ->
+                        navController.navigateSingleTop(
+                            LibrarySearchDestination.route(LibraryWideScope.Folder(folderId).toKey()),
+                        )
+                    },
+                    initialAction = it.arguments?.getString(GroupDetailDestination.actionArgument),
+                    onOpenDocument = { documentId ->
+                        navController.navigateSingleTop(DocumentDestination.route(documentId))
+                    },
+                )
+            }
         }
         }
     }

@@ -2099,8 +2099,22 @@
     <string name="document_page_label_id_front">%1$s · 앞면</string>
     <string name="document_page_label_id_back">%1$s · 뒷면</string>
     <string name="pip_camera_too_shiny_tilt_the_card">너무 반짝여요! 카드를 살짝 기울여 봐요.</string>
+    <string name="library_wide_all_documents">모든 문서</string>
+    <string name="library_wide_column_name">이름</string>
+    <string name="library_wide_column_modified">수정됨</string>
+    <string name="library_wide_open">열기</string>
+    <string name="library_wide_no_selection_title">문서 선택</string>
+    <string name="document_find_text">문서에서 찾기</string>
+    <string name="document_find_previous">이전 일치 항목</string>
+    <string name="document_find_next">다음 일치 항목</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">라이브러리 사이드바</string>
+    <string name="library_resize_sidebar">라이브러리 사이드바 크기 조절</string>
+    <string name="page_editor_tool_rotate">회전</string>
     <string name="id_large_copy">확대 복사</string>
     <string name="id_large_copy_detail">앞뒷면을 한 장에 맞게 확대합니다.</string>
     <string name="book_side_by_side">좌우 두 페이지</string>
     <string name="book_stacked">상하 두 페이지</string>
+    <string name="share_sheet_this_page">이 페이지</string>
+    <string name="share_sheet_whole_document">전체 문서</string>
 </resources>

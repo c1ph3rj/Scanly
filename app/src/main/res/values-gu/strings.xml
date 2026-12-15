@@ -2133,8 +2133,22 @@
     <string name="document_page_label_id_front">%1$s · આગળ</string>
     <string name="document_page_label_id_back">%1$s · પાછળ</string>
     <string name="pip_camera_too_shiny_tilt_the_card">બહુ ચમકે છે! કાર્ડને જરા ત્રાંસું કર.</string>
+    <string name="library_wide_all_documents">બધા દસ્તાવેજો</string>
+    <string name="library_wide_column_name">નામ</string>
+    <string name="library_wide_column_modified">બદલાયેલ</string>
+    <string name="library_wide_open">ખોલો</string>
+    <string name="library_wide_no_selection_title">દસ્તાવેજ પસંદ કરો</string>
+    <string name="document_find_text">દસ્તાવેજમાં શોધો</string>
+    <string name="document_find_previous">પાછલું પરિણામ</string>
+    <string name="document_find_next">આગલું પરિણામ</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">લાઇબ્રેરીની સાઇડબાર</string>
+    <string name="library_resize_sidebar">લાઇબ્રેરીની સાઇડબારનું કદ બદલો</string>
+    <string name="page_editor_tool_rotate">ફેરવો</string>
     <string name="id_large_copy">મોટી નકલ</string>
     <string name="id_large_copy_detail">આગળ અને પાછળની બાજુ એક શીટ પર મોટી કરીને.</string>
     <string name="book_side_by_side">બે બાજુબાજુમાં</string>
     <string name="book_stacked">બે ઉપર નીચે</string>
+    <string name="share_sheet_this_page">આ પાનું</string>
+    <string name="share_sheet_whole_document">આખો દસ્તાવેજ</string>
 </resources>

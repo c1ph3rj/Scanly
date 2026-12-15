@@ -112,6 +112,16 @@ fun PdfExportOptions.validationError(): String? = when {
     else -> null
 }
 
+/** What the PDF export screen starts with for [pages]; also used to share a document in one tap. */
+internal fun defaultPdfExportOptions(pages: List<ScanPage>): PdfExportOptions = PdfExportOptions(
+    idCardLayout = if (pages.any { it.scanMode == ScanMode.ID_CARD }) {
+        IdCardExportLayout.LARGE_COPY
+    } else {
+        IdCardExportLayout.SEPARATE_PAGES
+    },
+    bookLayout = if (pages.any { it.scanMode == ScanMode.BOOK }) BookExportLayout.SIDE_BY_SIDE else BookExportLayout.SEPARATE_PAGES,
+)
+
 const val MinimumPdfPasswordLength = 4
 const val MaximumPdfPasswordLength = 64
 

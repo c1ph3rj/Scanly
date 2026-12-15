@@ -2133,8 +2133,22 @@
     <string name="document_page_label_id_front">%1$s · Ön yüz</string>
     <string name="document_page_label_id_back">%1$s · Arka yüz</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Çok parlıyor! Kartı biraz eğ.</string>
+    <string name="library_wide_all_documents">Tüm belgeler</string>
+    <string name="library_wide_column_name">Ad</string>
+    <string name="library_wide_column_modified">Değiştirilme</string>
+    <string name="library_wide_open">Aç</string>
+    <string name="library_wide_no_selection_title">Bir belge seçin</string>
+    <string name="document_find_text">Belgede bul</string>
+    <string name="document_find_previous">Önceki eşleşme</string>
+    <string name="document_find_next">Sonraki eşleşme</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Kitaplık kenar çubuğu</string>
+    <string name="library_resize_sidebar">Kitaplık kenar çubuğunu yeniden boyutlandır</string>
+    <string name="page_editor_tool_rotate">Döndür</string>
     <string name="id_large_copy">Büyük kopya</string>
     <string name="id_large_copy_detail">Ön ve arka yüz tek sayfaya sığacak şekilde büyütülür.</string>
     <string name="book_side_by_side">Yan yana iki sayfa</string>
     <string name="book_stacked">Alt alta iki sayfa</string>
+    <string name="share_sheet_this_page">Bu sayfa</string>
+    <string name="share_sheet_whole_document">Belgenin tamamı</string>
 </resources>

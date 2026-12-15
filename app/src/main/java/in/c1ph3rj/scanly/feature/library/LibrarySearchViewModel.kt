@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.navigation.LibrarySearchDestination
+import `in`.c1ph3rj.scanly.domain.model.ScanPage
+import `in`.c1ph3rj.scanly.domain.usecase.ObservePageUseCase
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -127,6 +130,7 @@ class LibrarySearchViewModel @Inject constructor(
     observeDocumentsUseCase: ObserveDocumentsUseCase,
     observeGroupsUseCase: ObserveGroupsUseCase,
     observeDocumentKindsUseCase: ObserveDocumentKindsUseCase,
+    private val observePageUseCase: ObservePageUseCase,
     observeTextIndexProgressUseCase: ObserveTextIndexProgressUseCase,
     observeTagsUseCase: ObserveTagsUseCase,
     observeTagIdsByDocumentUseCase: ObserveTagIdsByDocumentUseCase,
@@ -148,7 +152,16 @@ class LibrarySearchViewModel @Inject constructor(
      */
     val query: StateFlow<String> = savedStateHandle.getStateFlow(QUERY_KEY, "")
     private val scope = MutableStateFlow(SearchScope.EVERYWHERE)
-    private val filters = MutableStateFlow(SearchFilters())
+    private val filters = MutableStateFlow(
+        when (val start = LibraryWideScope.fromKey(savedStateHandle.get<String>(LibrarySearchDestination.scopeArgument).orEmpty())) {
+            LibraryWideScope.All -> SearchFilters()
+            LibraryWideScope.Unfiled -> SearchFilters(folder = FolderFilter.None)
+            is LibraryWideScope.Folder -> SearchFilters(folder = FolderFilter.In(start.groupId))
+            is LibraryWideScope.Kind -> SearchFilters(kind = start.kind)
+        },
+    )
+
+    fun observePreviewPage(pageId: String): Flow<ScanPage?> = observePageUseCase(pageId)
 
     private val indexProgress = observeTextIndexProgressUseCase()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

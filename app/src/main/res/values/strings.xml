@@ -2322,8 +2322,22 @@
     <string name="document_page_label_id_front">%1$s · Front</string>
     <string name="document_page_label_id_back">%1$s · Back</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Too shiny! Tilt the card a little.</string>
+    <string name="library_wide_all_documents">All documents</string>
+    <string name="library_wide_column_name">Name</string>
+    <string name="library_wide_column_modified">Modified</string>
+    <string name="library_wide_open">Open</string>
+    <string name="library_wide_no_selection_title">Select a document</string>
+    <string name="document_find_text">Find in document</string>
+    <string name="document_find_previous">Previous match</string>
+    <string name="document_find_next">Next match</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Library sidebar</string>
+    <string name="library_resize_sidebar">Resize Library sidebar</string>
+    <string name="page_editor_tool_rotate">Rotate</string>
     <string name="id_large_copy">Large copy</string>
     <string name="id_large_copy_detail">Front and back enlarged to fit one sheet.</string>
     <string name="book_side_by_side">Two side by side</string>
     <string name="book_stacked">Two stacked</string>
+    <string name="share_sheet_this_page">This page</string>
+    <string name="share_sheet_whole_document">Whole document</string>
 </resources>

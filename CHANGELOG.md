@@ -12,19 +12,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Searchable PDFs** — PDF options have a **Searchable text** switch (on by default). The text read from each page is laid invisibly over its image, so the PDF can be searched, and its words selected and copied, in any PDF app, while the pages look exactly the same. It works for every language Scanly reads, uses your corrections from the Text screen, and is kept in password-protected PDFs and in folder exports (merged PDF or ZIP). Pages whose text hasn't been read yet are read first, on this phone ("Reading page 2 of 5…"); that step can be cancelled. Turn the switch off for image-only PDFs.
 
+- **Library on tablets and large screens** — in landscape, use the sidebar to browse folders, unfiled scans, and document types; tap a document to open it. Drag the divider to resize the sidebar, or hide it from the toolbar. Select multiple scans to review their order and merge them into a PDF. A folder's menu adds documents to it or exports it. Small tablets held upright (7" to 11") keep the phone's Library and bottom bar, with wider cards so full titles show.
+- **One document workspace on every tablet** — the page fills the screen beside a page strip (a filmstrip along the bottom when held upright), with **Pages | Text**, one page counter, and labelled **Edit, Retake, Sign, Share, Delete** buttons under the page. **Export & share** is always a button in the top bar. **Details** (folder, tags, dates, rename, split, delete) docks beside the page on wide screens and opens as a side sheet elsewhere. Find text across the document and step through matches in Text. Library Search starts in the folder or document type you were browsing and previews the selected page match before opening it.
+- **Tablet page editor** — **Edit** opens the editor straight away. The page takes most of the screen, and every tool sits in one panel next to it (a dock under the page when held upright): pick a filter or adjust brightness, contrast and more in place (hold Compare to see the page without adjustments), or open Crop, Rotate and Sign, retake or delete the page.
+
+- **Share** on an open page asks what to send: **This page** as an image, or the **Whole document** as a PDF. Single-page documents share straight away.
 - **Larger ID card and book PDFs** — ID cards have a new **Large copy** layout: front and back enlarged to fill one sheet, now the default for documents with ID cards. **ID copy** (real card size) and **Separate pages** are still there. Documents with book pages can put two pages on a sheet, **Two side by side** (the default) or **Two stacked**.
 - ID card and Book modes look for the card or page inside the camera guide, and Book mode shows a dashed page guide. The glare warning now checks the card itself, so bright paper behind a card no longer holds back auto-capture. Pip and the status line name the side or page to scan next.
 
 ### Changed
 
+- On tablet-sized windows with room for the navigation rail, tap Library from a document, folder, Search, or extracted text to return to Library. Small tablets held upright use the bottom bar, like phones.
+- Welcome and the introduction use a centred column on tablets held upright and switch to side-by-side panes in landscape. The welcome language list on tablets uses two columns when space allows.
+- Onboarding keeps language search stable when the keyboard opens, fits more of each introduction on short windows, and centers the optional camera prompt in landscape. Home and Settings show their main actions earlier in short windows, Library labels can wrap, and tool cards and PDF and QR actions adapt to larger text.
 - Icons across scanning, editing, the library and PDF tools better identify their actions. Photo import uses an add-photo icon on the Home screen, widgets and launcher shortcuts, and removing a document from a folder has its own icon.
 - Document and folder PDF exports now open a full-page setup with a scan preview and illustrated page controls. Continue to **Save or share** to check the file name and save folder or open Android sharing.
 - Scanly does less work during startup, when browsing large libraries, while scanning and when adjusting page filters. Editor previews reuse the decoded and cropped page as controls change.
 - Automatic document detection reuses device calibration across launches and recalibrates after an app or system update.
 - Filter previews and thumbnails show a shimmer while they render, and the main preview fades in when ready. Moving a slider keeps the current preview on screen until the updated one is ready.
+- The filter list stays in place when the selected preset is already visible.
 
 ### Fixed
 
+- Extracted text: leaving an unsaved edit asks before discarding it, and the edit is still there after the app was closed in the background.
 - ID card scanning: "Front of card" / "Back of card" sits just above the card frame instead of over the preview, and the frame leaves room for Pip's coaching bubble, so nothing overlaps the card in landscape or on tablets. The corner brackets follow the frame's rounded corners, **Front only** reads as a button, and the landscape camera preview stays clear of the status bar and gesture handle.
 - Camera: capture confirmations no longer cover the shutter and **Done**. While auto-capture is on, ID card and book captures are confirmed on the preview only, instead of in a second, repeated message.
 - The page editor's and crop screen's tool buttons share the screen width, so **Retake** and **Reset** are no longer cut off on phones. Longer translated labels shrink or wrap to fit.

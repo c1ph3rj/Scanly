@@ -2133,8 +2133,22 @@
     <string name="document_page_label_id_front">%1$s · ముందు</string>
     <string name="document_page_label_id_back">%1$s · వెనుక</string>
     <string name="pip_camera_too_shiny_tilt_the_card">చాలా మెరుస్తోంది! కార్డ్‌ను కొంచెం వంచు.</string>
+    <string name="library_wide_all_documents">అన్ని పత్రాలు</string>
+    <string name="library_wide_column_name">పేరు</string>
+    <string name="library_wide_column_modified">మార్చినది</string>
+    <string name="library_wide_open">తెరువు</string>
+    <string name="library_wide_no_selection_title">పత్రాన్ని ఎంచుకోండి</string>
+    <string name="document_find_text">పత్రంలో వెతకండి</string>
+    <string name="document_find_previous">మునుపటి సరిపోలిక</string>
+    <string name="document_find_next">తదుపరి సరిపోలిక</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">లైబ్రరీ సైడ్‌బార్</string>
+    <string name="library_resize_sidebar">లైబ్రరీ సైడ్‌బార్ వెడల్పు మార్చండి</string>
+    <string name="page_editor_tool_rotate">తిప్పు</string>
     <string name="id_large_copy">పెద్ద కాపీ</string>
     <string name="id_large_copy_detail">ముందు, వెనుక వైపులను పెద్దగా ఒకే షీట్‌లో చూపండి.</string>
     <string name="book_side_by_side">రెండు పక్కపక్కన</string>
     <string name="book_stacked">రెండు పైన కింద</string>
+    <string name="share_sheet_this_page">ఈ పేజీ</string>
+    <string name="share_sheet_whole_document">మొత్తం పత్రం</string>
 </resources>

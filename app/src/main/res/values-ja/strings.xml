@@ -2099,8 +2099,22 @@
     <string name="document_page_label_id_front">%1$s · 表面</string>
     <string name="document_page_label_id_back">%1$s · 裏面</string>
     <string name="pip_camera_too_shiny_tilt_the_card">まぶしすぎるよ！カードを少し傾けてね。</string>
+    <string name="library_wide_all_documents">すべての書類</string>
+    <string name="library_wide_column_name">名前</string>
+    <string name="library_wide_column_modified">更新日</string>
+    <string name="library_wide_open">開く</string>
+    <string name="library_wide_no_selection_title">書類を選択</string>
+    <string name="document_find_text">文書内を検索</string>
+    <string name="document_find_previous">前の一致</string>
+    <string name="document_find_next">次の一致</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">ライブラリのサイドバー</string>
+    <string name="library_resize_sidebar">ライブラリのサイドバーの幅を変更</string>
+    <string name="page_editor_tool_rotate">回転</string>
     <string name="id_large_copy">拡大コピー</string>
     <string name="id_large_copy_detail">表と裏を拡大して1枚に配置します。</string>
     <string name="book_side_by_side">左右に2ページ</string>
     <string name="book_stacked">上下に2ページ</string>
+    <string name="share_sheet_this_page">このページ</string>
+    <string name="share_sheet_whole_document">書類全体</string>
 </resources>

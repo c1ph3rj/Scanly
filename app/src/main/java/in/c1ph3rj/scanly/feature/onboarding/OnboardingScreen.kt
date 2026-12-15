@@ -120,7 +120,7 @@ internal enum class OnboardingLayoutMode { COMPACT, MEDIUM, WIDE }
 
 internal fun resolveOnboardingLayoutMode(widthDp: Float, heightDp: Float): OnboardingLayoutMode = when {
     widthDp < 600f -> OnboardingLayoutMode.COMPACT
-    widthDp < 840f && heightDp >= widthDp -> OnboardingLayoutMode.MEDIUM
+    heightDp >= widthDp -> OnboardingLayoutMode.MEDIUM
     else -> OnboardingLayoutMode.WIDE
 }
 
@@ -394,20 +394,28 @@ private fun StoryPage(
                     .entrance(intro, 0.25f, 0.8f), verticalArrangement = Arrangement.Center) {
                     StoryCopy(page, index, compact = viewport < 340.dp, drift = drift)
                 }
-                Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.Center) {
-                    Scene(index, settled, motion, (viewport - 16.dp).coerceAtLeast(150.dp), sceneMotion)
+                Box(
+                    Modifier.weight(1.1f).fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Scene(index, settled, motion, (viewport - 16.dp).coerceAtLeast(0.dp), sceneMotion)
                 }
             }
         } else {
+            val copyHeight = 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val sceneHeight = minOf(
+                (pageWidth - (inset + 8.dp) * 2) / 1.2f,
+                viewport - copyHeight,
+                400.dp,
+            ).coerceAtLeast(112.dp)
             Column(
                 Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .heightIn(min = viewport).padding(top = if (viewport >= 560.dp) 56.dp else 4.dp, bottom = 8.dp),
+                    .heightIn(min = viewport).padding(top = 8.dp, bottom = 8.dp),
                 verticalArrangement = if (mode == OnboardingLayoutMode.MEDIUM) Arrangement.Center else Arrangement.Top,
             ) {
-                Scene(index, settled, motion, minOf((pageWidth - (inset + 8.dp) * 2) / 1.2f, viewport * 0.52f).coerceIn(160.dp, 400.dp),
+                Scene(index, settled, motion, sceneHeight,
                     Modifier.padding(horizontal = inset + 8.dp).then(sceneMotion))
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(if (viewport < 560.dp) 16.dp else 28.dp))
                 StoryCopy(page, index, compact = pageWidth < 360.dp, drift = drift,
                     modifier = Modifier.padding(horizontal = inset).entrance(intro, 0.25f, 0.8f))
             }

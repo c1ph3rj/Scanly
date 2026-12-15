@@ -1,5 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.navigation.GroupDetailDestination
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
@@ -53,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -117,6 +120,9 @@ fun GroupDetailRoute(
     onNavigateUp: () -> Unit,
     onOpenDocument: (String) -> Unit,
     viewModel: GroupDetailViewModel = hiltViewModel(),
+    onSearchFolder: (String) -> Unit = {},
+    /** [GroupDetailDestination.ADD_DOCUMENTS] or [GroupDetailDestination.EXPORT]: open that sheet first. */
+    initialAction: String? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val exportDestination by viewModel.exportDestination.collectAsStateWithLifecycle()
@@ -153,6 +159,8 @@ fun GroupDetailRoute(
         onShareZippedPdfs = viewModel::shareZippedPdfs,
         onCancelExport = viewModel::cancelExport,
         exportDestinationLabel = exportDestination?.exportLabel,
+        onSearch = uiState.group?.let { group -> { onSearchFolder(group.id) } },
+        initialAction = initialAction,
     )
 }
 
@@ -176,14 +184,16 @@ private fun GroupDetailScreen(
     onShareZippedPdfs: (PdfExportOptions) -> Unit,
     onCancelExport: () -> Unit,
     exportDestinationLabel: String?,
+    onSearch: (() -> Unit)?,
+    initialAction: String?,
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var showExportSheet by remember { mutableStateOf(false) }
+    var showExportSheet by rememberSaveable { mutableStateOf(initialAction == GroupDetailDestination.EXPORT) }
     var exportFormat by rememberSaveable { mutableStateOf<GroupExportFormat?>(null) }
     var pdfOptions by rememberPdfExportOptions()
-    var showAddSheet by remember { mutableStateOf(false) }
+    var showAddSheet by rememberSaveable { mutableStateOf(initialAction == GroupDetailDestination.ADD_DOCUMENTS) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var removeTarget by remember { mutableStateOf<ScanDocument?>(null) }
 
@@ -235,6 +245,9 @@ private fun GroupDetailScreen(
                 title = group?.title ?: stringResource(R.string.home_folder),
                 onNavigateUp = onNavigateUp,
                 actions = {
+                    if (onSearch != null) IconButton(onClick = onSearch) {
+                        Icon(Icons.Outlined.Search, stringResource(R.string.home_search_names_and_text_in))
+                    }
                     IconButton(
                         onClick = { showExportSheet = true },
                         enabled = hasDocuments && uiState.exportProgress == null,
@@ -294,50 +307,79 @@ private fun GroupDetailScreen(
             if (uiState.isLoading) {
                 FullScreenLoader(modifier = Modifier.padding(innerPadding))
             } else {
-                LazyColumn(
-                    state = documentListState,
-                    modifier = Modifier
-                        .widthIn(max = windowSizeInfo.wideContentMaxWidth)
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(
-                        start = windowSizeInfo.horizontalPadding,
-                        end = windowSizeInfo.horizontalPadding,
-                        top = 12.dp,
-                        bottom = 100.dp,
-                    ),
+                Row(
+                    Modifier.widthIn(max = windowSizeInfo.wideContentMaxWidth).fillMaxSize().padding(innerPadding),
                 ) {
-                    // Spacing is per item: the phone list is segmented and must not get extra gaps.
-                    group?.let { g ->
-                        item(key = "header") {
-                            Box(modifier = Modifier.padding(bottom = 12.dp)) {
-                                GroupStatsHeader(
-                                    documentCount = g.documentCount,
-                                    totalPageCount = g.totalPageCount,
-                                )
+                    LazyColumn(
+                        state = documentListState,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentPadding = PaddingValues(
+                            start = windowSizeInfo.horizontalPadding,
+                            end = windowSizeInfo.horizontalPadding,
+                            top = 12.dp,
+                            bottom = 100.dp,
+                        ),
+                    ) {
+                        // Spacing is per item: the phone list is segmented and must not get extra gaps.
+                        group?.let { g ->
+                            item(key = "header") {
+                                Box(modifier = Modifier.padding(bottom = 12.dp)) {
+                                    GroupStatsHeader(
+                                        documentCount = g.documentCount,
+                                        totalPageCount = g.totalPageCount,
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    if (uiState.documents.isEmpty()) {
-                        item(key = "empty") {
-                            EmptyGroupCard(onAddDocument = { showAddSheet = true })
-                        }
-                    } else if (documentRows != null) {
-                        // Tablet: multi-column grid rows
-                        items(
-                            items = documentRows,
-                            key = { rowItems -> "doc_row_${rowItems.first().id}" },
-                            contentType = { "document_row" },
-                        ) { rowItems ->
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 10.dp)
-                                    .animateItem(),
-                            ) {
-                                rowItems.forEach { document ->
+                        if (uiState.documents.isEmpty()) {
+                            item(key = "empty") {
+                                EmptyGroupCard(onAddDocument = { showAddSheet = true })
+                            }
+                        } else if (documentRows != null) {
+                            // Tablet: multi-column grid rows
+                            items(
+                                items = documentRows,
+                                key = { rowItems -> "doc_row_${rowItems.first().id}" },
+                                contentType = { "document_row" },
+                            ) { rowItems ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 10.dp)
+                                        .animateItem(),
+                                ) {
+                                    rowItems.forEach { document ->
+                                        DocumentCard(
+                                            document = document,
+                                            onOpen = { onOpenDocument(document.id) },
+                                            onDelete = { removeTarget = document },
+                                            showRename = false,
+                                            deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
+                                            deleteIsRemoveFromFolder = true,
+                                            style = LibraryCardStyle.Preview,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                    val emptyCells = gridColumns - rowItems.size
+                                    repeat(emptyCells) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        } else {
+                            // Phone: segmented list, same rows and relative dates as the Library.
+                            itemsIndexed(
+                                items = uiState.documents,
+                                key = { _, document -> document.id },
+                                contentType = { _, _ -> "document_row" },
+                            ) { index, document ->
+                                LibraryListItem(
+                                    first = index == 0,
+                                    last = index == uiState.documents.lastIndex,
+                                    modifier = Modifier.animateItem(),
+                                ) {
                                     DocumentCard(
                                         document = document,
                                         onOpen = { onOpenDocument(document.id) },
@@ -345,37 +387,9 @@ private fun GroupDetailScreen(
                                         showRename = false,
                                         deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
                                         deleteIsRemoveFromFolder = true,
-                                        style = LibraryCardStyle.Preview,
-                                        modifier = Modifier.weight(1f),
+                                        style = LibraryCardStyle.PreviewList,
                                     )
                                 }
-                                val emptyCells = gridColumns - rowItems.size
-                                repeat(emptyCells) {
-                                    Spacer(modifier = Modifier.weight(1f))
-                                }
-                            }
-                        }
-                    } else {
-                        // Phone: segmented list, same rows and relative dates as the Library.
-                        itemsIndexed(
-                            items = uiState.documents,
-                            key = { _, document -> document.id },
-                            contentType = { _, _ -> "document_row" },
-                        ) { index, document ->
-                            LibraryListItem(
-                                first = index == 0,
-                                last = index == uiState.documents.lastIndex,
-                                modifier = Modifier.animateItem(),
-                            ) {
-                                DocumentCard(
-                                    document = document,
-                                    onOpen = { onOpenDocument(document.id) },
-                                    onDelete = { removeTarget = document },
-                                    showRename = false,
-                                    deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
-                                    deleteIsRemoveFromFolder = true,
-                                    style = LibraryCardStyle.PreviewList,
-                                )
                             }
                         }
                     }

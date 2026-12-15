@@ -2133,8 +2133,22 @@
     <string name="document_page_label_id_front">%1$s · முன்பக்கம்</string>
     <string name="document_page_label_id_back">%1$s · பின்பக்கம்</string>
     <string name="pip_camera_too_shiny_tilt_the_card">ரொம்ப மின்னுது! அட்டையைக் கொஞ்சம் சாய்.</string>
+    <string name="library_wide_all_documents">எல்லா ஆவணங்களும்</string>
+    <string name="library_wide_column_name">பெயர்</string>
+    <string name="library_wide_column_modified">மாற்றியது</string>
+    <string name="library_wide_open">திற</string>
+    <string name="library_wide_no_selection_title">ஆவணத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="document_find_text">ஆவணத்தில் தேடு</string>
+    <string name="document_find_previous">முந்தைய பொருத்தம்</string>
+    <string name="document_find_next">அடுத்த பொருத்தம்</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">நூலகப் பக்கப்பட்டி</string>
+    <string name="library_resize_sidebar">நூலகப் பக்கப்பட்டியின் அகலத்தை மாற்று</string>
+    <string name="page_editor_tool_rotate">சுழற்று</string>
     <string name="id_large_copy">பெரிய நகல்</string>
     <string name="id_large_copy_detail">முன், பின் பக்கங்களைப் பெரிதாக்கி ஒரே தாளில் வைக்கவும்.</string>
     <string name="book_side_by_side">இரண்டு அருகருகே</string>
     <string name="book_stacked">இரண்டு மேலும் கீழும்</string>
+    <string name="share_sheet_this_page">இந்தப் பக்கம்</string>
+    <string name="share_sheet_whole_document">முழு ஆவணம்</string>
 </resources>
