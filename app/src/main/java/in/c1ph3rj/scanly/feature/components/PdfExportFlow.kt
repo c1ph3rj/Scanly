@@ -89,6 +89,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.domain.model.IdCardExportLayout
+import `in`.c1ph3rj.scanly.domain.model.BookExportLayout
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.PdfPageMargin
 import `in`.c1ph3rj.scanly.domain.model.PdfPageNumber
@@ -104,7 +105,7 @@ private val PdfOptionsSaver = listSaver(
         listOf(
             options.orientation.name, options.pageSize.name, options.margin.name,
             options.pageNumber.name, options.idCardLayout.name, options.searchableText,
-            options.password != null,
+            options.password != null, options.bookLayout.name,
         )
     },
     restore = { values ->
@@ -115,6 +116,8 @@ private val PdfOptionsSaver = listSaver(
             pageNumber = PdfPageNumber.valueOf(values[3] as String),
             idCardLayout = IdCardExportLayout.valueOf(values[4] as String),
             searchableText = values[5] as Boolean,
+            bookLayout = (values.getOrNull(7) as? String)?.let(BookExportLayout::valueOf)
+                ?: BookExportLayout.SEPARATE_PAGES,
             // Ask for the password again after recreation without disabling protection.
             password = if (values[6] as Boolean) "" else null,
         )
@@ -122,7 +125,7 @@ private val PdfOptionsSaver = listSaver(
 )
 
 @Composable
-internal fun rememberPdfExportOptions(hasIdCardPages: Boolean = false): MutableState<PdfExportOptions> {
+internal fun rememberPdfExportOptions(hasIdCardPages: Boolean = false, hasBookPages: Boolean = false): MutableState<PdfExportOptions> {
     val options = rememberSaveable(stateSaver = PdfOptionsSaver) {
         mutableStateOf(PdfExportOptions())
     }
@@ -130,15 +133,22 @@ internal fun rememberPdfExportOptions(hasIdCardPages: Boolean = false): MutableS
     val hasAppliedIdDefault = rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(hasIdCardPages) {
         if (hasIdCardPages && !hasAppliedIdDefault.value) {
-            options.value = options.value.copy(idCardLayout = IdCardExportLayout.ID_COPY)
+            options.value = options.value.copy(idCardLayout = IdCardExportLayout.LARGE_COPY)
             hasAppliedIdDefault.value = true
+        }
+    }
+    val hasAppliedBookDefault = rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(hasBookPages) {
+        if (hasBookPages && !hasAppliedBookDefault.value) {
+            options.value = options.value.copy(bookLayout = BookExportLayout.SIDE_BY_SIDE)
+            hasAppliedBookDefault.value = true
         }
     }
     return options
 }
 
 private enum class PdfLayoutPicker {
-    ORIENTATION, PAGE_SIZE, MARGINS, ID_CARD,
+    ORIENTATION, PAGE_SIZE, MARGINS, ID_CARD, BOOK,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -155,6 +165,7 @@ internal fun PdfExportFlow(
     onSave: (PdfExportOptions) -> Unit,
     onShare: (PdfExportOptions) -> Unit,
     showIdCardLayout: Boolean = false,
+    showBookLayout: Boolean = false,
     isArchive: Boolean = false,
 ) {
     var showDestinations by remember { mutableStateOf(false) }
@@ -228,6 +239,14 @@ internal fun PdfExportFlow(
             ) {
                 PdfExportPreview(fileName, detail, thumbnailPath, thumbnailRevision, isArchive)
                 ExportHeading(stringResource(R.string.pdf_export_page_layout))
+                if (showBookLayout) {
+                    PdfLayoutRow(
+                        title = stringResource(R.string.scan_mode_book),
+                        value = stringResource(options.bookLayout.labelRes),
+                        icon = { BookLayoutIcon(options.bookLayout) },
+                        onClick = { picker = PdfLayoutPicker.BOOK },
+                    )
+                }
                 if (showIdCardLayout) {
                     val layout = options.idCardLayout
                     PdfLayoutRow(
@@ -331,6 +350,15 @@ internal fun PdfExportFlow(
             icon = { MarginIcon(it) },
             onDismiss = closePicker,
             onSelect = { onOptionsChanged(options.copy(margin = it)) },
+        )
+        PdfLayoutPicker.BOOK -> PdfExportChoiceDialog(
+            title = stringResource(R.string.scan_mode_book),
+            choices = BookExportLayout.entries,
+            current = options.bookLayout,
+            label = { stringResource(it.labelRes) },
+            icon = { BookLayoutIcon(it) },
+            onDismiss = closePicker,
+            onSelect = { onOptionsChanged(options.copy(bookLayout = it)) },
         )
         PdfLayoutPicker.ID_CARD -> PdfExportChoiceDialog(
             title = stringResource(R.string.id_card_export_title),
@@ -727,5 +755,14 @@ internal fun ExportFileIcon(isArchive: Boolean, modifier: Modifier = Modifier, t
         Icon(Icons.Outlined.FolderZip, null, modifier, tint = tint)
     } else {
         PdfFileIcon(modifier)
+    }
+}
+
+@Composable
+private fun BookLayoutIcon(layout: BookExportLayout) {
+    when (layout) {
+        BookExportLayout.SIDE_BY_SIDE -> CombinedSheetIcon(horizontal = true)
+        BookExportLayout.STACKED -> CombinedSheetIcon(horizontal = false)
+        BookExportLayout.SEPARATE_PAGES -> IdCardLayoutIcon(IdCardExportLayout.SEPARATE_PAGES)
     }
 }

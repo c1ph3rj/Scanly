@@ -11,6 +11,7 @@ import `in`.c1ph3rj.scanly.core.ml.CornerDetectionResult
 import `in`.c1ph3rj.scanly.core.ml.BookAwareCornerResolver
 import `in`.c1ph3rj.scanly.core.ml.AutomaticDocumentModelSelector
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
+import `in`.c1ph3rj.scanly.core.ml.ScanGuide
 import `in`.c1ph3rj.scanly.core.ml.DocumentGateClass
 import `in`.c1ph3rj.scanly.core.ml.DocumentGateDetector
 import `in`.c1ph3rj.scanly.core.ml.DocumentGateResult
@@ -122,6 +123,8 @@ class ScanSessionViewModel @Inject constructor(
     private var stableCornerSelector = strategy.newCornerSelector()
     /** Set once the mode has been taken from the document (or the retaken page). */
     private var scanModeResolved = false
+    private var pagesLoaded = false
+    private var captureFailed = false
     /**
      * Guards [gateStabilityTracker] and [stableCornerSelector]: frames update them on
      * Dispatchers.Default while settings changes and captures reset them on the main thread.
@@ -191,6 +194,7 @@ class ScanSessionViewModel @Inject constructor(
         }
         viewModelScope.launch {
             observeDocumentPagesUseCase(documentId).collectLatest { pages ->
+                pagesLoaded = true
                 _uiState.update { current ->
                     current.copy(
                         pages = pages,
@@ -222,7 +226,7 @@ class ScanSessionViewModel @Inject constructor(
     /** Ends the current ID card with its front only; the next capture starts a new card. */
     fun onSkipIdCardBack() {
         _uiState.update { current ->
-            if (current.scanMode != ScanMode.ID_CARD) return@update current
+            if (current.scanMode != ScanMode.ID_CARD || current.scanModeLocked) return@update current
             current.copy(
                 idCard = IdCardCaptureState(),
                 liveDetection = current.liveDetection.copy(
@@ -234,7 +238,7 @@ class ScanSessionViewModel @Inject constructor(
 
     /** The first document (and, for a retake, page) emission decides the mode; later ones don't. */
     private fun resolveInitialScanMode() {
-        if (scanModeResolved) return
+        if (scanModeResolved || !pagesLoaded) return
         val current = _uiState.value
         val document = current.document ?: return
         val replacementId = current.replacementPageId
@@ -258,16 +262,20 @@ class ScanSessionViewModel @Inject constructor(
             stableCornerSelector = next.newCornerSelector()
         }
         stabilityTracker = next.newStabilityTracker()
+        captureFailed = false
         _uiState.update { current ->
+            val card = if (mode == ScanMode.ID_CARD) resolveIdCaptureState(pages, current.replacementPageId)
+                else IdCardCaptureState()
             current.copy(
                 scanMode = mode,
-                idCard = if (mode == ScanMode.ID_CARD) resolveIdCaptureState(pages) else IdCardCaptureState(),
+                idCard = card,
                 liveDetection = current.liveDetection.copy(
                     quad = null,
                     countdownValue = null,
                     sceneIssue = null,
                     phase = if (current.liveDetection.autoCaptureEnabled) AutoCapturePhase.SEARCHING else AutoCapturePhase.OFF,
-                    statusMessage = searchingMessage(mode, current.liveDetection.autoCaptureEnabled),
+                    showWarning = false,
+                    statusMessage = searchingMessage(mode, current.liveDetection.autoCaptureEnabled, card.nextSide),
                 ),
             )
         }
@@ -295,7 +303,7 @@ class ScanSessionViewModel @Inject constructor(
                 liveDetection = current.liveDetection.copy(
                     autoCaptureEnabled = enabled,
                     phase = if (enabled) AutoCapturePhase.SEARCHING else AutoCapturePhase.OFF,
-                    statusMessage = searchingMessage(current.scanMode, enabled),
+                    statusMessage = searchingMessage(current.scanMode, enabled, current.idCard.nextSide),
                     countdownValue = null,
                 ),
             )
@@ -306,6 +314,10 @@ class ScanSessionViewModel @Inject constructor(
         _uiState.update { current ->
             current.copy(replacementPageId = pageId)
         }
+        val state = _uiState.value
+        val mode = state.pages.firstOrNull { it.id == pageId }?.scanMode
+            ?: state.document?.preferredScanMode ?: state.scanMode
+        applyScanMode(mode, state.pages)
     }
 
     fun clearReplacementSelection() {
@@ -335,7 +347,19 @@ class ScanSessionViewModel @Inject constructor(
                         val bitmap = frame.toOrientedBitmap()
                         try {
                             val gate = if (documentGateEnabled) {
-                                documentGateDetector.classify(bitmap)
+                                val full = documentGateDetector.classify(bitmap)
+                                if (activeStrategy.mode == ScanMode.ID_CARD &&
+                                    full.predictedClass != DocumentGateClass.DIGITAL_SCREEN &&
+                                    !full.acceptsPhysicalDocument(activeStrategy.gate.entryThreshold)
+                                ) {
+                                    val focused = ScanGuide.card(bitmap.width.toFloat() / bitmap.height).crop(bitmap)
+                                    try {
+                                        val card = documentGateDetector.classify(focused)
+                                        if (card.physicalDocumentProbability > full.physicalDocumentProbability) card else full
+                                    } finally {
+                                        if (focused !== bitmap) focused.recycle()
+                                    }
+                                } else full
                             } else {
                                 null
                             }
@@ -376,7 +400,10 @@ class ScanSessionViewModel @Inject constructor(
                                 }
                             } ?: return@withContext null
                             val detection = selection.result
-                            val quality = CaptureFrameQualityAnalyzer.analyze(frame, checkSharpness = detection.quad != null)
+                            val quality = CaptureFrameQualityAnalyzer.analyze(
+                                frame, checkSharpness = detection.quad != null,
+                                card = detection.quad?.takeIf { activeStrategy.detectGlare },
+                            )
                             FrameAnalysis(
                                 detection = detection,
                                 isFreshDetection = selection.isFresh,
@@ -437,8 +464,15 @@ class ScanSessionViewModel @Inject constructor(
                             overlayFrame = overlayFrame,
                             sceneIssue = sceneIssue,
                             phase = evaluation.phase,
-                            statusMessage = gateGuidance(analysis)
-                                ?: modeStatusMessage(current, evaluation),
+                            showWarning = (captureFailed && evaluation.phase == AutoCapturePhase.COOLDOWN) ||
+                                analysis.cornerIssue != null ||
+                                (!analysis.gateAccepted && analysis.gate?.predictedClass == DocumentGateClass.DIGITAL_SCREEN),
+                            statusMessage = when {
+                                sceneIssue != null -> sceneIssue.guidance
+                                captureFailed && evaluation.phase == AutoCapturePhase.COOLDOWN ->
+                                    appString(R.string.scan_session_page_not_saved_reposition_the)
+                                else -> gateGuidance(analysis) ?: modeStatusMessage(current, evaluation)
+                            },
                             countdownValue = evaluation.countdownValue,
                             model = detectionResult.model,
                             confidence = detectionResult.confidence,
@@ -512,10 +546,11 @@ class ScanSessionViewModel @Inject constructor(
                     latestCapturedPageId = capturedPageId ?: current.latestCapturedPageId,
                     liveDetection = current.liveDetection.copy(
                         phase = if (current.liveDetection.autoCaptureEnabled) AutoCapturePhase.COOLDOWN else AutoCapturePhase.OFF,
+                        showWarning = failureMessage != null,
                         statusMessage = if (failureMessage != null) {
                             appString(R.string.scan_session_page_not_saved_reposition_the)
                         } else if (current.liveDetection.autoCaptureEnabled) {
-                            nextSubjectMessage(current)
+                            nextSubjectMessage(current.scanMode, current.idCard.nextSide)
                         } else {
                             appString(R.string.capture_stability_tracker_auto_capture_is_off_use)
                         },
@@ -549,13 +584,14 @@ class ScanSessionViewModel @Inject constructor(
     }
 
     private suspend fun startCapture(trigger: CaptureTrigger) {
-        if (_uiState.value.captureInProgress || _uiState.value.document == null) {
+        if (!scanModeResolved || _uiState.value.captureInProgress || _uiState.value.document == null) {
             if (_uiState.value.document == null) {
                 emitMessage(appString(R.string.scan_session_document_not_found))
             }
             return
         }
 
+        captureFailed = false
         pendingCaptureTrigger = trigger
         pendingCaptureQuad = _uiState.value.liveDetection.quad
         resetCornerSelector()
@@ -566,6 +602,7 @@ class ScanSessionViewModel @Inject constructor(
                 captureInProgress = true,
                 liveDetection = current.liveDetection.copy(
                     phase = captureState.phase,
+                    showWarning = false,
                     statusMessage = captureState.statusMessage,
                     countdownValue = captureState.countdownValue,
                 ),
@@ -621,6 +658,7 @@ class ScanSessionViewModel @Inject constructor(
 
     /** Same back-off as a committed capture, minus the success path, for every failed attempt. */
     private fun applyFailureCooldown() {
+        captureFailed = true
         stabilityTracker.onCaptureCommitted(
             quad = pendingCaptureQuad,
             nowMillis = monotonicNowMillis(),
@@ -665,8 +703,8 @@ class ScanSessionViewModel @Inject constructor(
 private const val VISIBLE_REGION_MARGIN = 0.01f
 
 /** Status while waiting for the next subject after a capture. */
-private fun nextSubjectMessage(state: ScanSessionUiState): String = when (state.scanMode) {
-    ScanMode.ID_CARD -> if (state.idCard.nextSide == IdCardSide.BACK) {
+internal fun nextSubjectMessage(mode: ScanMode, side: IdCardSide): String = when (mode) {
+    ScanMode.ID_CARD -> if (side == IdCardSide.BACK) {
         appString(R.string.scan_mode_id_flip_the_card)
     } else {
         appString(R.string.scan_mode_id_card_saved_next)
@@ -677,20 +715,22 @@ private fun nextSubjectMessage(state: ScanSessionUiState): String = when (state.
 
 /** The tracker's status, with ID card cooldown and search messages naming the side to scan. */
 private fun modeStatusMessage(state: ScanSessionUiState, evaluation: StabilityEvaluation): String = when {
+    state.scanMode == ScanMode.BOOK && evaluation.phase == AutoCapturePhase.SEARCHING ->
+        appString(R.string.scan_mode_book_frame_one_page)
     state.scanMode != ScanMode.ID_CARD -> evaluation.statusMessage
-    evaluation.phase == AutoCapturePhase.COOLDOWN -> nextSubjectMessage(state)
+    evaluation.phase == AutoCapturePhase.COOLDOWN -> nextSubjectMessage(state.scanMode, state.idCard.nextSide)
     evaluation.phase == AutoCapturePhase.SEARCHING -> idSearchMessage(state.idCard.nextSide)
     else -> evaluation.statusMessage
 }
 
-private fun idSearchMessage(side: IdCardSide): String = when (side) {
+internal fun idSearchMessage(side: IdCardSide): String = when (side) {
     IdCardSide.FRONT -> appString(R.string.scan_mode_id_scan_the_front)
     IdCardSide.BACK -> appString(R.string.scan_mode_id_scan_the_back)
 }
 
-private fun searchingMessage(mode: ScanMode, autoCaptureEnabled: Boolean): String = when {
+private fun searchingMessage(mode: ScanMode, autoCaptureEnabled: Boolean, side: IdCardSide): String = when {
     !autoCaptureEnabled -> appString(R.string.capture_stability_tracker_auto_capture_is_off_use)
-    mode == ScanMode.ID_CARD -> idSearchMessage(IdCardSide.FRONT)
+    mode == ScanMode.ID_CARD -> idSearchMessage(side)
     mode == ScanMode.BOOK -> appString(R.string.scan_mode_book_frame_one_page)
     else -> appString(R.string.scan_session_point_your_camera_at_a_2)
 }
@@ -699,7 +739,10 @@ private fun searchingMessage(mode: ScanMode, autoCaptureEnabled: Boolean): Strin
  * Where an interrupted ID card left off: the newest card with a front but no back yet is resumed
  * at its back; otherwise the next capture starts a new card.
  */
-internal fun resolveIdCaptureState(pages: List<ScanPage>): IdCardCaptureState {
+internal fun resolveIdCaptureState(pages: List<ScanPage>, replacementId: String? = null): IdCardCaptureState {
+    pages.firstOrNull { it.id == replacementId }?.let {
+        return IdCardCaptureState(pairId = it.idCardPairId, nextSide = it.idCardSide ?: IdCardSide.FRONT)
+    }
     val idPages = pages.filter { it.scanMode == ScanMode.ID_CARD && it.idCardPairId != null }
     val newest = idPages.maxWithOrNull(compareBy<ScanPage> { it.createdAtMillis }.thenBy { it.pageIndex })
         ?: return IdCardCaptureState()

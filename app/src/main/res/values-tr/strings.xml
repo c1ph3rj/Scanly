@@ -2133,4 +2133,8 @@
     <string name="document_page_label_id_front">%1$s · Ön yüz</string>
     <string name="document_page_label_id_back">%1$s · Arka yüz</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Çok parlıyor! Kartı biraz eğ.</string>
+    <string name="id_large_copy">Büyük kopya</string>
+    <string name="id_large_copy_detail">Ön ve arka yüz tek sayfaya sığacak şekilde büyütülür.</string>
+    <string name="book_side_by_side">Yan yana iki sayfa</string>
+    <string name="book_stacked">Alt alta iki sayfa</string>
 </resources>

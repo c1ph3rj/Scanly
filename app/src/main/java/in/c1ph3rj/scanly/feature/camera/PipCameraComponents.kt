@@ -58,6 +58,8 @@ import `in`.c1ph3rj.scanly.feature.pip.PipMood
 import `in`.c1ph3rj.scanly.feature.pip.PipSays
 import kotlinx.coroutines.delay
 import `in`.c1ph3rj.scanly.R
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
+import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.core.common.appString
 import androidx.compose.ui.res.stringResource
 
@@ -80,6 +82,9 @@ internal fun pipCoachFor(
     sceneIssue: CaptureSceneIssue?,
     countdownValue: Int?,
     hasDocument: Boolean,
+    mode: ScanMode = ScanMode.DOCUMENT,
+    side: IdCardSide = IdCardSide.FRONT,
+    warningLine: String? = null,
 ): PipCoach = when {
     sceneIssue == CaptureSceneIssue.LENS_BLOCKED ->
         PipCoach(PipMood.DIZZY, appString(R.string.pip_camera_everything_s_dark_is_something), null, warning = true)
@@ -89,12 +94,21 @@ internal fun pipCoachFor(
         PipCoach(PipMood.DIZZY, appString(R.string.pip_camera_it_s_all_fuzzy_tap), null, warning = true)
     sceneIssue == CaptureSceneIssue.GLARE ->
         PipCoach(PipMood.DIZZY, appString(R.string.pip_camera_too_shiny_tilt_the_card), null, warning = true)
+    phase == AutoCapturePhase.CAPTURING && mode == ScanMode.ID_CARD ->
+        PipCoach(PipMood.HAPPY, appString(R.string.pdf_tool_view_models_saving), 1f)
     phase == AutoCapturePhase.CAPTURING ->
         PipCoach(PipMood.HAPPY, appString(R.string.pip_camera_snap_saving_that_page), 1f)
+    warningLine != null -> PipCoach(PipMood.IDLE, warningLine, null, warning = true)
+    phase == AutoCapturePhase.COOLDOWN && mode != ScanMode.DOCUMENT ->
+        PipCoach(PipMood.HAPPY, nextSubjectMessage(mode, side), null)
     phase == AutoCapturePhase.COOLDOWN ->
         PipCoach(PipMood.HAPPY, appString(R.string.pip_camera_got_it_on_to_the), null)
     phase == AutoCapturePhase.OFF && hasDocument ->
         PipCoach(PipMood.WOW, appString(R.string.pip_camera_found_the_edges_tap_the), null)
+    (phase == AutoCapturePhase.SEARCHING || phase == AutoCapturePhase.OFF) && mode == ScanMode.ID_CARD ->
+        PipCoach(PipMood.IDLE, idSearchMessage(side), null)
+    (phase == AutoCapturePhase.SEARCHING || phase == AutoCapturePhase.OFF) && mode == ScanMode.BOOK ->
+        PipCoach(PipMood.IDLE, appString(R.string.scan_mode_book_frame_one_page), null)
     phase == AutoCapturePhase.OFF ->
         PipCoach(PipMood.IDLE, appString(R.string.pip_camera_auto_capture_is_off_tap), null)
     phase == AutoCapturePhase.HOLD_STEADY ->
@@ -118,6 +132,8 @@ internal fun pipCoachFor(
 @Composable
 internal fun PipCameraCoach(
     liveDetection: LiveDetectionUiState,
+    mode: ScanMode,
+    side: IdCardSide,
     modifier: Modifier = Modifier,
 ) {
     val coach = pipCoachFor(
@@ -125,6 +141,9 @@ internal fun PipCameraCoach(
         sceneIssue = liveDetection.sceneIssue,
         countdownValue = liveDetection.countdownValue,
         hasDocument = liveDetection.hasOverlay,
+        mode = mode,
+        side = side,
+        warningLine = liveDetection.statusMessage.takeIf { liveDetection.showWarning },
     )
     // Pip talks for a moment whenever it has something new to say, then settles.
     var talking by remember { mutableStateOf(false) }

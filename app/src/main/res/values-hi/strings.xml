@@ -2133,4 +2133,8 @@
     <string name="document_page_label_id_front">%1$s · आगे</string>
     <string name="document_page_label_id_back">%1$s · पीछे</string>
     <string name="pip_camera_too_shiny_tilt_the_card">बहुत चमक है! कार्ड को थोड़ा झुकाओ.</string>
+    <string name="id_large_copy">बड़ी कॉपी</string>
+    <string name="id_large_copy_detail">आगे और पीछे के हिस्से एक ही शीट पर बड़े करके।</string>
+    <string name="book_side_by_side">दो अगल-बगल</string>
+    <string name="book_stacked">दो ऊपर-नीचे</string>
 </resources>

@@ -2133,4 +2133,8 @@
     <string name="document_page_label_id_front">%1$s · Vorderseite</string>
     <string name="document_page_label_id_back">%1$s · Rückseite</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Zu glänzend! Neig die Karte ein bisschen.</string>
+    <string name="id_large_copy">Große Kopie</string>
+    <string name="id_large_copy_detail">Vorder- und Rückseite vergrößert auf einem Blatt.</string>
+    <string name="book_side_by_side">Zwei nebeneinander</string>
+    <string name="book_stacked">Zwei übereinander</string>
 </resources>

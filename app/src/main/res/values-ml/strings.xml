@@ -2133,4 +2133,8 @@
     <string name="document_page_label_id_front">%1$s · മുൻവശം</string>
     <string name="document_page_label_id_back">%1$s · പിൻവശം</string>
     <string name="pip_camera_too_shiny_tilt_the_card">വല്ലാതെ തിളങ്ങുന്നു! കാർഡ് ഒന്ന് ചരിക്ക്.</string>
+    <string name="id_large_copy">വലിയ പകർപ്പ്</string>
+    <string name="id_large_copy_detail">മുൻവശവും പിൻവശവും വലുതാക്കി ഒരേ ഷീറ്റിൽ.</string>
+    <string name="book_side_by_side">രണ്ടെണ്ണം അടുത്തടുത്ത്</string>
+    <string name="book_stacked">രണ്ടെണ്ണം മുകളിലും താഴെയും</string>
 </resources>

@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Searchable PDFs** — PDF options have a **Searchable text** switch (on by default). The text read from each page is laid invisibly over its image, so the PDF can be searched, and its words selected and copied, in any PDF app, while the pages look exactly the same. It works for every language Scanly reads, uses your corrections from the Text screen, and is kept in password-protected PDFs and in folder exports (merged PDF or ZIP). Pages whose text hasn't been read yet are read first, on this phone ("Reading page 2 of 5…"); that step can be cancelled. Turn the switch off for image-only PDFs.
 
+- **Larger ID card and book PDFs** — ID cards have a new **Large copy** layout: front and back enlarged to fill one sheet, now the default for documents with ID cards. **ID copy** (real card size) and **Separate pages** are still there. Documents with book pages can put two pages on a sheet, **Two side by side** (the default) or **Two stacked**.
+- ID card and Book modes look for the card or page inside the camera guide, and Book mode shows a dashed page guide. The glare warning now checks the card itself, so bright paper behind a card no longer holds back auto-capture. Pip and the status line name the side or page to scan next.
+
 ### Changed
 
 - Icons across scanning, editing, the library and PDF tools better identify their actions. Photo import uses an add-photo icon on the Home screen, widgets and launcher shortcuts, and removing a document from a folder has its own icon.
@@ -38,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Storage: the legend rows (Library files, Database & search index, Temporary exports) are evenly spaced.
 - Sign: the page switcher matches the one on the Extracted text screen and reads "Page 1 of 2" to screen readers.
 - Help & FAQ section headings match the Settings headings.
+- Retaking an ID card page asks for that page's side, even when another card is waiting for its back.
 
 ### Changed
 
@@ -55,7 +59,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Scan modes: Document, ID card and Book** — a switcher in the camera (a pill above the shutter in portrait, a rail beside the preview in landscape) picks what you are scanning. Each document remembers its mode, so adding pages later opens the camera in the same mode. Retakes always use the page's own mode.
 - **ID card mode** — a card-shaped guide (85.6 × 54 mm, ID-1) darkens everything around it. Detection accepts smaller cards held near the centre, and auto-capture holds for a shorter time. After the front is saved the camera asks for the back, and the two sides are linked as one card. **Front only** ends a card without its back. If you leave mid-card, scanning resumes at the back. A glare warning ("tilt it slightly") holds auto-capture when a lamp's hot spot sits on the card. ID pages default to the Natural colour filter and are labelled "Front" / "Back" in the page grid.
-- **ID copy PDF layout** — for documents with ID card pages, the PDF options offer **ID copy** (the default for those documents): front and back stacked on one page at real card size, ready to print. Auto fit pages print on A4. **Separate pages** keeps one page per side. Image exports are unchanged.
+- **ID copy PDF layout** — for documents with ID card pages, the PDF options offer **ID copy**: front and back stacked on one page at real card size, ready to print. Auto fit pages print on A4. **Separate pages** keeps one page per side. Image exports are unchanged.
 - **Book mode** — one page per capture. It is tuned for open books: a "Frame one page" hint, and the gutter trim to the dominant page now also applies to the saved photo, so the page stays trimmed after saving. Curved page edges are tolerated. After each capture the camera waits for the page to turn and reads "Page saved. Turn the page", for hands-free page-by-page scanning. Book pages default to the Magic colour filter.
 - **Share images into Scanly** — select one or several images in Photos, Files, a chat app or any app that shares images, and choose Scanly. A sheet asks where they go: **New document**, or a document in your library to add them to as pages. They go through the same import as the in-app photo picker (detection, Auto filter, up to 50 images at a time), then the document opens.
 - **Tags** — label documents with any number of tags alongside their folder (a receipt can be both *Travel* and *Reimbursable*). **Edit tags** in the ⋮ menu picks or creates tags; once any tag exists, documents also show their tags under the folder and date. Search › Filters supports matching any or all selected tags. Typing a tag's name finds its documents, and `-word` exclusions apply to tags too. **Settings › Tags** creates, renames and deletes tags; deleting a tag keeps its documents. Split documents keep their tags.

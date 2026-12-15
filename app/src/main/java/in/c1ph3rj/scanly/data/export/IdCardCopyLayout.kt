@@ -5,6 +5,7 @@ import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.PdfPageOrientation
 import `in`.c1ph3rj.scanly.domain.model.PdfPageSize
+import `in`.c1ph3rj.scanly.domain.model.BookExportLayout
 import kotlin.math.min
 
 /** One page image to export, with what the PDF layout needs to know about ID card sides. */
@@ -14,29 +15,42 @@ internal data class ExportPageSource(
     val idCardSide: IdCardSide? = null,
     /** Text for a searchable PDF; null when not wanted or the page has no up-to-date text. */
     val text: SearchablePageText? = null,
+    val bookDocumentId: String? = null,
 )
 
-/** One PDF page: a single scan, or the sides of one ID card laid out like a photocopy. */
+/** One PDF sheet holding a scan, a card or a book spread. */
 internal sealed interface PdfSheet {
     data class Single(val imagePath: String) : PdfSheet
 
-    /** Front first, then back; a card saved with its front only has one image. */
-    data class IdCardCopy(val imagePaths: List<String>) : PdfSheet
+    sealed interface Combined : PdfSheet { val imagePaths: List<String> }
+    data class Book(override val imagePaths: List<String>) : Combined
+    data class IdCardCopy(override val imagePaths: List<String>) : Combined
 }
 
 internal object PdfSheetPlanner {
-    /**
-     * Pages in document order become sheets. With [IdCardExportLayout.ID_COPY], the sides of one
-     * card (same pair id) share a sheet placed where the card's first side was, front before back;
-     * everything else, and every page with [IdCardExportLayout.SEPARATE_PAGES], is its own sheet.
-     */
-    fun plan(pages: List<ExportPageSource>, layout: IdCardExportLayout): List<PdfSheet> {
-        if (layout == IdCardExportLayout.SEPARATE_PAGES) return pages.map { PdfSheet.Single(it.imagePath) }
+    fun plan(
+        pages: List<ExportPageSource>,
+        layout: IdCardExportLayout,
+        bookLayout: BookExportLayout = BookExportLayout.SEPARATE_PAGES,
+    ): List<PdfSheet> {
         val byPair = pages.filter { it.idCardPairId != null }.groupBy { checkNotNull(it.idCardPairId) }
         val placedPairs = mutableSetOf<String>()
-        return pages.mapNotNull { page ->
-            val pairId = page.idCardPairId ?: return@mapNotNull PdfSheet.Single(page.imagePath)
-            if (!placedPairs.add(pairId)) return@mapNotNull null
+        var skipNext = false
+        return pages.mapIndexedNotNull { index, page ->
+            if (skipNext) {
+                skipNext = false
+                return@mapIndexedNotNull null
+            }
+            if (page.bookDocumentId != null && bookLayout != BookExportLayout.SEPARATE_PAGES) {
+                val next = pages.getOrNull(index + 1)
+                skipNext = next != null && next.bookDocumentId == page.bookDocumentId
+                return@mapIndexedNotNull PdfSheet.Book(
+                    listOfNotNull(page.imagePath, next?.imagePath?.takeIf { skipNext }),
+                )
+            }
+            if (layout == IdCardExportLayout.SEPARATE_PAGES) return@mapIndexedNotNull PdfSheet.Single(page.imagePath)
+            val pairId = page.idCardPairId ?: return@mapIndexedNotNull PdfSheet.Single(page.imagePath)
+            if (!placedPairs.add(pairId)) return@mapIndexedNotNull null
             val sides = checkNotNull(byPair[pairId]).sortedBy { side ->
                 when (side.idCardSide) {
                     IdCardSide.FRONT -> 0

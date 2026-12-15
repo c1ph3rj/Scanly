@@ -2099,4 +2099,8 @@
     <string name="document_page_label_id_front">%1$s · ด้านหน้า</string>
     <string name="document_page_label_id_back">%1$s · ด้านหลัง</string>
     <string name="pip_camera_too_shiny_tilt_the_card">แสงสะท้อนเยอะไป! เอียงบัตรนิดนึงนะ</string>
+    <string name="id_large_copy">สำเนาขยาย</string>
+    <string name="id_large_copy_detail">ขยายด้านหน้าและด้านหลังให้พอดีกับกระดาษแผ่นเดียว</string>
+    <string name="book_side_by_side">สองหน้าเคียงกัน</string>
+    <string name="book_stacked">สองหน้าบนล่าง</string>
 </resources>

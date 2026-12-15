@@ -2167,4 +2167,8 @@
     <string name="document_page_label_id_front">%1$s · Anverso</string>
     <string name="document_page_label_id_back">%1$s · Reverso</string>
     <string name="pip_camera_too_shiny_tilt_the_card">¡Brilla demasiado! Inclina un poco la tarjeta.</string>
+    <string name="id_large_copy">Copia ampliada</string>
+    <string name="id_large_copy_detail">Anverso y reverso ampliados en una hoja.</string>
+    <string name="book_side_by_side">Dos en paralelo</string>
+    <string name="book_stacked">Dos en vertical</string>
 </resources>

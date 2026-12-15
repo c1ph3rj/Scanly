@@ -36,6 +36,7 @@ data class LiveDetectionUiState(
     val gatePhysicalProbability: Float? = null,
     val gateMillis: Double? = null,
     val gateAccepted: Boolean = false,
+    val showWarning: Boolean = false,
 ) {
     val hasOverlay: Boolean = quad != null && overlayFrame?.isValid == true
 }
