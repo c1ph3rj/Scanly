@@ -37,7 +37,7 @@ app/src/main/java/in/c1ph3rj/scanly/
 
 ## Build and Test (Windows/PowerShell)
 
-- Gradle wrapper: 9.6.0 (`gradle/wrapper/gradle-wrapper.properties`).
+- Gradle wrapper: 9.9.4 (`gradle/wrapper/gradle-wrapper.properties`).
 - Daemon JVM: Java 21 (`gradle/gradle-daemon-jvm.properties`).
 - Compile target: Java 11; SDK 37 compile / 36 target, min SDK 29.
 
