@@ -43,6 +43,7 @@ internal fun DocumentPdfToolsSheet(
     tools: List<PdfReaderTool>,
     onDismiss: () -> Unit,
     onOpenTool: (PdfReaderTool) -> Unit,
+    onOpenToolHelp: (PdfReaderTool) -> Unit,
 ) {
     ScanlyModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -63,13 +64,22 @@ internal fun DocumentPdfToolsSheet(
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Text(
+                    text = stringResource(R.string.help_hold_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             LazyColumn(
                 modifier = Modifier.heightIn(max = ToolListMaxHeight),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 items(tools, key = { it.name }) { tool ->
-                    PdfToolRow(tool = tool, onClick = { onOpenTool(tool) })
+                    PdfToolRow(
+                        tool = tool,
+                        onClick = { onOpenTool(tool) },
+                        onLongClick = { onOpenToolHelp(tool) },
+                    )
                 }
             }
         }
@@ -80,12 +90,14 @@ internal fun DocumentPdfToolsSheet(
 private fun PdfToolRow(
     tool: PdfReaderTool,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
     ToolCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("document_pdf_tool_${tool.name.lowercase()}"),
         onClick = onClick,
+        onLongClick = onLongClick,
     ) {
         Row(
             modifier = Modifier

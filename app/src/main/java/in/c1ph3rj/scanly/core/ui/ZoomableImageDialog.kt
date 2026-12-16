@@ -1,9 +1,10 @@
 package `in`.c1ph3rj.scanly.core.ui
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -36,12 +37,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,6 +64,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.DisposableEffect
@@ -68,9 +72,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.math.min
 import `in`.c1ph3rj.scanly.R
 import androidx.compose.ui.res.stringResource
 
@@ -147,7 +153,7 @@ fun ZoomableImageViewer(
     },
 ) {
     val zoomActive = state.isZoomActive
-    val resetZoom = state::reset
+    val resetZoom = rememberZoomReset(state)
     val currentOnZoomActiveChange by rememberUpdatedState(onZoomActiveChange)
     val currentOnSingleTap by rememberUpdatedState(onSingleTap)
 
@@ -198,11 +204,7 @@ fun ZoomableImageViewer(
                 else -> {
                     ZoomableImageCanvas(
                         imageBitmap = imageBitmap,
-                        scale = state.scale,
-                        offset = state.offset,
-                        onScaleChange = { state.scale = it },
-                        onOffsetChange = { state.offset = it },
-                        onDoubleTap = state::toggleDoubleTapZoom,
+                        state = state,
                         onSingleTap = currentOnSingleTap,
                         allowParentHorizontalGestures = allowParentHorizontalGestures,
                         showZoomBadge = showZoomBadge,
@@ -249,71 +251,84 @@ fun ZoomableImageViewer(
 
 /**
  * Zoomable viewer for an already-decoded [ImageBitmap] (e.g. PDF page renders).
+ *
+ * Pass a remembered [imageBitmap]: the default [state] belongs to it, so a new wrapper on every
+ * recomposition would drop the zoom.
  */
 @Composable
 fun ZoomableBitmapViewer(
-    imageBitmap: ImageBitmap?,
+    imageBitmap: ImageBitmap,
     modifier: Modifier = Modifier,
     state: ZoomableImageState = rememberZoomableImageState(imageBitmap),
     allowParentHorizontalGestures: Boolean = false,
     onSingleTap: () -> Unit = {},
-    onZoomActiveChange: (Boolean) -> Unit = {},
 ) {
-    val zoomActive = state.isZoomActive
-    val currentOnZoomActiveChange by rememberUpdatedState(onZoomActiveChange)
-
-    LaunchedEffect(imageBitmap) {
-        state.reset()
-    }
-    LaunchedEffect(zoomActive) {
-        currentOnZoomActiveChange(zoomActive)
-    }
-
-    Box(modifier = modifier.fillMaxSize()) {
-        if (imageBitmap == null) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(28.dp),
-                    strokeWidth = 2.5.dp,
-                )
-            }
-        } else {
-            ZoomableImageCanvas(
-                imageBitmap = imageBitmap,
-                scale = state.scale,
-                offset = state.offset,
-                onScaleChange = { state.scale = it },
-                onOffsetChange = { state.offset = it },
-                onDoubleTap = state::toggleDoubleTapZoom,
-                onSingleTap = onSingleTap,
-                allowParentHorizontalGestures = allowParentHorizontalGestures,
-                showZoomBadge = true,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
+    ZoomableImageCanvas(
+        imageBitmap = imageBitmap,
+        state = state,
+        onSingleTap = onSingleTap,
+        allowParentHorizontalGestures = allowParentHorizontalGestures,
+        showZoomBadge = true,
+        modifier = modifier.fillMaxSize(),
+    )
 }
 
 @Stable
 class ZoomableImageState() {
-    internal var scale by mutableFloatStateOf(MIN_SCALE)
-    internal var offset by mutableStateOf(Offset.Zero)
+    internal var transform by mutableStateOf(ZoomTransform.Fitted)
+        private set
+    private var geometry = ZoomGeometry.Empty
+    private var animation: Job? = null
 
-    val isZoomActive: Boolean
-        get() = scale > ZOOM_ACTIVE_THRESHOLD
+    /** Derived, so readers recompose when zoom starts or ends and not on every animated frame. */
+    val isZoomActive: Boolean by derivedStateOf { transform.scale > ZOOM_ACTIVE_THRESHOLD }
 
+    /** Back to the fitted image at once. Use [animateReset] while the image is on screen. */
     fun reset() {
-        scale = MIN_SCALE
-        offset = Offset.Zero
+        stopAnimation()
+        transform = ZoomTransform.Fitted
     }
 
-    fun toggleDoubleTapZoom() {
+    suspend fun animateReset() = animateTo(ZoomTransform.Fitted)
+
+    /** Zooms in on [position] (pixels in the viewer), or back out when already zoomed. */
+    internal suspend fun animateDoubleTapZoom(position: Offset) = animateTo(
         if (isZoomActive) {
-            reset()
+            ZoomTransform.Fitted
         } else {
-            scale = DOUBLE_TAP_SCALE
-            offset = Offset.Zero
+            geometry.zoomAround(transform, position, DOUBLE_TAP_SCALE)
+        },
+    )
+
+    /** One step of a pinch or pan. Takes over from a running animation. */
+    internal fun transformBy(centroid: Offset, pan: Offset, zoom: Float) {
+        stopAnimation()
+        val scale = (transform.scale * zoom).coerceIn(MIN_SCALE, MAX_SCALE)
+        transform = geometry.zoomAround(transform, centroid, scale, pan)
+    }
+
+    internal fun isDragPastEdge(drag: Offset) = geometry.isDragPastEdge(transform, drag)
+
+    /** The viewer was measured or resized: keep the image inside its new bounds. */
+    internal fun updateGeometry(value: ZoomGeometry) {
+        if (geometry == value) return
+        geometry = value
+        if (animation?.isActive != true) transform = value.clamp(transform)
+    }
+
+    private suspend fun animateTo(target: ZoomTransform) = coroutineScope {
+        stopAnimation()
+        animation = coroutineContext[Job]
+        val start = transform
+        animate(0f, 1f, animationSpec = tween(ZOOM_ANIMATION_MILLIS)) { fraction, _ ->
+            transform = lerp(start, target, fraction)
         }
+        transform = geometry.clamp(target)
+    }
+
+    private fun stopAnimation() {
+        animation?.cancel()
+        animation = null
     }
 }
 
@@ -321,14 +336,17 @@ class ZoomableImageState() {
 fun rememberZoomableImageState(imageKey: Any?): ZoomableImageState =
     remember(imageKey) { ZoomableImageState() }
 
+/** Click handler for "reset zoom" buttons: eases [state] back to the fitted image. */
+@Composable
+fun rememberZoomReset(state: ZoomableImageState): () -> Unit {
+    val scope = rememberCoroutineScope()
+    return remember(state, scope) { { scope.launch { state.animateReset() } } }
+}
+
 @Composable
 private fun ZoomableImageCanvas(
     imageBitmap: ImageBitmap,
-    scale: Float,
-    offset: Offset,
-    onScaleChange: (Float) -> Unit,
-    onOffsetChange: (Offset) -> Unit,
-    onDoubleTap: () -> Unit,
+    state: ZoomableImageState,
     onSingleTap: () -> Unit,
     allowParentHorizontalGestures: Boolean,
     showZoomBadge: Boolean,
@@ -336,22 +354,15 @@ private fun ZoomableImageCanvas(
     canvasColor: Color = Color.Black,
 ) {
     val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
+    // Where the last touch went down; combinedClickable doesn't say where a double tap landed.
+    val lastDown = remember { arrayOf(Offset.Zero) }
 
-    val fittedImageSize = remember(containerSize, imageBitmap) {
-        computeFittedImageSize(
-            containerSize = containerSize,
-            imageWidth = imageBitmap.width,
-            imageHeight = imageBitmap.height,
-        )
+    val geometry = remember(containerSize, imageBitmap) {
+        ZoomGeometry.fit(containerSize.toSize(), imageBitmap.width, imageBitmap.height)
     }
-
-    val currentScale by rememberUpdatedState(scale)
-    val currentOffset by rememberUpdatedState(offset)
-    val currentOnScaleChange by rememberUpdatedState(onScaleChange)
-    val currentOnOffsetChange by rememberUpdatedState(onOffsetChange)
-    val currentFittedImageSize by rememberUpdatedState(fittedImageSize)
-    val currentContainerSize by rememberUpdatedState(containerSize)
+    SideEffect { state.updateGeometry(geometry) }
 
     Box(
         modifier = modifier
@@ -362,64 +373,43 @@ private fun ZoomableImageCanvas(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onSingleTap,
-                onDoubleClick = onDoubleTap,
+                onDoubleClick = { scope.launch { state.animateDoubleTapZoom(lastDown[0]) } },
             )
-            .pointerInput(allowParentHorizontalGestures) {
-                val updateTransform: (Offset, Offset, Float) -> Unit = { centroid, pan, zoom ->
-                    val oldScale = currentScale
-                    val newScale = (oldScale * zoom).coerceIn(MIN_SCALE, MAX_SCALE)
-                    val factor = newScale / oldScale
-
-                    val focus = centroid - Offset(size.width / 2f, size.height / 2f)
-                    val targetOffset = currentOffset * factor + focus * (1f - factor) + pan
-
-                    currentOnScaleChange(newScale)
-                    currentOnOffsetChange(
-                        clampPanOffset(
-                            offset = targetOffset,
-                            scale = newScale,
-                            fittedImageSize = currentFittedImageSize,
-                            containerSize = currentContainerSize,
-                        ),
-                    )
-
-                }
-
-                if (!allowParentHorizontalGestures) {
-                    detectTransformGestures(panZoomLock = true) { centroid, pan, zoom, _ ->
-                        updateTransform(centroid, pan, zoom)
-                    }
-                } else {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
-                        var ownsGesture = false
-                        var accumulatedPanDistance = 0f
-                        do {
-                            val event = awaitPointerEvent()
-                            val pressedPointers = event.changes.count { it.pressed }
-                            val eventPan = event.calculatePan()
-                            if (pressedPointers >= 2) {
-                                ownsGesture = true
-                            } else if (
-                                !ownsGesture &&
-                                pressedPointers == 1 &&
-                                currentScale > ZOOM_ACTIVE_THRESHOLD
-                            ) {
-                                accumulatedPanDistance += eventPan.getDistance()
-                                ownsGesture = accumulatedPanDistance > viewConfiguration.touchSlop
+            .pointerInput(state, allowParentHorizontalGestures) {
+                awaitEachGesture {
+                    lastDown[0] = awaitFirstDown(requireUnconsumed = false).position
+                    var ownsGesture = false
+                    var leftToParent = false
+                    var drag = Offset.Zero
+                    do {
+                        val event = awaitPointerEvent()
+                        val pressedPointers = event.changes.count { it.pressed }
+                        val eventPan = event.calculatePan()
+                        if (pressedPointers >= 2) {
+                            ownsGesture = true
+                        } else if (!ownsGesture && !leftToParent && pressedPointers == 1) {
+                            // Distance from the start, not the path length: a finger that only
+                            // trembles during a tap must not count as a pan.
+                            drag += eventPan
+                            if (drag.getDistance() > viewConfiguration.touchSlop) {
+                                // One decision per gesture. A pager turns the page when nothing is
+                                // zoomed, or when the swipe starts at that edge of a zoomed page.
+                                leftToParent = allowParentHorizontalGestures &&
+                                    (!state.isZoomActive || state.isDragPastEdge(drag))
+                                ownsGesture = !leftToParent
                             }
-                            if (ownsGesture && pressedPointers > 0) {
-                                updateTransform(
-                                    event.calculateCentroid(useCurrent = true),
-                                    eventPan,
-                                    event.calculateZoom(),
+                        }
+                        if (ownsGesture) {
+                            if (pressedPointers > 0) {
+                                state.transformBy(
+                                    centroid = event.calculateCentroid(useCurrent = true),
+                                    pan = eventPan,
+                                    zoom = event.calculateZoom(),
                                 )
                             }
-                            if (ownsGesture) {
-                                event.changes.forEach { it.consume() }
-                            }
-                        } while (event.changes.any { it.pressed })
-                    }
+                            event.changes.forEach { it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             },
         contentAlignment = Alignment.Center,
@@ -432,32 +422,43 @@ private fun ZoomableImageCanvas(
                 filterQuality = FilterQuality.High,
                 modifier = Modifier
                     .size(
-                        width = with(density) { fittedImageSize.width.toDp() },
-                        height = with(density) { fittedImageSize.height.toDp() },
+                        width = with(density) { geometry.fitted.width.toDp() },
+                        height = with(density) { geometry.fitted.height.toDp() },
                     )
+                    // Read here, in the draw phase, so zooming never recomposes the page.
                     .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        translationX = offset.x
-                        translationY = offset.y
+                        val transform = state.transform
+                        scaleX = transform.scale
+                        scaleY = transform.scale
+                        translationX = transform.offset.x
+                        translationY = transform.offset.y
                         transformOrigin = TransformOrigin.Center
                     },
             )
         }
 
-        if (showZoomBadge && scale > ZOOM_ACTIVE_THRESHOLD) {
-            MetricChip(
-                label = "${"%.1f".format(scale)}x",
+        if (showZoomBadge && state.isZoomActive) {
+            ZoomBadge(
+                state = state,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .padding(bottom = 18.dp),
-                containerColor = Color.Black.copy(alpha = 0.42f),
-                contentColor = Color.White,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
             )
         }
     }
+}
+
+@Composable
+private fun ZoomBadge(state: ZoomableImageState, modifier: Modifier = Modifier) {
+    val label by remember(state) { derivedStateOf { "${"%.1f".format(state.transform.scale)}x" } }
+    MetricChip(
+        label = label,
+        modifier = modifier,
+        containerColor = Color.Black.copy(alpha = 0.42f),
+        contentColor = Color.White,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+    )
 }
 
 private const val MIN_SCALE = 1f
@@ -465,46 +466,8 @@ private const val ZOOM_ACTIVE_THRESHOLD = 1.02f
 private const val DOUBLE_TAP_SCALE = 3f
 private const val MAX_SCALE = 6f
 
-private fun computeFittedImageSize(
-    containerSize: IntSize,
-    imageWidth: Int,
-    imageHeight: Int,
-): FittedImageSize {
-    if (containerSize == IntSize.Zero || imageWidth <= 0 || imageHeight <= 0) {
-        return FittedImageSize(0f, 0f)
-    }
-    val scale = min(
-        containerSize.width / imageWidth.toFloat(),
-        containerSize.height / imageHeight.toFloat(),
-    )
-    return FittedImageSize(
-        width = imageWidth * scale,
-        height = imageHeight * scale,
-    )
-}
-
-private fun clampPanOffset(
-    offset: Offset,
-    scale: Float,
-    fittedImageSize: FittedImageSize,
-    containerSize: IntSize,
-): Offset {
-    if (scale <= MIN_SCALE || containerSize == IntSize.Zero) {
-        return Offset.Zero
-    }
-    val scaledWidth = fittedImageSize.width * scale
-    val scaledHeight = fittedImageSize.height * scale
-    return Offset(
-        x = offset.x.coerceIn(
-            minimumValue = -((scaledWidth - containerSize.width) / 2f).coerceAtLeast(0f),
-            maximumValue = ((scaledWidth - containerSize.width) / 2f).coerceAtLeast(0f),
-        ),
-        y = offset.y.coerceIn(
-            minimumValue = -((scaledHeight - containerSize.height) / 2f).coerceAtLeast(0f),
-            maximumValue = ((scaledHeight - containerSize.height) / 2f).coerceAtLeast(0f),
-        ),
-    )
-}
+/** Same length as the PDF reader's continuous mode, so both modes feel alike. */
+private const val ZOOM_ANIMATION_MILLIS = 220
 
 /** [isLoading] separates "still decoding" from "could not decode", so a broken file is not an endless spinner. */
 private data class ZoomableImageLoad(
@@ -559,8 +522,3 @@ private fun calculateSampleSize(
     }
     return sampleSize.coerceAtLeast(1)
 }
-
-private data class FittedImageSize(
-    val width: Float,
-    val height: Float,
-)

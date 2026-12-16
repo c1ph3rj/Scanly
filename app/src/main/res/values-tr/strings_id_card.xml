@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">Kart yönü</string>
+    <string name="id_card_orientation_auto">Otomatik</string>
+    <string name="id_card_orientation_landscape">Yatay</string>
+    <string name="id_card_orientation_portrait">Dikey</string>
+    <string name="id_card_orientation_current">Kart yönü: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Kartlar gerçek boyutunda, yazdırmaya hazır. Kâğıt boyutu seçildiğinde bir yaprağa birkaç kart sığar.</string>
+    <string name="id_card_copy_auto_fit_detail">Her kartın boyutuna göre sayfa</string>
+</resources>

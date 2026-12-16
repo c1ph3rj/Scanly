@@ -561,6 +561,7 @@ private fun SavedItemCard(
         shape = RoundedCornerShape(14.dp),
         // Paper-white in every theme so dark ink stays readable, like the page itself.
         color = Color.White,
+        contentColor = Color.Black,
         border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

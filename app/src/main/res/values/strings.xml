@@ -810,7 +810,6 @@
     <string name="settings_detail_screens_open_source">Open source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Try a different word, or browse a category.</string>
     <string name="settings_detail_screens_no_answers_for">No answers for “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">No answers in this category.</string>
     <string name="settings_detail_screens_all">All</string>
     <string name="settings_detail_screens_search_help">Search help</string>
     <string name="settings_detail_screens_help_faq">Help &amp; FAQ</string>
@@ -865,7 +864,6 @@
     <string name="settings_version_updates_and_legal">Version, updates, and legal</string>
     <string name="settings_leave_a_rating_on_google">Leave a rating on Google Play</string>
     <string name="settings_more">More</string>
-    <string name="settings_actions_scan_and_qr">Actions, Scan, and QR</string>
     <string name="settings_text_recognition">Text recognition</string>
     <string name="settings_intelligence">Intelligence</string>
     <string name="settings_pages_kept_documents_and_folders">"Pages kept %1$s, documents and folders %2$s"</string>
@@ -1569,6 +1567,8 @@
     <string name="pdf_page_size_a5">A5</string>
     <string name="pdf_page_size_b4">B4</string>
     <string name="pdf_page_size_b5">B5</string>
+    <!-- US paper format, not the word: never translated. -->
+    <string name="pdf_page_size_legal" translatable="false">Legal</string>
     <string name="pdf_page_size_letter">Letter</string>
     <string name="pdf_page_size_tabloid">Tabloid</string>
     <string name="pdf_page_size_executive">Executive</string>
@@ -2318,7 +2318,6 @@
     <string name="id_card_export_separate_pages">Separate pages</string>
     <string name="id_card_export_separate_pages_description">Each side of a card gets its own page.</string>
     <string name="id_card_export_id_copy">ID copy</string>
-    <string name="id_card_export_id_copy_description">Front and back on one page at real card size, ready to print.</string>
     <string name="document_page_label_id_front">%1$s · Front</string>
     <string name="document_page_label_id_back">%1$s · Back</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Too shiny! Tilt the card a little.</string>

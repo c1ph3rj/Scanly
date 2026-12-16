@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">Stand van de kaart</string>
+    <string name="id_card_orientation_auto">Automatisch</string>
+    <string name="id_card_orientation_landscape">Liggend</string>
+    <string name="id_card_orientation_portrait">Staand</string>
+    <string name="id_card_orientation_current">Stand van de kaart: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Kaarten op ware grootte, klaar om te printen. Op papierformaten passen meerdere kaarten op één vel.</string>
+    <string name="id_card_copy_auto_fit_detail">Vel op maat van elke kaart</string>
+</resources>

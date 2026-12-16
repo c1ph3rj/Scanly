@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Open Source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Versuche ein anderes Wort oder sieh dir eine Kategorie an.</string>
     <string name="settings_detail_screens_no_answers_for">Keine Antworten für „%1$s“.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Keine Antworten in dieser Kategorie.</string>
     <string name="settings_detail_screens_all">Alle</string>
     <string name="settings_detail_screens_search_help">Hilfe durchsuchen</string>
     <string name="settings_detail_screens_help_faq">Hilfe &amp; FAQ</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Version, Updates und Rechtliches</string>
     <string name="settings_leave_a_rating_on_google">Bewertung bei Google Play abgeben</string>
     <string name="settings_more">Mehr</string>
-    <string name="settings_actions_scan_and_qr">Aktionen, Scannen und QR</string>
     <string name="settings_text_recognition">Texterkennung</string>
     <string name="settings_intelligence">Intelligenz</string>
     <string name="settings_pages_kept_documents_and_folders">"Seiten bleiben %1$s, Dokumente und Ordner %2$s"</string>
@@ -2129,7 +2127,6 @@
     <string name="id_card_export_separate_pages">Einzelne Seiten</string>
     <string name="id_card_export_separate_pages_description">Jede Kartenseite bekommt eine eigene Seite.</string>
     <string name="id_card_export_id_copy">Ausweiskopie</string>
-    <string name="id_card_export_id_copy_description">Vorder- und Rückseite auf einer Seite in echter Kartengröße, bereit zum Drucken.</string>
     <string name="document_page_label_id_front">%1$s · Vorderseite</string>
     <string name="document_page_label_id_back">%1$s · Rückseite</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Zu glänzend! Neig die Karte ein bisschen.</string>

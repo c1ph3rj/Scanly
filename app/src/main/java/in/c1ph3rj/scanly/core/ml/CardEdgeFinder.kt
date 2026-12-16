@@ -12,13 +12,14 @@ import kotlin.math.tan
 internal data class CardMatch(val quad: DocumentCornerQuad, val score: Float)
 
 /**
- * Finds an ID-1 card from its own printed edges, for cards lying on a sheet of paper, where the
+ * Finds an ID card from its own printed edges, for cards lying on a sheet of paper, where the
  * corner models return the sheet or mix its corners with the card's.
  *
  * Long straight edges are collected in both directions, and every pair of pairs that could be a
  * card is scored on what tells a card from its surroundings: all four sides are backed by an edge,
  * those edges stop at the corners (a sheet edge, ruled line or table rule carries on), the shape
- * is close to 85.6 x 54 mm, and the border just inside the sides is plain (text columns are not).
+ * is that of a card (ID-1 slightly preferred, see [DocumentQuadPolicy.cardRatioScore]), and the
+ * border just inside the sides is plain (text columns are not).
  * [score] rates any other outline on the same scale, so a model's result can be compared.
  *
  * Edges are the strongest of brightness and two colour differences: a blue card on brown wood can
@@ -31,6 +32,41 @@ internal class CardEdgeFinder(grid: PixelGrid) {
     /** Edge strength across horizontal and vertical lines, each the maximum within one cell. */
     private val rows = edgeStrength(horizontal = true)
     private val columns = edgeStrength(horizontal = false)
+
+    /**
+     * The card's own edges when the photo supports them better than [modelQuad], or null to keep
+     * the model's outline. [live] skips the search while a model already sits on a clear ID-1 card.
+     */
+    fun improve(modelQuad: DocumentCornerQuad?, live: Boolean): CardMatch? {
+        val modelScore = if (modelQuad == null) 0f else score(modelQuad)
+        if (modelQuad != null && isId1Shaped(modelQuad)) {
+            // Card-shaped but too close or too near the photo's edge to judge: trust the model.
+            if (modelScore == null) return null
+            if (live && modelScore >= CLEAR_CARD_SCORE) return null
+        }
+        val match = find() ?: return null
+        if (match.score < MIN_CARD_SCORE) return null
+        if (modelQuad == null) return match
+        // Both on the same card: nothing to gain.
+        if (modelQuad.maxCornerDistance(match.quad) < SAME_CARD_DISTANCE) return null
+        // A sheet of paper is shaped like some cards and has edges as clear as a card's. With a
+        // clear card lying well inside the model's outline, that outline is the sheet.
+        val share = match.quad.area() / modelQuad.area()
+        val insideModel = share in MIN_NESTED_SHARE..MAX_NESTED_SHARE && isInside(match.quad, modelQuad)
+        val toBeat = modelScore ?: if (insideModel) 0f else return null
+        return match.takeIf { it.score > if (insideModel) toBeat - NESTED_ALLOWANCE else toBeat }
+    }
+
+    private fun isInside(inner: DocumentCornerQuad, outer: DocumentCornerQuad): Boolean {
+        val points = outer.orderedPoints().map { it.second }
+        return inner.orderedPoints().all { (_, point) ->
+            points.indices.all { index ->
+                val from = points[index]
+                val to = points[(index + 1) % points.size]
+                (to.x - from.x) * (point.y - from.y) - (to.y - from.y) * (point.x - from.x) > -0.004f
+            }
+        }
+    }
 
     fun find(): CardMatch? {
         val horizontals = edgeLines(rows, width, height)
@@ -79,12 +115,53 @@ internal class CardEdgeFinder(grid: PixelGrid) {
                 if (total > 0f) shortlist += outline.copy(total)
             }
         }
-        return shortlist.sortedByDescending { it.score }
+        val rated = shortlist.sortedByDescending { it.score }
             .take(SHORTLIST)
-            .map { it to combined(it.score, it) }
-            .maxByOrNull { it.second }
-            ?.let { (best, score) -> CardMatch(refined(best).toQuad(width, height), score) }
+            .map { it.copy(combined(it.score, it)) }
+        val clearest = rated.maxByOrNull { it.score - smallness(it) } ?: return null
+        // A sheet of paper is shaped like some cards; with a clear card on it, take the card.
+        var best = rated.filter { liesOn(it, clearest) && it.score >= clearest.score - NESTED_ALLOWANCE }
+            .maxByOrNull { it.score - smallness(it) } ?: clearest
+        // A band printed along the top, the bottom or both.
+        repeat(2) { best = withBand(best, rated) ?: return@repeat }
+        return CardMatch(refined(best).toQuad(width, height), best.score)
     }
+
+    /**
+     * A coloured band across a card ends in an edge as clear as the card's own, and the rest of the
+     * card may even look more like one. But then both neighbouring sides run straight on beyond
+     * [card]'s corners, up to another edge where they stop: the card reaches that far.
+     */
+    private fun withBand(card: Outline, outlines: List<Outline>): Outline? = outlines
+        .filter { it.score >= card.score - BAND_ALLOWANCE && it.area() in card.area() * 1.04f..card.area() * 1.7f }
+        .filter { whole ->
+            (0 until 4).any { side ->
+                val next = (side + 1) % 4
+                val shared = listOf((side + 2) % 4, (side + 3) % 4)
+                val fitted by lazy(LazyThreadSafetyMode.NONE) { refined(whole) }
+                shared.all { hypot(whole.x[it] - card.x[it], whole.y[it] - card.y[it]) <= SAME_CORNER } &&
+                    listOf(side to (side + 3) % 4, next to next).all { (corner, along) ->
+                        val inner = if (along % 2 == 0) card.x[corner] else card.y[corner]
+                        val outer = if (along % 2 == 0) fitted.x[corner] else fitted.y[corner]
+                        abs(outer - inner) >= MIN_BAND &&
+                            sampledCoverage(fitted, along, min(inner, outer) + 2f, max(inner, outer) - 2f) >= BAND_SUPPORT
+                    }
+            }
+        }
+        .maxByOrNull { it.score }
+
+    /**
+     * Portraits and panels printed on a card have edges as clean as its own, but are far smaller
+     * than a card held to the guide. Only weighs outlines against each other.
+     */
+    private fun smallness(outline: Outline): Float {
+        val guide = ScanGuide.card(width.toFloat() / height, outline.orientation())
+        return (SMALL_SHARE - outline.area() / (guide.width * guide.height * width * height)).coerceAtLeast(0f) * 0.5f
+    }
+
+    private fun liesOn(card: Outline, sheet: Outline): Boolean =
+        card.area() in sheet.area() * MIN_NESTED_SHARE..sheet.area() * MAX_NESTED_SHARE &&
+            isInside(card.toQuad(width, height), sheet.toQuad(width, height))
 
     /**
      * How well the photo supports [quad] as a card, on the scale of [find]: 0 when it is not shaped
@@ -94,25 +171,35 @@ internal class CardEdgeFinder(grid: PixelGrid) {
     fun score(quad: DocumentCornerQuad): Float? {
         val outline = Outline.of(quad, width, height)
         if (!outline.isInside(width, height) || !isJudgeable(outline)) {
-            return if (isCardShaped(quad)) null else 0f
+            return if (ratioOf(quad) in DocumentQuadPolicy.CARD_RATIOS) null else 0f
         }
-        val shape = shapeScore(outline, MAX_SCORED_CENTRE_OFFSET)
+        return rate(outline, MAX_SCORED_CENTRE_OFFSET)
+    }
+
+    private fun rate(outline: Outline, maxCentreOffset: Float): Float {
+        val shape = shapeScore(outline, maxCentreOffset)
         if (shape < 0f) return 0f
         val edges = edgeScore(outline) { side, from, to -> sampledCoverage(outline, side, from, to) }
         return if (edges == NO_SUPPORT) 0f else combined(shape + edges, outline).coerceAtLeast(0f)
     }
 
-    /** Close to 85.6 x 54 mm. Sheets of paper (1.41 or 1.29 to 1) are not, though they score well. */
-    fun isCardShaped(quad: DocumentCornerQuad): Boolean {
+    /**
+     * Close to 85.6 x 54 mm. Sheets of paper (1.41 or 1.29 to 1) are not, though they score well;
+     * neither are cards of other formats, which is why this only decides when to stop looking.
+     */
+    fun isId1Shaped(quad: DocumentCornerQuad): Boolean =
+        abs(ratioOf(quad) - DocumentQuadPolicy.ID_CARD_ASPECT_RATIO) <= ID1_RATIO_TOLERANCE
+
+    /** Long / short side in pixels, 0 for a degenerate outline. */
+    private fun ratioOf(quad: DocumentCornerQuad): Float {
         val outline = Outline.of(quad, width, height)
         val across = (outline.side(0) + outline.side(2)) / 2f
         val down = (outline.side(1) + outline.side(3)) / 2f
-        if (min(across, down) < 1f) return false
-        return abs(max(across, down) / min(across, down) - DocumentQuadPolicy.ID_CARD_ASPECT_RATIO) <= CARD_RATIO_TOLERANCE
+        return if (min(across, down) < 1f) 0f else max(across, down) / min(across, down)
     }
 
     private fun isJudgeable(outline: Outline): Boolean {
-        val area = (outline.side(0) + outline.side(2)) / 2f * ((outline.side(1) + outline.side(3)) / 2f) / (width * height)
+        val area = outline.area() / (width * height)
         return area < MAX_AREA && outline.centreOffset(width, height) <= MAX_SCORED_CENTRE_OFFSET
     }
 
@@ -236,7 +323,7 @@ internal class CardEdgeFinder(grid: PixelGrid) {
         val area = across * down / (width * height)
         if (area <= MIN_AREA || area >= MAX_AREA) return -1f
         val ratio = max(across, down) / min(across, down)
-        val ratioFit = 1f - abs(ratio - DocumentQuadPolicy.ID_CARD_ASPECT_RATIO) / RATIO_RANGE
+        val ratioFit = DocumentQuadPolicy.cardRatioScore(ratio)
         if (ratioFit <= 0f) return -1f
         val balance = min(top, bottom) / max(top, bottom) * (min(left, right) / max(left, right))
         if (balance < MIN_BALANCE) return -1f
@@ -545,6 +632,11 @@ internal class CardEdgeFinder(grid: PixelGrid) {
             return hypot(x[next] - x[index], y[next] - y[index])
         }
 
+        fun area(): Float = (side(0) + side(2)) / 2f * ((side(1) + side(3)) / 2f)
+
+        fun orientation(): CardOrientation =
+            if (side(0) + side(2) >= side(1) + side(3)) CardOrientation.LANDSCAPE else CardOrientation.PORTRAIT
+
         fun centreOffset(width: Int, height: Int): Float = max(
             abs((x[0] + x[1] + x[2] + x[3]) / 4f / width - 0.5f),
             abs((y[0] + y[1] + y[2] + y[3]) / 4f / height - 0.5f),
@@ -585,13 +677,30 @@ internal class CardEdgeFinder(grid: PixelGrid) {
         /** Long side of the grid the distances below are tuned for. */
         const val LONG_SIDE = 400
 
+        /** Below this the edges could be a lined or printed sheet rather than a card. */
+        const val MIN_CARD_SCORE = 0.70f
+        /** An outline this good needs no second opinion. */
+        const val CLEAR_CARD_SCORE = 0.85f
+        private const val SAME_CARD_DISTANCE = 0.015f
+        /** What a card covers of the sheet it lies on; less is a panel on it, more its border. */
+        private const val MIN_NESTED_SHARE = 0.20f
+        private const val MAX_NESTED_SHARE = 0.70f
+        /** Share of the guide's area below which an outline counts as small. */
+        private const val SMALL_SHARE = 0.45f
+        private const val NESTED_ALLOWANCE = 0.08f
+
         private const val STEP = 2
         /** Degrees either side of level: -14..14. */
         private const val ANGLES = 29
         private const val MIN_EDGE = 6f
         private const val MAX_LINES = 44
         private const val MAX_CANDIDATES = 6_000
-        private const val SHORTLIST = 80
+        private const val SHORTLIST = 200
+        private const val BAND_ALLOWANCE = 0.06f
+        private const val BAND_SUPPORT = 0.9f
+        /** Cells: narrowest band, and how far apart the shared corners of two outlines may be. */
+        private const val MIN_BAND = 8f
+        private const val SAME_CORNER = 4f
         private const val USED_RADIUS = 2
         private val WINDOW_SHARES = floatArrayOf(0.22f, 0.35f, 0.50f)
         private const val WINDOW_SUPPORT = 0.80f
@@ -602,18 +711,17 @@ internal class CardEdgeFinder(grid: PixelGrid) {
         private const val MIN_SIDE = 20f
         private const val MIN_SIDE_GAP = 0.12f
         private const val MIN_AREA = 0.07f
-        private const val MAX_AREA = 0.62f
-        private const val RATIO_RANGE = 0.36f
+        private const val MAX_AREA = 0.80f
         /** Between the middles of the lines, so wider than the corner-to-corner range. */
-        private const val MIN_ROUGH_RATIO = 1.12f
-        private const val MAX_ROUGH_RATIO = 2.10f
+        private const val MIN_ROUGH_RATIO = 1.08f
+        private const val MAX_ROUGH_RATIO = 2.25f
         private const val MIN_BALANCE = 0.68f
         private const val MAX_CENTRE_OFFSET = 0.20f
         private const val MAX_SCORED_CENTRE_OFFSET = 0.25f
         private const val MIN_SIDE_SUPPORT = 0.60f
         /** Returned for "not enough edge"; real scores are above -1. */
         private const val NO_SUPPORT = -10f
-        private const val CARD_RATIO_TOLERANCE = 0.11f
+        private const val ID1_RATIO_TOLERANCE = 0.11f
         private const val REFINE_SAMPLES = 40
         private const val REFINE_REACH = 3
         private const val REFINE_AGREEMENT = 1.25f

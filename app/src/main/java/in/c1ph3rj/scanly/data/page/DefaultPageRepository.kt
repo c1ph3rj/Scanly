@@ -178,6 +178,7 @@ class DefaultPageRepository @Inject constructor(
                                     thumbnailPath = draft.thumbnailPath,
                                     filterPreset = captureFilterPreset,
                                     scanMode = draft.scanMode,
+                                    cardOrientation = draft.cardOrientation,
                                 )
                             }.toPersistedArtifacts()
                         }.getOrElse {

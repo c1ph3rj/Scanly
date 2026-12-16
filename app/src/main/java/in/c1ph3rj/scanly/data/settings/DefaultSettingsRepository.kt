@@ -19,7 +19,6 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyError
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.domain.model.LicenseInfo
 import `in`.c1ph3rj.scanly.domain.model.SettingsContent
-import `in`.c1ph3rj.scanly.domain.model.SettingsFaq
 import `in`.c1ph3rj.scanly.domain.model.ThemeMode
 import `in`.c1ph3rj.scanly.domain.model.ExportDestination
 import `in`.c1ph3rj.scanly.domain.model.DocumentCornerModel
@@ -197,7 +196,6 @@ class DefaultSettingsRepository @Inject constructor(
         withContext(dispatchers.io) {
             runCatching {
                 SettingsContent(
-                    faqs = readFaqs(),
                     licenses = readLicenses(),
                     developerWebsite = developerWebsite,
                     appVersionLabel = packageVersionLabel(),
@@ -214,23 +212,6 @@ class DefaultSettingsRepository @Inject constructor(
                 },
             )
         }
-
-    private fun readFaqs(): List<SettingsFaq> {
-        val jsonArray = JSONArray(readAsset(faqsAssetPath))
-        return buildList {
-            for (index in 0 until jsonArray.length()) {
-                val item = jsonArray.getJSONObject(index)
-                add(
-                    SettingsFaq(
-                        id = item.getString("id"),
-                        question = item.getString("question"),
-                        answer = item.getString("answer"),
-                        category = item.optString("category").ifBlank { "General" },
-                    ),
-                )
-            }
-        }
-    }
 
     private fun readLicenses(): List<LicenseInfo> {
         val jsonArray = JSONArray(readAsset(licensesAssetPath))
@@ -340,7 +321,6 @@ class DefaultSettingsRepository @Inject constructor(
         val automaticModelSelectionKey = booleanPreferencesKey("automatic_document_model_selection")
         val documentGateEnabledKey = booleanPreferencesKey("document_gate_enabled")
         val ocrEngineKey = stringPreferencesKey("ocr_engine")
-        const val faqsAssetPath = "settings/faqs.json"
         const val licensesAssetPath = "settings/licenses.json"
         const val developerWebsite = ""
     }

@@ -1114,7 +1114,7 @@ private fun OutputRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.clickable(onClick = onOpen).clearAndSetSemantics { }) {
+        Box(Modifier.clip(RoundedCornerShape(3.dp)).clickable(onClick = onOpen).clearAndSetSemantics { }) {
             MiniPage(bitmap = first?.let { thumbnails[it] }, color = splitPartColor(index), width = 38.dp)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tools on Home and the home-screen widgets. -->
+<resources>
+    <!-- Home: link from the three favourite tools to the Tools tab. -->
+    <string name="home_tools_view_all">View all tools</string>
+
+    <!-- Shown when a widget lists a document that has since been deleted. -->
+    <string name="launch_document_gone">This document is no longer in your library.</string>
+
+    <string name="widget_tools_label">Scanly Tools</string>
+    <string name="widget_tools_description">The three tools you use most, and a way to all the others.</string>
+    <!-- Last button of the Tools widget; very little room. -->
+    <string name="widget_all_tools">All tools</string>
+
+    <string name="widget_recent_label">Scanly Recent documents</string>
+    <string name="widget_recent_description">Your latest documents, one tap away. Their names and first pages show on your home screen.</string>
+    <string name="widget_recent_empty">Your scans will show up here.</string>
+    <string name="widget_recent_unavailable">Open Scanly to see your documents.</string>
+    <!-- Made-up documents in the widget preview. -->
+    <string name="widget_recent_sample_1">Rental agreement</string>
+    <string name="widget_recent_sample_1_meta">4 pages</string>
+    <string name="widget_recent_sample_2">Electricity bill</string>
+    <string name="widget_recent_sample_2_meta">1 page</string>
+
+    <string name="widget_id_card_label">Scanly ID card</string>
+    <string name="widget_id_card_description">Scan the front and back of an ID card.</string>
+
+    <!-- Settings, Widgets: names of the widgets and the button that adds one. -->
+    <string name="settings_widgets_tools">Favourite tools</string>
+    <string name="settings_widgets_id_card">ID card widget</string>
+    <string name="settings_widgets_add">Add</string>
+    <!-- %1$s is the name of a widget. -->
+    <string name="settings_widgets_add_named">Add %1$s to home screen</string>
+    <string name="settings_widgets_resize_hint">You can resize these widgets after adding them.</string>
+</resources>

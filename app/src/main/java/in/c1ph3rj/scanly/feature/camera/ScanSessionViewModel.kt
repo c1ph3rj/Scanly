@@ -10,6 +10,7 @@ import `in`.c1ph3rj.scanly.core.ml.DetectionFrame
 import `in`.c1ph3rj.scanly.core.ml.CornerDetectionResult
 import `in`.c1ph3rj.scanly.core.ml.BookAwareCornerResolver
 import `in`.c1ph3rj.scanly.core.ml.AutomaticDocumentModelSelector
+import `in`.c1ph3rj.scanly.core.ml.CardOrientation
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.ScanGuide
 import `in`.c1ph3rj.scanly.core.ml.DocumentGateClass
@@ -62,6 +63,7 @@ data class ScanSessionUiState(
     val scanMode: ScanMode = ScanMode.DOCUMENT,
     /** The ID card being captured: its pair id once the front is saved, and the side to capture next. */
     val idCard: IdCardCaptureState = IdCardCaptureState(),
+    val cardGuide: CardGuideState = CardGuideState(),
 ) {
     val replacementPage: ScanPage?
         get() = pages.firstOrNull { page -> page.id == replacementPageId }
@@ -121,6 +123,8 @@ class ScanSessionViewModel @Inject constructor(
     private var stabilityTracker = strategy.newStabilityTracker()
     private var gateStabilityTracker = strategy.newGateTracker()
     private var stableCornerSelector = strategy.newCornerSelector()
+    /** Turns the ID card guide to match the card; main thread only. */
+    private val cardOrientationTracker = CardOrientationTracker()
     /** Set once the mode has been taken from the document (or the retaken page). */
     private var scanModeResolved = false
     private var pagesLoaded = false
@@ -223,6 +227,17 @@ class ScanSessionViewModel @Inject constructor(
         viewModelScope.launch { setDocumentScanModeUseCase(documentId, mode) }
     }
 
+    /** Fixes which way round the ID card guide is, or hands it back to detection. */
+    fun onCardOrientationModeChanged(mode: CardOrientationMode) {
+        if (_uiState.value.captureInProgress) return
+        cardOrientationTracker.reset()
+        _uiState.update { current ->
+            current.copy(
+                cardGuide = CardGuideState(orientation = mode.fixed ?: current.cardGuide.orientation, mode = mode),
+            )
+        }
+    }
+
     /** Ends the current ID card with its front only; the next capture starts a new card. */
     fun onSkipIdCardBack() {
         _uiState.update { current ->
@@ -262,6 +277,7 @@ class ScanSessionViewModel @Inject constructor(
             stableCornerSelector = next.newCornerSelector()
         }
         stabilityTracker = next.newStabilityTracker()
+        cardOrientationTracker.reset()
         captureFailed = false
         _uiState.update { current ->
             val card = if (mode == ScanMode.ID_CARD) resolveIdCaptureState(pages, current.replacementPageId)
@@ -269,6 +285,11 @@ class ScanSessionViewModel @Inject constructor(
             current.copy(
                 scanMode = mode,
                 idCard = card,
+                cardGuide = current.cardGuide.copy(
+                    orientation = current.cardGuide.mode.fixed
+                        ?: startingCardOrientation(pages, card, current.replacementPageId)
+                        ?: CardOrientation.LANDSCAPE,
+                ),
                 liveDetection = current.liveDetection.copy(
                     quad = null,
                     countdownValue = null,
@@ -344,6 +365,7 @@ class ScanSessionViewModel @Inject constructor(
                     withContext(Dispatchers.Default) {
                         val selectedModel = liveModel
                         val activeStrategy = strategy
+                        val cardOrientation = _uiState.value.cardGuide.orientation
                         val bitmap = frame.toOrientedBitmap()
                         try {
                             val gate = if (documentGateEnabled) {
@@ -352,7 +374,8 @@ class ScanSessionViewModel @Inject constructor(
                                     full.predictedClass != DocumentGateClass.DIGITAL_SCREEN &&
                                     !full.acceptsPhysicalDocument(activeStrategy.gate.entryThreshold)
                                 ) {
-                                    val focused = ScanGuide.card(bitmap.width.toFloat() / bitmap.height).crop(bitmap)
+                                    val focused = ScanGuide.card(bitmap.width.toFloat() / bitmap.height, cardOrientation)
+                                        .crop(bitmap)
                                     try {
                                         val card = documentGateDetector.classify(focused)
                                         if (card.physicalDocumentProbability > full.physicalDocumentProbability) card else full
@@ -377,6 +400,7 @@ class ScanSessionViewModel @Inject constructor(
                                     selectedModel = selectedModel,
                                     bookAnalysis = activeStrategy.bookAnalysis,
                                     liveRules = activeStrategy.quadRules,
+                                    cardOrientation = cardOrientation,
                                 )
                             } else {
                                 synchronized(trackerLock) { stableCornerSelector.reset() }
@@ -447,6 +471,8 @@ class ScanSessionViewModel @Inject constructor(
                 val quadWithinVisibleRegion = detectionResult.quad
                     ?.isWithinVisibleRegion(overlayFrame, VISIBLE_REGION_MARGIN) == true
 
+                if (analysis.isFreshDetection) followCardOrientation(detectionResult)
+
                 val autoCaptureEnabled = _uiState.value.liveDetection.autoCaptureEnabled
                 val evaluation = stabilityTracker.evaluate(
                     result = detectionResult,
@@ -494,6 +520,21 @@ class ScanSessionViewModel @Inject constructor(
             }
         }
         return true
+    }
+
+    /**
+     * Turns the guide once the card has clearly been the other way round for a while. Frames are
+     * dropped while a capture runs, so the guide never turns during one. The hold starts over, so
+     * the photo is not taken in the middle of the turn.
+     */
+    private fun followCardOrientation(detection: CornerDetectionResult) {
+        val state = _uiState.value
+        if (state.scanMode != ScanMode.ID_CARD || state.cardGuide.mode != CardOrientationMode.AUTOMATIC) return
+        val seen = detection.quad?.let { CardOrientation.of(it, detection.frameAspectRatio) }
+        val next = cardOrientationTracker.evaluate(seen, state.cardGuide.orientation, monotonicNowMillis())
+        if (next == state.cardGuide.orientation) return
+        stabilityTracker.resetTracking()
+        _uiState.update { it.copy(cardGuide = it.cardGuide.copy(orientation = next)) }
     }
 
     fun onCaptureSaved(draft: PageCaptureDraft) {
@@ -611,7 +652,7 @@ class ScanSessionViewModel @Inject constructor(
 
         val replacementPageId = _uiState.value.replacementPageId
         val capturePreparationResult = if (replacementPageId != null) {
-            prepareReplacementCaptureUseCase(replacementPageId)
+            prepareReplacementCaptureUseCase(replacementPageId, _uiState.value.cardGuide.orientation)
         } else {
             val state = _uiState.value
             preparePageCaptureUseCase(
@@ -619,6 +660,7 @@ class ScanSessionViewModel @Inject constructor(
                 scanMode = state.scanMode,
                 idCardPairId = state.idCard.pairId ?: UUID.randomUUID().toString(),
                 idCardSide = state.idCard.nextSide,
+                cardOrientation = state.cardGuide.orientation,
             )
         }
 

@@ -1,6 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.sign.create
 
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material3.ripple
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -228,7 +229,14 @@ private fun ScannedPageTile(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick),
+            .clip(PageTileShape)
+            .clickable(
+                interactionSource = null,
+                // Shows on the white page as well as on a dark sheet.
+                indication = ripple(color = MaterialTheme.colorScheme.primary),
+                role = Role.Button,
+                onClick = onClick,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

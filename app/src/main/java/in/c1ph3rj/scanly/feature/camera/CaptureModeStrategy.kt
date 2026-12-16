@@ -3,6 +3,7 @@ package `in`.c1ph3rj.scanly.feature.camera
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.common.appString
 import `in`.c1ph3rj.scanly.core.ml.BookAnalysis
+import `in`.c1ph3rj.scanly.core.ml.DocumentQuadPolicy
 import `in`.c1ph3rj.scanly.core.ml.LiveQuadRules
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
 
@@ -65,7 +66,7 @@ data class CaptureModeStrategy(
             quadRules = LiveQuadRules(
                 minArea = 0.07f,
                 minQuality = 0.52f,
-                longShortRatio = 1.30f..1.90f,
+                longShortRatio = DocumentQuadPolicy.CARD_RATIOS,
                 maxCentreOffset = 0.18f,
             ),
             // The cooldown message names the side to scan next; the view model supplies it.

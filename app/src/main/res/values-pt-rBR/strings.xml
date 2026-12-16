@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Código aberto</string>
     <string name="settings_detail_screens_try_a_different_word_or">Tente outra palavra ou navegue por uma categoria.</string>
     <string name="settings_detail_screens_no_answers_for">Nenhuma resposta para “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Nenhuma resposta nesta categoria.</string>
     <string name="settings_detail_screens_all">Todas</string>
     <string name="settings_detail_screens_search_help">Pesquisar na ajuda</string>
     <string name="settings_detail_screens_help_faq">Ajuda e perguntas frequentes</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Versão, atualizações e informações legais</string>
     <string name="settings_leave_a_rating_on_google">Deixe uma avaliação no Google Play</string>
     <string name="settings_more">Mais</string>
-    <string name="settings_actions_scan_and_qr">Ações, Digitalizar e QR</string>
     <string name="settings_text_recognition">Reconhecimento de texto</string>
     <string name="settings_intelligence">Inteligência</string>
     <string name="settings_pages_kept_documents_and_folders">"Páginas mantidas por %1$s, documentos e pastas por %2$s"</string>
@@ -2163,7 +2161,6 @@
     <string name="id_card_export_separate_pages">Páginas separadas</string>
     <string name="id_card_export_separate_pages_description">Cada lado do cartão fica em uma página própria.</string>
     <string name="id_card_export_id_copy">Cópia do documento</string>
-    <string name="id_card_export_id_copy_description">Frente e verso em uma página no tamanho real do cartão, prontos para imprimir.</string>
     <string name="document_page_label_id_front">%1$s · Frente</string>
     <string name="document_page_label_id_back">%1$s · Verso</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Brilhando demais! Incline um pouco o cartão.</string>

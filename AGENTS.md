@@ -8,7 +8,7 @@ Guidance for AI coding agents working in the Scanly repository.
 
 - Single-module Android app (`:app`) using Kotlin + Jetpack Compose + Material 3.
 - Package: `in.c1ph3rj.scanly` — escape `in` as ``package `in`.c1ph3rj.scanly``.
-- Current version: `1.0.23` (version code `23`) — see `app/build.gradle.kts`, [VERSION.md](VERSION.md).
+- Current version: `1.0.24` (version code `24`) — see `app/build.gradle.kts`, [VERSION.md](VERSION.md).
 - Entry point: `MainActivity.kt` → onboarding gate → `ScanlyNavHost`.
 - Offline-first document scanner: camera capture, page editing, local persistence, PDF/image export, on-device page text (OCR) and full-text search.
 
@@ -84,7 +84,7 @@ Typed routes (real flows):
 - `library/trash` — Recently deleted (folders, documents, pages; opened from Settings; purged on app start and on open)
 - `document/{documentId}/text?page={page}&query={query}` — extracted text (Text / On page views)
 - `settings/tags`, `settings/naming` — manage tags (`TagsManageRoute`) and naming templates (`NamingTemplatesRoute`); tags are edited per document from document detail, filtered in search via `SearchFilters.tagIds`; templates feed `TitleSuggestionOption` lists (`buildTitleSuggestionOptions`) and `SuggestDocumentTitleUseCase()`
-- `settings/appearance`, `settings/language`, `settings/pip`, `settings/detection`, `settings/widgets`, `settings/about`, `settings/faq`, `settings/licenses`, `settings/storage`, `settings/model-benchmark` — settings hub sub-screens
+- `settings/appearance`, `settings/language`, `settings/pip`, `settings/detection`, `settings/widgets`, `settings/about`, `settings/faq?toolId={toolId}` (Help & FAQ, `feature/help/`; `SettingsFaqDestination.createRoute(toolId)` opens a tool's section), `settings/licenses`, `settings/storage`, `settings/model-benchmark` — settings hub sub-screens
 - `tools/qr` — QR scan + generate
 - `tools/text` — Image to text (photos → new document → `document/{documentId}/text`)
 - `tools/pdf/reader`, `tools/pdf/merge`, `tools/pdf/split`, `tools/pdf/compress`, `tools/pdf/to-images`, `tools/pdf/password`, `tools/pdf/watermark`, `tools/pdf/sign`, `tools/pdf/import` — PDF toolkit (tool routes take an optional `?source=` so the reader can hand over its open file; see `PdfToolSourceArgument.kt`)
@@ -98,7 +98,7 @@ PDFs opened or shared from other apps ("Open in Scanly", `ACTION_VIEW` / `ACTION
 
 Images shared from other apps (`ACTION_SEND` / `ACTION_SEND_MULTIPLE`, `image/*`) are read by `IncomingImages` (content URIs from other apps only), copied to `cache/incoming_images/{batch}/` by `StageSharedImagesUseCase`, and imported by `LaunchActionViewModel` after `SharedImagesSheet` (New document / add pages to an existing document). Reuse `ImportImagesUseCase`; don't add another import or editor path.
 
-Home-screen widgets / quick actions use `in.c1ph3rj.scanly.action.{SCAN,IMPORT,QR,LIBRARY}` → `LaunchActionViewModel` (see [docs/architecture/navigation.md](docs/architecture/navigation.md)).
+Home-screen widgets / quick actions use `in.c1ph3rj.scanly.action.{SCAN,IMPORT,QR,LIBRARY,TOOLS,TOOL,DOCUMENT}` (arguments checked by `ScanlyLaunchRequest`) → `LaunchActionViewModel` (see [docs/architecture/navigation.md](docs/architecture/navigation.md)).
 
 ## Testing Reality
 
@@ -134,7 +134,9 @@ Related product-config authoring notes: [docs/site/README.md](docs/site/README.m
 | --- | --- |
 | `MainActivity.kt` | App shell, onboarding gate, theme / pure black, update dialog, widget/shortcut redirects, Open in Scanly PDF hand-off |
 | `feature/launch/` | `ScanlyLaunchAction`, `LaunchActionViewModel` |
-| `feature/widget/` | Actions / Scan / QR `AppWidgetProvider`s |
+| `feature/widget/` | Widgets (Actions, Tools, Recent, Scan, ID card, QR); `ScanlyWidgetUpdater` draws them. Never rename the provider classes |
+| `feature/help/HelpCatalog.kt` | Help topics and questions; every `ToolActionId` needs a topic, text is in `strings_help.xml` |
+| `FavoriteToolsPolicy.kt` / `ToolOpenTracking.kt` | Which three tools Home and the Tools widget show; the one place tool opens are counted |
 | `res/xml/shortcuts.xml` | Launcher quick actions |
 | `ScanlyNavHost.kt` | Navigation registration and chrome |
 | `ScanlyDatabase.kt` | Room schema, entities, migrations |

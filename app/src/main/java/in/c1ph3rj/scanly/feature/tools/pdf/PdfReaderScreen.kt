@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.animate
@@ -383,12 +384,18 @@ private fun PdfReaderViewer(
         initialPage = uiState.currentPageIndex.coerceAtLeast(0),
         pageCount = { uiState.pageCount.coerceAtLeast(1) },
     )
-    var zoomActive by remember { mutableStateOf(false) }
+    var documentZoomActive by remember { mutableStateOf(false) }
     var zoomResetKey by remember { mutableIntStateOf(0) }
     var showPages by rememberSaveable { mutableStateOf(false) }
     val zoomStates = remember(uiState.pageCount) {
         (0 until uiState.pageCount).associateWith { ZoomableImageState() }
     }
+    val zoomActive = if (uiState.readerLayout == PdfReaderLayout.Paged) {
+        zoomStates[pagerState.currentPage]?.isZoomActive == true
+    } else {
+        documentZoomActive
+    }
+    val zoomScope = rememberCoroutineScope()
     val pageCounter = formatPdfReaderPageCounter(uiState.currentPageIndex, uiState.pageCount)
     val documentTitle = uiState.documentTitle.ifBlank { "PDF" }
     val source = uiState.source
@@ -397,6 +404,12 @@ private fun PdfReaderViewer(
         snapshotFlow { pagerState.settledPage }
             .distinctUntilChanged()
             .collect { onPageChange(it) }
+    }
+    LaunchedEffect(pagerState, zoomStates) {
+        // A page left zoomed (by swiping past its edge) is back to fit on return.
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            zoomStates.forEach { (index, state) -> if (index != page) state.reset() }
+        }
     }
     LaunchedEffect(uiState.currentPageIndex) {
         if (pagerState.currentPage != uiState.currentPageIndex &&
@@ -422,20 +435,16 @@ private fun PdfReaderViewer(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(top = topInset, bottom = bottomInset),
-                        userScrollEnabled = pdfReaderParentScrollerEnabled(zoomActive),
                         key = { it },
                     ) { pageIndex ->
                         val bitmap = uiState.pageBitmaps[pageIndex]
                         val zoomState = zoomStates[pageIndex] ?: rememberZoomableImageState(pageIndex)
                         if (bitmap != null) {
                             ZoomableBitmapViewer(
-                                imageBitmap = bitmap.asImageBitmap(),
+                                imageBitmap = remember(bitmap) { bitmap.asImageBitmap() },
                                 state = zoomState,
                                 allowParentHorizontalGestures = pdfReaderAllowParentScrollGestures(),
                                 onSingleTap = onToggleChrome,
-                                onZoomActiveChange = {
-                                    zoomActive = pdfReaderZoomActive(zoomStates)
-                                },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         } else {
@@ -466,7 +475,7 @@ private fun PdfReaderViewer(
                         zoomActive = zoomActive,
                         onPageChange = onPageChange,
                         onToggleChrome = onToggleChrome,
-                        onZoomActiveChange = { active -> zoomActive = active },
+                        onZoomActiveChange = { active -> documentZoomActive = active },
                         topInset = topInset,
                         bottomInset = bottomInset,
                         zoomResetKey = zoomResetKey,
@@ -510,11 +519,13 @@ private fun PdfReaderViewer(
                     zoomActive = zoomActive,
                     canShare = pdfReaderCanShare(source),
                     onOpenPages = { showPages = true },
-                    onToggleLayout = onToggleReaderLayout,
-                    onResetZoom = {
+                    onToggleLayout = {
                         resetPdfReaderZoom(zoomStates)
+                        onToggleReaderLayout()
+                    },
+                    onResetZoom = {
+                        zoomStates[pagerState.currentPage]?.let { zoomScope.launch { it.animateReset() } }
                         zoomResetKey++
-                        zoomActive = false
                     },
                     onShare = { source?.let { sharePdfSource(context, it) } },
                 )
@@ -982,7 +993,14 @@ private fun ReaderPageThumbnail(
             .fillMaxWidth()
             // Clip before selectable so the ripple follows the 8dp highlight corners.
             .clip(highlightShape)
-            .selectable(selected = selected, role = Role.Button, onClick = onClick),
+            .selectable(
+                selected = selected,
+                interactionSource = null,
+                // Shows on the white page as well as on a dark sheet.
+                indication = ripple(color = MaterialTheme.colorScheme.primary),
+                role = Role.Button,
+                onClick = onClick,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

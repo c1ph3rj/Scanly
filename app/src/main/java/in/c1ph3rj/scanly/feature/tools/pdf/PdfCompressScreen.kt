@@ -1,6 +1,5 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
-import androidx.compose.foundation.clickable
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -274,11 +273,9 @@ private fun ColumnScope.CompressOptionsStep(
                 R.string.pdf_compress_first_page_of,
                 name.ifBlank { stringResource(R.string.pdf_compress_the_pdf) },
             ),
-            modifier = pageModifier.clickable(
-                enabled = previewSource != null,
-                onClickLabel = stringResource(R.string.pdf_peek_preview),
-                onClick = { showPreview = true },
-            ),
+            modifier = pageModifier,
+            onClick = if (previewSource != null) ({ showPreview = true }) else null,
+            onClickLabel = stringResource(R.string.pdf_peek_preview),
         )
         if (previewSource != null) {
             ToolSecondaryButton(

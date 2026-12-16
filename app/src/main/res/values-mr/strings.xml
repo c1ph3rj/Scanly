@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">ओपन सोर्स</string>
     <string name="settings_detail_screens_try_a_different_word_or">दुसरा शब्द वापरून पहा, किंवा एखादी श्रेणी ब्राउझ करा.</string>
     <string name="settings_detail_screens_no_answers_for">“%1$s” साठी उत्तरे नाहीत.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">या श्रेणीत उत्तरे नाहीत.</string>
     <string name="settings_detail_screens_all">सर्व</string>
     <string name="settings_detail_screens_search_help">मदत शोधा</string>
     <string name="settings_detail_screens_help_faq">मदत आणि FAQ</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">आवृत्ती, अपडेट आणि कायदेशीर</string>
     <string name="settings_leave_a_rating_on_google">Google Play वर रेटिंग द्या</string>
     <string name="settings_more">आणखी</string>
-    <string name="settings_actions_scan_and_qr">क्रिया, स्कॅन आणि QR</string>
     <string name="settings_text_recognition">मजकूर ओळख</string>
     <string name="settings_intelligence">इंटेलिजन्स</string>
     <string name="settings_pages_kept_documents_and_folders">पेज %1$s, दस्तऐवज आणि फोल्डर %2$s ठेवले जातात</string>
@@ -2129,7 +2127,6 @@
     <string name="id_card_export_separate_pages">स्वतंत्र पेज</string>
     <string name="id_card_export_separate_pages_description">कार्डच्या प्रत्येक बाजूला स्वतंत्र पेज मिळते.</string>
     <string name="id_card_export_id_copy">ओळखपत्र प्रत</string>
-    <string name="id_card_export_id_copy_description">पुढची आणि मागची बाजू खऱ्या कार्ड आकारात एकाच पेजवर, प्रिंटसाठी तयार.</string>
     <string name="document_page_label_id_front">%1$s · पुढची</string>
     <string name="document_page_label_id_back">%1$s · मागची</string>
     <string name="pip_camera_too_shiny_tilt_the_card">खूप चमकतंय! कार्ड थोडं तिरकं कर.</string>

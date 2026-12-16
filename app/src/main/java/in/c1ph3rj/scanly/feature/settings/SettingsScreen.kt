@@ -52,6 +52,7 @@ import `in`.c1ph3rj.scanly.feature.rating.launchRating
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import `in`.c1ph3rj.scanly.R
+import `in`.c1ph3rj.scanly.feature.help.HelpCatalog
 import androidx.compose.ui.res.stringResource
 import `in`.c1ph3rj.scanly.core.common.appString
 import `in`.c1ph3rj.scanly.core.common.AppLocales
@@ -286,24 +287,30 @@ fun SettingsScreen(
             SettingsNavigationRow(
                 icon = ScanlyIcons.Widgets,
                 title = stringResource(R.string.settings_hub_sub_screens_widgets),
-                subtitle = stringResource(R.string.settings_actions_scan_and_qr),
+                subtitle = stringResource(
+                    R.string.common_two_parts,
+                    stringResource(R.string.settings_widgets_tools),
+                    stringResource(R.string.home_recent_documents),
+                ),
                 onClick = onOpenWidgets,
             )
         }
     }
     val moreGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_more)) {
-            if (!content?.faqs.isNullOrEmpty()) {
-                SettingsNavigationRow(
-                    icon = ScanlyIcons.Help,
-                    title = stringResource(R.string.settings_detail_screens_help_faq),
-                    subtitle = pluralStringResource(R.plurals.common_topics, content.faqs.size, content.faqs.size),
-                    onClick = onOpenFaqs,
-                )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-            }
+            SettingsNavigationRow(
+                icon = ScanlyIcons.Help,
+                title = stringResource(R.string.settings_detail_screens_help_faq),
+                subtitle = pluralStringResource(
+                    R.plurals.common_topics,
+                    HelpCatalog.topics.size,
+                    HelpCatalog.topics.size,
+                ),
+                onClick = onOpenFaqs,
+            )
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
             SettingsNavigationRow(
                 icon = ScanlyIcons.Feedback,
                 title = stringResource(R.string.feedback_title),

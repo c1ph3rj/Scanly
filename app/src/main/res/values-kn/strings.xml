@@ -88,7 +88,7 @@
     <string name="default_pdf_toolkit_repository_could_not_password_protect_pdf">PDF ಗೆ ಪಾಸ್‌ವರ್ಡ್ ರಕ್ಷಣೆ ಸೇರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="default_pdf_toolkit_repository_could_not_compress_pdf">PDF ಕಂಪ್ರೆಸ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="default_pdf_toolkit_repository_this_pdf_is_already_well">ಈ PDF ಈಗಾಗಲೇ ಚೆನ್ನಾಗಿ ಆಪ್ಟಿಮೈಸ್ ಆಗಿದೆ. ಕಂಪ್ರೆಸ್ ಮಾಡಿದರೂ ಗಾತ್ರ ಕಡಿಮೆಯಾಗುವುದಿಲ್ಲ.</string>
-    <string name="default_pdf_toolkit_repository_page_is_too_large_to">"ಪುಟ %1$s ಈ ಸಾಧನದಲ್ಲಿ ಕಂಪ್ರೆಸ್ ಮಾಡಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ಅತಿ ಚಿಕ್ಕ ಗುಣಮಟ್ಟ ಪ್ರಯತ್ನಿಸಿ."</string>
+    <string name="default_pdf_toolkit_repository_page_is_too_large_to">ಪುಟ %1$s ಈ ಸಾಧನದಲ್ಲಿ ಕಂಪ್ರೆಸ್ ಮಾಡಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. “ಅತಿ ಚಿಕ್ಕದು” ಗುಣಮಟ್ಟ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="default_pdf_toolkit_repository_could_not_merge_pdfs">PDF ಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="default_pdf_toolkit_repository_one_of_the_pdfs">PDF ಗಳಲ್ಲಿ ಒಂದು</string>
     <string name="default_pdf_toolkit_repository_could_not_open_pdf">PDF ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
@@ -559,7 +559,7 @@
     <string name="library_search_found_in_pages">ಪುಟಗಳಲ್ಲಿ ಕಂಡುಬಂದಿದೆ</string>
     <string name="library_search_clear_search">ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ</string>
     <!-- RecentlyDeletedScreen -->
-    <string name="recently_deleted_page_of_will_be_deleted">"\"%2$s\" ನ ಪುಟ %1$s ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ."</string>
+    <string name="recently_deleted_page_of_will_be_deleted">\"%2$s\" ನ ಪುಟ %1$s ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="recently_deleted_and_its_pages_will_be">\"%1$s\" ಮತ್ತು ಅದರ ಪುಟಗಳನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="recently_deleted_and_the_documents_that_were">\"%1$s\" ಮತ್ತು ಅದರಲ್ಲಿದ್ದ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="recently_deleted_its_documents_stay_in_your">" ಅದರ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲೇ ಉಳಿಯುತ್ತವೆ."</string>
@@ -590,7 +590,7 @@
     <string name="recently_deleted_nothing_here">ಇಲ್ಲಿ ಏನೂ ಇಲ್ಲ</string>
     <string name="recently_deleted_nothing_in_the_bin_deleted">ಬಿನ್ ಖಾಲಿ. ಅಳಿಸಿದವು ಕೆಲವು ದಿನ ಇಲ್ಲೇ ಕಾಯುತ್ತವೆ.</string>
     <string name="recently_deleted_empty">ಖಾಲಿ ಮಾಡಿ</string>
-    <string name="recently_deleted_select_none">ಯಾವುದನ್ನೂ ಆಯ್ಕೆ ಮಾಡಬೇಡಿ</string>
+    <string name="recently_deleted_select_none">ಆಯ್ಕೆ ರದ್ದುಮಾಡಿ</string>
     <string name="recently_deleted_clear_selection">ಆಯ್ಕೆ ತೆರವುಗೊಳಿಸಿ</string>
     <string name="recently_deleted_recently_deleted">ಇತ್ತೀಚೆಗೆ ಅಳಿಸಿರುವುದು</string>
     <!-- RecentlyDeletedViewModel -->
@@ -638,7 +638,7 @@
     <!-- Pip -->
     <string name="pip_poke_pip_scanly_s_helper">Scanly ಸಹಾಯಕ Pip ಅನ್ನು ತಟ್ಟಿ</string>
     <!-- PipBubble -->
-    <string name="pip_bubble_dismiss">ವಜಾಗೊಳಿಸಿ</string>
+    <string name="pip_bubble_dismiss">ಮುಚ್ಚಿರಿ</string>
     <!-- PipLines -->
     <string name="pip_lines_all_set_pages_nice_and">"ಎಲ್ಲಾ ಸಿದ್ಧ! %1$s ಪುಟಗಳು, ಚೆನ್ನಾಗಿ ನೇರವಾಗಿವೆ."</string>
     <string name="pip_lines_all_set_1_page_nice">ಎಲ್ಲಾ ಸಿದ್ಧ! 1 ಪುಟ, ಚೆನ್ನಾಗಿ ನೇರವಾಗಿದೆ.</string>
@@ -704,7 +704,7 @@
     <string name="pip_settings_pip_helps_you_frame_pages">Pip ಪುಟಗಳನ್ನು ಫ್ರೇಮ್ ಮಾಡಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ. ಆಫ್ ಮಾಡಿದರೆ ಸಾದಾ ಮಾರ್ಗದರ್ಶಿ ಕಾಣಿಸುತ್ತದೆ.</string>
     <string name="pip_settings_camera_coaching">ಕ್ಯಾಮರಾ ಮಾರ್ಗದರ್ಶನ</string>
     <string name="pip_settings_one_short_tip_a_day">ಶುಭಾಶಯದ ಕೆಳಗೆ ದಿನಕ್ಕೊಂದು ಚಿಕ್ಕ ಸಲಹೆ.</string>
-    <string name="pip_settings_tips_on_home">ಹೋಮ್‌ನಲ್ಲಿ ಸಲಹೆಗಳು</string>
+    <string name="pip_settings_tips_on_home">ಮುಖಪುಟದಲ್ಲಿ ಸಲಹೆಗಳು</string>
     <string name="pip_settings_where_pip_helps">Pip ಎಲ್ಲಿ ಸಹಾಯ ಮಾಡುತ್ತದೆ</string>
     <!-- SettingsComponents -->
     <string name="settings_pages_were_read_with_another">"%1$s ಪುಟಗಳನ್ನು ಬೇರೆ ಎಂಜಿನ್‌ನಿಂದ ಓದಲಾಗಿದೆ. ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಅವುಗಳನ್ನು %2$s ನಿಂದ ಮತ್ತೆ ಓದಿ."</string>
@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">ಓಪನ್ ಸೋರ್ಸ್</string>
     <string name="settings_detail_screens_try_a_different_word_or">ಬೇರೆ ಪದ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ವರ್ಗವನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ.</string>
     <string name="settings_detail_screens_no_answers_for">“%1$s” ಗೆ ಯಾವುದೇ ಉತ್ತರಗಳಿಲ್ಲ.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">ಈ ವರ್ಗದಲ್ಲಿ ಯಾವುದೇ ಉತ್ತರಗಳಿಲ್ಲ.</string>
     <string name="settings_detail_screens_all">ಎಲ್ಲಾ</string>
     <string name="settings_detail_screens_search_help">ಸಹಾಯದಲ್ಲಿ ಹುಡುಕಿ</string>
     <string name="settings_detail_screens_help_faq">ಸಹಾಯ ಮತ್ತು FAQ</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">ಆವೃತ್ತಿ, ಅಪ್‌ಡೇಟ್‌ಗಳು ಮತ್ತು ಕಾನೂನು</string>
     <string name="settings_leave_a_rating_on_google">Google Play ನಲ್ಲಿ ರೇಟಿಂಗ್ ನೀಡಿ</string>
     <string name="settings_more">ಇನ್ನಷ್ಟು</string>
-    <string name="settings_actions_scan_and_qr">ಕ್ರಿಯೆಗಳು, ಸ್ಕ್ಯಾನ್ ಮತ್ತು QR</string>
     <string name="settings_text_recognition">ಪಠ್ಯ ಗುರುತಿಸುವಿಕೆ</string>
     <string name="settings_intelligence">ಇಂಟೆಲಿಜೆನ್ಸ್</string>
     <string name="settings_pages_kept_documents_and_folders">"ಪುಟಗಳು %1$s, ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು ಮತ್ತು ಫೋಲ್ಡರ್‌ಗಳು %2$s ಇರುತ್ತವೆ"</string>
@@ -827,7 +825,7 @@
     <string name="settings_text_recognition_both_engines_run_on_the">ಎರಡೂ ಎಂಜಿನ್‌ಗಳು ಸಾಧನದಲ್ಲೇ ಚಲಿಸುತ್ತವೆ. ಓದಲು ಪುಟಗಳನ್ನು ಎಂದಿಗೂ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="settings_text_recognition_stays_on_your_phone">ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit ಡೀಫಾಲ್ಟ್ ಆಗಿದೆ. ಇಂಗ್ಲಿಷ್, ಸ್ಪ್ಯಾನಿಷ್, ಫ್ರೆಂಚ್ ಮತ್ತು ಜರ್ಮನ್‌ನಂತಹ ಲ್ಯಾಟಿನ್ ಲಿಪಿಯ ಭಾಷೆಗಳಿಗೆ ಇದು ವೇಗ ಮತ್ತು ಅತ್ಯಂತ ನಿಖರ.\n\nಉಳಿದೆಲ್ಲದಕ್ಕೂ Indra OCR. ಇದು ಹಿಂದಿ, ತಮಿಳು, ಬಂಗಾಳಿ, ಅರೇಬಿಕ್, ಉರ್ದು, ಚೈನೀಸ್, ಜಪಾನೀಸ್, ಕೊರಿಯನ್ ಮತ್ತು ಥಾಯ್ ಸೇರಿದಂತೆ 100+ ಭಾಷೆಗಳನ್ನು ಓದುತ್ತದೆ, ಮತ್ತು ಭಾಷೆಗಳು ಬೆರೆತ ಪುಟಗಳನ್ನೂ ನಿಭಾಯಿಸುತ್ತದೆ. ಇದು ಪ್ರಾಯೋಗಿಕ ಮತ್ತು ನಿಧಾನ, ಹಾಗಾಗಿ ಪುಟಗಳು ಹುಡುಕಲು ಸಿದ್ಧವಾಗಲು ಹೆಚ್ಚು ಸಮಯ ಬೇಕಾಗುತ್ತದೆ.</string>
-    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR ಡೀಫಾಲ್ಟ್ ಆಗಿದೆ. ಇದು ಹಿಂದಿ, ತಮಿಳು, ಬಂಗಾಳಿ, ಅರೇಬಿಕ್, ಉರ್ದು, ಚೈನೀಸ್, ಜಪಾನೀಸ್, ಕೊರಿಯನ್ ಮತ್ತು ಥಾಯ್ ಸೇರಿದಂತೆ 100+ ಭಾಷೆಗಳನ್ನು ಓದುತ್ತದೆ ಮತ್ತು ಹಲವು ಭಾಷೆಗಳಿರುವ ಪುಟಗಳನ್ನೂ ನಿರ್ವಹಿಸುತ್ತದೆ.\n\nML Kit ಬ್ಯಾಕಪ್ ಆಗಿದೆ. Indra OCR ಯಾವುದೇ ಪುಟವನ್ನು ಓದಲಾಗದಿದ್ದರೆ, ತುಂಬಾ ಸಮಯ ತೆಗೆದುಕೊಂಡರೆ ಅಥವಾ ನಿಂತುಹೋದರೆ, ಅದರ ಬದಲು ML Kit ಆ ಪುಟವನ್ನು ಓದುತ್ತದೆ. ಇಂಗ್ಲಿಷ್, ಸ್ಪ್ಯಾನಿಷ್, ಫ್ರೆಂಚ್ ಮತ್ತು ಜರ್ಮನ್‌ನಂತಹ ಲ್ಯಾಟಿನ್ ಲಿಪಿಯ ಭಾಷೆಗಳಿಗೆ ಇದು ವೇಗ ಮತ್ತು ಅತ್ಯಂತ ನಿಖರ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಎಲ್ಲಾ ದಾಖಲೆಗಳು ಈ ಭಾಷೆಗಳಲ್ಲಿದ್ದರೆ ನೀವು ಇದನ್ನೂ ಆಯ್ಕೆ ಮಾಡಬಹುದು."</string>
+    <string name="settings_text_recognition_indra_is_the_default">Indra OCR ಡೀಫಾಲ್ಟ್ ಆಗಿದೆ. ಇದು ಹಿಂದಿ, ತಮಿಳು, ಬಂಗಾಳಿ, ಅರೇಬಿಕ್, ಉರ್ದು, ಚೈನೀಸ್, ಜಪಾನೀಸ್, ಕೊರಿಯನ್ ಮತ್ತು ಥಾಯ್ ಸೇರಿದಂತೆ 100+ ಭಾಷೆಗಳನ್ನು ಓದುತ್ತದೆ ಮತ್ತು ಹಲವು ಭಾಷೆಗಳಿರುವ ಪುಟಗಳನ್ನೂ ನಿರ್ವಹಿಸುತ್ತದೆ.\n\nML Kit ಬ್ಯಾಕಪ್ ಆಗಿದೆ. Indra OCR ಯಾವುದೇ ಪುಟವನ್ನು ಓದಲಾಗದಿದ್ದರೆ, ತುಂಬಾ ಸಮಯ ತೆಗೆದುಕೊಂಡರೆ ಅಥವಾ ನಿಂತುಹೋದರೆ, ಅದರ ಬದಲು ML Kit ಆ ಪುಟವನ್ನು ಓದುತ್ತದೆ. ಇಂಗ್ಲಿಷ್, ಸ್ಪ್ಯಾನಿಷ್, ಫ್ರೆಂಚ್ ಮತ್ತು ಜರ್ಮನ್‌ನಂತಹ ಲ್ಯಾಟಿನ್ ಲಿಪಿಯ ಭಾಷೆಗಳಿಗೆ ಇದು ವೇಗ ಮತ್ತು ಅತ್ಯಂತ ನಿಖರ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಎಲ್ಲಾ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು ಈ ಭಾಷೆಗಳಲ್ಲಿದ್ದರೆ ನೀವು ಇದನ್ನೂ ಆಯ್ಕೆ ಮಾಡಬಹುದು.</string>
     <string name="settings_text_recognition_fallback">"ಬ್ಯಾಕಪ್"</string>
     <string name="settings_indra_ocr_100_languages">"Indra OCR · 100+ ಭಾಷೆಗಳು"</string>
     <string name="settings_text_recognition_choosing_an_engine">ಎಂಜಿನ್ ಆಯ್ಕೆ</string>
@@ -926,7 +924,7 @@
     <!-- SignaturePad -->
     <string name="signature_pad_draw_here">ಇಲ್ಲಿ ಬರೆಯಿರಿ</string>
     <!-- DocumentSignScreen -->
-    <string name="document_sign_stamping_signatures">ಸಹಿಗಳನ್ನು ಮುದ್ರಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="document_sign_stamping_signatures">ಸಹಿಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ…</string>
     <!-- DocumentSignViewModel -->
     <string name="document_sign_saved_signatures_couldn_t_be">ಸೇವ್ ಮಾಡಿದ ಸಹಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ಈಗ ಈ ಡಾಕ್ಯುಮೆಂಟ್‌ಗೆ ಸಹಿ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <!-- SignEditorScreen -->
@@ -1169,21 +1167,21 @@
     <string name="pdf_sign_marks_placed">ಇರಿಸಿದ ಗುರುತುಗಳು</string>
     <string name="pdf_sign_pages_signed">ಸಹಿ ಮಾಡಿದ ಪುಟಗಳು</string>
     <string name="pdf_sign_signed">ಸಹಿ ಮಾಡಲಾಗಿದೆ</string>
-    <string name="pdf_sign_placing_signatures_on_each_page">"ಪ್ರತಿ ಪುಟದಲ್ಲಿ ಸಹಿಗಳನ್ನು ಇರಿಸುವುದು…"</string>
+    <string name="pdf_sign_placing_signatures_on_each_page">ಪ್ರತಿ ಪುಟದಲ್ಲಿ ಸಹಿಗಳನ್ನು ಇರಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="pdf_sign_signing_your_pdf">"ನಿಮ್ಮ PDF ಗೆ ಸಹಿ ಮಾಡಲಾಗುತ್ತಿದೆ"</string>
-    <string name="pdf_sign_pdf_jpg_or_png_from">"ಡೌನ್‌ಲೋಡ್‌ಗಳು, ಡ್ರೈವ್ ಮತ್ತು ಇತರ ಅಪ್ಲಿಕೇಶನ್‌ಗಳಿಂದ PDF, JPG ಅಥವಾ PNG"</string>
-    <string name="pdf_sign_step_1_of_3_choose">"ಹಂತ 1 ರಲ್ಲಿ 3 · ಆಯ್ಕೆಮಾಡಿ"</string>
+    <string name="pdf_sign_pdf_jpg_or_png_from">ಡೌನ್‌ಲೋಡ್‌ಗಳು, Drive ಮತ್ತು ಇತರ ಆ್ಯಪ್‌ಗಳಿಂದ PDF, JPG ಅಥವಾ PNG</string>
+    <string name="pdf_sign_step_1_of_3_choose">ಹಂತ 1 / 3 · ಆಯ್ಕೆ ಮಾಡಿ</string>
     <string name="pdf_sign_choose_a_pdf_or_an">"ಸಹಿ ಮಾಡಲು PDF ಅಥವಾ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ"</string>
-    <string name="pdf_sign_sign_pdf">"PDF ಸಹಿ ಮಾಡಿ"</string>
+    <string name="pdf_sign_sign_pdf">PDF ಗೆ ಸಹಿ ಮಾಡಿ</string>
     <!-- PdfSignViewModel -->
     <string name="pdf_sign_signing">"ಸಹಿ ಮಾಡಲಾಗುತ್ತಿದೆ…"</string>
     <string name="pdf_sign_place_a_signature_first">"ಮೊದಲು ಸಹಿಯನ್ನು ಇರಿಸಿ."</string>
     <string name="pdf_sign_open_a_pdf_first">"ಮೊದಲು PDF ತೆರೆಯಿರಿ."</string>
     <!-- PdfToImagesPresentation -->
     <string name="pdf_to_images_presentation_page">"ಪುಟ %1$s · %2$s"</string>
-    <string name="pdf_to_images_presentation_share_all">"ಎಲ್ಲಾ %1$s ಅನ್ನು ಹಂಚಿಕೊಳ್ಳಿ"</string>
+    <string name="pdf_to_images_presentation_share_all">ಎಲ್ಲಾ %1$s ಹಂಚಿಕೊಳ್ಳಿ</string>
     <string name="pdf_to_images_presentation_share_image">"ಚಿತ್ರವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ"</string>
-    <string name="pdf_to_images_presentation_in_all">"ಎಲ್ಲಾ %1$s"</string>
+    <string name="pdf_to_images_presentation_in_all">ಒಟ್ಟು %1$s</string>
     <string name="pdf_to_images_presentation_of_pages">"%2$s ಪುಟಗಳಲ್ಲಿ %1$s"</string>
     <string name="pdf_to_images_presentation_all_pages">"ಎಲ್ಲಾ %1$s ಪುಟಗಳು"</string>
     <string name="pdf_to_images_presentation_export">"%1$s ರಫ್ತು ಮಾಡಿ"</string>
@@ -1194,36 +1192,36 @@
     <string name="pdf_to_images_presentation_kb">"%1$s KB"</string>
     <string name="pdf_to_images_presentation_0_kb">"0 KB"</string>
     <!-- PdfToImagesScreen -->
-    <string name="pdf_to_images_of_selected">"%2$s ನ %1$s ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ"</string>
+    <string name="pdf_to_images_of_selected">%2$s ರಲ್ಲಿ %1$s ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ</string>
     <string name="pdf_to_images_tap_images_or_long_press">"ಕೆಲವನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲು ಚಿತ್ರಗಳನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ ಅಥವಾ ದೀರ್ಘವಾಗಿ ಒತ್ತಿ ಮತ್ತು ಎಳೆಯಿರಿ."</string>
     <string name="pdf_to_images_open_gallery">"ಗ್ಯಾಲರಿ ತೆರೆಯಿರಿ"</string>
     <string name="pdf_to_images_pick_a_different_file">"ಬೇರೆ ಫೈಲ್ ಅನ್ನು ಆರಿಸಿ"</string>
     <string name="pdf_to_images_png_or_print_size">"PNG ಅಥವಾ ಮುದ್ರಣ ಗಾತ್ರ"</string>
     <string name="pdf_to_images_export_again">"ಮತ್ತೆ ರಫ್ತು ಮಾಡಿ"</string>
-    <string name="pdf_to_images_saving_images">"ಚಿತ್ರಗಳನ್ನು ಉಳಿಸಲಾಗುತ್ತಿದೆ…"</string>
-    <string name="pdf_to_images_each">"~%1$s ಪ್ರತಿ"</string>
+    <string name="pdf_to_images_saving_images">ಚಿತ್ರಗಳನ್ನು ಸೇವ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
+    <string name="pdf_to_images_each">ಪ್ರತಿಯೊಂದೂ ~%1$s</string>
     <string name="pdf_to_images_resolution">"ರೆಸಲ್ಯೂಷನ್"</string>
     <string name="pdf_to_images_format">"ಫಾರ್ಮ್ಯಾಟ್"</string>
-    <string name="pdf_to_images_deselect_all">"ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆ ರದ್ದುಮಾಡಿ"</string>
+    <string name="pdf_to_images_deselect_all">ಎಲ್ಲಾ ಆಯ್ಕೆ ರದ್ದುಮಾಡಿ</string>
     <string name="pdf_to_images_this_pdf_is_password_protected">"ಈ PDF ಪಾಸ್‌ವರ್ಡ್ ರಕ್ಷಿತವಾಗಿದೆ. ಪುಟಗಳನ್ನು ನೋಡಲು ಅದರ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ನಮೂದಿಸಿ."</string>
-    <string name="pdf_to_images_images_show_up_in_your">"ಚಿತ್ರಗಳು ತಕ್ಷಣವೇ ನಿಮ್ಮ ಗ್ಯಾಲರಿಯಲ್ಲಿ ತೋರಿಸುತ್ತವೆ"</string>
+    <string name="pdf_to_images_images_show_up_in_your">ಚಿತ್ರಗಳು ತಕ್ಷಣವೇ ನಿಮ್ಮ ಗ್ಯಾಲರಿಯಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ</string>
     <string name="pdf_to_images_pdf_to_jpg">"PDF ರಿಂದ JPG"</string>
-    <string name="pdf_to_images_step_2_of_3_pages">"ಹಂತ 2 ರಲ್ಲಿ 3 · ಪುಟಗಳು ಮತ್ತು ಫಾರ್ಮ್ಯಾಟ್"</string>
-    <string name="pdf_to_images_no_gallery_app_found_the">"ಯಾವುದೇ ಗ್ಯಾಲರಿ ಅಪ್ಲಿಕೇಶನ್ ಕಂಡುಬಂದಿಲ್ಲ. ಚಿತ್ರಗಳು ಚಿತ್ರಗಳು/Scanly ನಲ್ಲಿವೆ."</string>
+    <string name="pdf_to_images_step_2_of_3_pages">ಹಂತ 2 / 3 · ಪುಟಗಳು ಮತ್ತು ಫಾರ್ಮ್ಯಾಟ್</string>
+    <string name="pdf_to_images_no_gallery_app_found_the">ಯಾವುದೇ ಗ್ಯಾಲರಿ ಆ್ಯಪ್ ಕಂಡುಬಂದಿಲ್ಲ. ಚಿತ್ರಗಳು Pictures/Scanly ನಲ್ಲಿವೆ.</string>
     <string name="pdf_to_images_turn_pages_into_images_for">"ಚಾಟ್‌ಗಳು, ಸ್ಲೈಡ್‌ಗಳು ಅಥವಾ ನಿಮ್ಮ ಗ್ಯಾಲರಿಗಾಗಿ ಪುಟಗಳನ್ನು ಚಿತ್ರಗಳಾಗಿ ಪರಿವರ್ತಿಸಿ."</string>
     <!-- PdfToolDone -->
     <string name="pdf_tool_done_open_pdf">"PDF ತೆರೆಯಿರಿ"</string>
-    <string name="pdf_tool_done_open_the_finished_pdf">"ಮುಗಿದ PDF ಅನ್ನು ತೆರೆಯಿರಿ"</string>
+    <string name="pdf_tool_done_open_the_finished_pdf">ಸಿದ್ಧವಾದ PDF ತೆರೆಯಿರಿ</string>
     <string name="pdf_tool_done_your_original_file_is_unchanged">"ನಿಮ್ಮ ಮೂಲ ಫೈಲ್ ಬದಲಾಗಿಲ್ಲ"</string>
     <!-- PdfToolPresentation -->
-    <string name="pdf_tool_presentation_files_merge_in_this_order">"ಈ ಕ್ರಮದಲ್ಲಿ ಫೈಲ್‌ಗಳು ವಿಲೀನಗೊಳ್ಳುತ್ತವೆ. ಮೊದಲ PDF ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸುತ್ತದೆ."</string>
-    <string name="pdf_tool_presentation_add_at_least_one_more">"ಸಂಯೋಜಿಸಲು ಕನಿಷ್ಠ ಒಂದು PDF ಸೇರಿಸಿ."</string>
+    <string name="pdf_tool_presentation_files_merge_in_this_order">ಫೈಲ್‌ಗಳು ಈ ಕ್ರಮದಲ್ಲಿ ವಿಲೀನಗೊಳ್ಳುತ್ತವೆ. ಮೊದಲ PDF ಡಾಕ್ಯುಮೆಂಟ್‌ನ ಆರಂಭದಲ್ಲಿ ಬರುತ್ತದೆ.</string>
+    <string name="pdf_tool_presentation_add_at_least_one_more">ಸಂಯೋಜಿಸಲು ಕನಿಷ್ಠ ಇನ್ನೊಂದು PDF ಸೇರಿಸಿ.</string>
     <string name="pdf_tool_presentation_opacity">"ಅಪಾರದರ್ಶಕತೆ %1$s%%"</string>
-    <string name="pdf_tool_presentation_one_large_stamp_sized_to">"ಪುಟದ ಮೇಲೆ ಪ್ರಾಬಲ್ಯ ಸಾಧಿಸಲು ಗಾತ್ರದ ಒಂದು ದೊಡ್ಡ ಸ್ಟಾಂಪ್."</string>
+    <string name="pdf_tool_presentation_one_large_stamp_sized_to">ಪುಟವನ್ನು ತುಂಬುವಷ್ಟು ದೊಡ್ಡದಾದ ಒಂದು ಸ್ಟಾಂಪ್.</string>
     <string name="pdf_tool_presentation_repeats_across_the_full_page">"ಅಂಚುಗಳನ್ನು ಒಳಗೊಂಡಂತೆ ಪೂರ್ಣ ಪುಟದಾದ್ಯಂತ ಪುನರಾವರ್ತಿಸುತ್ತದೆ."</string>
     <string name="pdf_tool_presentation_protect_pdf">"PDF ರಕ್ಷಿಸಿ"</string>
-    <string name="pdf_tool_presentation_saved">"%1$s → %2$s · %3$s%% ಉಳಿಸಲಾಗಿದೆ"</string>
-    <string name="pdf_tool_presentation_unlocked">"ಅನ್ಲಾಕ್ ಮಾಡಲಾಗಿದೆ"</string>
+    <string name="pdf_tool_presentation_saved">%1$s → %2$s  ·  %3$s%% ಉಳಿತಾಯ</string>
+    <string name="pdf_tool_presentation_unlocked">ಅನ್‌ಲಾಕ್ ಮಾಡಲಾಗಿದೆ</string>
     <string name="pdf_tool_presentation_protected">"ರಕ್ಷಿಸಲಾಗಿದೆ"</string>
     <string name="pdf_tool_presentation_pdfs">"%1$s PDF ಫೈಲ್‌ಗಳು"</string>
     <string name="pdf_tool_presentation_1_pdf">"1 PDF"</string>
@@ -1243,14 +1241,14 @@
     <string name="pdf_watermark_small">"ಚಿಕ್ಕದು"</string>
     <string name="pdf_watermark_horizontal">"ಸಮತಲ"</string>
     <string name="pdf_watermark_diagonal">"ಕರ್ಣೀಯ"</string>
-    <string name="pdf_watermark_single">"ಏಕ"</string>
-    <string name="pdf_watermark_tiled">"ಟೈಲ್ಡ್"</string>
+    <string name="pdf_watermark_single">ಒಂದೇ</string>
+    <string name="pdf_watermark_tiled">ಪುನರಾವರ್ತಿತ</string>
     <string name="pdf_watermark_style">"ಶೈಲಿ"</string>
-    <string name="pdf_watermark_stamps">"ಸ್ಟಾಂಪ್‌ಗಳು \"%1$s\""</string>
+    <string name="pdf_watermark_stamps">ಸ್ಟಾಂಪ್: \"%1$s\"</string>
     <string name="pdf_watermark_add_date">"ದಿನಾಂಕವನ್ನು ಸೇರಿಸಿ"</string>
-    <string name="pdf_watermark_presets">"ಪೂರ್ವನಿಗದಿಗಳು"</string>
-    <string name="pdf_watermark_the_watermarked_copy_is_saved">"ವಾಟರ್‌ಮಾರ್ಕ್ ಮಾಡಿದ ನಕಲನ್ನು ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲದೆ ಉಳಿಸಲಾಗಿದೆ. ಪಾಸ್‌ವರ್ಡ್ ಟೂಲ್‌ನೊಂದಿಗೆ ನೀವು ಅದನ್ನು ಮತ್ತೆ ಲಾಕ್ ಮಾಡಬಹುದು."</string>
-    <string name="pdf_watermark_live_preview_of_the_saved">"ಉಳಿಸಿದ ಫೈಲ್‌ನ ಲೈವ್ ಪೂರ್ವವೀಕ್ಷಣೆ"</string>
+    <string name="pdf_watermark_presets">ಸಿದ್ಧ ಆಯ್ಕೆಗಳು</string>
+    <string name="pdf_watermark_the_watermarked_copy_is_saved">ವಾಟರ್‌ಮಾರ್ಕ್ ಮಾಡಿದ ಪ್ರತಿಯನ್ನು ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲದೆ ಸೇವ್ ಮಾಡಲಾಗುತ್ತದೆ. ಪಾಸ್‌ವರ್ಡ್ ಟೂಲ್‌ನಿಂದ ಅದನ್ನು ಮತ್ತೆ ಲಾಕ್ ಮಾಡಬಹುದು.</string>
+    <string name="pdf_watermark_live_preview_of_the_saved">ಸೇವ್ ಮಾಡಿದ ಫೈಲ್‌ನ ಲೈವ್ ಪೂರ್ವವೀಕ್ಷಣೆ</string>
     <string name="pdf_watermark_page_1">"ಪುಟ 1"</string>
     <string name="pdf_watermark_preview_of_page_1_with">"ವಾಟರ್‌ಮಾರ್ಕ್‌ನೊಂದಿಗೆ ಪುಟ 1 ರ ಪೂರ್ವವೀಕ್ಷಣೆ"</string>
     <string name="pdf_watermark_apply_watermark">"ವಾಟರ್‌ಮಾರ್ಕ್ ಅನ್ನು ಅನ್ವಯಿಸಿ"</string>
@@ -1259,7 +1257,7 @@
     <string name="pdf_watermark_apply_to_first_page">"ಮೊದಲ ಪುಟಕ್ಕೆ ಅನ್ವಯಿಸಿ"</string>
     <string name="pdf_watermark_unlock_the_pdf_first">"ಮೊದಲು PDF ಅನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ"</string>
     <string name="pdf_watermark_watermark">"ವಾಟರ್‌ಮಾರ್ಕ್"</string>
-    <string name="pdf_watermark_edit_stamp">"ಸ್ಟಾಂಪ್ ಸಂಪಾದಿಸಿ"</string>
+    <string name="pdf_watermark_edit_stamp">ಸ್ಟಾಂಪ್ ಎಡಿಟ್ ಮಾಡಿ</string>
     <string name="pdf_watermark_watermarked_pdf">"ವಾಟರ್‌ಮಾರ್ಕ್ ಮಾಡಿದ PDF"</string>
     <string name="pdf_watermark_kept_unstamped">"ಸ್ಟಾಂಪ್ ಇಲ್ಲದೆ ಇರಿಸಲಾಗಿದೆ"</string>
     <string name="pdf_watermark_stamp">"ಸ್ಟಾಂಪ್"</string>
@@ -1269,52 +1267,52 @@
     <string name="pdf_watermark_on_the_page_tap_it">"ಪುಟದಲ್ಲಿ. ಪರಿಶೀಲಿಸಲು ಅದನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ."</string>
     <string name="pdf_watermark_on_the_first_page_tap">"ಮೊದಲ ಪುಟದಲ್ಲಿ. ಅದನ್ನು ಪರಿಶೀಲಿಸಲು ಪುಟವನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ."</string>
     <string name="pdf_watermark_watermark_added">"ವಾಟರ್‌ಮಾರ್ಕ್ ಸೇರಿಸಲಾಗಿದೆ"</string>
-    <string name="pdf_watermark_stamping_every_page">"ಪ್ರತಿ ಪುಟಕ್ಕೂ ಸ್ಟಾಂಪ್ ಹಾಕುವುದು"</string>
-    <string name="pdf_watermark_stamping">"%1$s ಸ್ಟಾಂಪಿಂಗ್"</string>
-    <string name="pdf_watermark_stamping_the_first_page">"ಮೊದಲ ಪುಟವನ್ನು ಸ್ಟಾಂಪಿಂಗ್ ಮಾಡುವುದು"</string>
+    <string name="pdf_watermark_stamping_every_page">ಪ್ರತಿ ಪುಟಕ್ಕೂ ಸ್ಟಾಂಪ್ ಹಾಕಲಾಗುತ್ತಿದೆ</string>
+    <string name="pdf_watermark_stamping">%1$s ಸ್ಟಾಂಪ್ ಮಾಡಲಾಗುತ್ತಿದೆ</string>
+    <string name="pdf_watermark_stamping_the_first_page">ಮೊದಲ ಪುಟಕ್ಕೆ ಸ್ಟಾಂಪ್ ಹಾಕಲಾಗುತ್ತಿದೆ</string>
     <string name="pdf_watermark_adding_watermark">"ವಾಟರ್‌ಮಾರ್ಕ್ ಸೇರಿಸಲಾಗುತ್ತಿದೆ…"</string>
-    <string name="pdf_watermark_stamp_text_like_confidential_or">"ಗೌಪ್ಯ ಅಥವಾ \"KYC ಬಳಕೆಗೆ ಮಾತ್ರ\" ನಂತಹ ಸ್ಟ್ಯಾಂಪ್ ಪಠ್ಯ."</string>
+    <string name="pdf_watermark_stamp_text_like_confidential_or">CONFIDENTIAL ಅಥವಾ \"For KYC use only\" ನಂತಹ ಪಠ್ಯವನ್ನು ಸ್ಟಾಂಪ್ ಮಾಡಿ.</string>
     <!-- PdfWatermarkViewModel -->
     <string name="pdf_watermark_kyc_copy">"KYC ನಕಲು"</string>
     <string name="pdf_watermark_enter_watermark_text">"ವಾಟರ್‌ಮಾರ್ಕ್ ಪಠ್ಯವನ್ನು ನಮೂದಿಸಿ."</string>
     <!-- QrActions -->
     <string name="qr_actions_qr_text">"QR ಪಠ್ಯ"</string>
-    <string name="qr_actions_no_app_can_search_the">"ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್ ವೆಬ್ ಅನ್ನು ಹುಡುಕಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
-    <string name="qr_actions_no_email_app_is_set">"ಈ ಫೋನ್‌ನಲ್ಲಿ ಯಾವುದೇ ಇಮೇಲ್ ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಹೊಂದಿಸಲಾಗಿಲ್ಲ"</string>
-    <string name="qr_actions_no_phone_app_can_open">"ಯಾವುದೇ ಫೋನ್ ಅಪ್ಲಿಕೇಶನ್ ಈ ಸಂಖ್ಯೆಯನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
-    <string name="qr_actions_no_contacts_app_can_save">"ಯಾವುದೇ ಸಂಪರ್ಕಗಳ ಅಪ್ಲಿಕೇಶನ್ ಇದನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
+    <string name="qr_actions_no_app_can_search_the">ವೆಬ್‌ನಲ್ಲಿ ಹುಡುಕಬಲ್ಲ ಆ್ಯಪ್ ಇಲ್ಲ</string>
+    <string name="qr_actions_no_email_app_is_set">ಈ ಫೋನ್‌ನಲ್ಲಿ ಯಾವುದೇ ಇಮೇಲ್ ಆ್ಯಪ್ ಅನ್ನು ಹೊಂದಿಸಲಾಗಿಲ್ಲ</string>
+    <string name="qr_actions_no_phone_app_can_open">ಈ ಸಂಖ್ಯೆಯನ್ನು ತೆರೆಯಬಲ್ಲ ಫೋನ್ ಆ್ಯಪ್ ಇಲ್ಲ</string>
+    <string name="qr_actions_no_contacts_app_can_save">ಇದನ್ನು ಸೇವ್ ಮಾಡಬಲ್ಲ ಸಂಪರ್ಕಗಳ ಆ್ಯಪ್ ಇಲ್ಲ</string>
     <string name="qr_actions_pick_in_wi_fi_settings">"Wi-Fi ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ \"%1$s\" ಅನ್ನು ಆರಿಸಿ"</string>
-    <string name="qr_actions_password_copied_pick_the_network">"ಪಾಸ್ವರ್ಡ್ ನಕಲಿಸಲಾಗಿದೆ - ನೆಟ್ವರ್ಕ್ ಅನ್ನು ಆರಿಸಿ"</string>
+    <string name="qr_actions_password_copied_pick_the_network">ಪಾಸ್‌ವರ್ಡ್ ನಕಲಿಸಲಾಗಿದೆ — ನೆಟ್‌ವರ್ಕ್ ಆಯ್ಕೆ ಮಾಡಿ</string>
     <string name="qr_actions_wi_fi_settings_can_t">"Wi-Fi ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
     <string name="qr_actions_wi_fi_password">"Wi-Fi ಪಾಸ್‌ವರ್ಡ್"</string>
-    <string name="qr_actions_wi_fi_settings_can_t_2">"Wi-Fi ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಈ ನೆಟ್‌ವರ್ಕ್ ಅನ್ನು ಸೇರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
-    <string name="qr_actions_no_upi_app_can_open">"ಯಾವುದೇ UPI ಅಪ್ಲಿಕೇಶನ್ ಈ ಕೋಡ್ ಅನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
+    <string name="qr_actions_wi_fi_settings_can_t_2">Wi-Fi ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಈ ನೆಟ್‌ವರ್ಕ್ ಸೇರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
+    <string name="qr_actions_no_upi_app_can_open">ಈ ಕೋಡ್ ತೆರೆಯಬಲ್ಲ UPI ಆ್ಯಪ್ ಇಲ್ಲ</string>
     <string name="qr_actions_pay_with">"ಇದರೊಂದಿಗೆ ಪಾವತಿಸಿ"</string>
-    <string name="qr_actions_no_app_can_open_this">"ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್ ಈ ಲಿಂಕ್ ಅನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
+    <string name="qr_actions_no_app_can_open_this">ಈ ಲಿಂಕ್ ತೆರೆಯಬಲ್ಲ ಆ್ಯಪ್ ಇಲ್ಲ</string>
     <string name="qr_actions_not_a_web_link">"ವೆಬ್ ಲಿಂಕ್ ಅಲ್ಲ"</string>
-    <string name="qr_actions_nothing_can_receive_this_text">"ಈ ಪಠ್ಯವನ್ನು ಯಾವುದೂ ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ"</string>
+    <string name="qr_actions_nothing_can_receive_this_text">ಈ ಪಠ್ಯವನ್ನು ಸ್ವೀಕರಿಸಬಲ್ಲ ಆ್ಯಪ್ ಇಲ್ಲ</string>
     <string name="qr_actions_share_qr_code">"QR ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳಿ"</string>
     <string name="qr_actions_copied_to_clipboard">"ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ"</string>
     <!-- QrCreateScreen -->
     <string name="qr_create_full_name">"ಪೂರ್ಣ ಹೆಸರು"</string>
     <string name="qr_create_name">"ಹೆಸರು"</string>
-    <string name="qr_create_leave_the_amount_empty_so">"ಮೊತ್ತವನ್ನು ಖಾಲಿ ಬಿಡಿ ಇದರಿಂದ ಗ್ರಾಹಕರು ತಾವು ನೀಡಬೇಕಾದುದನ್ನು ನಮೂದಿಸಬಹುದು."</string>
+    <string name="qr_create_leave_the_amount_empty_so">ಗ್ರಾಹಕರು ತಾವು ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಲು ಮೊತ್ತವನ್ನು ಖಾಲಿ ಬಿಡಿ.</string>
     <string name="qr_create_enter_an_amount_above_zero">"ಶೂನ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ"</string>
-    <string name="qr_create_any">"₹ ಯಾವುದಾದರೂ"</string>
+    <string name="qr_create_any">₹ ಯಾವುದೇ ಮೊತ್ತ</string>
     <string name="qr_create_amount_optional">"ಮೊತ್ತ · ಐಚ್ಛಿಕ"</string>
     <string name="qr_create_shop_name">"ಅಂಗಡಿ ಹೆಸರು"</string>
-    <string name="qr_create_payee_name">"ಪಾವತಿಸುವವರ ಹೆಸರು"</string>
-    <string name="qr_create_name_bank">"ಹೆಸರು@ಬ್ಯಾಂಕ್"</string>
-    <string name="qr_create_upi_id">"UPI ಐಡಿ"</string>
+    <string name="qr_create_payee_name">ಹಣ ಪಡೆಯುವವರ ಹೆಸರು</string>
+    <string name="qr_create_name_bank">name@bank</string>
+    <string name="qr_create_upi_id">UPI ID</string>
     <string name="qr_create_security">"ಭದ್ರತೆ"</string>
-    <string name="qr_create_network_password">"ನೆಟ್ವರ್ಕ್ ಪಾಸ್ವರ್ಡ್"</string>
-    <string name="qr_create_network_name">"ನೆಟ್ವರ್ಕ್ ಹೆಸರು"</string>
+    <string name="qr_create_network_password">ನೆಟ್‌ವರ್ಕ್ ಪಾಸ್‌ವರ್ಡ್</string>
+    <string name="qr_create_network_name">ನೆಟ್‌ವರ್ಕ್ ಹೆಸರು</string>
     <string name="qr_create_characters">"%1$s / %2$s ಅಕ್ಷರಗಳು"</string>
     <string name="qr_create_anything_up_to_characters">"%1$s ಅಕ್ಷರಗಳವರೆಗೆ ಯಾವುದಾದರೂ"</string>
     <string name="qr_create_web_address">"ವೆಬ್ ವಿಳಾಸ"</string>
     <string name="qr_create_qr_code_preview">"QR ಕೋಡ್ ಪೂರ್ವವೀಕ್ಷಣೆ"</string>
-    <string name="qr_create_saved_to_qr_history_png">"QR ಇತಿಹಾಸ · PNG, 1024 px ಗೆ ಉಳಿಸಲಾಗಿದೆ"</string>
-    <string name="qr_create_save_image">"ಚಿತ್ರವನ್ನು ಉಳಿಸಿ"</string>
+    <string name="qr_create_saved_to_qr_history_png">QR ಇತಿಹಾಸಕ್ಕೆ ಸೇವ್ ಆಗಿದೆ · PNG, 1024 px</string>
+    <string name="qr_create_save_image">ಚಿತ್ರವನ್ನು ಸೇವ್ ಮಾಡಿ</string>
     <string name="qr_create_only_dark_colours_so_every">"ಕೇವಲ ಗಾಢ ಬಣ್ಣಗಳು, ಆದ್ದರಿಂದ ಪ್ರತಿ ಕ್ಯಾಮರಾ ಕೋಡ್ ಅನ್ನು ಓದಬಹುದು."</string>
     <string name="qr_create_shown_under_the_code">"ಕೋಡ್ ಅಡಿಯಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ"</string>
     <string name="qr_create_caption_under_the_code_optional">"ಕೋಡ್ ಅಡಿಯಲ್ಲಿ ಶೀರ್ಷಿಕೆ · ಐಚ್ಛಿಕ"</string>
@@ -1324,7 +1322,7 @@
     <string name="qr_history_scanned">"ಸ್ಕ್ಯಾನ್ ಮಾಡಲಾಗಿದೆ"</string>
     <string name="qr_history_clear_history">"ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಿ"</string>
     <string name="qr_history_every_scanned_and_created_code">"ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಮತ್ತು ರಚಿಸಲಾದ ಪ್ರತಿಯೊಂದು ಕೋಡ್ ಅನ್ನು ಈ ಫೋನ್‌ನಿಂದ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ."</string>
-    <string name="qr_history_clear_qr_history">"QR ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಿ?"</string>
+    <string name="qr_history_clear_qr_history">QR ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಬೇಕೇ?</string>
     <string name="qr_history_clear_history_2">"ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಿ…"</string>
     <string name="qr_history_history_stays_on_this_phone">"ಈ ಫೋನ್‌ನಲ್ಲಿ ಇತಿಹಾಸ ಉಳಿಯುತ್ತದೆ."</string>
     <string name="qr_history_try_another_search_or_filter">"ಇನ್ನೊಂದು ಹುಡುಕಾಟ ಅಥವಾ ಫಿಲ್ಟರ್ ಅನ್ನು ಪ್ರಯತ್ನಿಸಿ."</string>
@@ -1334,50 +1332,50 @@
     <string name="qr_history_search_links_networks_names">"ಲಿಂಕ್‌ಗಳು, ನೆಟ್‌ವರ್ಕ್‌ಗಳು, ಹೆಸರುಗಳನ್ನು ಹುಡುಕಿ"</string>
     <string name="qr_history_qr_history">"QR ಇತಿಹಾಸ"</string>
     <!-- QrResultScreen -->
-    <string name="qr_result_show_raw_content">"ಕಚ್ಚಾ ವಿಷಯವನ್ನು ತೋರಿಸಿ"</string>
-    <string name="qr_result_hide_raw_content">"ಕಚ್ಚಾ ವಿಷಯವನ್ನು ಮರೆಮಾಡಿ"</string>
-    <string name="qr_result_raw_content">"ಕಚ್ಚಾ ವಿಷಯ"</string>
+    <string name="qr_result_show_raw_content">ಮೂಲ ವಿಷಯ ತೋರಿಸಿ</string>
+    <string name="qr_result_hide_raw_content">ಮೂಲ ವಿಷಯ ಮರೆಮಾಡಿ</string>
+    <string name="qr_result_raw_content">ಮೂಲ ವಿಷಯ</string>
     <string name="qr_result_organisation">"ಸಂಸ್ಥೆ"</string>
-    <string name="qr_result_wi_fi_settings_can_t">"Wi-Fi ಸೆಟ್ಟಿಂಗ್‌ಗಳು WEP ನೆಟ್‌ವರ್ಕ್‌ಗಳನ್ನು ಸೇರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ನಕಲಿಸಲಾಗಿದೆ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗುತ್ತದೆ."</string>
+    <string name="qr_result_wi_fi_settings_can_t">Wi-Fi ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ WEP ನೆಟ್‌ವರ್ಕ್‌ಗಳನ್ನು ಸೇರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ಪಾಸ್‌ವರ್ಡ್ ನಕಲಿಸಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗುತ್ತದೆ.</string>
     <string name="qr_result_not_in_the_code">"ಕೋಡ್‌ನಲ್ಲಿ ಇಲ್ಲ"</string>
-    <string name="qr_result_network">"ನೆಟ್ವರ್ಕ್"</string>
-    <string name="qr_result_scanly_doesn_t_make_payments">"Scanly ಪಾವತಿಗಳನ್ನು ಮಾಡುವುದಿಲ್ಲ. ನೀವು ಪಾವತಿಸುವ ಮೊದಲು ನಿಮ್ಮ UPI ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಪಾವತಿಸುವವರ ಹೆಸರನ್ನು ದೃಢೀಕರಿಸಿ."</string>
-    <string name="qr_result_not_set_you_ll_enter">"ಹೊಂದಿಸಲಾಗಿಲ್ಲ. ನೀವು ಅದನ್ನು ನಿಮ್ಮ UPI ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ನಮೂದಿಸುತ್ತೀರಿ."</string>
+    <string name="qr_result_network">ನೆಟ್‌ವರ್ಕ್</string>
+    <string name="qr_result_scanly_doesn_t_make_payments">Scanly ಪಾವತಿಗಳನ್ನು ಮಾಡುವುದಿಲ್ಲ. ಪಾವತಿಸುವ ಮೊದಲು ನಿಮ್ಮ UPI ಆ್ಯಪ್‌ನಲ್ಲಿ ಹಣ ಪಡೆಯುವವರ ಹೆಸರನ್ನು ದೃಢೀಕರಿಸಿ.</string>
+    <string name="qr_result_not_set_you_ll_enter">ಮೊತ್ತ ನಮೂದಿಸಿಲ್ಲ. ಅದನ್ನು ನಿಮ್ಮ UPI ಆ್ಯಪ್‌ನಲ್ಲಿ ನಮೂದಿಸಿ.</string>
     <string name="qr_result_amount">"ಮೊತ್ತ"</string>
-    <string name="qr_result_payee">"ಪಾವತಿದಾರ"</string>
-    <string name="qr_result_this_link_isn_t_encrypted">"ಈ ಲಿಂಕ್ ಅನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿಲ್ಲ (http). ತೆರೆಯುವ ಮೊದಲು ನೀವು ನಿರೀಕ್ಷಿಸುವ ಡೊಮೇನ್ ಅನ್ನು ಪರಿಶೀಲಿಸಿ."</string>
-    <string name="qr_result_check_the_domain_is_the">"ತೆರೆಯುವ ಮೊದಲು ನೀವು ನಿರೀಕ್ಷಿಸುವ ಡೊಮೇನ್ ಅನ್ನು ಪರಿಶೀಲಿಸಿ."</string>
+    <string name="qr_result_payee">ಹಣ ಪಡೆಯುವವರು</string>
+    <string name="qr_result_this_link_isn_t_encrypted">ಈ ಲಿಂಕ್ ಅನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿಲ್ಲ (http). ತೆರೆಯುವ ಮೊದಲು ಡೊಮೇನ್ ನೀವು ನಿರೀಕ್ಷಿಸಿದ್ದೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="qr_result_check_the_domain_is_the">ತೆರೆಯುವ ಮೊದಲು ಡೊಮೇನ್ ನೀವು ನಿರೀಕ್ಷಿಸಿದ್ದೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.</string>
     <string name="qr_result_full_address">"ಪೂರ್ಣ ವಿಳಾಸ"</string>
     <string name="qr_result_number">"ಸಂಖ್ಯೆ"</string>
     <string name="qr_result_subject">"ವಿಷಯ"</string>
     <string name="qr_result_address">"ವಿಳಾಸ"</string>
-    <string name="qr_result_search_the_web">"ವೆಬ್ ಅನ್ನು ಹುಡುಕಿ"</string>
-    <string name="qr_result_copy_number">"ನಕಲು ಸಂಖ್ಯೆ"</string>
+    <string name="qr_result_search_the_web">ವೆಬ್‌ನಲ್ಲಿ ಹುಡುಕಿ</string>
+    <string name="qr_result_copy_number">ಸಂಖ್ಯೆ ನಕಲಿಸಿ</string>
     <string name="qr_result_email_address">"ಇಮೇಲ್ ವಿಳಾಸ"</string>
     <string name="qr_result_copy_address">"ವಿಳಾಸವನ್ನು ನಕಲಿಸಿ"</string>
-    <string name="qr_result_call">"ಕರೆ"</string>
-    <string name="qr_result_copy_network_name">"ನೆಟ್ವರ್ಕ್ ಹೆಸರನ್ನು ನಕಲಿಸಿ"</string>
-    <string name="qr_result_copy_password">"ಪಾಸ್ವರ್ಡ್ ನಕಲಿಸಿ"</string>
-    <string name="qr_result_copy_upi_id">"UPI ಐಡಿ ನಕಲಿಸಿ"</string>
+    <string name="qr_result_call">ಕರೆ ಮಾಡಿ</string>
+    <string name="qr_result_copy_network_name">ನೆಟ್‌ವರ್ಕ್ ಹೆಸರನ್ನು ನಕಲಿಸಿ</string>
+    <string name="qr_result_copy_password">ಪಾಸ್‌ವರ್ಡ್ ನಕಲಿಸಿ</string>
+    <string name="qr_result_copy_upi_id">UPI ID ನಕಲಿಸಿ</string>
     <string name="qr_result_copy_link">"ಲಿಂಕ್ ನಕಲಿಸಿ"</string>
     <string name="qr_result_delete_from_history">"ಇತಿಹಾಸದಿಂದ ಅಳಿಸಿ"</string>
-    <string name="qr_result_saved_to_history">" · ಇತಿಹಾಸಕ್ಕೆ ಉಳಿಸಲಾಗಿದೆ"</string>
+    <string name="qr_result_saved_to_history">" · ಇತಿಹಾಸಕ್ಕೆ ಸೇವ್ ಮಾಡಲಾಗಿದೆ"</string>
     <!-- QrScanScreen -->
-    <string name="qr_scan_captured_qr_code">"QR ಕೋಡ್ ಅನ್ನು ಸೆರೆಹಿಡಿಯಲಾಗಿದೆ"</string>
+    <string name="qr_scan_captured_qr_code">ಸೆರೆಹಿಡಿದ QR ಕೋಡ್</string>
     <string name="qr_scan_history">"ಇತಿಹಾಸ"</string>
     <string name="qr_scan_from_photo">"ಫೋಟೋದಿಂದ"</string>
     <string name="qr_scan_scan_again">"ಮತ್ತೊಮ್ಮೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"</string>
     <string name="qr_scan_qr_code">"QR ಕೋಡ್"</string>
     <string name="qr_scan_details">"ವಿವರಗಳು"</string>
     <string name="qr_scan_allow_camera">"ಕ್ಯಾಮರಾವನ್ನು ಅನುಮತಿಸಿ"</string>
-    <string name="qr_scan_open_settings">"ಸೆಟ್ಟಿಂಗ್ಗಳನ್ನು ತೆರೆಯಿರಿ"</string>
-    <string name="qr_scan_the_camera_is_used_only">"ಈ ಪರದೆಯು ತೆರೆದಿರುವಾಗ ಮಾತ್ರ ಕ್ಯಾಮರಾವನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. \"ಫೋಟೋದಿಂದ\" ಅದು ಇಲ್ಲದೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ."</string>
+    <string name="qr_scan_open_settings">ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
+    <string name="qr_scan_the_camera_is_used_only">ಈ ಸ್ಕ್ರೀನ್ ತೆರೆದಿರುವಾಗ ಮಾತ್ರ ಕ್ಯಾಮರಾ ಬಳಸಲಾಗುತ್ತದೆ. ಕ್ಯಾಮರಾ ಇಲ್ಲದೆಯೂ \"ಫೋಟೋದಿಂದ\" ಕೆಲಸ ಮಾಡುತ್ತದೆ.</string>
     <string name="qr_scan_open_settings_tap_permissions_and">"ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ, ಅನುಮತಿಗಳನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ ಮತ್ತು Scanly ಗಾಗಿ ಕ್ಯಾಮರಾವನ್ನು ಆನ್ ಮಾಡಿ."</string>
-    <string name="qr_scan_allow_camera_to_scan">"ಕ್ಯಾಮರಾವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಅನುಮತಿಸಿ"</string>
+    <string name="qr_scan_allow_camera_to_scan">ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಕ್ಯಾಮರಾ ಅನುಮತಿಸಿ</string>
     <string name="qr_scan_camera_permission_is_blocked">"ಕ್ಯಾಮರಾ ಅನುಮತಿಯನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ"</string>
     <string name="qr_scan_torch_on_off">"ಟಾರ್ಚ್ ಆನ್/ಆಫ್"</string>
     <string name="qr_scan_scan_qr_barcode">"QR &amp; ಬಾರ್‌ಕೋಡ್ ಅನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"</string>
-    <string name="qr_scan_point_at_a_qr_code">"QR ಕೋಡ್ ಅಥವಾ ಬಾರ್‌ಕೋಡ್‌ನಲ್ಲಿ ಪಾಯಿಂಟ್ ಮಾಡಿ"</string>
+    <string name="qr_scan_point_at_a_qr_code">QR ಕೋಡ್ ಅಥವಾ ಬಾರ್‌ಕೋಡ್‌ನತ್ತ ಕ್ಯಾಮರಾ ಹಿಡಿಯಿರಿ</string>
     <string name="qr_scan_code_found_hold_steady">"ಕೋಡ್ ಕಂಡುಬಂದಿದೆ · ಸ್ಥಿರವಾಗಿ ಹಿಡಿದುಕೊಳ್ಳಿ"</string>
     <string name="qr_scan_reading_photo">"ಫೋಟೋವನ್ನು ಓದಲಾಗುತ್ತಿದೆ…"</string>
     <string name="qr_scan_the_camera_isn_t_available">"ಕ್ಯಾಮರಾ ಇದೀಗ ಲಭ್ಯವಿಲ್ಲ. ಬದಲಿಗೆ \"ಫೋಟೋದಿಂದ\" ಪ್ರಯತ್ನಿಸಿ."</string>
@@ -1385,26 +1383,26 @@
     <string name="qr_tool_presentation_h_ago">"%1$s ಗಂ ಹಿಂದೆ"</string>
     <string name="qr_tool_presentation_min_ago">"%1$s ನಿಮಿಷಗಳ ಹಿಂದೆ"</string>
     <string name="qr_tool_presentation_just_now">"ಇದೀಗ"</string>
-    <string name="qr_tool_presentation_some_text">"ಕೆಲವು ಪಠ್ಯ"</string>
+    <string name="qr_tool_presentation_some_text">ಸ್ವಲ್ಪ ಪಠ್ಯ</string>
     <string name="qr_tool_presentation_a_phone_number">"ಒಂದು ಫೋನ್ ಸಂಖ್ಯೆ"</string>
     <string name="qr_tool_presentation_an_email_address">"ಇಮೇಲ್ ವಿಳಾಸ"</string>
     <string name="qr_tool_presentation_a_contact">"ಒಂದು ಸಂಪರ್ಕ"</string>
-    <string name="qr_tool_presentation_a_wi_fi_network">"ಒಂದು Wi-Fi ನೆಟ್ವರ್ಕ್"</string>
+    <string name="qr_tool_presentation_a_wi_fi_network">ಒಂದು Wi-Fi ನೆಟ್‌ವರ್ಕ್</string>
     <string name="qr_tool_presentation_a_upi_payment">"UPI ಪಾವತಿ"</string>
     <string name="qr_tool_presentation_a_link">"ಒಂದು ಲಿಂಕ್"</string>
-    <string name="qr_tool_presentation_found">"ಕಂಡುಬಂದಿದೆ "</string>
+    <string name="qr_tool_presentation_found">"ಸಿಕ್ಕಿದ್ದು: "</string>
     <string name="qr_tool_presentation_generating_preview">"ಪೂರ್ವವೀಕ್ಷಣೆಯನ್ನು ರಚಿಸಲಾಗುತ್ತಿದೆ…"</string>
     <string name="qr_tool_presentation_preview_appears_as_you_type">"ನೀವು ಟೈಪ್ ಮಾಡಿದಂತೆ ಪೂರ್ವವೀಕ್ಷಣೆ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ"</string>
-    <string name="qr_tool_presentation_copy_to_the_clipboard">"ಕ್ಲಿಪ್ಬೋರ್ಡ್ಗೆ ನಕಲಿಸಿ"</string>
+    <string name="qr_tool_presentation_copy_to_the_clipboard">ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಿ</string>
     <string name="qr_tool_presentation_open_in_a_browser_or">"ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ ಅಥವಾ ನಕಲಿಸಿ"</string>
     <!-- QrToolViewModel -->
     <string name="qr_tool_qr_history_cleared">"QR ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ"</string>
     <string name="qr_tool_add_the_details_first">"ಮೊದಲು ವಿವರಗಳನ್ನು ಸೇರಿಸಿ"</string>
     <string name="qr_tool_no_qr_code_found_in">"ಆ ಫೋಟೋದಲ್ಲಿ ಯಾವುದೇ QR ಕೋಡ್ ಕಂಡುಬಂದಿಲ್ಲ"</string>
     <!-- ImageTextScreen -->
-    <string name="image_text_photos_are_saved_as_a">"ಫೋಟೋಗಳನ್ನು ಹೊಸ ಡಾಕ್ಯುಮೆಂಟ್ ಆಗಿ ಉಳಿಸಲಾಗಿದೆ, ಆದ್ದರಿಂದ ನೀವು ಅವರ ಪಠ್ಯವನ್ನು ನಂತರ ಹುಡುಕಬಹುದು."</string>
-    <string name="image_text_your_scans_have_no_pages">"ನಿಮ್ಮ ಸ್ಕ್ಯಾನ್‌ಗಳು ಇನ್ನೂ ಯಾವುದೇ ಪುಟಗಳನ್ನು ಹೊಂದಿಲ್ಲ. ಅವರ ಪಠ್ಯವನ್ನು ಓದಲು ಫೋಟೋಗಳನ್ನು ಆರಿಸಿ."</string>
-    <string name="image_text_no_scans_yet_pick_photos">"ಇನ್ನೂ ಯಾವುದೇ ಸ್ಕ್ಯಾನ್‌ಗಳಿಲ್ಲ. ಅವರ ಪಠ್ಯವನ್ನು ಓದಲು ಫೋಟೋಗಳನ್ನು ಆರಿಸಿ."</string>
+    <string name="image_text_photos_are_saved_as_a">ಫೋಟೋಗಳು ಹೊಸ ಡಾಕ್ಯುಮೆಂಟ್ ಆಗಿ ಸೇವ್ ಆಗುತ್ತವೆ, ಆದ್ದರಿಂದ ಅವುಗಳ ಪಠ್ಯವನ್ನು ನಂತರ ಹುಡುಕಬಹುದು.</string>
+    <string name="image_text_your_scans_have_no_pages">ನಿಮ್ಮ ಸ್ಕ್ಯಾನ್‌ಗಳಲ್ಲಿ ಇನ್ನೂ ಪುಟಗಳಿಲ್ಲ. ಪಠ್ಯ ಓದಲು ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.</string>
+    <string name="image_text_no_scans_yet_pick_photos">ಇನ್ನೂ ಯಾವುದೇ ಸ್ಕ್ಯಾನ್‌ಗಳಿಲ್ಲ. ಪಠ್ಯ ಓದಲು ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.</string>
     <string name="image_text_1_scan">"1 ಸ್ಕ್ಯಾನ್"</string>
     <string name="image_text_up_to_from_your_gallery">"ನಿಮ್ಮ ಗ್ಯಾಲರಿ ಅಥವಾ ಫೈಲ್‌ಗಳಿಂದ %1$s ವರೆಗೆ"</string>
     <string name="image_text_copy_text_from_photos_or">"ಫೋಟೋಗಳು ಅಥವಾ ಸ್ಕ್ಯಾನ್‌ಗಳಿಂದ ಪಠ್ಯವನ್ನು ನಕಲಿಸಿ. ಈ ಫೋನ್‌ನಲ್ಲಿ ಪಠ್ಯವನ್ನು ಓದಲಾಗುತ್ತದೆ."</string>
@@ -1412,21 +1410,21 @@
     <!-- AppUpdateDialog -->
     <string name="app_update_published">"ಪ್ರಕಟಿಸಲಾಗಿದೆ: %1$s"</string>
     <string name="app_update_current">"ಪ್ರಸ್ತುತ"</string>
-    <string name="app_update_update">"ನವೀಕರಿಸಿ"</string>
+    <string name="app_update_update">ಅಪ್‌ಡೇಟ್</string>
     <string name="app_update_what_s_new">"ಹೊಸದೇನಿದೆ"</string>
     <!-- AppUpdateViewModel -->
-    <string name="app_update_scanly_is_up_to_date">"Scanly ನವೀಕೃತವಾಗಿದೆ. ನೀವು %1$s ನಲ್ಲಿರುವಿರಿ."</string>
-    <string name="app_update_could_not_check_for_updates">"ನವೀಕರಣಗಳಿಗಾಗಿ %1$s ಅನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ."</string>
+    <string name="app_update_scanly_is_up_to_date">Scanly ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ. ನಿಮ್ಮ ಆವೃತ್ತಿ: %1$s.</string>
+    <string name="app_update_could_not_check_for_updates">ಅಪ್‌ಡೇಟ್‌ಗಳಿಗಾಗಿ %1$s ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <!-- FlexibleUpdateSnackbar -->
     <string name="flexible_update_snackbar_restart">"ಮರುಪ್ರಾರಂಭಿಸಿ"</string>
-    <string name="flexible_update_snackbar_update_downloaded_restart_scanly_to">"ನವೀಕರಣವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ. ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವುದನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು Scanly ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ."</string>
+    <string name="flexible_update_snackbar_update_downloaded_restart_scanly_to">ಅಪ್‌ಡೇಟ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ. ಇನ್‌ಸ್ಟಾಲ್ ಪೂರ್ಣಗೊಳಿಸಲು Scanly ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ.</string>
     <!-- ReleaseMarkdown -->
     <string name="release_markdown_no_release_notes_were_provided">"ಈ ಆವೃತ್ತಿಗೆ ಯಾವುದೇ ಬಿಡುಗಡೆ ಟಿಪ್ಪಣಿಗಳನ್ನು ಒದಗಿಸಲಾಗಿಲ್ಲ."</string>
     <!-- ScanlyNavHost -->
     <string name="scanly_nav_host_up_to_images">"%1$s ಚಿತ್ರಗಳವರೆಗೆ"</string>
     <string name="scanly_nav_host_import_from_gallery">"ಗ್ಯಾಲರಿಯಿಂದ ಆಮದು ಮಾಡಿಕೊಳ್ಳಿ"</string>
     <string name="scanly_nav_host_capture_pages_now">"ಈಗಲೇ ಪುಟಗಳನ್ನು ಸೆರೆಹಿಡಿಯಿರಿ"</string>
-    <string name="scanly_nav_host_scan_with_camera">"ಕ್ಯಾಮೆರಾದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"</string>
+    <string name="scanly_nav_host_scan_with_camera">ಕ್ಯಾಮರಾದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
     <string name="scanly_nav_host_add_a_document">"ಡಾಕ್ಯುಮೆಂಟ್ ಸೇರಿಸಿ"</string>
     <!-- pdf_page_orientation -->
     <string name="pdf_page_orientation_portrait">"ಲಂಬ"</string>
@@ -1438,32 +1436,32 @@
     <string name="pdf_page_size_a5">"A5"</string>
     <string name="pdf_page_size_b4">"B4"</string>
     <string name="pdf_page_size_b5">"B5"</string>
-    <string name="pdf_page_size_letter">"ಪತ್ರ"</string>
+    <string name="pdf_page_size_letter">ಲೆಟರ್</string>
     <string name="pdf_page_size_tabloid">"ಟ್ಯಾಬ್ಲಾಯ್ಡ್"</string>
-    <string name="pdf_page_size_executive">"ಕಾರ್ಯನಿರ್ವಾಹಕ"</string>
-    <string name="pdf_page_size_postcard">"ಪೋಸ್ಟ್ಕಾರ್ಡ್"</string>
+    <string name="pdf_page_size_executive">ಎಕ್ಸಿಕ್ಯುಟಿವ್</string>
+    <string name="pdf_page_size_postcard">ಪೋಸ್ಟ್‌ಕಾರ್ಡ್</string>
     <string name="pdf_page_size_american_foolscap">"ಅಮೇರಿಕನ್ ಫೂಲ್‌ಸ್ಕೇಪ್"</string>
     <string name="pdf_page_size_european_foolscap">"ಯುರೋಪಿಯನ್ ಫೂಲ್‌ಸ್ಕೇಪ್"</string>
     <!-- pdf_page_margin -->
     <string name="pdf_page_margin_no_margin">"ಅಂಚು ಇಲ್ಲ"</string>
     <string name="pdf_page_margin_big">"ದೊಡ್ಡದು"</string>
     <!-- pdf_page_number -->
-    <string name="pdf_page_number_center">"ಕೇಂದ್ರ"</string>
+    <string name="pdf_page_number_center">ಮಧ್ಯದಲ್ಲಿ</string>
     <!-- pdf_image_format -->
     <string name="pdf_image_format_smaller_files_best_for_photos">"ಚಿಕ್ಕ ಫೈಲ್‌ಗಳು, ಫೋಟೋಗಳು ಮತ್ತು ಹಂಚಿಕೆಗೆ ಉತ್ತಮ"</string>
-    <string name="pdf_image_format_crisper_text_files_about_3">"ಕ್ರಿಸ್ಪರ್ ಪಠ್ಯ, 3× ದೊಡ್ಡದಾಗಿರುವ ಫೈಲ್‌ಗಳು"</string>
+    <string name="pdf_image_format_crisper_text_files_about_3">ಹೆಚ್ಚು ಸ್ಪಷ್ಟವಾದ ಪಠ್ಯ, ಸುಮಾರು 3× ದೊಡ್ಡ ಫೈಲ್‌ಗಳು</string>
     <!-- pdf_image_resolution -->
     <string name="pdf_image_resolution_for_sharing">"ಹಂಚಿಕೆಗಾಗಿ"</string>
-    <string name="pdf_image_resolution_1240_px_wide_sharp_on">"ಫೋನ್‌ಗಳು ಮತ್ತು WhatsApp ನಲ್ಲಿ 1240 px ಅಗಲ · ಶಾರ್ಪ್"</string>
+    <string name="pdf_image_resolution_1240_px_wide_sharp_on">1240 px ಅಗಲ · ಫೋನ್‌ಗಳು ಮತ್ತು WhatsApp ನಲ್ಲಿ ಸ್ಪಷ್ಟ</string>
     <string name="pdf_image_resolution_for_printing">"ಮುದ್ರಣಕ್ಕಾಗಿ"</string>
     <string name="pdf_image_resolution_2480_px_wide_300_dpi">"A4 ನಲ್ಲಿ 2480 px ಅಗಲ · 300 dpi"</string>
     <!-- pdf_compress_quality -->
-    <string name="pdf_compress_quality_high_quality">"ಉತ್ತಮ ಗುಣಮಟ್ಟ"</string>
-    <string name="pdf_compress_quality_best_clarity_less_compression">"ಅತ್ಯುತ್ತಮ ಸ್ಪಷ್ಟತೆ · ಕಡಿಮೆ ಸಂಕೋಚನ"</string>
+    <string name="pdf_compress_quality_high_quality">ಹೆಚ್ಚಿನ ಗುಣಮಟ್ಟ</string>
+    <string name="pdf_compress_quality_best_clarity_less_compression">ಅತ್ಯುತ್ತಮ ಸ್ಪಷ್ಟತೆ · ಕಡಿಮೆ ಕಂಪ್ರೆಷನ್</string>
     <string name="pdf_compress_quality_balanced">"ಸಮತೋಲಿತ"</string>
     <string name="pdf_compress_quality_good_balance_of_size_and">"ಗಾತ್ರ ಮತ್ತು ಸ್ಪಷ್ಟತೆಯ ಉತ್ತಮ ಸಮತೋಲನ"</string>
-    <string name="pdf_compress_quality_smallest">"ಚಿಕ್ಕದು"</string>
-    <string name="pdf_compress_quality_maximum_compression_softer_detail">"ಗರಿಷ್ಠ ಸಂಕೋಚನ · ಮೃದುವಾದ ವಿವರ"</string>
+    <string name="pdf_compress_quality_smallest">ಅತಿ ಚಿಕ್ಕದು</string>
+    <string name="pdf_compress_quality_maximum_compression_softer_detail">ಗರಿಷ್ಠ ಕಂಪ್ರೆಷನ್ · ವಿವರಗಳು ಸ್ವಲ್ಪ ಮಸುಕು</string>
     <!-- watermark_color -->
     <string name="watermark_color_grey">"ಬೂದು"</string>
     <string name="watermark_color_red">"ಕೆಂಪು"</string>
@@ -1475,11 +1473,11 @@
     <string name="sign_ink_navy">"ಕಡು ನೀಲಿ"</string>
     <string name="sign_ink_black">"ಕಪ್ಪು"</string>
     <!-- date_filter -->
-    <string name="date_filter_any_time">"ಯಾವುದೇ ಸಮಯದಲ್ಲಿ"</string>
-    <string name="date_filter_last_7_days">"ಕೊನೆಯ 7 ದಿನಗಳು"</string>
+    <string name="date_filter_any_time">ಯಾವುದೇ ಸಮಯ</string>
+    <string name="date_filter_last_7_days">ಕಳೆದ 7 ದಿನಗಳು</string>
     <string name="date_filter_last_30_days">"ಕಳೆದ 30 ದಿನಗಳು"</string>
     <string name="date_filter_this_year">"ಈ ವರ್ಷ"</string>
-    <string name="date_filter_custom_range">"ಕಸ್ಟಮ್ ಶ್ರೇಣಿ"</string>
+    <string name="date_filter_custom_range">ಕಸ್ಟಮ್ ಅವಧಿ</string>
     <!-- search_sort -->
     <string name="search_sort_best_match">"ಅತ್ಯುತ್ತಮ ಹೊಂದಾಣಿಕೆ"</string>
     <string name="search_sort_newest">"ಹೊಸದು"</string>
@@ -1488,32 +1486,32 @@
     <!-- search_scope -->
     <string name="search_scope_everywhere">"ಎಲ್ಲೆಡೆ"</string>
     <string name="search_scope_names">"ಹೆಸರುಗಳು"</string>
-    <string name="search_scope_text_in_pages">"ಪುಟಗಳಲ್ಲಿ ಪಠ್ಯ"</string>
+    <string name="search_scope_text_in_pages">ಪುಟಗಳಲ್ಲಿನ ಪಠ್ಯ</string>
     <!-- app_update_channel -->
     <string name="app_update_channel_github">"GitHub"</string>
     <string name="app_update_channel_google_play">"Google Play"</string>
     <!-- document_kind -->
-    <string name="document_kind_invoice">"ಸರಕುಪಟ್ಟಿ"</string>
+    <string name="document_kind_invoice">ಇನ್‌ವಾಯ್ಸ್</string>
     <string name="document_kind_receipt">"ರಶೀದಿ"</string>
     <string name="document_kind_contract">"ಒಪ್ಪಂದ"</string>
-    <string name="document_kind_statement">"ಬ್ಯಾಂಕ್ ಹೇಳಿಕೆ"</string>
+    <string name="document_kind_statement">ಸ್ಟೇಟ್‌ಮೆಂಟ್</string>
     <string name="document_kind_certificate">"ಪ್ರಮಾಣಪತ್ರ"</string>
-    <string name="document_kind_id_document">"ID ಡಾಕ್ಯುಮೆಂಟ್"</string>
+    <string name="document_kind_id_document">ಗುರುತಿನ ಚೀಟಿ</string>
     <string name="document_kind_form">"ಫಾರ್ಮ್"</string>
     <string name="document_kind_r_sum">"ರೆಸ್ಯೂಮ್"</string>
     <!-- document_corner_model -->
     <string name="document_corner_model_lite">"ಲೈಟ್"</string>
     <string name="document_corner_model_standard">"ಸ್ಟ್ಯಾಂಡರ್ಡ್"</string>
-    <string name="document_corner_model_high">"ಹೆಚ್ಚಿನ"</string>
+    <string name="document_corner_model_high">ಹೆಚ್ಚು</string>
     <string name="document_corner_model_accurate">"ನಿಖರ"</string>
     <!-- document_title_format -->
-    <string name="document_title_format_scan_with_date_and_time">"ದಿನಾಂಕ ಮತ್ತು ಸಮಯದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"</string>
+    <string name="document_title_format_scan_with_date_and_time">ದಿನಾಂಕ ಮತ್ತು ಸಮಯದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್</string>
     <string name="document_title_format_scan_date_time">"ಸ್ಕ್ಯಾನ್ · ದಿನಾಂಕ ಮತ್ತು ಸಮಯ"</string>
     <string name="document_title_format_document_with_date_and_time">"ದಿನಾಂಕ ಮತ್ತು ಸಮಯದೊಂದಿಗೆ ಡಾಕ್ಯುಮೆಂಟ್"</string>
     <string name="document_title_format_document_date_time">"ಡಾಕ್ಯುಮೆಂಟ್ · ದಿನಾಂಕ ಮತ್ತು ಸಮಯ"</string>
-    <string name="document_title_format_scan_with_date">"ದಿನಾಂಕದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"</string>
+    <string name="document_title_format_scan_with_date">ದಿನಾಂಕದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್</string>
     <string name="document_title_format_scan_date">"ಸ್ಕ್ಯಾನ್ · ದಿನಾಂಕ"</string>
-    <string name="document_title_format_scan_with_iso_date">"ISO ದಿನಾಂಕದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"</string>
+    <string name="document_title_format_scan_with_iso_date">ISO ದಿನಾಂಕದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್</string>
     <string name="document_title_format_scan_yyyy_mm_dd">"ಸ್ಕ್ಯಾನ್ · YYYY-MM-DD"</string>
     <!-- group_title_format -->
     <string name="group_title_format_folder_with_date_and_time">"ದಿನಾಂಕ ಮತ್ತು ಸಮಯದೊಂದಿಗೆ ಫೋಲ್ಡರ್"</string>
@@ -1533,11 +1531,11 @@
     <!-- pdf_import_look -->
     <string name="pdf_import_look_keep_as_is">"ಹಾಗೆಯೇ ಇರಿಸಿ"</string>
     <string name="pdf_import_look_pages_look_exactly_like_the">"ಪುಟಗಳು ನಿಖರವಾಗಿ PDF ನಂತೆ ಕಾಣುತ್ತವೆ"</string>
-    <string name="pdf_import_look_enhance">"ವರ್ಧಿಸು"</string>
-    <string name="pdf_import_look_even_out_scanned_pages_and">"ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಪುಟಗಳನ್ನು ಸಮಗೊಳಿಸಿ ಮತ್ತು ಪಠ್ಯವನ್ನು ತೀಕ್ಷ್ಣಗೊಳಿಸಿ"</string>
+    <string name="pdf_import_look_enhance">ವರ್ಧಿಸಿ</string>
+    <string name="pdf_import_look_even_out_scanned_pages_and">ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಪುಟಗಳನ್ನು ಸಮನಾಗಿಸಿ ಪಠ್ಯವನ್ನು ಸ್ಪಷ್ಟಗೊಳಿಸಿ</string>
     <!-- capture_scene_issue -->
     <string name="capture_scene_issue_lens_may_be_covered_clear">"ಲೆನ್ಸ್ ಮುಚ್ಚಿರಬಹುದು. ಅದನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."</string>
-    <string name="capture_scene_issue_too_dark_add_light_or">"ತುಂಬಾ ಕತ್ತಲೆ. ಬೆಳಕನ್ನು ಸೇರಿಸಿ ಅಥವಾ ಫ್ಲ್ಯಾಷ್ ಅನ್ನು ಆನ್ ಮಾಡಿ."</string>
+    <string name="capture_scene_issue_too_dark_add_light_or">ತುಂಬಾ ಕತ್ತಲೆ. ಬೆಳಕನ್ನು ಸೇರಿಸಿ ಅಥವಾ ಫ್ಲ್ಯಾಶ್ ಅನ್ನು ಆನ್ ಮಾಡಿ.</string>
     <string name="capture_scene_issue_image_looks_blurry_clean_the">"ಚಿತ್ರವು ಅಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುತ್ತದೆ. ಲೆನ್ಸ್ ಅನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ ಅಥವಾ ಫೋಕಸ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ."</string>
     <!-- group_export_action -->
     <string name="group_export_action_merged_pdf_options">"ವಿಲೀನಗೊಂಡ PDF ಆಯ್ಕೆಗಳು"</string>
@@ -1545,45 +1543,45 @@
     <!-- library_sort_option -->
     <string name="library_sort_option_last_modified">"ಕೊನೆಯದಾಗಿ ಮಾರ್ಪಡಿಸಲಾಗಿದೆ"</string>
     <string name="library_sort_option_latest_changes_first">"ಮೊದಲು ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳು"</string>
-    <string name="library_sort_option_oldest_updated">"ಹಳೆಯದು ನವೀಕರಿಸಲಾಗಿದೆ"</string>
-    <string name="library_sort_option_earliest_changes_first">"ಮೊದಲಿನ ಬದಲಾವಣೆಗಳು ಮೊದಲು"</string>
+    <string name="library_sort_option_oldest_updated">ಹಳೆಯ ಅಪ್‌ಡೇಟ್ ಮೊದಲು</string>
+    <string name="library_sort_option_earliest_changes_first">ಹಳೆಯ ಬದಲಾವಣೆಗಳು ಮೊದಲು</string>
     <string name="library_sort_option_alphabetical_order">"ವರ್ಣಮಾಲೆಯ ಕ್ರಮ"</string>
     <string name="library_sort_option_name_z_a">"ಹೆಸರು Z–A"</string>
     <string name="library_sort_option_reverse_alphabetical_order">"ಹಿಮ್ಮುಖ ವರ್ಣಮಾಲೆಯ ಕ್ರಮ"</string>
-    <string name="library_sort_option_newest_created">"ಹೊಸದಾಗಿ ರಚಿಸಲಾಗಿದೆ"</string>
-    <string name="library_sort_option_recently_added_first">"ಇತ್ತೀಚೆಗೆ ಮೊದಲು ಸೇರಿಸಲಾಗಿದೆ"</string>
-    <string name="library_sort_option_oldest_created">"ಹಳೆಯದು ರಚಿಸಲಾಗಿದೆ"</string>
-    <string name="library_sort_option_earliest_added_first">"ಮೊದಲನೆಯದನ್ನು ಮೊದಲು ಸೇರಿಸಲಾಗಿದೆ"</string>
+    <string name="library_sort_option_newest_created">ಇತ್ತೀಚೆಗೆ ರಚಿಸಿದ್ದು</string>
+    <string name="library_sort_option_recently_added_first">ಇತ್ತೀಚೆಗೆ ಸೇರಿಸಿದ್ದು ಮೊದಲು</string>
+    <string name="library_sort_option_oldest_created">ಅತ್ಯಂತ ಹಿಂದೆ ರಚಿಸಿದ್ದು</string>
+    <string name="library_sort_option_earliest_added_first">ಮೊದಲು ಸೇರಿಸಿದ್ದು ಮೊದಲು</string>
     <!-- signature_pen_width -->
     <string name="signature_pen_width_fine">"ತೆಳುವಾದ"</string>
     <string name="signature_pen_width_bold">"ದಪ್ಪ"</string>
     <!-- onboarding_page -->
-    <string name="onboarding_page_capture">"ಕ್ಯಾಪ್ಚರ್"</string>
+    <string name="onboarding_page_capture">ಸೆರೆಹಿಡಿಯಿರಿ</string>
     <string name="onboarding_page_paper_to_polished">"ಕಾಗದ,\nಅಚ್ಚುಕಟ್ಟಾಗಿ."</string>
-    <string name="onboarding_page_capture_straighten_and_clean_up">ಪುಟವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಂಚುಗಳನ್ನು ನೇರಗೊಳಿಸಿ ಮತ್ತು ಬಣ್ಣವನ್ನು ಹೊಂದಿಸಿ. ಉಳಿಸುವ ಮೊದಲು ವಿವರಗಳು ಸ್ಪಷ್ಟವಾಗಿರುವುದನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</string>
+    <string name="onboarding_page_capture_straighten_and_clean_up">ಪುಟವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಂಚುಗಳನ್ನು ನೇರಗೊಳಿಸಿ ಮತ್ತು ಬಣ್ಣವನ್ನು ಹೊಂದಿಸಿ. ಸೇವ್ ಮಾಡುವ ಮೊದಲು ವಿವರಗಳು ಸ್ಪಷ್ಟವಾಗಿರುವುದನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</string>
     <string name="onboarding_page_find">"ಹುಡುಕಿ"</string>
     <string name="onboarding_page_find_more_than_files">"ಪದವನ್ನು ಹುಡುಕಿ.\nಪುಟವನ್ನು ಹುಡುಕಿ."</string>
-    <string name="onboarding_page_recognize_text_on_your_device">ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಪಠ್ಯವನ್ನು ಗುರುತಿಸಿ, ನಂತರ ಸ್ಕ್ಯಾನ್‌ಗಳಲ್ಲಿ ಪದಗಳನ್ನು ಹುಡುಕಿ. ಪ್ರತಿ ದಾಖಲೆಯನ್ನು ಮತ್ತೆ ಓದದೆ ಬೇಕಾದ ಪುಟವನ್ನು ಕಂಡುಕೊಳ್ಳಿ.</string>
+    <string name="onboarding_page_recognize_text_on_your_device">ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಪಠ್ಯವನ್ನು ಗುರುತಿಸಿ, ನಂತರ ಸ್ಕ್ಯಾನ್‌ಗಳಲ್ಲಿ ಪದಗಳನ್ನು ಹುಡುಕಿ. ಪ್ರತಿ ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ಮತ್ತೆ ಓದದೆ ಬೇಕಾದ ಪುಟವನ್ನು ಕಂಡುಕೊಳ್ಳಿ.</string>
     <string name="onboarding_page_share">ಮುಗಿಸಿ</string>
     <string name="onboarding_page_ready_when_you_are">"ಕಳುಹಿಸಲು\nಸಿದ್ಧಗೊಳಿಸಿ."</string>
-    <string name="onboarding_page_keep_pages_together_share_a">ನಿಮ್ಮ ಪುಟಗಳನ್ನು ಒಂದೇ PDFನಲ್ಲಿ ಇರಿಸಿ. ಅಗತ್ಯವಿದ್ದಾಗ ಸಹಿ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಸೇರಿಸಿ, ನಂತರ ಕೆಲವೇ ಟ್ಯಾಪ್‌ಗಳಲ್ಲಿ ದಾಖಲೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ.</string>
+    <string name="onboarding_page_keep_pages_together_share_a">ನಿಮ್ಮ ಪುಟಗಳನ್ನು ಒಂದೇ PDF ನಲ್ಲಿ ಇರಿಸಿ. ಅಗತ್ಯವಿದ್ದಾಗ ಸಹಿ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಸೇರಿಸಿ, ನಂತರ ಕೆಲವೇ ಟ್ಯಾಪ್‌ಗಳಲ್ಲಿ ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ಹಂಚಿಕೊಳ್ಳಿ.</string>
     <!-- pdf_reader_tool -->
     <string name="pdf_reader_tool_merge_with_other_pdfs">"ಇತರ PDF ಫೈಲ್‌ಗಳೊಂದಿಗೆ ವಿಲೀನಗೊಳಿಸಿ"</string>
-    <string name="pdf_reader_tool_password_protect">"ಪಾಸ್ವರ್ಡ್ ರಕ್ಷಣೆ"</string>
+    <string name="pdf_reader_tool_password_protect">ಪಾಸ್‌ವರ್ಡ್ ರಕ್ಷಣೆ</string>
     <string name="pdf_reader_tool_add_watermark">"ವಾಟರ್‌ಮಾರ್ಕ್ ಸೇರಿಸಿ"</string>
-    <string name="pdf_reader_tool_save_pages_as_images">"ಪುಟಗಳನ್ನು ಚಿತ್ರಗಳಾಗಿ ಉಳಿಸಿ"</string>
+    <string name="pdf_reader_tool_save_pages_as_images">ಪುಟಗಳನ್ನು ಚಿತ್ರಗಳಾಗಿ ಸೇವ್ ಮಾಡಿ</string>
     <string name="pdf_reader_tool_add_to_scanly_library">"Scanly ಲೈಬ್ರರಿಗೆ ಸೇರಿಸಿ"</string>
     <!-- pdf_picker_sort -->
-    <string name="pdf_picker_sort_most_pages">"ಹೆಚ್ಚಿನ ಪುಟಗಳು"</string>
+    <string name="pdf_picker_sort_most_pages">ಹೆಚ್ಚು ಪುಟಗಳಿರುವುದು</string>
     <!-- qr_ink_color -->
     <string name="qr_ink_color_ink">"ಶಾಯಿ"</string>
     <string name="qr_ink_color_maroon">"ಮರೂನ್"</string>
     <!-- qr_primary_action -->
-    <string name="qr_primary_action_pay_with_a_upi_app">"UPI ಅಪ್ಲಿಕೇಶನ್‌ನೊಂದಿಗೆ ಪಾವತಿಸಿ"</string>
+    <string name="qr_primary_action_pay_with_a_upi_app">UPI ಆ್ಯಪ್‌ನೊಂದಿಗೆ ಪಾವತಿಸಿ</string>
     <string name="qr_primary_action_pay">"ಪಾವತಿಸಿ"</string>
-    <string name="qr_primary_action_join_this_network">"ಈ ನೆಟ್ವರ್ಕ್ಗೆ ಸೇರಿ"</string>
+    <string name="qr_primary_action_join_this_network">ಈ ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಸೇರಿ</string>
     <string name="qr_primary_action_join">"ಸೇರಿ"</string>
-    <string name="qr_primary_action_save_to_contacts">"ಸಂಪರ್ಕಗಳಿಗೆ ಉಳಿಸಿ"</string>
+    <string name="qr_primary_action_save_to_contacts">ಸಂಪರ್ಕಗಳಿಗೆ ಸೇವ್ ಮಾಡಿ</string>
     <string name="qr_primary_action_send_email">"ಇಮೇಲ್ ಕಳುಹಿಸಿ"</string>
     <string name="qr_primary_action_call_this_number">"ಈ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ"</string>
     <string name="qr_primary_action_copy_text">"ಪಠ್ಯವನ್ನು ನಕಲಿಸಿ"</string>
@@ -1591,12 +1589,12 @@
     <string name="qr_history_section_earlier">"ಹಿಂದಿನ"</string>
     <!-- sign_tool -->
     <string name="sign_tool_date">"ದಿನಾಂಕ"</string>
-    <string name="sign_tool_checkbox">"ಚೆಕ್ಬಾಕ್ಸ್"</string>
+    <string name="sign_tool_checkbox">ಚೆಕ್‌ಬಾಕ್ಸ್</string>
     <!-- scanly_destination -->
     <string name="scanly_destination_home">"ಮುಖಪುಟ"</string>
-    <string name="scanly_destination_camera">"ಕ್ಯಾಮೆರಾ"</string>
+    <string name="scanly_destination_camera">ಕ್ಯಾಮರಾ</string>
     <!-- settings_text_recognition -->
-    <string name="settings_text_recognition_and_more">"ಮತ್ತು ಹೆಚ್ಚು"</string>
+    <string name="settings_text_recognition_and_more">ಮತ್ತು ಇನ್ನಷ್ಟು</string>
     <string name="settings_text_recognition_romanian">"ರೊಮೇನಿಯನ್"</string>
     <string name="settings_text_recognition_czech">"ಜೆಕ್"</string>
     <string name="settings_text_recognition_swedish">"ಸ್ವೀಡಿಷ್"</string>
@@ -1613,7 +1611,7 @@
     <string name="settings_text_recognition_german">"ಜರ್ಮನ್"</string>
     <string name="settings_text_recognition_french">"ಫ್ರೆಂಚ್"</string>
     <string name="settings_text_recognition_spanish">"ಸ್ಪ್ಯಾನಿಷ್"</string>
-    <string name="settings_text_recognition_english">"ಇಂಗ್ಲೀಷ್"</string>
+    <string name="settings_text_recognition_english">ಇಂಗ್ಲಿಷ್</string>
     <string name="settings_text_recognition_latin">"ಲ್ಯಾಟಿನ್ ಲಿಪಿ"</string>
     <string name="settings_text_recognition_amharic">"ಅಂಹರಿಕ್"</string>
     <string name="settings_text_recognition_georgian">"ಜಾರ್ಜಿಯನ್"</string>
@@ -1652,37 +1650,37 @@
     <string name="settings_text_recognition_russian">"ರಷ್ಯನ್"</string>
     <string name="settings_text_recognition_latin_cyrillic_greek">"ಲ್ಯಾಟಿನ್, ಸಿರಿಲಿಕ್ ಮತ್ತು ಗ್ರೀಕ್"</string>
     <!-- tools_catalog -->
-    <string name="tools_catalog_camera_with_edge_detection">"ಅಂಚಿನ ಪತ್ತೆಯೊಂದಿಗೆ ಕ್ಯಾಮೆರಾ"</string>
+    <string name="tools_catalog_camera_with_edge_detection">ಅಂಚಿನ ಪತ್ತೆಯೊಂದಿಗೆ ಕ್ಯಾಮರಾ</string>
     <string name="tools_catalog_scan_a_document">"ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"</string>
-    <string name="tools_catalog_pdf_to_editable_scan">"ಸಂಪಾದಿಸಬಹುದಾದ ಸ್ಕ್ಯಾನ್‌ಗೆ PDF"</string>
+    <string name="tools_catalog_pdf_to_editable_scan">PDF ಅನ್ನು ಎಡಿಟ್ ಮಾಡಬಹುದಾದ ಸ್ಕ್ಯಾನ್ ಆಗಿಸಿ</string>
     <string name="tools_catalog_open_any_pdf">"ಯಾವುದೇ PDF ತೆರೆಯಿರಿ"</string>
     <string name="tools_catalog_read_pdf">"PDF ಓದಿ"</string>
     <string name="tools_catalog_stamp_text">"ಪಠ್ಯ ವಾಟರ್‌ಮಾರ್ಕ್"</string>
-    <string name="tools_catalog_lock_or_unlock">"ಲಾಕ್ ಅಥವಾ ಅನ್ಲಾಕ್"</string>
-    <string name="tools_catalog_pages_as_images">"ಚಿತ್ರಗಳಂತೆ ಪುಟಗಳು"</string>
+    <string name="tools_catalog_lock_or_unlock">ಲಾಕ್ ಅಥವಾ ಅನ್‌ಲಾಕ್ ಮಾಡಿ</string>
+    <string name="tools_catalog_pages_as_images">ಪುಟಗಳನ್ನು ಚಿತ್ರಗಳಾಗಿಸಿ</string>
     <string name="tools_catalog_make_it_smaller">"ಅದನ್ನು ಚಿಕ್ಕದಾಗಿಸಿ"</string>
     <string name="tools_catalog_combine_files">"ಫೈಲ್‌ಗಳನ್ನು ಸಂಯೋಜಿಸಿ"</string>
     <string name="tools_catalog_merge">"ವಿಲೀನಗೊಳಿಸಿ"</string>
     <string name="tools_catalog_sign_any_pdf">"ಯಾವುದೇ PDF ಗೆ ಸಹಿ ಮಾಡಿ"</string>
     <string name="tools_catalog_from_gallery">"ಗ್ಯಾಲರಿಯಿಂದ"</string>
-    <string name="tools_catalog_images_to_pdf">"PDF ಗೆ ಚಿತ್ರಗಳು"</string>
+    <string name="tools_catalog_images_to_pdf">ಚಿತ್ರಗಳಿಂದ PDF</string>
     <string name="tools_catalog_create_manage">"ರಚಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ"</string>
     <string name="tools_catalog_my_signatures">"ನನ್ನ ಸಹಿಗಳು"</string>
     <string name="tools_catalog_photos_scans">"ಫೋಟೋಗಳು ಮತ್ತು ಸ್ಕ್ಯಾನ್‌ಗಳು"</string>
     <string name="tools_catalog_scan_or_create">"ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ರಚಿಸಿ"</string>
     <string name="tools_catalog_qr_barcode">"QR &amp; ಬಾರ್‌ಕೋಡ್"</string>
     <!-- pip_lines -->
-    <string name="pip_lines_tip_folders_keep_related_scans">"ಸಲಹೆ: ಫೋಲ್ಡರ್‌ಗಳು ಸಂಬಂಧಿತ ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ಒಟ್ಟಿಗೆ ಇರಿಸುತ್ತವೆ. ರಸೀದಿಗಳಿಗಾಗಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ."</string>
-    <string name="pip_lines_tip_turn_on_the_grid">"ಸಲಹೆ: ಪುಟಗಳನ್ನು ಲೈನ್ ಅಪ್ ಮಾಡಲು ಕ್ಯಾಮರಾದಲ್ಲಿ ಗ್ರಿಡ್ ಅನ್ನು ಆನ್ ಮಾಡಿ."</string>
-    <string name="pip_lines_tip_add_a_scanly_widget">"ಸಲಹೆ: ಒಂದು-ಟ್ಯಾಪ್ ಸ್ಕ್ಯಾನ್‌ಗಳಿಗಾಗಿ ನಿಮ್ಮ ಮುಖಪುಟಕ್ಕೆ Scanly ವಿಜೆಟ್ ಅನ್ನು ಸೇರಿಸಿ."</string>
-    <string name="pip_lines_tip_the_tools_tab_can">"ಸಲಹೆ: ಪರಿಕರಗಳ ಟ್ಯಾಬ್ PDF ಅನ್ನು ವಿಲೀನಗೊಳಿಸಬಹುದು, ಸಂಕುಚಿತಗೊಳಿಸಬಹುದು ಮತ್ತು ಸಹಿ ಮಾಡಬಹುದು."</string>
-    <string name="pip_lines_tip_open_a_document_s">"ಸಲಹೆ: ಡಾಕ್ಯುಮೆಂಟ್‌ನ ಪಠ್ಯವನ್ನು ನಕಲಿಸಲು ಅಥವಾ ಅದು ಹೇಳುವುದನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ತೆರೆಯಿರಿ."</string>
+    <string name="pip_lines_tip_folders_keep_related_scans">ಸಲಹೆ: ಫೋಲ್ಡರ್‌ಗಳು ಸಂಬಂಧಿತ ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ಒಟ್ಟಿಗೆ ಇರಿಸುತ್ತವೆ. ರಶೀದಿಗಳಿಗಾಗಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="pip_lines_tip_turn_on_the_grid">ಸಲಹೆ: ಪುಟಗಳನ್ನು ನೇರವಾಗಿ ಜೋಡಿಸಲು ಕ್ಯಾಮರಾದಲ್ಲಿ ಗ್ರಿಡ್ ಆನ್ ಮಾಡಿ.</string>
+    <string name="pip_lines_tip_add_a_scanly_widget">ಸಲಹೆ: ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ನಿಮ್ಮ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ Scanly ವಿಜೆಟ್ ಸೇರಿಸಿ.</string>
+    <string name="pip_lines_tip_the_tools_tab_can">ಸಲಹೆ: ಟೂಲ್‌ಗಳು ಟ್ಯಾಬ್‌ನಲ್ಲಿ PDF ಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಬಹುದು, ಕಂಪ್ರೆಸ್ ಮಾಡಬಹುದು ಮತ್ತು ಸಹಿ ಮಾಡಬಹುದು.</string>
+    <string name="pip_lines_tip_open_a_document_s">ಸಲಹೆ: ಅದರಲ್ಲಿರುವುದನ್ನು ನಕಲಿಸಲು ಅಥವಾ ಹಂಚಿಕೊಳ್ಳಲು ಡಾಕ್ಯುಮೆಂಟ್‌ನ ಪಠ್ಯವನ್ನು ತೆರೆಯಿರಿ.</string>
     <string name="pip_lines_tip_long_press_a_page">"ಸಲಹೆ: ಪುಟವನ್ನು ದೀರ್ಘವಾಗಿ ಒತ್ತಿ ಮತ್ತು ಮರುಕ್ರಮಗೊಳಿಸಲು ಅದನ್ನು ಎಳೆಯಿರಿ."</string>
     <string name="pip_lines_tip_search_finds_words_inside">"ಸಲಹೆ: ಹುಡುಕಾಟವು ನಿಮ್ಮ ಸ್ಕ್ಯಾನ್‌ಗಳಲ್ಲಿ ಪದಗಳನ್ನು ಹುಡುಕುತ್ತದೆ, ಅವುಗಳ ಹೆಸರುಗಳಷ್ಟೇ ಅಲ್ಲ."</string>
-    <string name="pip_lines_okay_okay_i_felt_that">"ಸರಿ ಸರಿ, ನಾನು ಅದನ್ನು ಭಾವಿಸಿದೆ."</string>
+    <string name="pip_lines_okay_okay_i_felt_that">ಸರಿ ಸರಿ, ಅದು ನನಗೆ ತಟ್ಟಿತು.</string>
     <string name="pip_lines_still_free_still_no_account">"ಯಾವಾಗಲೂ ಉಚಿತ. ಯಾವುದೇ ಖಾತೆಯ ಅಗತ್ಯವಿಲ್ಲ. ಜಾಹೀರಾತುಗಳಿಲ್ಲ."</string>
-    <string name="pip_lines_i_m_open_source_you">"ನನ್ನ ಮೂಲ ಕೋಡ್ ತೆರೆದಿದೆ. ನೀವು ಅದರ ಪ್ರತಿ ಸಾಲನ್ನು ಓದಬಹುದು."</string>
-    <string name="pip_lines_your_original_photos_are_kept">"ನಿಮ್ಮ ಮೂಲ ಫೋಟೋಗಳನ್ನು ಇರಿಸಲಾಗಿದೆ, ಆದ್ದರಿಂದ ಸಂಪಾದನೆಗಳನ್ನು ಯಾವಾಗಲೂ ರದ್ದುಗೊಳಿಸಬಹುದು."</string>
+    <string name="pip_lines_i_m_open_source_you">ನಾನು ಓಪನ್ ಸೋರ್ಸ್. ನನ್ನ ಕೋಡ್‌ನ ಪ್ರತಿ ಸಾಲನ್ನೂ ನೀವು ಓದಬಹುದು.</string>
+    <string name="pip_lines_your_original_photos_are_kept">ನಿಮ್ಮ ಮೂಲ ಫೋಟೋಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ, ಆದ್ದರಿಂದ ಎಡಿಟ್‌ಗಳನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸಬಹುದು.</string>
     <string name="pip_lines_i_live_on_your_phone">"ನಾನು ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದೇನೆ. ನಿಮ್ಮ ಸ್ಕ್ಯಾನ್‌ಗಳು ಎಂದಿಗೂ ಸರ್ವರ್‌ಗೆ ಹೋಗುವುದಿಲ್ಲ."</string>
     <string name="pip_lines_hey_that_tickles">"ಹೇ! ಕಚಗುಳಿಯಾಗುತ್ತಿದೆ."</string>
     <!-- pdf_watermark -->
@@ -1691,33 +1689,33 @@
     <string name="document_presentation_formatter_untitled_document">"ಶೀರ್ಷಿಕೆರಹಿತ ಡಾಕ್ಯುಮೆಂಟ್"</string>
     <string name="document_presentation_formatter_untitled_folder">"ಶೀರ್ಷಿಕೆರಹಿತ ಫೋಲ್ಡರ್"</string>
     <!-- default_pdf_toolkit_repository -->
-    <string name="default_pdf_toolkit_repository_this_pdf_is_password_protected">"ಈ PDF ಪಾಸ್ವರ್ಡ್ ರಕ್ಷಿತವಾಗಿದೆ."</string>
+    <string name="default_pdf_toolkit_repository_this_pdf_is_password_protected">ಈ PDF ಪಾಸ್‌ವರ್ಡ್ ರಕ್ಷಿತವಾಗಿದೆ.</string>
     <string name="default_pdf_toolkit_repository_this_pdf_is_too_large">"ಈ PDF ಈ ಸಾಧನದಲ್ಲಿ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ."</string>
     <!-- document_cover_art_factory -->
     <string name="document_cover_art_factory_scanned_document">"ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಡಾಕ್ಯುಮೆಂಟ್"</string>
     <!-- document_sign -->
-    <string name="document_sign_some_pages_are_still_processing">"ಕೆಲವು ಪುಟಗಳು ಇನ್ನೂ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿವೆ ಮತ್ತು ಇನ್ನೂ ಸಹಿ ಮಾಡಲಾಗುವುದಿಲ್ಲ."</string>
+    <string name="document_sign_some_pages_are_still_processing">ಕೆಲವು ಪುಟಗಳು ಇನ್ನೂ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿವೆ, ಆದ್ದರಿಂದ ಈಗಲೇ ಸಹಿ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <!-- pip_lines -->
     <string name="pip_lines_hi_i_m_pip_point">"ಹಾಯ್, ನಾನು Pip! ನನಗೆ ಒಂದು ಪುಟವನ್ನು ತೋರಿಸಿ ಮತ್ತು ನಾನು ನಿಮಗಾಗಿ ಸ್ಕ್ಯಾನ್ ಅನ್ನು ನೇರಗೊಳಿಸುತ್ತೇನೆ."</string>
     <string name="pip_lines_one_last_thing_can_i">"ಒಂದು ಕೊನೆಯ ವಿಷಯ! ನಾನು ಕ್ಯಾಮರಾವನ್ನು ಬಳಸಬಹುದೇ? ನೀವು ಸ್ಕ್ಯಾನ್ ಮಾಡುವಾಗ ಮಾತ್ರ ಇದು ಆನ್ ಆಗಿರುತ್ತದೆ."</string>
     <string name="pip_lines_nothing_here_yet_let_s">"ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ನಿಮ್ಮ ಮೊದಲ ಪುಟವನ್ನು ಒಟ್ಟಿಗೆ ಸ್ಕ್ಯಾನ್ ಮಾಡೋಣ."</string>
     <string name="pip_lines_a_clean_shelf_start_a">"ಒಂದು ಕ್ಲೀನ್ ಶೆಲ್ಫ್! ಫೋಲ್ಡರ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಿ, ಅಥವಾ ಏನನ್ನಾದರೂ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ."</string>
     <string name="pip_lines_no_folders_yet_they_re">"ಇನ್ನೂ ಯಾವುದೇ ಫೋಲ್ಡರ್‌ಗಳಿಲ್ಲ. ರಶೀದಿಗಳು, ಬಿಲ್‌ಗಳು ಮತ್ತು ಶಾಲಾ ಪೇಪರ್‌ಗಳನ್ನು ಸಂಘಟಿಸಲು ಅವುಗಳನ್ನು ಬಳಸಿ."</string>
-    <string name="pip_lines_no_documents_yet_i_m">"ಇನ್ನೂ ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ. ನೀನು ಇದ್ದಾಗ ನಾನು ಸಿದ್ಧ."</string>
+    <string name="pip_lines_no_documents_yet_i_m">ಇನ್ನೂ ಯಾವುದೇ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳಿಲ್ಲ. ನೀವು ಸಿದ್ಧರಾದಾಗ ನಾನೂ ಸಿದ್ಧ.</string>
     <string name="pip_lines_this_folder_is_waiting_for">"ಈ ಫೋಲ್ಡರ್ ತನ್ನ ಮೊದಲ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಾಗಿ ಕಾಯುತ್ತಿದೆ."</string>
-    <string name="pip_lines_no_pages_yet_point_me">"ಇನ್ನೂ ಯಾವುದೇ ಪುಟಗಳಿಲ್ಲ. ಕೆಲವು ಕಾಗದದ ಕಡೆಗೆ ನನ್ನನ್ನು ತೋರಿಸಿ!"</string>
+    <string name="pip_lines_no_pages_yet_point_me">ಇನ್ನೂ ಯಾವುದೇ ಪುಟಗಳಿಲ್ಲ. ನನಗೆ ಒಂದು ಕಾಗದ ತೋರಿಸಿ!</string>
     <string name="pip_lines_no_pages_means_no_words">"ಪುಟಗಳಿಲ್ಲ ಎಂದರೆ ಇನ್ನೂ ಪದಗಳಿಲ್ಲ."</string>
     <string name="pip_lines_pick_a_few_photos_and">"ಕೆಲವು ಫೋಟೋಗಳನ್ನು ಆರಿಸಿ ಮತ್ತು ಡಿಟೆಕ್ಟರ್‌ಗಳು ಎಷ್ಟು ವೇಗವಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ ಎಂದು ನೋಡೋಣ!"</string>
     <string name="pip_lines_hmm_i_don_t_have">"ಹಾಂ, ಅದಕ್ಕೆ ನನ್ನ ಬಳಿ ಉತ್ತರವಿಲ್ಲ."</string>
     <string name="pip_lines_no_codes_yet_scan_or">"ಇನ್ನೂ ಯಾವುದೇ ಕೋಡ್‌ಗಳಿಲ್ಲ. ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಒಂದನ್ನು ಮಾಡಿ ಮತ್ತು ನಾನು ಅದನ್ನು ಇಲ್ಲಿ ಇಡುತ್ತೇನೆ."</string>
     <string name="pip_lines_nothing_matches_that_try_another">"ಯಾವುದೂ ಅದಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ. ಇನ್ನೊಂದು ಪದವನ್ನು ಪ್ರಯತ್ನಿಸುವುದೇ?"</string>
     <string name="pip_lines_i_m_still_reading_some">"ನಾನು ಇನ್ನೂ ಕೆಲವು ಪುಟಗಳನ್ನು ಓದುತ್ತಿದ್ದೇನೆ. ಹೊಂದಾಣಿಕೆಗಳು ಒಂದು ಕ್ಷಣದಲ್ಲಿ ಕಾಣಿಸಬಹುದು."</string>
-    <string name="pip_lines_i_can_t_see_a">"ನಾನು ಇನ್ನೂ ಒಂದು ವಿಷಯವನ್ನು ನೋಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ನಾನು ಕ್ಯಾಮೆರಾವನ್ನು ಎರವಲು ಪಡೆಯಬಹುದೇ?"</string>
-    <string name="pip_lines_the_camera_is_switched_off">"Scanly ಗಾಗಿ ಕ್ಯಾಮರಾ ಸ್ವಿಚ್ ಆಫ್ ಆಗಿದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ತ್ವರಿತ ಪ್ರವಾಸವು ಅದನ್ನು ಸರಿಪಡಿಸುತ್ತದೆ."</string>
-    <string name="pip_lines_lend_me_the_camera_and">"ನನಗೆ ಕ್ಯಾಮರಾವನ್ನು ಕೊಡು ಮತ್ತು ನಾನು ನಿಮಗಾಗಿ ಕೋಡ್ ಅನ್ನು ಓದುತ್ತೇನೆ."</string>
+    <string name="pip_lines_i_can_t_see_a">ನನಗೆ ಇನ್ನೂ ಏನೂ ಕಾಣಿಸುತ್ತಿಲ್ಲ. ಕ್ಯಾಮರಾ ಸ್ವಲ್ಪ ಕೊಡುತ್ತೀರಾ?</string>
+    <string name="pip_lines_the_camera_is_switched_off">Scanly ಗೆ ಕ್ಯಾಮರಾ ಆಫ್ ಆಗಿದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಹೋಗಿ ಅದನ್ನು ಆನ್ ಮಾಡಿ.</string>
+    <string name="pip_lines_lend_me_the_camera_and">ಕ್ಯಾಮರಾ ಕೊಡಿ, ನಾನು ನಿಮಗಾಗಿ ಕೋಡ್ ಓದುತ್ತೇನೆ.</string>
     <string name="pip_lines_huh_that_document_wandered_off">"ಹಾಂ, ಆ ಡಾಕ್ಯುಮೆಂಟ್ ಕಾಣೆಯಾಗಿರುವಂತೆ ತೋರುತ್ತಿದೆ."</string>
     <!-- pdf_page_size -->
-    <string name="pdf_page_size_match_each_scan">"ಪ್ರತಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಪುಟದ ಗಾತ್ರವನ್ನು ಹೊಂದಿಸಿ"</string>
+    <string name="pdf_page_size_match_each_scan">ಪ್ರತಿ ಸ್ಕ್ಯಾನ್‌ಗೆ ಹೊಂದುವಂತೆ</string>
     <string name="pdf_page_size_29_7_42_0_cm">"29.7 × 42.0 ಸೆಂ"</string>
     <string name="pdf_page_size_21_0_29_7_cm">"21.0 × 29.7 ಸೆಂ"</string>
     <string name="pdf_page_size_14_8_21_0_cm">"14.8 × 21.0 ಸೆಂ"</string>
@@ -1786,10 +1784,10 @@
         <item quantity="one">"%d ಪುಟವನ್ನು ಮತ್ತೆ ಓದಬೇಕೆ?"</item>
         <item quantity="other">"%d ಪುಟಗಳನ್ನು ಮತ್ತೆ ಓದಬೇಕೆ?"</item>
     </plurals>
-    <string name="settings_could_not_calibrate_models">"ಈ ಸಾಧನದಲ್ಲಿ ಡಾಕ್ಯುಮೆಂಟ್ ಮಾದರಿಗಳನ್ನು ಮಾಪನಾಂಕ ನಿರ್ಣಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
+    <string name="settings_could_not_calibrate_models">ಈ ಸಾಧನದಲ್ಲಿ ಡಾಕ್ಯುಮೆಂಟ್ ಮಾಡೆಲ್‌ಗಳನ್ನು ಮಾಪನಾಂಕ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <!-- Recently deleted -->
     <string name="recently_deleted_long_press_for_options">"ಹೆಚ್ಚಿನ ಆಯ್ಕೆಗಳಿಗಾಗಿ ಐಟಂ ಅನ್ನು ದೀರ್ಘವಾಗಿ ಒತ್ತಿರಿ."</string>
-    <string name="recently_deleted_retention_note">"%1$s ಗಾಗಿ ಪುಟಗಳನ್ನು ಇರಿಸಲಾಗಿದೆ, %2$s ಗಾಗಿ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು ಮತ್ತು ಫೋಲ್ಡರ್‌ಗಳು. ಅದರ ನಂತರ ಅವುಗಳನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ."</string>
+    <string name="recently_deleted_retention_note">ಪುಟಗಳು %1$s, ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು ಮತ್ತು ಫೋಲ್ಡರ್‌ಗಳು %2$s ಇರುತ್ತವೆ. ನಂತರ ಅವುಗಳನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
     <plurals name="recently_deleted_restored_items">
         <item quantity="one">"%d ಐಟಂ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ"</item>
         <item quantity="other">"%d ಐಟಂಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ"</item>
@@ -1818,19 +1816,19 @@
     <string name="pdf_password_strength_too_long">"ತುಂಬಾ ಉದ್ದವಾಗಿದೆ"</string>
     <string name="pdf_password_strength_weak">"ದುರ್ಬಲ"</string>
     <string name="pdf_password_strength_fair">"ಮಧ್ಯಮ"</string>
-    <string name="pdf_password_strength_strong">"ಬಲವಾದ"</string>
+    <string name="pdf_password_strength_strong">ಬಲವಾಗಿದೆ</string>
     <string name="model_benchmark_gate_prefix">"ಡಾಕ್ಯುಮೆಂಟ್ ಪರಿಶೀಲನೆ: %1$s"</string>
     <string name="model_benchmark_unavailable">"ಲಭ್ಯವಿಲ್ಲ"</string>
     <!-- Error messages shown in snackbars and dialogs -->
     <string name="error_document_not_found">"ಡಾಕ್ಯುಮೆಂಟ್ ಕಂಡುಬಂದಿಲ್ಲ."</string>
-    <string name="error_group_not_found">"ಗುಂಪು ಕಂಡುಬಂದಿಲ್ಲ."</string>
-    <string name="error_no_documents_in_group">"ಗುಂಪಿನಲ್ಲಿ ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ."</string>
+    <string name="error_group_not_found">ಫೋಲ್ಡರ್ ಕಂಡುಬಂದಿಲ್ಲ.</string>
+    <string name="error_no_documents_in_group">ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಯಾವುದೇ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳಿಲ್ಲ.</string>
     <string name="error_no_pages_available_to_export">"ರಫ್ತು ಮಾಡಲು ಯಾವುದೇ ಪುಟಗಳು ಲಭ್ಯವಿಲ್ಲ."</string>
     <string name="error_could_not_create_export_directory">"ರಫ್ತು ಡೈರೆಕ್ಟರಿಯನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_replace_existing_pdf">"ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ PDF ಅನ್ನು ಬದಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_folder_not_found">"ಫೋಲ್ಡರ್ ಕಂಡುಬಂದಿಲ್ಲ."</string>
-    <string name="error_this_page_is_already_in_recently_deleted">"ಈ ಪುಟವು ಈಗಾಗಲೇ ಇತ್ತೀಚೆಗೆ ಅಳಿಸಲಾಗಿದೆ."</string>
-    <string name="error_only_pages_in_recently_deleted_can_be">"ಇತ್ತೀಚೆಗೆ ಅಳಿಸಲಾದ ಪುಟಗಳನ್ನು ಮಾತ್ರ ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬಹುದು."</string>
+    <string name="error_this_page_is_already_in_recently_deleted">ಈ ಪುಟವು ಈಗಾಗಲೇ ಇತ್ತೀಚೆಗೆ ಅಳಿಸಿರುವುದರಲ್ಲಿದೆ.</string>
+    <string name="error_only_pages_in_recently_deleted_can_be">ಇತ್ತೀಚೆಗೆ ಅಳಿಸಿರುವುದರಲ್ಲಿರುವ ಪುಟಗಳನ್ನು ಮಾತ್ರ ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬಹುದು.</string>
     <string name="error_page_not_found">"ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ."</string>
     <string name="error_page_not_found_in_document_order">"ಡಾಕ್ಯುಮೆಂಟ್ ಕ್ರಮದಲ್ಲಿ ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ."</string>
     <string name="error_select_at_least_two_pdfs_to_merge">"ವಿಲೀನಗೊಳಿಸಲು ಕನಿಷ್ಠ ಎರಡು PDF ಫೈಲ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ."</string>
@@ -1845,26 +1843,26 @@
     <string name="error_could_not_prepare_this_pdf">"ಈ PDF ಅನ್ನು ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_page_is_out_of_range">"ಪುಟವು ವ್ಯಾಪ್ತಿಯಿಂದ ಹೊರಗಿದೆ."</string>
     <string name="error_choose_at_least_one_page">"ಕನಿಷ್ಠ ಒಂದು ಪುಟವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ."</string>
-    <string name="error_failed_to_encode_page_image">"ಪುಟದ ಚಿತ್ರವನ್ನು ಎನ್ಕೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ."</string>
+    <string name="error_failed_to_encode_page_image">ಪುಟದ ಚಿತ್ರವನ್ನು ಎನ್‌ಕೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ.</string>
     <string name="error_export_file_is_missing">"ರಫ್ತು ಫೈಲ್ ಕಾಣೆಯಾಗಿದೆ."</string>
-    <string name="error_the_preview_pdf_is_missing">"PDF ಪೂರ್ವವೀಕ್ಷಣೆ ಕಾಣೆಯಾಗಿದೆ."</string>
+    <string name="error_the_preview_pdf_is_missing">ಪೂರ್ವವೀಕ್ಷಣೆಯ PDF ಕಾಣೆಯಾಗಿದೆ.</string>
     <string name="error_could_not_read_selected_pdf">"ಆಯ್ದ PDF ಅನ್ನು ಓದಲಾಗಲಿಲ್ಲ."</string>
-    <string name="error_not_enough_memory_to_compress_this_pdf">"ಈ PDF ಅನ್ನು ಕುಗ್ಗಿಸಲು ಸಾಕಷ್ಟು ಮೆಮೊರಿ ಇಲ್ಲ. ಚಿಕ್ಕ ಗುಣಮಟ್ಟ ಅಥವಾ ಚಿಕ್ಕ ಫೈಲ್ ಅನ್ನು ಪ್ರಯತ್ನಿಸಿ."</string>
+    <string name="error_not_enough_memory_to_compress_this_pdf">ಈ PDF ಕಂಪ್ರೆಸ್ ಮಾಡಲು ಸಾಕಷ್ಟು ಮೆಮೊರಿ ಇಲ್ಲ. “ಅತಿ ಚಿಕ್ಕದು” ಗುಣಮಟ್ಟ ಅಥವಾ ಚಿಕ್ಕ ಫೈಲ್ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="error_a_text_box_is_empty_type_something">"ಪಠ್ಯ ಬಾಕ್ಸ್ ಖಾಲಿಯಾಗಿದೆ. ಏನನ್ನಾದರೂ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಅಳಿಸಿ."</string>
     <string name="error_a_signature_image_is_missing_remove_it">"ಸಹಿ ಚಿತ್ರವು ಕಾಣೆಯಾಗಿದೆ. ಅದನ್ನು ತೆಗೆದುಹಾಕಿ ಮತ್ತು ಅದನ್ನು ಮತ್ತೆ ಇರಿಸಿ."</string>
-    <string name="error_some_characters_cant_be_drawn_remove_emoji">"ಕೆಲವು ಅಕ್ಷರಗಳನ್ನು ಬಿಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಎಮೋಜಿ ಅಥವಾ ಅಸಾಮಾನ್ಯ ಚಿಹ್ನೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ."</string>
-    <string name="error_some_characters_in_the_watermark_cant_be">"ವಾಟರ್‌ಮಾರ್ಕ್‌ನಲ್ಲಿ ಕೆಲವು ಅಕ್ಷರಗಳನ್ನು ಎಳೆಯಲಾಗುವುದಿಲ್ಲ. ಎಮೋಜಿ ಅಥವಾ ಅಸಾಮಾನ್ಯ ಚಿಹ್ನೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ."</string>
-    <string name="error_enter_something_to_encode">"ಎನ್ಕೋಡ್ ಮಾಡಲು ಏನನ್ನಾದರೂ ನಮೂದಿಸಿ."</string>
-    <string name="error_could_not_write_qr_image">"QR ಚಿತ್ರವನ್ನು ಬರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
+    <string name="error_some_characters_cant_be_drawn_remove_emoji">ಕೆಲವು ಅಕ್ಷರಗಳನ್ನು ತೋರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಎಮೋಜಿ ಅಥವಾ ಅಸಾಮಾನ್ಯ ಚಿಹ್ನೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ.</string>
+    <string name="error_some_characters_in_the_watermark_cant_be">ವಾಟರ್‌ಮಾರ್ಕ್‌ನ ಕೆಲವು ಅಕ್ಷರಗಳನ್ನು ತೋರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಎಮೋಜಿ ಅಥವಾ ಅಸಾಮಾನ್ಯ ಚಿಹ್ನೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ.</string>
+    <string name="error_enter_something_to_encode">ಎನ್‌ಕೋಡ್ ಮಾಡಲು ಏನನ್ನಾದರೂ ನಮೂದಿಸಿ.</string>
+    <string name="error_could_not_write_qr_image">QR ಚಿತ್ರವನ್ನು ಸೇವ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="error_a_signature_image_is_missing_place_it">"ಸಹಿ ಚಿತ್ರವು ಕಾಣೆಯಾಗಿದೆ. ಅದನ್ನು ಮತ್ತೆ ಇರಿಸಿ."</string>
     <string name="error_the_signature_is_empty">"ಸಹಿ ಖಾಲಿಯಾಗಿದೆ."</string>
     <string name="error_could_not_save_the_signature">"ಸಹಿಯನ್ನು ಸೇವ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_prepare_the_image">"ಚಿತ್ರವನ್ನು ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_create_signature_storage">"ಸಹಿ ಸಂಗ್ರಹಣೆಯನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_no_signature_found_in_this_image_try">"ಈ ಚಿತ್ರದಲ್ಲಿ ಯಾವುದೇ ಸಹಿ ಕಂಡುಬಂದಿಲ್ಲ. ಬೆಳಕಿನ ಕಾಗದದ ಮೇಲೆ ಡಾರ್ಕ್ ಶಾಯಿ ಪ್ರಯತ್ನಿಸಿ."</string>
+    <string name="error_no_signature_found_in_this_image_try">ಈ ಚಿತ್ರದಲ್ಲಿ ಯಾವುದೇ ಸಹಿ ಕಂಡುಬಂದಿಲ್ಲ. ತಿಳಿ ಬಣ್ಣದ ಕಾಗದದ ಮೇಲೆ ಗಾಢ ಶಾಯಿ ಬಳಸಿ ನೋಡಿ.</string>
     <string name="error_this_signature_no_longer_exists">"ಈ ಸಹಿ ಇನ್ನು ಮುಂದೆ ಅಸ್ತಿತ್ವದಲ್ಲಿಲ್ಲ."</string>
     <string name="error_the_signature_image_could_not_be_read">"ಸಹಿ ಚಿತ್ರವನ್ನು ಓದಲಾಗಲಿಲ್ಲ."</string>
-    <string name="error_a_signature_image_is_missing_open_sign">"ಸಹಿಯ ಚಿತ್ರ ಕಾಣುತ್ತಿಲ್ಲ. ಸಹಿ ಮಾಡುವ ಸಾಧನವನ್ನು ತೆರೆದು ಅದನ್ನು ಮತ್ತೆ ಇರಿಸಿ."</string>
+    <string name="error_a_signature_image_is_missing_open_sign">ಸಹಿಯ ಚಿತ್ರ ಕಾಣುತ್ತಿಲ್ಲ. ಸಹಿ ಟೂಲ್ ತೆರೆದು ಅದನ್ನು ಮತ್ತೆ ಇರಿಸಿ.</string>
     <string name="error_this_page_is_still_processing_try_again">"ಈ ಪುಟವು ಇನ್ನೂ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿದೆ. ಒಂದು ಕ್ಷಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."</string>
     <string name="error_could_not_read_the_page_image">"ಪುಟದ ಚಿತ್ರವನ್ನು ಓದಲಾಗಲಿಲ್ಲ."</string>
     <string name="error_invalid_page_image_path">"ಅಮಾನ್ಯ ಪುಟ ಚಿತ್ರ ಮಾರ್ಗ."</string>
@@ -1876,7 +1874,7 @@
     <string name="error_page_image_could_not_be_read">"ಪುಟದ ಚಿತ್ರವನ್ನು ಓದಲಾಗಲಿಲ್ಲ."</string>
     <string name="error_opencv_could_not_be_initialized">"OpenCV ಅನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗಲಿಲ್ಲ."</string>
     <string name="error_no_images_selected">"ಯಾವುದೇ ಚಿತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಲಾಗಿಲ್ಲ."</string>
-    <string name="error_could_not_write_imported_image">"ಆಮದು ಮಾಡಿದ ಚಿತ್ರವನ್ನು ಬರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
+    <string name="error_could_not_write_imported_image">ಆಮದು ಮಾಡಿದ ಚಿತ್ರವನ್ನು ಸೇವ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="error_imported_image_file_is_empty">"ಆಮದು ಮಾಡಿದ ಇಮೇಜ್ ಫೈಲ್ ಖಾಲಿಯಾಗಿದೆ."</string>
     <string name="error_image_decode_failed">"ಇಮೇಜ್ ಡಿಕೋಡ್ ವಿಫಲವಾಗಿದೆ"</string>
     <!-- Language settings -->
@@ -1884,7 +1882,7 @@
     <string name="settings_language_system_default">"ಸಿಸ್ಟಮ್ ಡೀಫಾಲ್ಟ್"</string>
     <string name="settings_language_follow_phone">"ಫೋನ್ ಭಾಷೆ"</string>
     <string name="settings_language_uses_phone_language">"ಫೋನ್ ಭಾಷೆ: %1$s"</string>
-    <string name="settings_language_app_language">"ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ"</string>
+    <string name="settings_language_app_language">ಆ್ಯಪ್ ಭಾಷೆ</string>
     <string name="settings_language_note">"ಡಾಕ್ಯುಮೆಂಟ್ ಹೆಸರುಗಳು, ಪುಟಗಳಿಂದ ಗುರುತಿಸಿದ ಪಠ್ಯ ಮತ್ತು ನೀವು ತೆರೆಯುವ PDF ಫೈಲ್‌ಗಳು ಮೂಲ ಭಾಷೆಯಲ್ಲೇ ಇರುತ್ತವೆ."</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"Scanly ನಲ್ಲಿ ತೆರೆಯಿರಿ"</string>
@@ -1896,20 +1894,20 @@
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
     <string name="library_section_month_year">"%1$s %2$d"</string>
     <!-- Camera -->
-    <string name="scan_session_capture_failed">"ಕ್ಯಾಪ್ಚರ್ ವಿಫಲವಾಗಿದೆ."</string>
+    <string name="scan_session_capture_failed">ಸೆರೆಹಿಡಿಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <!-- Signature kinds as whole phrases (Signature vs Initials) -->
     <string name="sign_kind_add_signature">"ಸಹಿಯನ್ನು ಸೇರಿಸಿ"</string>
-    <string name="sign_kind_add_initials">"ಮೊದಲಕ್ಷರಗಳನ್ನು ಸೇರಿಸಿ"</string>
+    <string name="sign_kind_add_initials">ಇನಿಶಿಯಲ್‌ಗಳನ್ನು ಸೇರಿಸಿ</string>
     <string name="sign_kind_delete_signature">"ಸಹಿಯನ್ನು ಅಳಿಸಿ"</string>
-    <string name="sign_kind_delete_initials">"ಮೊದಲಕ್ಷರಗಳನ್ನು ಅಳಿಸಿ"</string>
-    <string name="sign_kind_delete_signature_question">"ಸಹಿಯನ್ನು ಅಳಿಸುವುದೇ?"</string>
-    <string name="sign_kind_delete_initials_question">"ಮೊದಲಕ್ಷರಗಳನ್ನು ಅಳಿಸುವುದೇ?"</string>
+    <string name="sign_kind_delete_initials">ಇನಿಶಿಯಲ್‌ಗಳನ್ನು ಅಳಿಸಿ</string>
+    <string name="sign_kind_delete_signature_question">ಸಹಿಯನ್ನು ಅಳಿಸಬೇಕೇ?</string>
+    <string name="sign_kind_delete_initials_question">ಇನಿಶಿಯಲ್‌ಗಳನ್ನು ಅಳಿಸಬೇಕೇ?</string>
     <string name="sign_kind_open_signature_options">"ಸಹಿ ಆಯ್ಕೆಗಳನ್ನು ತೆರೆಯಿರಿ"</string>
-    <string name="sign_kind_open_initials_options">"ಮೊದಲಕ್ಷರಗಳ ಆಯ್ಕೆಗಳನ್ನು ತೆರೆಯಿರಿ"</string>
-    <string name="sign_kind_saved_signature">"ಉಳಿಸಿದ ಸಹಿ"</string>
-    <string name="sign_kind_saved_initials">"ಉಳಿಸಿದ ಮೊದಲಕ್ಷರಗಳು"</string>
-    <string name="sign_kind_show_signature_first">"ಈ ಸಹಿಯನ್ನು ಇತರರ ಮುಂದೆ ತೋರಿಸಿ"</string>
-    <string name="sign_kind_show_initials_first">"ಈ ಮೊದಲಕ್ಷರಗಳನ್ನು ಇತರರಿಗಿಂತ ಮೊದಲು ತೋರಿಸಿ"</string>
+    <string name="sign_kind_open_initials_options">ಇನಿಶಿಯಲ್‌ಗಳ ಆಯ್ಕೆಗಳನ್ನು ತೆರೆಯಿರಿ</string>
+    <string name="sign_kind_saved_signature">ಸೇವ್ ಮಾಡಿದ ಸಹಿ</string>
+    <string name="sign_kind_saved_initials">ಸೇವ್ ಮಾಡಿದ ಇನಿಶಿಯಲ್‌ಗಳು</string>
+    <string name="sign_kind_show_signature_first">ಈ ಸಹಿಯನ್ನು ಇತರ ಸಹಿಗಳಿಗಿಂತ ಮೊದಲು ತೋರಿಸಿ</string>
+    <string name="sign_kind_show_initials_first">ಈ ಇನಿಶಿಯಲ್‌ಗಳನ್ನು ಇತರವುಗಳಿಗಿಂತ ಮೊದಲು ತೋರಿಸಿ</string>
     <!-- Watermark -->
     <!-- Watermark presets are stamped into PDFs with a Latin/Cyrillic font. In languages written in
          another script (Indic, CJK, Thai), keep these in English so the stamp can be drawn. -->
@@ -1951,8 +1949,8 @@
         <item quantity="other">"%d ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ"</item>
     </plurals>
     <plurals name="pdf_to_images_saved_count">
-        <item quantity="one">"%d ಚಿತ್ರ ಉಳಿಸಲಾಗಿದೆ"</item>
-        <item quantity="other">"%d ಚಿತ್ರಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ"</item>
+        <item quantity="one">%d ಚಿತ್ರ ಸೇವ್ ಮಾಡಲಾಗಿದೆ</item>
+        <item quantity="other">%d ಚಿತ್ರಗಳನ್ನು ಸೇವ್ ಮಾಡಲಾಗಿದೆ</item>
     </plurals>
     <plurals name="pdf_to_images_export_count">
         <item quantity="one">"%d ಚಿತ್ರವನ್ನು ರಫ್ತು ಮಾಡಿ"</item>
@@ -1962,30 +1960,30 @@
     <!-- Error fallbacks found in the final extraction audit. -->
     <string name="error_failed_to_import_images">"ಚಿತ್ರಗಳನ್ನು ಆಮದು ಮಾಡಲು ವಿಫಲವಾಗಿದೆ."</string>
     <string name="error_could_not_calculate_storage_usage">"ಸಂಗ್ರಹಣೆಯ ಬಳಕೆಯನ್ನು ಲೆಕ್ಕಾಚಾರ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_clear_app_data">"ಅಪ್ಲಿಕೇಶನ್ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
+    <string name="error_could_not_clear_app_data">ಆ್ಯಪ್ ಡೇಟಾವನ್ನು ತೆರವುಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="error_could_not_clear_temporary_exports">"ತಾತ್ಕಾಲಿಕ ರಫ್ತುಗಳನ್ನು ತೆರವುಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_remove_old_backup_files">"ಹಳೆಯ ಬ್ಯಾಕಪ್ ಫೈಲ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_create_the_document">"ಡಾಕ್ಯುಮೆಂಟ್ ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_rename_the_document">"ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ಮರುಹೆಸರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_delete_the_document">"ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_create_the_group">"ಗುಂಪನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_rename_the_group">"ಗುಂಪನ್ನು ಮರುಹೆಸರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_delete_the_group">"ಗುಂಪನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
+    <string name="error_could_not_create_the_group">ಫೋಲ್ಡರ್ ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="error_could_not_rename_the_group">ಫೋಲ್ಡರ್ ಅನ್ನು ಮರುಹೆಸರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="error_could_not_delete_the_group">ಫೋಲ್ಡರ್ ಅನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="error_could_not_remove_empty_folders">"ಖಾಲಿ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_update_document_group">"ಡಾಕ್ಯುಮೆಂಟ್ ಗುಂಪನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
+    <string name="error_could_not_update_document_group">ಡಾಕ್ಯುಮೆಂಟ್‌ನ ಫೋಲ್ಡರ್ ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="error_could_not_prepare_page_capture">"ಪುಟ ಸೆರೆಹಿಡಿಯುವಿಕೆಯನ್ನು ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_prepare_page_replacement">"ಪುಟ ಬದಲಿಯನ್ನು ತಯಾರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_save_the_captured_page">"ಸೆರೆಹಿಡಿದ ಪುಟವನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ."</string>
+    <string name="error_could_not_save_the_captured_page">ಸೆರೆಹಿಡಿದ ಪುಟವನ್ನು ಸೇವ್ ಮಾಡಲಾಗಲಿಲ್ಲ.</string>
     <string name="error_could_not_reorder_the_page">"ಪುಟವನ್ನು ಮರುಕ್ರಮಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_save_page_edits">"ಪುಟ ಸಂಪಾದನೆಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_update_text_recognition_engine">"ಪಠ್ಯ ಗುರುತಿಸುವಿಕೆ ಎಂಜಿನ್ ಅನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_update_theme_mode">"ಥೀಮ್ ಮೋಡ್ ಅನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
+    <string name="error_could_not_save_page_edits">ಪುಟ ಎಡಿಟ್‌ಗಳನ್ನು ಸೇವ್ ಮಾಡಲಾಗಲಿಲ್ಲ.</string>
+    <string name="error_could_not_update_text_recognition_engine">ಪಠ್ಯ ಗುರುತಿಸುವಿಕೆ ಎಂಜಿನ್ ಅನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="error_could_not_update_theme_mode">ಥೀಮ್ ಮೋಡ್ ಅನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="error_could_not_finish_onboarding">"ಆನ್‌ಬೋರ್ಡಿಂಗ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_load_settings_content">"ಸೆಟ್ಟಿಂಗ್‌ಗಳ ವಿಷಯವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_update_the_save_location">"ಉಳಿಸುವ ಸ್ಥಳವನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_update_model_selection">"ಮಾದರಿ ಆಯ್ಕೆಯನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_update_document_detection_settings">"ಡಾಕ್ಯುಮೆಂಟ್ ಪತ್ತೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
-    <string name="error_could_not_save_the_exported_file">"ರಫ್ತು ಮಾಡಿದ ಫೈಲ್ ಅನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ."</string>
+    <string name="error_could_not_update_the_save_location">ಸೇವ್ ಮಾಡುವ ಸ್ಥಳವನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="error_could_not_update_model_selection">ಮಾಡೆಲ್ ಆಯ್ಕೆಯನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="error_could_not_update_document_detection_settings">ಡಾಕ್ಯುಮೆಂಟ್ ಪತ್ತೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="error_could_not_save_the_exported_file">ರಫ್ತು ಮಾಡಿದ ಫೈಲ್ ಅನ್ನು ಸೇವ್ ಮಾಡಲಾಗಲಿಲ್ಲ.</string>
     <string name="error_could_not_store_update_prompt_state">"ಅಪ್‌ಡೇಟ್ ಪ್ರಾಂಪ್ಟ್ ಸ್ಥಿತಿಯನ್ನು ಸಂಗ್ರಹಿಸಲಾಗಲಿಲ್ಲ."</string>
     <string name="error_could_not_check_github_releases">"GitHub ಬಿಡುಗಡೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ."</string>
     <string name="onboarding_chapter_number">%1$02d %2$s</string>
@@ -1999,7 +1997,7 @@
     <string name="pdf_split_mode_custom">"ಕಸ್ಟಮ್"</string>
     <string name="pdf_split_mode_every_n">"ಪ್ರತಿ N ಪುಟಗಳಿಗೆ"</string>
     <string name="pdf_split_mode_extract">"ಹೊರತೆಗೆಯಿರಿ"</string>
-    <string name="pdf_split_ranges_label">"ಶ್ರೇಣಿಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಕೆಳಗಿನ ಕಾರ್ಡ್‌ಗಳನ್ನು ಸಂಪಾದಿಸಿ"</string>
+    <string name="pdf_split_ranges_label">ಶ್ರೇಣಿಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಕೆಳಗಿನ ಕಾರ್ಡ್‌ಗಳನ್ನು ಎಡಿಟ್ ಮಾಡಿ</string>
     <string name="pdf_split_ranges_placeholder">"ಉದಾ. 1-3, 6-8"</string>
     <string name="pdf_split_ranges_hint">"ಶ್ರೇಣಿಗಳನ್ನು ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿ, ಉದಾ. 1-3, 6-8"</string>
     <string name="pdf_split_ranges_error">"ಪುಟ ಸಂಖ್ಯೆಗಳು ಮತ್ತು ಡ್ಯಾಶ್ ಬಳಸಿ, ಉದಾ. 1-3, 6-8"</string>
@@ -2010,7 +2008,7 @@
     <string name="pdf_split_range_error">"1 ರಿಂದ %d ವರೆಗಿನ ಪುಟಗಳನ್ನು ಬಳಸಿ, ಮೊದಲ ಪುಟ ಕೊನೆಯದಕ್ಕಿಂತ ಮೊದಲು ಇರಲಿ."</string>
     <string name="pdf_split_add_range">"ಶ್ರೇಣಿ ಸೇರಿಸಿ"</string>
     <string name="pdf_split_pages_included">"ಸೇರಿಸಿದ ಪುಟಗಳು"</string>
-    <string name="pdf_split_not_included">"ಯಾವ ಶ್ರೇಣಿಯಲ್ಲೂ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ: %s"</string>
+    <string name="pdf_split_not_included">ಯಾವ ಶ್ರೇಣಿಯಲ್ಲೂ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಸೇವ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ: %s</string>
     <string name="pdf_split_merge_ranges">"ಎಲ್ಲಾ ಶ್ರೇಣಿಗಳನ್ನು ಒಂದೇ PDF ಆಗಿ ವಿಲೀನಗೊಳಿಸಿ"</string>
     <string name="pdf_split_merge_ranges_caption">"ಆಫ್: ಪ್ರತಿ ಶ್ರೇಣಿ ಪ್ರತ್ಯೇಕ PDF"</string>
     <string name="pdf_split_pages_in_each">"ಪ್ರತಿ PDF ನಲ್ಲಿ ಪುಟಗಳು"</string>
@@ -2022,7 +2020,7 @@
     <string name="pdf_split_more_parts">"+ ಇನ್ನೂ %d"</string>
     <string name="pdf_split_pdf_title">"PDF %d"</string>
     <string name="pdf_split_pages_label">"ಪುಟಗಳು"</string>
-    <string name="pdf_split_save_as">"ಹೀಗೆ ಉಳಿಸಿ"</string>
+    <string name="pdf_split_save_as">ಹೀಗೆ ಸೇವ್ ಮಾಡಿ</string>
     <string name="pdf_split_one_pdf">"ಒಂದು PDF"</string>
     <string name="pdf_split_one_pdf_caption">"ಆಯ್ಕೆ ಮಾಡಿದ ಎಲ್ಲಾ ಪುಟಗಳು ಒಟ್ಟಿಗೆ"</string>
     <string name="pdf_split_separate_pdfs">"ಪ್ರತ್ಯೇಕ PDF ಗಳು"</string>
@@ -2039,7 +2037,7 @@
     <string name="pdf_split_tap_to_rename">"ಮರುಹೆಸರಿಸಲು ಹೆಸರನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ"</string>
     <string name="pdf_split_open_part">"%s ತೆರೆಯಿರಿ"</string>
     <string name="pdf_split_one_zip">"ಒಂದು ZIP"</string>
-    <string name="pdf_split_save_all">"ಎಲ್ಲವನ್ನೂ ಉಳಿಸಿ"</string>
+    <string name="pdf_split_save_all">ಎಲ್ಲವನ್ನೂ ಸೇವ್ ಮಾಡಿ</string>
     <string name="pdf_split_share_all">"ಎಲ್ಲವನ್ನೂ ಹಂಚಿಕೊಳ್ಳಿ"</string>
     <string name="pdf_split_output_pages">"%1$s – ಪುಟಗಳು %2$s"</string>
     <string name="pdf_split_output_page">"%1$s – ಪುಟ %2$d"</string>
@@ -2056,12 +2054,12 @@
         <item quantity="other">"%d PDF ಗಳಾಗಿ ವಿಭಜಿಸಿ"</item>
     </plurals>
     <plurals name="pdf_split_keep_rest">
-        <item quantity="one">"ಉಳಿದ %d ಪುಟವನ್ನೂ ಉಳಿಸಿ"</item>
-        <item quantity="other">"ಉಳಿದ %d ಪುಟಗಳನ್ನೂ ಉಳಿಸಿ"</item>
+        <item quantity="one">ಉಳಿದ %d ಪುಟವನ್ನೂ ಸೇವ್ ಮಾಡಿ</item>
+        <item quantity="other">ಉಳಿದ %d ಪುಟಗಳನ್ನೂ ಸೇವ್ ಮಾಡಿ</item>
     </plurals>
     <plurals name="pdf_split_saved">
-        <item quantity="one">"%1$d PDF ಅನ್ನು %2$s ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ"</item>
-        <item quantity="other">"%1$d PDF ಗಳನ್ನು %2$s ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ"</item>
+        <item quantity="one">%1$d PDF ಅನ್ನು %2$s ನಲ್ಲಿ ಸೇವ್ ಮಾಡಲಾಗಿದೆ</item>
+        <item quantity="other">%1$d PDF ಗಳನ್ನು %2$s ನಲ್ಲಿ ಸೇವ್ ಮಾಡಲಾಗಿದೆ</item>
     </plurals>
     <plurals name="pdf_split_range_count">
         <item quantity="one">"%d ಶ್ರೇಣಿ"</item>
@@ -2081,8 +2079,8 @@
     <string name="document_split_destination_folder">"ಮೂಲದ ಅದೇ ಫೋಲ್ಡರ್"</string>
     <string name="document_split_destination_library">"ನಿಮ್ಮ ಲೈಬ್ರರಿ, ಫೋಲ್ಡರ್‌ಗಳ ಹೊರಗೆ"</string>
     <string name="document_split_keep_original">"ಮೂಲವನ್ನು ಇರಿಸಿ"</string>
-    <string name="document_split_keep_original_caption">"ಆಫ್: ಇದು ಇತ್ತೀಚೆಗೆ ಅಳಿಸಿದವುಗಳಿಗೆ ಹೋಗುತ್ತದೆ"</string>
-    <string name="document_split_note">"ಪುಟದ ಪಠ್ಯ, ಸಹಿಗಳು ಮತ್ತು ಸಂಪಾದನೆಗಳು ಪ್ರತಿ ಪುಟದೊಂದಿಗೆ ಹೋಗುತ್ತವೆ."</string>
+    <string name="document_split_keep_original_caption">ಆಫ್: ಇದು ಇತ್ತೀಚೆಗೆ ಅಳಿಸಿರುವುದಕ್ಕೆ ಹೋಗುತ್ತದೆ</string>
+    <string name="document_split_note">ಪುಟದ ಪಠ್ಯ, ಸಹಿಗಳು ಮತ್ತು ಎಡಿಟ್‌ಗಳು ಪ್ರತಿ ಪುಟದೊಂದಿಗೆ ಹೋಗುತ್ತವೆ.</string>
     <string name="document_split_add_cut">"ವಿಭಜಿಸಲು ಕಟ್ ಸೇರಿಸಿ"</string>
     <string name="document_split_failed">"ಈ ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ವಿಭಜಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."</string>
     <string name="document_menu_split_into_pdfs">"ಹಲವು PDF ಗಳಾಗಿ ವಿಭಜಿಸಿ"</string>
@@ -2129,16 +2127,15 @@
     <string name="id_card_export_separate_pages">ಪ್ರತ್ಯೇಕ ಪುಟಗಳು</string>
     <string name="id_card_export_separate_pages_description">ಕಾರ್ಡ್‌ನ ಪ್ರತಿ ಬದಿಗೂ ಪ್ರತ್ಯೇಕ ಪುಟ.</string>
     <string name="id_card_export_id_copy">ID ಪ್ರತಿ</string>
-    <string name="id_card_export_id_copy_description">ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗ ನಿಜವಾದ ಕಾರ್ಡ್ ಗಾತ್ರದಲ್ಲಿ ಒಂದೇ ಪುಟದಲ್ಲಿ, ಪ್ರಿಂಟ್‌ಗೆ ಸಿದ್ಧ.</string>
     <string name="document_page_label_id_front">%1$s · ಮುಂಭಾಗ</string>
     <string name="document_page_label_id_back">%1$s · ಹಿಂಭಾಗ</string>
-    <string name="pip_camera_too_shiny_tilt_the_card">ತುಂಬಾ ಹೊಳೆಯುತ್ತಿದೆ! ಕಾರ್ಡ್ ಅನ್ನು ಸ್ವಲ್ಪ ಓರೆ ಮಾಡು.</string>
-    <string name="library_wide_all_documents">ಎಲ್ಲಾ ದಾಖಲೆಗಳು</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">ತುಂಬಾ ಹೊಳೆಯುತ್ತಿದೆ! ಕಾರ್ಡ್ ಅನ್ನು ಸ್ವಲ್ಪ ಓರೆ ಮಾಡಿ.</string>
+    <string name="library_wide_all_documents">ಎಲ್ಲಾ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು</string>
     <string name="library_wide_column_name">ಹೆಸರು</string>
     <string name="library_wide_column_modified">ಬದಲಾಯಿಸಲಾಗಿದೆ</string>
     <string name="library_wide_open">ತೆರೆಯಿರಿ</string>
-    <string name="library_wide_no_selection_title">ದಾಖಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
-    <string name="document_find_text">ದಾಖಲೆಯಲ್ಲಿ ಹುಡುಕಿ</string>
+    <string name="library_wide_no_selection_title">ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="document_find_text">ಡಾಕ್ಯುಮೆಂಟ್‌ನಲ್ಲಿ ಹುಡುಕಿ</string>
     <string name="document_find_previous">ಹಿಂದಿನ ಹೊಂದಾಣಿಕೆ</string>
     <string name="document_find_next">ಮುಂದಿನ ಹೊಂದಾಣಿಕೆ</string>
     <string name="document_find_position">%1$d / %2$d</string>
@@ -2146,9 +2143,9 @@
     <string name="library_resize_sidebar">ಲೈಬ್ರರಿ ಪಾರ್ಶ್ವಪಟ್ಟಿಯ ಗಾತ್ರ ಬದಲಿಸಿ</string>
     <string name="page_editor_tool_rotate">ತಿರುಗಿಸಿ</string>
     <string name="id_large_copy">ದೊಡ್ಡ ಪ್ರತಿ</string>
-    <string name="id_large_copy_detail">ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗವನ್ನು ಒಂದೇ ಹಾಳೆಯಲ್ಲಿ ದೊಡ್ಡದಾಗಿ ತೋರಿಸಿ.</string>
+    <string name="id_large_copy_detail">ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗವನ್ನು ಒಂದೇ ಹಾಳೆಗೆ ಹೊಂದುವಂತೆ ದೊಡ್ಡದಾಗಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="book_side_by_side">ಅಕ್ಕಪಕ್ಕದಲ್ಲಿ ಎರಡು</string>
     <string name="book_stacked">ಮೇಲೆ ಕೆಳಗೆ ಎರಡು</string>
     <string name="share_sheet_this_page">ಈ ಪುಟ</string>
-    <string name="share_sheet_whole_document">ಸಂಪೂರ್ಣ ದಾಖಲೆ</string>
+    <string name="share_sheet_whole_document">ಸಂಪೂರ್ಣ ಡಾಕ್ಯುಮೆಂಟ್</string>
 </resources>

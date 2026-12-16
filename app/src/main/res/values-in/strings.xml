@@ -669,12 +669,12 @@
     <string name="model_benchmark_detection_preview">"Pratinjau deteksi %1$s"</string>
     <string name="model_benchmark_avg_1f_p50_1f_p95" formatted="false">rata-rata %.1f · P50 %.1f · P95 %.1f ms · terdeteksi %d/%d · gagal %d</string>
     <string name="model_benchmark_avg_1f_p95_1f_ms" formatted="false">rata-rata %.1f · P95 %.1f ms · diterima %d/%d</string>
-    <string name="model_benchmark_document_gate">Gerbang dokumen</string>
+    <string name="model_benchmark_document_gate">Pemeriksaan dokumen</string>
     <string name="model_benchmark_aggregate">Agregat</string>
     <string name="model_benchmark_images_processed">"%1$s / %2$s gambar diproses"</string>
     <string name="model_benchmark_choose_images_and_run">Pilih gambar dan jalankan</string>
     <string name="model_benchmark_benchmark_running">Benchmark berjalan…</string>
-    <string name="model_benchmark_select_more_photos_to_measure">Pilih lebih banyak foto untuk mengukur latensi gerbang, deteksi sudut, overlay poligon, dan waktu pipeline lengkap.</string>
+    <string name="model_benchmark_select_more_photos_to_measure">Pilih lebih banyak foto untuk mengukur kecepatan pemeriksaan dokumen, deteksi sudut, garis tepi, dan total waktu pemrosesan.</string>
     <string name="model_benchmark_run_another_pass">Jalankan lagi</string>
     <string name="model_benchmark_images_stay_on_this_device">Gambar tetap di perangkat ini. Tidak ada yang diupload.</string>
     <string name="model_benchmark_choose_real_documents_or_rectangular">Pilih dokumen asli atau benda persegi panjang. Scanly akan mengukur waktu setiap detektor dan menampilkan tepi yang terdeteksi.</string>
@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Open source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Coba kata lain, atau jelajahi kategori.</string>
     <string name="settings_detail_screens_no_answers_for">Tidak ada jawaban untuk “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Tidak ada jawaban di kategori ini.</string>
     <string name="settings_detail_screens_all">Semua</string>
     <string name="settings_detail_screens_search_help">Telusuri bantuan</string>
     <string name="settings_detail_screens_help_faq">Bantuan &amp; FAQ</string>
@@ -762,7 +761,7 @@
     <string name="settings_hub_sub_screens_compare_all_models_on_local">Bandingkan semua model pada gambar lokal</string>
     <string name="settings_hub_sub_screens_tools">Alat</string>
     <string name="settings_hub_sub_screens_reject_screens_and_non_documents">Tolak layar dan bukan dokumen sebelum deteksi tepi</string>
-    <string name="settings_hub_sub_screens_physical_document_gate">Gerbang dokumen fisik</string>
+    <string name="settings_hub_sub_screens_physical_document_gate">Pemeriksaan dokumen kertas</string>
     <string name="settings_hub_sub_screens_capture_quality">Kualitas pengambilan</string>
     <string name="settings_hub_sub_screens_used_after_camera_or_gallery">Dipakai setelah pengambilan dari kamera atau galeri</string>
     <string name="settings_hub_sub_screens_selected_automatically_for_higher_accuracy">Dipilih otomatis untuk akurasi lebih tinggi</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Versi, update, dan hukum</string>
     <string name="settings_leave_a_rating_on_google">Beri rating di Google Play</string>
     <string name="settings_more">Lainnya</string>
-    <string name="settings_actions_scan_and_qr">Tindakan, Pindai, dan QR</string>
     <string name="settings_text_recognition">Pengenalan teks</string>
     <string name="settings_intelligence">Kecerdasan</string>
     <string name="settings_pages_kept_documents_and_folders">"Halaman disimpan %1$s, dokumen dan folder %2$s"</string>
@@ -798,8 +796,8 @@
     <string name="settings_save_location_cleanup">Lokasi simpan &amp; pembersihan</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ bahasa (eksperimental)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · bahasa beraksara Latin</string>
-    <string name="settings_gate_off">"%1$s · Gerbang nonaktif"</string>
-    <string name="settings_gate_on">"%1$s · Gerbang aktif"</string>
+    <string name="settings_gate_off">%1$s · Pemeriksaan nonaktif</string>
+    <string name="settings_gate_on">%1$s · Pemeriksaan aktif</string>
     <string name="settings_manual_models">Model manual</string>
     <string name="settings_automatic_models">Model otomatis</string>
     <string name="settings_calibrating">"Mengalibrasi…"</string>
@@ -849,7 +847,7 @@
     <string name="settings_reading_1_page_again_in">Membaca ulang 1 halaman di latar belakang.</string>
     <string name="settings_no_pages_to_read_again">Tidak ada halaman untuk dibaca ulang.</string>
     <string name="settings_could_not_update_the_text">Tidak dapat memperbarui mesin pengenalan teks.</string>
-    <string name="settings_could_not_update_the_physical">Tidak dapat memperbarui gerbang dokumen fisik.</string>
+    <string name="settings_could_not_update_the_physical">Tidak dapat mengubah pemeriksaan dokumen kertas.</string>
     <string name="settings_could_not_update_automatic_model">Tidak dapat memperbarui pemilihan model otomatis.</string>
     <string name="settings_could_not_update_the_post">Tidak dapat memperbarui model pascapemrosesan.</string>
     <string name="settings_could_not_update_the_live">Tidak dapat memperbarui model pratinjau langsung.</string>
@@ -1802,7 +1800,7 @@
     <string name="pdf_password_strength_weak">Lemah</string>
     <string name="pdf_password_strength_fair">Cukup</string>
     <string name="pdf_password_strength_strong">Kuat</string>
-    <string name="model_benchmark_gate_prefix">Gerbang: %1$s</string>
+    <string name="model_benchmark_gate_prefix">Pemeriksaan: %1$s</string>
     <string name="model_benchmark_unavailable">Tidak tersedia</string>
     <!-- Error messages shown in snackbars and dialogs -->
     <string name="error_document_not_found">Dokumen tidak ditemukan.</string>
@@ -2095,7 +2093,6 @@
     <string name="id_card_export_separate_pages">Halaman terpisah</string>
     <string name="id_card_export_separate_pages_description">Setiap sisi kartu mendapat halamannya sendiri.</string>
     <string name="id_card_export_id_copy">Salinan kartu</string>
-    <string name="id_card_export_id_copy_description">Depan dan belakang dalam satu halaman dengan ukuran kartu asli, siap dicetak.</string>
     <string name="document_page_label_id_front">%1$s · Depan</string>
     <string name="document_page_label_id_back">%1$s · Belakang</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Terlalu mengilap! Miringkan kartunya sedikit.</string>

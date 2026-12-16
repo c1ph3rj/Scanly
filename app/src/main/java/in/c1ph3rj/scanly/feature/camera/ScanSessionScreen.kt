@@ -26,6 +26,8 @@ import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -90,7 +92,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.heightIn
-import `in`.c1ph3rj.scanly.core.ml.DocumentQuadPolicy
+import `in`.c1ph3rj.scanly.core.ml.CardOrientation
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.feature.components.ScanModeSelector
@@ -256,6 +258,7 @@ fun ScanSessionRoute(
         onGridEnabledChange = viewModel::onGridEnabledChanged,
         onScanModeChange = viewModel::onScanModeChanged,
         onSkipIdCardBack = viewModel::onSkipIdCardBack,
+        onCardOrientationModeChange = viewModel::onCardOrientationModeChanged,
         onPreviewFrame = viewModel::onPreviewFrame,
         torchEnabled = torchEnabled,
         torchAvailable = torchAvailable,
@@ -314,6 +317,7 @@ fun ScanSessionScreen(
     onPreviewFrame: (() -> DetectionFrame?) -> Boolean,
     onScanModeChange: (ScanMode) -> Unit = {},
     onSkipIdCardBack: () -> Unit = {},
+    onCardOrientationModeChange: (CardOrientationMode) -> Unit = {},
     torchEnabled: Boolean,
     torchAvailable: Boolean,
     onTorchToggle: () -> Unit,
@@ -384,6 +388,7 @@ fun ScanSessionScreen(
                 onTapToFocus = onTapToFocus,
                 onScanModeChange = onScanModeChange,
                 onSkipIdCardBack = onSkipIdCardBack,
+                onCardOrientationModeChange = onCardOrientationModeChange,
             )
         }
     }
@@ -409,8 +414,22 @@ private fun CameraCaptureLayout(
     onTapToFocus: (Offset) -> Boolean,
     onScanModeChange: (ScanMode) -> Unit,
     onSkipIdCardBack: () -> Unit,
+    onCardOrientationModeChange: (CardOrientationMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The grid is only drawn for documents; with the ID card frame, its place in the controls goes
+    // to the card direction.
+    val cardOrientationControl: (@Composable () -> Unit)? = if (uiState.scanMode == ScanMode.ID_CARD) {
+        {
+            CardOrientationButton(
+                guide = uiState.cardGuide,
+                enabled = !uiState.captureInProgress,
+                onModeSelected = onCardOrientationModeChange,
+            )
+        }
+    } else {
+        null
+    }
     // A retake keeps the page's mode, so there is nothing to choose.
     val showModeSelector = !uiState.isReplacementMode
     if (isLandscape) {
@@ -428,6 +447,7 @@ private fun CameraCaptureLayout(
                 torchEnabled = torchEnabled,
                 torchAvailable = torchAvailable,
                 onTorchToggle = onTorchToggle,
+                cardOrientationControl = cardOrientationControl,
                 modifier = Modifier
                     .width(96.dp)
                     .fillMaxHeight()
@@ -454,6 +474,7 @@ private fun CameraCaptureLayout(
                     onTapToFocus = onTapToFocus,
                     scanMode = uiState.scanMode,
                     idCard = uiState.idCard,
+                    cardOrientation = uiState.cardGuide.orientation,
                     cardActionsLocked = uiState.scanModeLocked,
                     onSkipIdCardBack = onSkipIdCardBack,
                 )
@@ -505,6 +526,7 @@ private fun CameraCaptureLayout(
                     torchEnabled = torchEnabled,
                     torchAvailable = torchAvailable,
                     onTorchToggle = onTorchToggle,
+                    cardOrientationControl = cardOrientationControl,
                     modifier = Modifier
                         .statusBarsPadding()
                         .height(64.dp)
@@ -524,6 +546,7 @@ private fun CameraCaptureLayout(
                 onTapToFocus = onTapToFocus,
                 scanMode = uiState.scanMode,
                 idCard = uiState.idCard,
+                cardOrientation = uiState.cardGuide.orientation,
                 cardActionsLocked = uiState.scanModeLocked,
                 onSkipIdCardBack = onSkipIdCardBack,
             )
@@ -565,6 +588,7 @@ private fun CameraLeftRail(
     torchEnabled: Boolean,
     torchAvailable: Boolean,
     onTorchToggle: () -> Unit,
+    cardOrientationControl: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -587,6 +611,7 @@ private fun CameraLeftRail(
                 torchEnabled = torchEnabled,
                 torchAvailable = torchAvailable,
                 onTorchToggle = onTorchToggle,
+                cardOrientationControl = cardOrientationControl,
             )
             ChromeIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
@@ -639,6 +664,7 @@ private fun CameraPreviewViewport(
     onTapToFocus: (Offset) -> Boolean,
     scanMode: ScanMode = ScanMode.DOCUMENT,
     idCard: IdCardCaptureState = IdCardCaptureState(),
+    cardOrientation: CardOrientation = CardOrientation.LANDSCAPE,
     cardActionsLocked: Boolean = false,
     onSkipIdCardBack: () -> Unit = {},
 ) {
@@ -673,6 +699,7 @@ private fun CameraPreviewViewport(
             if (scanMode == ScanMode.ID_CARD) {
                 IdCardGuideOverlay(
                     side = idCard.nextSide,
+                    orientation = cardOrientation,
                     canSkipBack = idCard.nextSide == IdCardSide.BACK && !cardActionsLocked,
                     onSkipBack = onSkipIdCardBack,
                     modifier = Modifier.fillMaxSize(),
@@ -703,12 +730,14 @@ private fun CameraPreviewViewport(
 }
 
 /**
- * Darkens everything outside a centred ID-1 card frame (85.6 x 54 mm) and names the side to scan.
+ * Darkens everything outside a centred card frame (ID-1 proportions, level or upright, turning with
+ * an animation) and names the side to scan. Cards of other formats need not match it exactly.
  * Live ID detection only accepts cards near the frame centre, which is where this guide sits.
  */
 @Composable
 private fun IdCardGuideOverlay(
     side: IdCardSide,
+    orientation: CardOrientation,
     canSkipBack: Boolean,
     onSkipBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -717,11 +746,13 @@ private fun IdCardGuideOverlay(
         // The frame stays centred (live detection expects the card there) but never grows into the
         // bands above and below it, which hold the side label and Pip's coaching bubble.
         val maxGuideHeight = (maxHeight - IdCardGuideReservedBand * 2).coerceAtLeast(maxHeight * 0.4f)
-        val guideWidth = minOf(
-            maxWidth * ScanGuide.card(maxWidth / maxHeight).width,
-            maxGuideHeight * DocumentQuadPolicy.ID_CARD_ASPECT_RATIO,
+        val ratio = ScanGuide.cardRatio(orientation)
+        val targetWidth = minOf(
+            maxWidth * ScanGuide.card(maxWidth / maxHeight, orientation).width,
+            maxGuideHeight * ratio,
         )
-        val guideHeight = guideWidth / DocumentQuadPolicy.ID_CARD_ASPECT_RATIO
+        val guideWidth by animateDpAsState(targetWidth, tween(CardGuideTurnMillis), label = "card_guide_width")
+        val guideHeight by animateDpAsState(targetWidth / ratio, tween(CardGuideTurnMillis), label = "card_guide_height")
         Canvas(modifier = Modifier.fillMaxSize()) {
             val guideWidthPx = guideWidth.toPx()
             val guideHeightPx = guideHeight.toPx()
@@ -1051,6 +1082,7 @@ private fun CameraTopBar(
     torchEnabled: Boolean,
     torchAvailable: Boolean,
     onTorchToggle: () -> Unit,
+    cardOrientationControl: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -1075,6 +1107,7 @@ private fun CameraTopBar(
             torchEnabled = torchEnabled,
             torchAvailable = torchAvailable,
             onTorchToggle = onTorchToggle,
+            cardOrientationControl = cardOrientationControl,
         )
     }
 }
@@ -1089,6 +1122,7 @@ private fun CaptureControlStrip(
     torchEnabled: Boolean,
     torchAvailable: Boolean,
     onTorchToggle: () -> Unit,
+    cardOrientationControl: (@Composable () -> Unit)?,
 ) {
     val controls: @Composable () -> Unit = {
         TopControlButton(
@@ -1102,12 +1136,16 @@ private fun CaptureControlStrip(
             enabled = autoCaptureEnabled,
             onClick = onAutoCaptureToggle,
         )
-        TopControlButton(
-            icon = Icons.Filled.Grid3x3,
-            label = if (gridEnabled) stringResource(R.string.scan_session_hide_grid) else stringResource(R.string.scan_session_show_grid),
-            active = gridEnabled,
-            onClick = onGridToggle,
-        )
+        if (cardOrientationControl != null) {
+            cardOrientationControl()
+        } else {
+            TopControlButton(
+                icon = Icons.Filled.Grid3x3,
+                label = if (gridEnabled) stringResource(R.string.scan_session_hide_grid) else stringResource(R.string.scan_session_show_grid),
+                active = gridEnabled,
+                onClick = onGridToggle,
+            )
+        }
     }
 
     if (horizontal) {
@@ -1767,6 +1805,7 @@ private val OverlayGuide = Color(0xC2FFFFFF)
 
 /** Space kept clear above and below the ID card frame for the side label and the coaching bubble. */
 private val IdCardGuideReservedBand = 76.dp
+private const val CardGuideTurnMillis = 320
 
 /** Capture dock (144dp) plus the scan mode chips above it. */
 private val CameraSnackbarPortraitLift = 204.dp

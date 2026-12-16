@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.domain.model.IdCardExportLayout
 import `in`.c1ph3rj.scanly.domain.model.MaximumPdfPasswordLength
+import `in`.c1ph3rj.scanly.domain.model.PdfPageSize
 
 /** The file type badge for PDFs. Its colour identifies the file type. */
 @Composable
@@ -104,16 +105,32 @@ internal fun ExportActionRow(
 }
 
 @Composable
-internal fun IdCardLayoutIcon(layout: IdCardExportLayout) {
-    if (layout == IdCardExportLayout.SEPARATE_PAGES) {
-        Icon(Icons.Outlined.ContentCopy, null, tint = MaterialTheme.colorScheme.primary)
-    } else {
-        CombinedSheetIcon(horizontal = false, compact = layout == IdCardExportLayout.ID_COPY)
+internal fun IdCardLayoutIcon(layout: IdCardExportLayout, pageSize: PdfPageSize = PdfPageSize.FIT) {
+    when (layout) {
+        IdCardExportLayout.SEPARATE_PAGES ->
+            Icon(Icons.Outlined.ContentCopy, null, tint = MaterialTheme.colorScheme.primary)
+        IdCardExportLayout.LARGE_COPY -> CombinedSheetIcon(horizontal = false)
+        IdCardExportLayout.ID_COPY -> IdCopyIcon(onPaper = pageSize != PdfPageSize.FIT)
+    }
+}
+
+/** Two small cards: next to each other at the top of a sheet of paper, or on a sheet cut to them. */
+@Composable
+private fun IdCopyIcon(onPaper: Boolean) {
+    val tint = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.size(24.dp)) {
+        val sheet = if (onPaper) Size(size.width * .72f, size.height * .94f) else Size(size.width * .60f, size.height * .74f)
+        val origin = Offset((size.width - sheet.width) / 2, (size.height - sheet.height) / 2)
+        drawRect(tint, origin, sheet, style = Stroke(1.5.dp.toPx()))
+        val card = if (onPaper) Size(sheet.width * .33f, sheet.height * .17f) else Size(sheet.width * .66f, sheet.height * .30f)
+        val inset = if (onPaper) Offset(sheet.width * .13f, sheet.height * .13f) else Offset(sheet.width * .17f, sheet.height * .15f)
+        val step = if (onPaper) Offset(sheet.width * .41f, 0f) else Offset(0f, sheet.height * .40f)
+        repeat(2) { drawRect(tint, origin + inset + step * it.toFloat(), card) }
     }
 }
 
 @Composable
-internal fun CombinedSheetIcon(horizontal: Boolean, compact: Boolean = false) {
+internal fun CombinedSheetIcon(horizontal: Boolean) {
     val tint = MaterialTheme.colorScheme.primary
     Canvas(Modifier.size(24.dp)) {
         val width = if (horizontal) size.width * .94f else size.width * .72f
@@ -121,7 +138,7 @@ internal fun CombinedSheetIcon(horizontal: Boolean, compact: Boolean = false) {
         val origin = Offset((size.width - width) / 2, (size.height - height) / 2)
         drawRect(tint, origin, Size(width, height), style = Stroke(1.5.dp.toPx()))
         val slot = Size(if (horizontal) width / 2 else width, if (horizontal) height else height / 2)
-        val image = Size(slot.width * (if (compact) .45f else .74f), slot.height * (if (compact) .42f else .68f))
+        val image = Size(slot.width * .74f, slot.height * .68f)
         repeat(2) { index ->
             val offset = if (horizontal) Offset(slot.width * index, 0f) else Offset(0f, slot.height * index)
             drawRect(tint, origin + offset + Offset((slot.width - image.width) / 2, (slot.height - image.height) / 2), image)

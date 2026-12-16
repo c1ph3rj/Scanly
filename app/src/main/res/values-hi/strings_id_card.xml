@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">कार्ड की दिशा</string>
+    <string name="id_card_orientation_auto">अपने-आप</string>
+    <string name="id_card_orientation_landscape">क्षैतिज</string>
+    <string name="id_card_orientation_portrait">लंबवत</string>
+    <string name="id_card_orientation_current">कार्ड की दिशा: %1$s</string>
+    <string name="id_card_copy_real_size_detail">कार्ड असली साइज़ में, प्रिंट के लिए तैयार. कागज़ के साइज़ चुनने पर एक शीट पर कई कार्ड आते हैं.</string>
+    <string name="id_card_copy_auto_fit_detail">हर शीट एक कार्ड के साइज़ की</string>
+</resources>

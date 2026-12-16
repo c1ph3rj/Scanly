@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">सर्व टूल पहा</string>
+    <string name="launch_document_gone">हा दस्तऐवज आता तुमच्या लायब्ररीत नाही.</string>
+    <string name="widget_tools_label">Scanly टूल</string>
+    <string name="widget_tools_description">तुम्ही सर्वात जास्त वापरता ती तीन टूल आणि इतर सर्व टूलकडे जाणारे बटण.</string>
+    <string name="widget_all_tools">सर्व टूल</string>
+    <string name="widget_recent_label">Scanly अलीकडील दस्तऐवज</string>
+    <string name="widget_recent_description">तुमचे अलीकडील दस्तऐवज, फक्त एका टॅपवर. त्यांची नावे आणि पहिली पेज तुमच्या होम स्क्रीनवर दिसतात.</string>
+    <string name="widget_recent_empty">तुमचे स्कॅन इथे दिसतील.</string>
+    <string name="widget_recent_unavailable">तुमचे दस्तऐवज पाहण्यासाठी Scanly उघडा.</string>
+    <string name="widget_recent_sample_1">भाडेकरार</string>
+    <string name="widget_recent_sample_1_meta">4 पेज</string>
+    <string name="widget_recent_sample_2">वीज बिल</string>
+    <string name="widget_recent_sample_2_meta">1 पेज</string>
+    <string name="widget_id_card_label">Scanly ओळखपत्र</string>
+    <string name="widget_id_card_description">ओळखपत्राची पुढची आणि मागची बाजू स्कॅन करा.</string>
+    <string name="settings_widgets_tools">आवडती टूल</string>
+    <string name="settings_widgets_id_card">ओळखपत्र विजेट</string>
+    <string name="settings_widgets_add">जोडा</string>
+    <string name="settings_widgets_add_named">होम स्क्रीनवर %1$s जोडा</string>
+    <string name="settings_widgets_resize_hint">विजेट जोडल्यानंतर तुम्ही त्यांचा आकार बदलू शकता.</string>
+</resources>

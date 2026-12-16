@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">모든 도구 보기</string>
+    <string name="launch_document_gone">이 문서는 더 이상 라이브러리에 없어요.</string>
+    <string name="widget_tools_label">Scanly 도구</string>
+    <string name="widget_tools_description">가장 자주 쓰는 도구 세 개를 보여 주고, 다른 도구도 바로 열 수 있어요.</string>
+    <string name="widget_all_tools">모든 도구</string>
+    <string name="widget_recent_label">Scanly 최근 문서</string>
+    <string name="widget_recent_description">최근 문서를 한 번의 탭으로 열 수 있어요. 문서 이름과 첫 페이지가 홈 화면에 표시돼요.</string>
+    <string name="widget_recent_empty">스캔한 문서가 여기에 표시돼요.</string>
+    <string name="widget_recent_unavailable">문서를 보려면 Scanly를 여세요.</string>
+    <string name="widget_recent_sample_1">임대차 계약서</string>
+    <string name="widget_recent_sample_1_meta">4페이지</string>
+    <string name="widget_recent_sample_2">전기 요금 청구서</string>
+    <string name="widget_recent_sample_2_meta">1페이지</string>
+    <string name="widget_id_card_label">Scanly 신분증</string>
+    <string name="widget_id_card_description">신분증의 앞면과 뒷면을 스캔해요.</string>
+    <string name="settings_widgets_tools">자주 쓰는 도구</string>
+    <string name="settings_widgets_id_card">신분증 위젯</string>
+    <string name="settings_widgets_add">추가</string>
+    <string name="settings_widgets_add_named">홈 화면에 %1$s 추가</string>
+    <string name="settings_widgets_resize_hint">위젯을 추가한 후 크기를 조절할 수 있어요.</string>
+</resources>

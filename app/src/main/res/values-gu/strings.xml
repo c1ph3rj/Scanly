@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">"ઓપન સોર્સ"</string>
     <string name="settings_detail_screens_try_a_different_word_or">"એક અલગ શબ્દ અજમાવો, અથવા શ્રેણી બ્રાઉઝ કરો."</string>
     <string name="settings_detail_screens_no_answers_for">"“%1$s” માટે કોઈ જવાબો નથી."</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">"આ શ્રેણીમાં કોઈ જવાબો નથી."</string>
     <string name="settings_detail_screens_all">"બધા"</string>
     <string name="settings_detail_screens_search_help">"મદદ શોધો"</string>
     <string name="settings_detail_screens_help_faq">"મદદ અને FAQ"</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">"સંસ્કરણ, અપડેટ્સ અને કાનૂની"</string>
     <string name="settings_leave_a_rating_on_google">"Google Play પર રેટિંગ આપો"</string>
     <string name="settings_more">"વધુ"</string>
-    <string name="settings_actions_scan_and_qr">"ક્રિયાઓ, સ્કેન અને QR"</string>
     <string name="settings_text_recognition">"ટેક્સ્ટની ઓળખ"</string>
     <string name="settings_intelligence">"બુદ્ધિ"</string>
     <string name="settings_pages_kept_documents_and_folders">"%1$s, દસ્તાવેજો અને ફોલ્ડર્સ %2$s રાખવામાં આવેલા પૃષ્ઠો"</string>
@@ -1408,7 +1406,7 @@
     <string name="image_text_1_scan">"1 સ્કેન"</string>
     <string name="image_text_up_to_from_your_gallery">"તમારી ગેલેરી અથવા ફાઇલોમાંથી %1$s સુધી"</string>
     <string name="image_text_copy_text_from_photos_or">"ફોટા અથવા સ્કેનમાંથી ટેક્સ્ટ કૉપિ કરો. આ ફોન પર ટેક્સ્ટ વાંચવામાં આવે છે."</string>
-    <string name="image_text_image_to_text">"ટેક્સ્ટ માટે છબી"</string>
+    <string name="image_text_image_to_text">છબીમાંથી ટેક્સ્ટ</string>
     <!-- AppUpdateDialog -->
     <string name="app_update_published">"પ્રકાશિત %1$s"</string>
     <string name="app_update_current">"વર્તમાન"</string>
@@ -1665,7 +1663,7 @@
     <string name="tools_catalog_merge">"મર્જ કરો"</string>
     <string name="tools_catalog_sign_any_pdf">"કોઈપણ PDF પર સહી કરો"</string>
     <string name="tools_catalog_from_gallery">"ગેલેરીમાંથી"</string>
-    <string name="tools_catalog_images_to_pdf">"PDF માટે છબીઓ"</string>
+    <string name="tools_catalog_images_to_pdf">છબીઓમાંથી PDF</string>
     <string name="tools_catalog_create_manage">"બનાવો અને મેનેજ કરો"</string>
     <string name="tools_catalog_my_signatures">"મારી સહીઓ"</string>
     <string name="tools_catalog_photos_scans">"ફોટા અને સ્કેન"</string>
@@ -2129,7 +2127,6 @@
     <string name="id_card_export_separate_pages">અલગ પેજ</string>
     <string name="id_card_export_separate_pages_description">કાર્ડની દરેક બાજુને અલગ પેજ મળે છે.</string>
     <string name="id_card_export_id_copy">ID કૉપી</string>
-    <string name="id_card_export_id_copy_description">આગળ અને પાછળની બાજુ સાચા કાર્ડ કદમાં એક પેજ પર, પ્રિન્ટ માટે તૈયાર.</string>
     <string name="document_page_label_id_front">%1$s · આગળ</string>
     <string name="document_page_label_id_back">%1$s · પાછળ</string>
     <string name="pip_camera_too_shiny_tilt_the_card">બહુ ચમકે છે! કાર્ડને જરા ત્રાંસું કર.</string>

@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
@@ -88,6 +89,13 @@ internal fun Modifier.settingsRowSurface(onClick: (() -> Unit)? = null): Modifie
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
         .padding(SettingsRowPadding)
 
+/** A text link inside a row. The rounded ripple has air around the words; they stay aligned. */
+internal fun Modifier.inlineLink(onClick: () -> Unit): Modifier =
+    offset(x = (-6).dp)
+        .clip(RoundedCornerShape(8.dp))
+        .clickable(role = Role.Button, onClick = onClick)
+        .padding(horizontal = 6.dp, vertical = 2.dp)
+
 private val DocumentCornerModel.description: String
     get() = when (this) {
         DocumentCornerModel.LITE -> appString(R.string.settings_fastest_ideal_for_live_camera)
@@ -122,7 +130,8 @@ internal fun SettingsGroup(
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
         ) {
-            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+            // No padding here: the first and last rows' ripples must reach the card's rounded edge.
+            Column {
                 content()
             }
         }
@@ -655,7 +664,7 @@ internal fun AboutHero(
                 text = stringResource(R.string.settings_by_jeevaprakash_g),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable(onClick = onOpenPortfolio),
+                modifier = Modifier.inlineLink(onClick = onOpenPortfolio),
             )
         }
     }

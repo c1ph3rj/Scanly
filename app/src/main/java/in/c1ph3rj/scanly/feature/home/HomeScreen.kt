@@ -45,10 +45,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.takeOrElse
 import `in`.c1ph3rj.scanly.domain.model.TitleSuggestionOption
 import `in`.c1ph3rj.scanly.domain.model.GroupTitleFormat
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.feature.components.*
 import `in`.c1ph3rj.scanly.feature.pip.LocalPipPreferences
 import `in`.c1ph3rj.scanly.feature.pip.PipLines
 import `in`.c1ph3rj.scanly.feature.pip.PipViewModel
+import `in`.c1ph3rj.scanly.feature.tools.ScanTitleDialog
+import `in`.c1ph3rj.scanly.feature.tools.ToolActionId
+import `in`.c1ph3rj.scanly.feature.tools.ToolItem
+import `in`.c1ph3rj.scanly.feature.tools.onHubTool
 import androidx.compose.ui.unit.Dp
 import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.flow.collectLatest
@@ -64,11 +69,18 @@ fun HomeRoute(
     onNavigateToLibrary: () -> Unit,
     onSeeAllFolders: () -> Unit = onNavigateToLibrary,
     onOpenSearch: () -> Unit = {},
+    onOpenTool: (String) -> Unit = {},
+    onViewAllTools: () -> Unit = {},
+    onOpenToolHelp: (ToolActionId) -> Unit = {},
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val pipViewModel: PipViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val titleSuggestionOptions by viewModel.titleSuggestionOptions.collectAsStateWithLifecycle()
+    val latestTools by viewModel.tools.collectAsStateWithLifecycle()
+    // Opening a tool can change the favourites. Keep the ones on screen until Home is shown again,
+    // so a tile never swaps under the user's finger or while the tool slides in.
+    val tools = remember(latestTools == null) { latestTools }
     val snackbarHostState = remember { SnackbarHostState() }
     var createForScan by rememberSaveable { mutableStateOf(false) }
 
@@ -101,9 +113,9 @@ fun HomeRoute(
     HomeScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
-        onCreateDocument = { title ->
+        onCreateDocument = { title, scanMode ->
             createForScan = true
-            viewModel.createDocument(title)
+            viewModel.createDocument(title, scanMode)
         },
         onImportImages = {
             importImagesLauncher.launch(ImageImportSupport.createPickRequest())
@@ -119,6 +131,10 @@ fun HomeRoute(
         titleSuggestionOptions = titleSuggestionOptions,
         onSuggestGroupTitle = viewModel::suggestGroupTitle,
         onDismissPipTip = pipViewModel::dismissTodaysTip,
+        tools = tools,
+        onOpenTool = onOpenTool,
+        onViewAllTools = onViewAllTools,
+        onOpenToolHelp = onOpenToolHelp,
     )
 
     HomeRatingPromptHost(viewModel = viewModel)
@@ -128,7 +144,7 @@ fun HomeRoute(
 fun HomeScreen(
     uiState: HomeUiState,
     snackbarHostState: SnackbarHostState,
-    onCreateDocument: (String) -> Unit,
+    onCreateDocument: (String, ScanMode) -> Unit,
     onImportImages: () -> Unit,
     onOpenDocument: (String) -> Unit,
     onOpenScanSession: (String) -> Unit,
@@ -141,8 +157,14 @@ fun HomeScreen(
     titleSuggestionOptions: List<TitleSuggestionOption> = emptyList(),
     onSuggestGroupTitle: suspend (GroupTitleFormat) -> String,
     onDismissPipTip: () -> Unit = {},
+    /** The three tools to offer; null while they are read, which keeps their space free. */
+    tools: List<ToolActionId>? = null,
+    onOpenTool: (String) -> Unit = {},
+    onViewAllTools: () -> Unit = {},
+    onOpenToolHelp: (ToolActionId) -> Unit = {},
 ) {
-    var createDialogVisible by rememberSaveable { mutableStateOf(false) }
+    // The mode of the scan whose title dialog is open; null when closed. Survives rotation.
+    var pendingScanMode by rememberSaveable { mutableStateOf<ScanMode?>(null) }
     var createFolderDialogVisible by rememberSaveable { mutableStateOf(false) }
     val windowSizeInfo = rememberWindowSizeInfo()
     val pipPreferences = LocalPipPreferences.current
@@ -212,7 +234,23 @@ fun HomeScreen(
                     onSeeAllFolders = onSeeAllFolders,
                     onNavigateToLibrary = onNavigateToLibrary,
                     onOpenDocument = onOpenDocument,
-                    onCreateDocument = { createDialogVisible = true },
+                    onCreateDocument = { pendingScanMode = ScanMode.DOCUMENT },
+                )
+            }
+            val toolsSection: @Composable (Modifier) -> Unit = { sectionModifier ->
+                HomeToolsSection(
+                    tools = tools,
+                    onOpenTool = { tool: ToolItem ->
+                        onHubTool(
+                            tool = tool,
+                            onScan = { mode -> pendingScanMode = mode },
+                            onImport = onImportImages,
+                            onOpenTool = onOpenTool,
+                        )
+                    },
+                    onOpenToolHelp = onOpenToolHelp,
+                    onViewAllTools = onViewAllTools,
+                    modifier = sectionModifier,
                 )
             }
 
@@ -247,12 +285,13 @@ fun HomeScreen(
                             modifier = Modifier.padding(bottom = 16.dp),
                         )
                         QuickActionsRow(
-                            onScan = { createDialogVisible = true },
+                            onScan = { pendingScanMode = ScanMode.DOCUMENT },
                             onImport = onImportImages,
                             onNewFolder = { createFolderDialogVisible = true },
                             importEnabled = !uiState.isImporting,
                             horizontalPadding = 0.dp,
                         )
+                        toolsSection(Modifier.padding(top = 8.dp))
                         if (showPipNote && compactHeight) {
                             pipNote(Modifier.padding(top = 16.dp))
                         }
@@ -335,13 +374,21 @@ fun HomeScreen(
 
                     item(key = "quick_actions", contentType = "quick_actions") {
                         QuickActionsRow(
-                            onScan = { createDialogVisible = true },
+                            onScan = { pendingScanMode = ScanMode.DOCUMENT },
                             onImport = onImportImages,
                             onNewFolder = { createFolderDialogVisible = true },
                             importEnabled = !uiState.isImporting,
                             wide = windowSizeInfo.widthClass != WindowWidthClass.Compact,
                             horizontalPadding = horizontalPadding,
-                            modifier = Modifier.padding(bottom = 24.dp),
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
+
+                    item(key = "home_tools", contentType = "tools") {
+                        toolsSection(
+                            Modifier
+                                .padding(horizontal = horizontalPadding)
+                                .padding(bottom = 16.dp),
                         )
                     }
 
@@ -360,19 +407,20 @@ fun HomeScreen(
         }
     }
 
-    if (createDialogVisible && !uiState.isImporting) {
-        DocumentTitleDialog(
-            title = stringResource(R.string.home_new_scan),
-            initialValue = "",
-            confirmLabel = stringResource(R.string.shared_create),
-            onDismiss = { createDialogVisible = false },
+    val dialogScanMode = pendingScanMode
+    if (dialogScanMode != null && !uiState.isImporting) {
+        ScanTitleDialog(
+            scanMode = dialogScanMode,
+            onDismiss = { pendingScanMode = null },
             onConfirm = { value ->
-                createDialogVisible = false
-                onCreateDocument(value)
+                pendingScanMode = null
+                onCreateDocument(value, dialogScanMode)
             },
             onSuggestTitle = onSuggestTitle,
             suggestionOptions = titleSuggestionOptions,
-            autoFillSuggestedName = true,
+            confirmLabel = stringResource(
+                if (dialogScanMode == ScanMode.DOCUMENT) R.string.shared_create else R.string.home_scan,
+            ),
         )
     }
 

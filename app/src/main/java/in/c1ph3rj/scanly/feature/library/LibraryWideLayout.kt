@@ -2,6 +2,7 @@ package `in`.c1ph3rj.scanly.feature.library
 
 import `in`.c1ph3rj.scanly.navigation.GroupDetailDestination
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import `in`.c1ph3rj.scanly.feature.components.accentFilterChipColors
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -729,20 +730,24 @@ private fun LibraryScopeChips(
         item {
             FilterChip(scope == LibraryWideScope.All, { select(LibraryWideScope.All) },
                 label = { Text(stringResource(R.string.library_wide_all_documents)) },
+                colors = accentFilterChipColors(),
             )
         }
         item {
             FilterChip(scope == LibraryWideScope.Unfiled, { select(LibraryWideScope.Unfiled) },
                 label = { Text(stringResource(R.string.search_filters_not_in_a_folder)) },
+                colors = accentFilterChipColors(),
             )
         }
         items(kinds, key = { "kind_${it.storageValue}" }) { kind ->
             val target = LibraryWideScope.Kind(kind)
-            FilterChip(scope == target, { select(target) }, label = { Text(stringResource(kind.labelRes)) })
+            FilterChip(scope == target, { select(target) }, label = { Text(stringResource(kind.labelRes)) },
+                colors = accentFilterChipColors())
         }
         items(groups, key = { "folder_${it.id}" }) { group ->
             val target = LibraryWideScope.Folder(group.id)
-            FilterChip(scope == target, { select(target) }, label = { Text(group.title, maxLines = 1) })
+            FilterChip(scope == target, { select(target) }, label = { Text(group.title, maxLines = 1) },
+                colors = accentFilterChipColors())
         }
         item {
             AssistChip(

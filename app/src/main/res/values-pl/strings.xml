@@ -88,7 +88,7 @@
     <string name="default_pdf_toolkit_repository_could_not_password_protect_pdf">Nie udało się zabezpieczyć pliku PDF hasłem.</string>
     <string name="default_pdf_toolkit_repository_could_not_compress_pdf">Nie udało się skompresować pliku PDF.</string>
     <string name="default_pdf_toolkit_repository_this_pdf_is_already_well">Ten plik PDF jest już dobrze zoptymalizowany. Kompresja nie zmniejszy jego rozmiaru.</string>
-    <string name="default_pdf_toolkit_repository_page_is_too_large_to">"Strona %1$s jest za duża, by skompresować ją na tym urządzeniu. Wybierz jakość Najmniejszy plik."</string>
+    <string name="default_pdf_toolkit_repository_page_is_too_large_to">Strona %1$s jest za duża, by skompresować ją na tym urządzeniu. Wybierz jakość „Najmniejszy”.</string>
     <string name="default_pdf_toolkit_repository_could_not_merge_pdfs">Nie udało się połączyć plików PDF.</string>
     <string name="default_pdf_toolkit_repository_one_of_the_pdfs">Jeden z plików PDF</string>
     <string name="default_pdf_toolkit_repository_could_not_open_pdf">Nie udało się otworzyć pliku PDF.</string>
@@ -704,7 +704,7 @@
     <string name="pip_settings_pip_helps_you_frame_pages">Pip pomaga kadrować strony. Po wyłączeniu widać zwykłą ramkę.</string>
     <string name="pip_settings_camera_coaching">Podpowiedzi w aparacie</string>
     <string name="pip_settings_one_short_tip_a_day">Jedna krótka wskazówka dziennie pod powitaniem.</string>
-    <string name="pip_settings_tips_on_home">Wskazówki na ekranie Start</string>
+    <string name="pip_settings_tips_on_home">Wskazówki na karcie Główna</string>
     <string name="pip_settings_where_pip_helps">Gdzie pomaga Pip</string>
     <!-- SettingsComponents -->
     <string name="settings_pages_were_read_with_another">"Strony odczytane innym silnikiem: %1$s. Odczytaj je ponownie w tle za pomocą %2$s."</string>
@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Open source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Wpisz inne słowo lub przejrzyj kategorię.</string>
     <string name="settings_detail_screens_no_answers_for">Brak odpowiedzi dla „%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Brak odpowiedzi w tej kategorii.</string>
     <string name="settings_detail_screens_all">Wszystkie</string>
     <string name="settings_detail_screens_search_help">Szukaj w pomocy</string>
     <string name="settings_detail_screens_help_faq">Pomoc i FAQ</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Wersja, aktualizacje i informacje prawne</string>
     <string name="settings_leave_a_rating_on_google">Wystaw ocenę w Google Play</string>
     <string name="settings_more">Więcej</string>
-    <string name="settings_actions_scan_and_qr">Akcje, skanowanie i QR</string>
     <string name="settings_text_recognition">Rozpoznawanie tekstu</string>
     <string name="settings_intelligence">Inteligentne funkcje</string>
     <string name="settings_pages_kept_documents_and_folders">"Strony: %1$s, dokumenty i foldery: %2$s"</string>
@@ -1403,11 +1401,11 @@
     <string name="qr_tool_no_qr_code_found_in">"Na tym zdjęciu nie znaleziono kodu QR"</string>
     <!-- ImageTextScreen -->
     <string name="image_text_photos_are_saved_as_a">"Zdjęcia są zapisywane jako nowy dokument, dzięki czemu możesz później przeszukać ich tekst."</string>
-    <string name="image_text_your_scans_have_no_pages">"Twoje skany nie mają jeszcze stron. Wybierz zdjęcia, aby przeczytać ich tekst."</string>
-    <string name="image_text_no_scans_yet_pick_photos">"Nie ma jeszcze żadnych skanów. Wybierz zdjęcia, aby przeczytać ich tekst."</string>
+    <string name="image_text_your_scans_have_no_pages">Twoje skany nie mają jeszcze stron. Wybierz zdjęcia, aby odczytać ich tekst.</string>
+    <string name="image_text_no_scans_yet_pick_photos">Nie ma jeszcze żadnych skanów. Wybierz zdjęcia, aby odczytać ich tekst.</string>
     <string name="image_text_1_scan">"1 skan"</string>
     <string name="image_text_up_to_from_your_gallery">"Do %1$s z Twojej galerii lub plików"</string>
-    <string name="image_text_copy_text_from_photos_or">"Skopiuj tekst ze zdjęć lub skanów. Tekst jest czytany na tym telefonie."</string>
+    <string name="image_text_copy_text_from_photos_or">Skopiuj tekst ze zdjęć lub skanów. Tekst jest odczytywany na tym telefonie.</string>
     <string name="image_text_image_to_text">"Obraz na tekst"</string>
     <!-- AppUpdateDialog -->
     <string name="app_update_published">"Opublikowano %1$s"</string>
@@ -1415,17 +1413,17 @@
     <string name="app_update_update">"Aktualizacja"</string>
     <string name="app_update_what_s_new">"Co nowego"</string>
     <!-- AppUpdateViewModel -->
-    <string name="app_update_scanly_is_up_to_date">"Scanly jest aktualny. Jesteś na %1$s."</string>
-    <string name="app_update_could_not_check_for_updates">"Nie można sprawdzić dostępności aktualizacji %1$s."</string>
+    <string name="app_update_scanly_is_up_to_date">Masz najnowszą wersję Scanly: %1$s.</string>
+    <string name="app_update_could_not_check_for_updates">Nie udało się sprawdzić aktualizacji w: %1$s.</string>
     <!-- FlexibleUpdateSnackbar -->
     <string name="flexible_update_snackbar_restart">"Uruchom ponownie"</string>
     <string name="flexible_update_snackbar_update_downloaded_restart_scanly_to">"Aktualizacja pobrana. Uruchom ponownie Scanly, aby zakończyć instalację."</string>
     <!-- ReleaseMarkdown -->
     <string name="release_markdown_no_release_notes_were_provided">"Dla tej wersji nie podano żadnych informacji o wydaniu."</string>
     <!-- ScanlyNavHost -->
-    <string name="scanly_nav_host_up_to_images">"Obrazy do %1$s"</string>
+    <string name="scanly_nav_host_up_to_images">Maksymalna liczba obrazów: %1$s</string>
     <string name="scanly_nav_host_import_from_gallery">"Importuj z galerii"</string>
-    <string name="scanly_nav_host_capture_pages_now">"Przechwytuj teraz strony"</string>
+    <string name="scanly_nav_host_capture_pages_now">Zrób teraz zdjęcia stron</string>
     <string name="scanly_nav_host_scan_with_camera">"Skanuj aparatem"</string>
     <string name="scanly_nav_host_add_a_document">"Dodaj dokument"</string>
     <!-- pdf_page_orientation -->
@@ -1448,20 +1446,20 @@
     <string name="pdf_page_margin_no_margin">"Brak marginesu"</string>
     <string name="pdf_page_margin_big">"Duży"</string>
     <!-- pdf_page_number -->
-    <string name="pdf_page_number_center">"Centrum"</string>
+    <string name="pdf_page_number_center">Na środku</string>
     <!-- pdf_image_format -->
     <string name="pdf_image_format_smaller_files_best_for_photos">"Mniejsze pliki, najlepsze do zdjęć i udostępniania"</string>
     <string name="pdf_image_format_crisper_text_files_about_3">"Wyraźniejszy tekst, pliki o około 3× większe"</string>
     <!-- pdf_image_resolution -->
-    <string name="pdf_image_resolution_for_sharing">"Za dzielenie się"</string>
-    <string name="pdf_image_resolution_1240_px_wide_sharp_on">"1240 px szeroki · ostry na telefonach i WhatsApp"</string>
+    <string name="pdf_image_resolution_for_sharing">Do udostępniania</string>
+    <string name="pdf_image_resolution_1240_px_wide_sharp_on">Szerokość 1240 px · ostry obraz na telefonach i w WhatsAppie</string>
     <string name="pdf_image_resolution_for_printing">"Do druku"</string>
-    <string name="pdf_image_resolution_2480_px_wide_300_dpi">"2480 px szerokość · 300 dpi na A4"</string>
+    <string name="pdf_image_resolution_2480_px_wide_300_dpi">Szerokość 2480 px · 300 dpi na A4</string>
     <!-- pdf_compress_quality -->
     <string name="pdf_compress_quality_high_quality">"Wysoka jakość"</string>
-    <string name="pdf_compress_quality_best_clarity_less_compression">"Najlepsza przejrzystość · mniejsza kompresja"</string>
+    <string name="pdf_compress_quality_best_clarity_less_compression">Najlepsza wyrazistość · mniejsza kompresja</string>
     <string name="pdf_compress_quality_balanced">"Zrównoważony"</string>
-    <string name="pdf_compress_quality_good_balance_of_size_and">"Dobra równowaga wielkości i przejrzystości"</string>
+    <string name="pdf_compress_quality_good_balance_of_size_and">Dobra równowaga rozmiaru i wyrazistości</string>
     <string name="pdf_compress_quality_smallest">"Najmniejszy"</string>
     <string name="pdf_compress_quality_maximum_compression_softer_detail">"Maksymalna kompresja · bardziej miękkie detale"</string>
     <!-- watermark_color -->
@@ -1475,15 +1473,15 @@
     <string name="sign_ink_navy">"Granatowy"</string>
     <string name="sign_ink_black">"Czarny"</string>
     <!-- date_filter -->
-    <string name="date_filter_any_time">"W dowolnym momencie"</string>
+    <string name="date_filter_any_time">Dowolna data</string>
     <string name="date_filter_last_7_days">"Ostatnie 7 dni"</string>
     <string name="date_filter_last_30_days">"Ostatnie 30 dni"</string>
     <string name="date_filter_this_year">"W tym roku"</string>
     <string name="date_filter_custom_range">"Niestandardowy zakres"</string>
     <!-- search_sort -->
     <string name="search_sort_best_match">"Najlepsze dopasowanie"</string>
-    <string name="search_sort_newest">"Najnowszy"</string>
-    <string name="search_sort_oldest">"Najstarszy"</string>
+    <string name="search_sort_newest">Od najnowszych</string>
+    <string name="search_sort_oldest">Od najstarszych</string>
     <string name="search_sort_name_a_z">"Nazwa A–Z"</string>
     <!-- search_scope -->
     <string name="search_scope_everywhere">"Wszędzie"</string>
@@ -1533,32 +1531,32 @@
     <!-- pdf_import_look -->
     <string name="pdf_import_look_keep_as_is">"Zachowaj tak, jak jest"</string>
     <string name="pdf_import_look_pages_look_exactly_like_the">"Strony wyglądają dokładnie tak, jak w PDF"</string>
-    <string name="pdf_import_look_enhance">"Wzmocnij"</string>
+    <string name="pdf_import_look_enhance">Ulepsz</string>
     <string name="pdf_import_look_even_out_scanned_pages_and">"Wyrównaj zeskanowane strony i wyostrz tekst"</string>
     <!-- capture_scene_issue -->
     <string name="capture_scene_issue_lens_may_be_covered_clear">"Soczewka może być zabrudzona lub zasłonięta. Wyczyść ją i spróbuj ponownie."</string>
     <string name="capture_scene_issue_too_dark_add_light_or">"Za ciemno. Dodaj światło lub włącz lampę błyskową."</string>
     <string name="capture_scene_issue_image_looks_blurry_clean_the">"Obraz jest rozmazany. Wyczyść obiektyw lub dotknij, aby ustawić ostrość."</string>
     <!-- group_export_action -->
-    <string name="group_export_action_merged_pdf_options">"Połączone opcje PDF"</string>
-    <string name="group_export_action_separate_pdfs_options">"Oddzielne opcje plików PDF"</string>
+    <string name="group_export_action_merged_pdf_options">Opcje połączonego pliku PDF</string>
+    <string name="group_export_action_separate_pdfs_options">Opcje osobnych plików PDF</string>
     <!-- library_sort_option -->
     <string name="library_sort_option_last_modified">"Ostatnia modyfikacja"</string>
     <string name="library_sort_option_latest_changes_first">"Najpierw najnowsze zmiany"</string>
-    <string name="library_sort_option_oldest_updated">"Najstarsza aktualizacja"</string>
+    <string name="library_sort_option_oldest_updated">Najdawniej zmieniane</string>
     <string name="library_sort_option_earliest_changes_first">"Najpierw zmiany najwcześniejsze"</string>
     <string name="library_sort_option_alphabetical_order">"Porządek alfabetyczny"</string>
     <string name="library_sort_option_name_z_a">"Nazwa Z–A"</string>
     <string name="library_sort_option_reverse_alphabetical_order">"Odwrócona kolejność alfabetyczna"</string>
-    <string name="library_sort_option_newest_created">"Najnowsze stworzone"</string>
+    <string name="library_sort_option_newest_created">Ostatnio utworzone</string>
     <string name="library_sort_option_recently_added_first">"Ostatnio dodane jako pierwsze"</string>
-    <string name="library_sort_option_oldest_created">"Najstarszy stworzony"</string>
+    <string name="library_sort_option_oldest_created">Najdawniej utworzone</string>
     <string name="library_sort_option_earliest_added_first">"Najstarsze dodane jako pierwsze"</string>
     <!-- signature_pen_width -->
     <string name="signature_pen_width_fine">"Cienki"</string>
     <string name="signature_pen_width_bold">"Gruby"</string>
     <!-- onboarding_page -->
-    <string name="onboarding_page_capture">"PRZECHWYTAJ"</string>
+    <string name="onboarding_page_capture">SKANUJ</string>
     <string name="onboarding_page_paper_to_polished">"Papier,\nudoskonalony."</string>
     <string name="onboarding_page_capture_straighten_and_clean_up">Zeskanuj stronę, wyprostuj krawędzie i dostosuj kolor. Zadbaj o wyraźne szczegóły przed zapisaniem skanu.</string>
     <string name="onboarding_page_find">"ZNAJDŹ"</string>
@@ -1594,7 +1592,7 @@
     <string name="sign_tool_checkbox">"Pole wyboru"</string>
     <!-- scanly_destination -->
     <string name="scanly_destination_home">"Główna"</string>
-    <string name="scanly_destination_camera">"Kamera"</string>
+    <string name="scanly_destination_camera">Aparat</string>
     <!-- settings_text_recognition -->
     <string name="settings_text_recognition_and_more">"i więcej"</string>
     <string name="settings_text_recognition_romanian">"Rumuński"</string>
@@ -1619,7 +1617,7 @@
     <string name="settings_text_recognition_georgian">"Gruziński"</string>
     <string name="settings_text_recognition_armenian">"Ormiański"</string>
     <string name="settings_text_recognition_burmese">"Birmański"</string>
-    <string name="settings_text_recognition_khmer">"Khmer"</string>
+    <string name="settings_text_recognition_khmer">Khmerski</string>
     <string name="settings_text_recognition_lao">"Laotański"</string>
     <string name="settings_text_recognition_thai">"Tajski"</string>
     <string name="settings_text_recognition_southeast_asia_more">"Azja Południowo-Wschodnia i nie tylko"</string>
@@ -1643,14 +1641,14 @@
     <string name="settings_text_recognition_bengali">"Bengalski"</string>
     <string name="settings_text_recognition_nepali">"Nepalski"</string>
     <string name="settings_text_recognition_marathi">"Marathi"</string>
-    <string name="settings_text_recognition_hindi">"Hinduski"</string>
-    <string name="settings_text_recognition_indian_scripts">"Pismo indyjskie"</string>
+    <string name="settings_text_recognition_hindi">Hindi</string>
+    <string name="settings_text_recognition_indian_scripts">Pisma indyjskie</string>
     <string name="settings_text_recognition_greek">"Grecki"</string>
     <string name="settings_text_recognition_serbian">"Serbski"</string>
     <string name="settings_text_recognition_bulgarian">"Bułgarski"</string>
     <string name="settings_text_recognition_ukrainian">"Ukraiński"</string>
     <string name="settings_text_recognition_russian">"Rosyjski"</string>
-    <string name="settings_text_recognition_latin_cyrillic_greek">"Łacina, cyrylica i greka"</string>
+    <string name="settings_text_recognition_latin_cyrillic_greek">Alfabet łaciński, cyrylica i grecki</string>
     <!-- tools_catalog -->
     <string name="tools_catalog_camera_with_edge_detection">"Kamera z wykrywaniem krawędzi"</string>
     <string name="tools_catalog_scan_a_document">"Zeskanuj dokument"</string>
@@ -1660,7 +1658,7 @@
     <string name="tools_catalog_stamp_text">"Tekstowy znak wodny"</string>
     <string name="tools_catalog_lock_or_unlock">"Zablokuj lub odblokuj"</string>
     <string name="tools_catalog_pages_as_images">"Strony jako obrazy"</string>
-    <string name="tools_catalog_make_it_smaller">"Zmniejsz go"</string>
+    <string name="tools_catalog_make_it_smaller">Zmniejsz plik</string>
     <string name="tools_catalog_combine_files">"Połącz pliki"</string>
     <string name="tools_catalog_merge">"Połącz"</string>
     <string name="tools_catalog_sign_any_pdf">"Podpisz dowolny PDF"</string>
@@ -1704,17 +1702,17 @@
     <string name="pip_lines_a_clean_shelf_start_a">"czysta półka! utwórz folder lub zeskanuj coś."</string>
     <string name="pip_lines_no_folders_yet_they_re">"Nie ma jeszcze folderów. Używaj ich do porządkowania paragonów, rachunków i dokumentów szkolnych."</string>
     <string name="pip_lines_no_documents_yet_i_m">"nie ma jeszcze dokumentów. jestem gotowy, kiedy ty jesteś."</string>
-    <string name="pip_lines_this_folder_is_waiting_for">"teczka ta czeka na swój pierwszy dokument."</string>
+    <string name="pip_lines_this_folder_is_waiting_for">ten folder czeka na swój pierwszy dokument.</string>
     <string name="pip_lines_no_pages_yet_point_me">"nie ma jeszcze stron. wskaż mi jakiś papier!"</string>
     <string name="pip_lines_no_pages_means_no_words">"Brak stron oznacza jeszcze brak słów."</string>
     <string name="pip_lines_pick_a_few_photos_and">"Wybierz kilka zdjęć i zobaczmy, jak szybko działają detektory!"</string>
     <string name="pip_lines_hmm_i_don_t_have">"hmm, nie mam na to odpowiedzi."</string>
-    <string name="pip_lines_no_codes_yet_scan_or">"jeszcze nie ma kodów. zeskanuj lub wykonaj, a zatrzymam go tutaj."</string>
+    <string name="pip_lines_no_codes_yet_scan_or">nie ma jeszcze kodów. zeskanuj lub utwórz kod, a zachowam go tutaj.</string>
     <string name="pip_lines_nothing_matches_that_try_another">"nic do tego nie pasuje. spróbować innego słowa?"</string>
     <string name="pip_lines_i_m_still_reading_some">"Nadal czytam niektóre strony. Dopasowania mogą pojawić się za chwilę."</string>
     <string name="pip_lines_i_can_t_see_a">"Jeszcze nic nie widzę. czy mogę pożyczyć aparat?"</string>
-    <string name="pip_lines_the_camera_is_switched_off">"kamera jest wyłączona w przypadku Scanly. szybka podróż do ustawień rozwiązuje problem."</string>
-    <string name="pip_lines_lend_me_the_camera_and">"Pożycz mi kamerę, a ja przeczytam Ci kod."</string>
+    <string name="pip_lines_the_camera_is_switched_off">aparat jest wyłączony dla scanly. wystarczy szybka wizyta w ustawieniach.</string>
+    <string name="pip_lines_lend_me_the_camera_and">pożycz mi aparat, a przeczytam Ci kod.</string>
     <string name="pip_lines_huh_that_document_wandered_off">"Hmm, wygląda na to, że brakuje tego dokumentu."</string>
     <!-- pdf_page_size -->
     <string name="pdf_page_size_match_each_scan">"Dopasuj rozmiar każdej zeskanowanej strony"</string>
@@ -1813,7 +1811,7 @@
     <string name="settings_could_not_calibrate_models">"Nie można skalibrować modeli dokumentów na tym urządzeniu."</string>
     <!-- Recently deleted -->
     <string name="recently_deleted_long_press_for_options">"Naciśnij i przytrzymaj element, aby uzyskać więcej opcji."</string>
-    <string name="recently_deleted_retention_note">"​​Strony są przechowywane dla %1$s, dokumenty i foldery dla %2$s. Następnie są one trwale usuwane."</string>
+    <string name="recently_deleted_retention_note">Strony są przechowywane przez %1$s, a dokumenty i foldery przez %2$s. Potem są trwale usuwane.</string>
     <plurals name="recently_deleted_restored_items">
         <item quantity="one">"Przywrócono %d element"</item>
         <item quantity="few">"Przywrócono %d elementy"</item>
@@ -1848,11 +1846,11 @@
     <!-- PDF tools -->
     <string name="pdf_compress_first_page_of">"Pierwsza strona %1$s"</string>
     <string name="pdf_compress_the_pdf">"PDF"</string>
-    <string name="pdf_password_strength_too_short">"Za krótki"</string>
-    <string name="pdf_password_strength_too_long">"Za długo"</string>
+    <string name="pdf_password_strength_too_short">Za krótkie</string>
+    <string name="pdf_password_strength_too_long">Za długie</string>
     <string name="pdf_password_strength_weak">"Słabe"</string>
-    <string name="pdf_password_strength_fair">"Średni"</string>
-    <string name="pdf_password_strength_strong">"Silny"</string>
+    <string name="pdf_password_strength_fair">Średnie</string>
+    <string name="pdf_password_strength_strong">Silne</string>
     <string name="model_benchmark_gate_prefix">"Kontrola dokumentu: %1$s"</string>
     <string name="model_benchmark_unavailable">"Niedostępne"</string>
     <!-- Error messages shown in snackbars and dialogs -->
@@ -1877,7 +1875,7 @@
     <string name="error_place_a_signature_or_another_mark_first">"Najpierw umieść podpis lub inny znak."</string>
     <string name="error_a_mark_is_on_a_missing_page">"Na brakującej stronie znajduje się znak."</string>
     <string name="error_could_not_prepare_this_pdf">"Nie można przygotować tego PDF."</string>
-    <string name="error_page_is_out_of_range">"Strona jest poza zasięgiem."</string>
+    <string name="error_page_is_out_of_range">Strona jest poza zakresem.</string>
     <string name="error_choose_at_least_one_page">"Wybierz co najmniej jedną stronę."</string>
     <string name="error_failed_to_encode_page_image">"Nie udało się zakodować obrazu strony."</string>
     <string name="error_export_file_is_missing">"Brak pliku eksportu."</string>
@@ -1886,7 +1884,7 @@
     <string name="error_not_enough_memory_to_compress_this_pdf">"Za mało pamięci, aby skompresować ten PDF. Wypróbuj jakość „Najmniejszy” lub krótszy plik."</string>
     <string name="error_a_text_box_is_empty_type_something">"Pole tekstowe jest puste. Wpisz coś lub usuń to."</string>
     <string name="error_a_signature_image_is_missing_remove_it">"Brak obrazu podpisu. Usuń go i umieść ponownie."</string>
-    <string name="error_some_characters_cant_be_drawn_remove_emoji">"Niektórych postaci nie można narysować. Usuń emoji lub nietypowe symbole."</string>
+    <string name="error_some_characters_cant_be_drawn_remove_emoji">Niektórych znaków nie można narysować. Usuń emoji lub nietypowe symbole.</string>
     <string name="error_some_characters_in_the_watermark_cant_be">"Nie można narysować niektórych znaków znaku wodnego. Usuń emoji lub nietypowe symbole."</string>
     <string name="error_enter_something_to_encode">"Wpisz coś do zakodowania."</string>
     <string name="error_could_not_write_qr_image">"Nie można zapisać obrazu QR."</string>
@@ -1901,12 +1899,12 @@
     <string name="error_a_signature_image_is_missing_open_sign">"Brakuje obrazu podpisu. Otwórz narzędzie podpisywania i dodaj go ponownie."</string>
     <string name="error_this_page_is_still_processing_try_again">"Ta strona jest nadal przetwarzana. Spróbuj ponownie za chwilę."</string>
     <string name="error_could_not_read_the_page_image">"Nie można odczytać obrazu strony."</string>
-    <string name="error_invalid_page_image_path">"​​Nieprawidłowa ścieżka obrazu strony."</string>
+    <string name="error_invalid_page_image_path">Nieprawidłowa ścieżka obrazu strony.</string>
     <string name="error_the_exported_file_is_unavailable">"Wyeksportowany plik jest niedostępny."</string>
     <string name="error_the_exported_image_is_unavailable">"Wyeksportowany obraz jest niedostępny."</string>
-    <string name="error_the_selected_save_folder_is_no_longer">"Wybrany folder zapisu nie jest już dostępny. Wybierz tę opcję ponownie w Ustawieniach."</string>
+    <string name="error_the_selected_save_folder_is_no_longer">Wybrany folder zapisu nie jest już dostępny. Wybierz go ponownie w Ustawieniach.</string>
     <string name="error_this_page_no_longer_exists">"Ta strona już nie istnieje."</string>
-    <string name="error_read_this_pages_text_first">"Najpierw przeczytaj tekst tej strony."</string>
+    <string name="error_read_this_pages_text_first">Najpierw odczytaj tekst tej strony.</string>
     <string name="error_page_image_could_not_be_read">"Nie można odczytać obrazu strony."</string>
     <string name="error_opencv_could_not_be_initialized">"Nie można zainicjować OpenCV."</string>
     <string name="error_no_images_selected">"Nie wybrano żadnych obrazów."</string>
@@ -1930,7 +1928,7 @@
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
     <string name="library_section_month_year">"%1$s %2$d"</string>
     <!-- Camera -->
-    <string name="scan_session_capture_failed">"Przechwytywanie nie powiodło się."</string>
+    <string name="scan_session_capture_failed">Nie udało się zrobić zdjęcia.</string>
     <!-- Signature kinds as whole phrases (Signature vs Initials) -->
     <string name="sign_kind_add_signature">"Dodaj podpis"</string>
     <string name="sign_kind_add_initials">"Dodaj inicjały"</string>
@@ -2027,14 +2025,14 @@
     <string name="error_could_not_delete_the_group">"Nie można usunąć grupy."</string>
     <string name="error_could_not_remove_empty_folders">"Nie można usunąć pustych folderów."</string>
     <string name="error_could_not_update_document_group">"Nie można zaktualizować grupy dokumentów."</string>
-    <string name="error_could_not_prepare_page_capture">"Nie można przygotować przechwytywania strony."</string>
-    <string name="error_could_not_prepare_page_replacement">"Nie można przygotować wymiany strony."</string>
-    <string name="error_could_not_save_the_captured_page">"Nie można zapisać przechwyconej strony."</string>
+    <string name="error_could_not_prepare_page_capture">Nie udało się przygotować robienia zdjęcia strony.</string>
+    <string name="error_could_not_prepare_page_replacement">Nie udało się przygotować zastąpienia strony.</string>
+    <string name="error_could_not_save_the_captured_page">Nie udało się zapisać zdjęcia strony.</string>
     <string name="error_could_not_reorder_the_page">"Nie można zmienić kolejności strony."</string>
     <string name="error_could_not_save_page_edits">"Nie można zapisać zmian na stronie."</string>
     <string name="error_could_not_update_text_recognition_engine">"Nie można zaktualizować silnika rozpoznawania tekstu."</string>
     <string name="error_could_not_update_theme_mode">"Nie można zaktualizować trybu motywu."</string>
-    <string name="error_could_not_finish_onboarding">"Nie można zakończyć konfiguracji."</string>
+    <string name="error_could_not_finish_onboarding">Nie udało się ukończyć wprowadzenia.</string>
     <string name="error_could_not_load_settings_content">"Nie można załadować zawartości ustawień."</string>
     <string name="error_could_not_update_the_save_location">"Nie można zaktualizować lokalizacji zapisu."</string>
     <string name="error_could_not_update_model_selection">"Nie można zaktualizować wyboru modelu."</string>
@@ -2197,7 +2195,6 @@
     <string name="id_card_export_separate_pages">Osobne strony</string>
     <string name="id_card_export_separate_pages_description">Każda strona karty trafia na osobną stronę.</string>
     <string name="id_card_export_id_copy">Kopia dowodu</string>
-    <string name="id_card_export_id_copy_description">Przód i tył na jednej stronie w rzeczywistym rozmiarze karty, gotowe do druku.</string>
     <string name="document_page_label_id_front">%1$s · Przód</string>
     <string name="document_page_label_id_back">%1$s · Tył</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Za bardzo błyszczy! Przechyl trochę kartę.</string>

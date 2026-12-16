@@ -13,7 +13,7 @@ import `in`.c1ph3rj.scanly.data.text.TextIndexScheduler
 import `in`.c1ph3rj.scanly.domain.search.SearchTextDeriver
 import `in`.c1ph3rj.scanly.domain.usecase.PurgeExpiredTrashUseCase
 import `in`.c1ph3rj.scanly.feature.tools.ToolArtCache
-import `in`.c1ph3rj.scanly.feature.widget.ScanlyWidgetSupport
+import `in`.c1ph3rj.scanly.feature.widget.ScanlyWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,6 +27,7 @@ class ScanlyApplication : Application(), Configuration.Provider {
     @Inject lateinit var textIndexScheduler: Lazy<TextIndexScheduler>
     @Inject lateinit var purgeExpiredTrash: Lazy<PurgeExpiredTrashUseCase>
     @Inject lateinit var thumbnailCache: Lazy<ThumbnailCache>
+    @Inject lateinit var widgetUpdater: Lazy<ScanlyWidgetUpdater>
 
     override fun onCreate() {
         super.onCreate()
@@ -38,6 +39,7 @@ class ScanlyApplication : Application(), Configuration.Provider {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             // Give the initial screen first access to Room before scheduled maintenance scans it.
             delay(StartupMaintenanceDelayMillis)
+            widgetUpdater.get().start()
             textIndexScheduler.get().start()
             purgeExpiredTrash.get().invoke()
         }
@@ -59,9 +61,8 @@ class ScanlyApplication : Application(), Configuration.Provider {
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        // ScanlyWidgetUpdater follows this too, and redraws the widgets when the language changed.
         AppLocales.onConfigurationChanged(this)
-        // Locale changes no longer recreate MainActivity, which used to perform this rebind.
-        ScanlyWidgetSupport.refreshAll(this)
     }
 
     private companion object {

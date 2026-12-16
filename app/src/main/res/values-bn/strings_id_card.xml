@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">কার্ডের দিক</string>
+    <string name="id_card_orientation_auto">স্বয়ংক্রিয়</string>
+    <string name="id_card_orientation_landscape">অনুভূমিক</string>
+    <string name="id_card_orientation_portrait">উল্লম্ব</string>
+    <string name="id_card_orientation_current">কার্ডের দিক: %1$s</string>
+    <string name="id_card_copy_real_size_detail">কার্ড আসল মাপে, প্রিন্টের জন্য তৈরি। কাগজের সাইজ বেছে নিলে এক পাতায় কয়েকটি কার্ড থাকে।</string>
+    <string name="id_card_copy_auto_fit_detail">প্রতিটি পাতা একটি কার্ডের মাপে</string>
+</resources>

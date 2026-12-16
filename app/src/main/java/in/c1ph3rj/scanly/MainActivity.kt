@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,7 +63,6 @@ import `in`.c1ph3rj.scanly.feature.launch.IncomingImages
 import `in`.c1ph3rj.scanly.feature.launch.SharedImagesSheet
 import `in`.c1ph3rj.scanly.feature.launch.LaunchActionEvent
 import `in`.c1ph3rj.scanly.feature.launch.LaunchActionViewModel
-import `in`.c1ph3rj.scanly.feature.widget.ScanlyWidgetSupport
 import `in`.c1ph3rj.scanly.feature.onboarding.OnboardingFlow
 import `in`.c1ph3rj.scanly.feature.onboarding.OnboardingStatus
 import `in`.c1ph3rj.scanly.feature.onboarding.OnboardingViewModel
@@ -73,20 +71,22 @@ import `in`.c1ph3rj.scanly.feature.update.AppUpdateDialog
 import `in`.c1ph3rj.scanly.feature.update.AppUpdateEvent
 import `in`.c1ph3rj.scanly.feature.update.AppUpdateViewModel
 import `in`.c1ph3rj.scanly.feature.update.FlexibleUpdateSnackbarHost
-import `in`.c1ph3rj.scanly.navigation.ScanlyDestination
 import `in`.c1ph3rj.scanly.navigation.ScanlyNavHost
-import `in`.c1ph3rj.scanly.navigation.ToolsQrDestination
-import `in`.c1ph3rj.scanly.navigation.navigateScanlyTopLevel
+import `in`.c1ph3rj.scanly.navigation.openTabFromOutside
 import `in`.c1ph3rj.scanly.ui.theme.ScanlyTheme
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    private val externalIntents = MutableSharedFlow<Intent>(
-        extraBufferCapacity = 1,
+    // Keeps an intent that arrives before the UI collects, as when a widget tap brings back a
+    // process that was killed in the background: onNewIntent then runs before the first frame.
+    private val externalIntents = Channel<Intent>(
+        capacity = 4,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
@@ -100,18 +100,15 @@ class MainActivity : ComponentActivity() {
         val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         window.updateSystemBarIcons(darkBackground = systemDark)
-        // Rebind home-screen widgets with the current device UI mode so icons
-        // and labels stay visible after theme changes and process restarts. Off the main
-        // thread: it is several calls to the widget service, and the first frame is waiting.
-        val appContext = applicationContext
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
-            ScanlyWidgetSupport.refreshAll(appContext)
-        }
+        // Reopening Scanly from Recents delivers the original intent again. A widget tap, a shared
+        // image or an opened PDF was already handled then and must not run a second time.
+        val launchIntent = intent?.takeIf { it.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 }
+        val newIntents = externalIntents.receiveAsFlow()
         setContent {
             AppLocaleProvider {
                 ScanlyApp(
-                    coldStartIntent = intent,
-                    externalIntents = externalIntents,
+                    coldStartIntent = launchIntent,
+                    externalIntents = newIntents,
                 )
             }
         }
@@ -120,7 +117,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        externalIntents.tryEmit(intent)
+        externalIntents.trySend(intent)
     }
 }
 
@@ -133,7 +130,7 @@ private fun Window.updateSystemBarIcons(darkBackground: Boolean) {
 @Composable
 private fun ScanlyApp(
     coldStartIntent: Intent?,
-    externalIntents: MutableSharedFlow<Intent>,
+    externalIntents: Flow<Intent>,
 ) {
     val appSettingsViewModel: AppSettingsViewModel = hiltViewModel()
     val appUpdateViewModel: AppUpdateViewModel = hiltViewModel()
@@ -373,6 +370,17 @@ private fun ScanlyApp(
                                             )
                                         }
                                     }
+                                    launch {
+                                        navController.currentBackStackEntryFlow.collect { entry ->
+                                            launchActionViewModel.onScanSessionShown(
+                                                entry.arguments
+                                                    ?.getString(ScanSessionDestination.documentIdArgument)
+                                                    ?.takeIf {
+                                                        entry.destination.route == ScanSessionDestination.routePattern
+                                                    },
+                                            )
+                                        }
+                                    }
                                     yield()
                                     if (startFirstScan) {
                                         startFirstScan = false
@@ -445,14 +453,10 @@ private fun handleLaunchActionEvent(
             if (!alreadyOpen) navController.navigate(DocumentDestination.route(event.documentId))
         }
 
-        LaunchActionEvent.OpenLibrary -> {
-            navigateScanlyTopLevel(navController, ScanlyDestination.Library.route)
-        }
+        is LaunchActionEvent.OpenTab -> navController.openTabFromOutside(event.route)
 
-        LaunchActionEvent.OpenQr -> {
-            navigateScanlyTopLevel(navController, ScanlyDestination.Tools.route)
-            navController.navigate(ToolsQrDestination.route("scan"))
-        }
+        // On top of what is open, so Back returns there, and only once for repeated taps.
+        is LaunchActionEvent.OpenTool -> navController.navigate(event.route) { launchSingleTop = true }
 
         LaunchActionEvent.RequestImportPicker -> onRequestImport()
 

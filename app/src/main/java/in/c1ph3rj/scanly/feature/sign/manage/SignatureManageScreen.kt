@@ -40,6 +40,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -351,7 +352,14 @@ private fun SavedMarkCard(
             .clip(shape)
             .background(Color.White)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(role = Role.Button, onClickLabel = kind.openOptionsLabel, onClick = onOpen),
+            .clickable(
+                interactionSource = null,
+                // The card is white in every theme; the dark theme's light ripple would not show.
+                indication = ripple(color = Color.Black),
+                role = Role.Button,
+                onClickLabel = kind.openOptionsLabel,
+                onClick = onOpen,
+            ),
     ) {
         SavedSignatureImage(
             imagePath = signature.imagePath,

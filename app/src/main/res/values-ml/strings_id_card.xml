@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">ഓട്ടോ</string>
+    <string name="id_card_orientation_title">കാർഡിന്റെ ദിശ</string>
+    <string name="id_card_orientation_auto">ഓട്ടോമാറ്റിക്</string>
+    <string name="id_card_orientation_landscape">തിരശ്ചീനം</string>
+    <string name="id_card_orientation_portrait">ലംബം</string>
+    <string name="id_card_orientation_current">കാർഡിന്റെ ദിശ: %1$s</string>
+    <string name="id_card_copy_real_size_detail">കാർഡുകൾ യഥാർഥ വലുപ്പത്തിൽ, പ്രിന്റിന് തയ്യാർ. പേപ്പർ വലുപ്പം തിരഞ്ഞെടുത്താൽ ഒരു ഷീറ്റിൽ പല കാർഡുകൾ ഉൾപ്പെടുത്താം.</string>
+    <string name="id_card_copy_auto_fit_detail">ഓരോ കാർഡിനും പാകമായ പേജ് വലുപ്പം</string>
+</resources>

@@ -227,7 +227,7 @@ fun SignaturePad(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 PadIconButton(icon = Icons.AutoMirrored.Outlined.Undo, label = stringResource(R.string.trash_undo_snackbar_undo), onClick = onUndo)
-                PadIconButton(icon = Icons.Outlined.RestartAlt, label = stringResource(R.string.group_detail_clear), onClick = onClear)
+                PadIconButton(icon = Icons.Outlined.RestartAlt, label = stringResource(R.string.document_split_clear), onClick = onClear)
             }
         }
     }

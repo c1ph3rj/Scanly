@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Voir tous les outils</string>
+    <string name="launch_document_gone">Ce document n’est plus dans votre bibliothèque.</string>
+    <string name="widget_tools_label">Outils Scanly</string>
+    <string name="widget_tools_description">Les trois outils que vous utilisez le plus, et un accès à tous les autres.</string>
+    <string name="widget_all_tools">Voir tout</string>
+    <string name="widget_recent_label">Documents récents Scanly</string>
+    <string name="widget_recent_description">Vos derniers documents à portée de main. Leurs noms et leurs premières pages s’affichent sur l’écran d’accueil.</string>
+    <string name="widget_recent_empty">Vos numérisations apparaîtront ici.</string>
+    <string name="widget_recent_unavailable">Ouvrez Scanly pour voir vos documents.</string>
+    <string name="widget_recent_sample_1">Contrat de location</string>
+    <string name="widget_recent_sample_1_meta">4 pages</string>
+    <string name="widget_recent_sample_2">Facture d’électricité</string>
+    <string name="widget_recent_sample_2_meta">1 page</string>
+    <string name="widget_id_card_label">Carte d’identité Scanly</string>
+    <string name="widget_id_card_description">Numériser le recto et le verso d’une carte d’identité.</string>
+    <string name="settings_widgets_tools">Outils favoris</string>
+    <string name="settings_widgets_id_card">Widget Carte d’identité</string>
+    <string name="settings_widgets_add">Ajouter</string>
+    <string name="settings_widgets_add_named">Ajouter %1$s à l’écran d’accueil</string>
+    <string name="settings_widgets_resize_hint">Vous pouvez redimensionner ces widgets après les avoir ajoutés.</string>
+</resources>

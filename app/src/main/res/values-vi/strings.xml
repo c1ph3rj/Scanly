@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Nguồn mở</string>
     <string name="settings_detail_screens_try_a_different_word_or">Hãy thử từ khác hoặc duyệt theo danh mục.</string>
     <string name="settings_detail_screens_no_answers_for">Không có câu trả lời cho “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Danh mục này chưa có câu trả lời.</string>
     <string name="settings_detail_screens_all">Tất cả</string>
     <string name="settings_detail_screens_search_help">Tìm trong trợ giúp</string>
     <string name="settings_detail_screens_help_faq">Trợ giúp và câu hỏi thường gặp</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Phiên bản, bản cập nhật và pháp lý</string>
     <string name="settings_leave_a_rating_on_google">Để lại đánh giá trên Google Play</string>
     <string name="settings_more">Khác</string>
-    <string name="settings_actions_scan_and_qr">Thao tác, Quét và QR</string>
     <string name="settings_text_recognition">Nhận dạng văn bản</string>
     <string name="settings_intelligence">Trí tuệ</string>
     <string name="settings_pages_kept_documents_and_folders">"Giữ trang %1$s, tài liệu và thư mục %2$s"</string>
@@ -2095,7 +2093,6 @@
     <string name="id_card_export_separate_pages">Các trang riêng</string>
     <string name="id_card_export_separate_pages_description">Mỗi mặt thẻ nằm trên một trang riêng.</string>
     <string name="id_card_export_id_copy">Bản sao thẻ</string>
-    <string name="id_card_export_id_copy_description">Mặt trước và mặt sau trên một trang theo kích thước thật của thẻ, sẵn sàng để in.</string>
     <string name="document_page_label_id_front">%1$s · Mặt trước</string>
     <string name="document_page_label_id_back">%1$s · Mặt sau</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Bóng quá! Nghiêng thẻ một chút nhé.</string>

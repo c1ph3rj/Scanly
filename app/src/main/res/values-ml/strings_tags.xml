@@ -32,11 +32,11 @@
     <string name="tags_manage_options">"%1$s എന്നതിനുള്ള ഓപ്ഷനുകൾ"</string>
     <string name="tags_manage_name_blank">"ടാഗിന്റെ പേര് നൽകുക."</string>
     <string name="tags_manage_name_taken">"“%1$s” എന്ന പേരിൽ ഒരു ടാഗ് ഇതിനകം ഉണ്ട്."</string>
-    <string name="filter_all_documents">എല്ലാ രേഖകളും</string>
+    <string name="filter_all_documents">എല്ലാ ഡോക്യുമെന്റുകളും</string>
     <string name="filter_untagged">ടാഗില്ലാത്തവ</string>
     <string name="filter_all_tags">എല്ലാ ടാഗുകളും</string>
     <string name="filter_any_tags">ഏതെങ്കിലും ടാഗ്</string>
     <string name="filter_find">തിരയുക</string>
-    <string name="filter_tags_empty">ആദ്യ ടാഗ് ചേർക്കാൻ ഒരു രേഖ തുറന്ന് മെനുവിൽ നിന്ന് “%1$s” തിരഞ്ഞെടുക്കുക.</string>
+    <string name="filter_tags_empty">ആദ്യ ടാഗ് ചേർക്കാൻ ഒരു ഡോക്യുമെന്റ് തുറന്ന് മെനുവിൽ നിന്ന് “%1$s” തിരഞ്ഞെടുക്കുക.</string>
     <string name="search_clear_filters">ഫിൽട്ടറുകൾ നീക്കുക</string>
 </resources>

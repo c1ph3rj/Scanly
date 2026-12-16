@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">开源</string>
     <string name="settings_detail_screens_try_a_different_word_or">请换个关键词，或浏览分类。</string>
     <string name="settings_detail_screens_no_answers_for">没有与“%1$s”相关的解答。</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">此分类中没有解答。</string>
     <string name="settings_detail_screens_all">全部</string>
     <string name="settings_detail_screens_search_help">搜索帮助</string>
     <string name="settings_detail_screens_help_faq">帮助和常见问题</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">版本、更新和法律信息</string>
     <string name="settings_leave_a_rating_on_google">在 Google Play 上评分</string>
     <string name="settings_more">更多</string>
-    <string name="settings_actions_scan_and_qr">快捷操作、扫描和二维码</string>
     <string name="settings_text_recognition">文字识别</string>
     <string name="settings_intelligence">智能</string>
     <string name="settings_pages_kept_documents_and_folders">"页面保留 %1$s，文档和文件夹保留 %2$s"</string>
@@ -2095,7 +2093,6 @@
     <string name="id_card_export_separate_pages">分页</string>
     <string name="id_card_export_separate_pages_description">卡片每一面单独成页。</string>
     <string name="id_card_export_id_copy">证件复印件</string>
-    <string name="id_card_export_id_copy_description">正反面按实际卡片尺寸放在同一页，可直接打印。</string>
     <string name="document_page_label_id_front">%1$s · 正面</string>
     <string name="document_page_label_id_back">%1$s · 背面</string>
     <string name="pip_camera_too_shiny_tilt_the_card">太反光啦！把卡片稍微倾斜一下吧。</string>

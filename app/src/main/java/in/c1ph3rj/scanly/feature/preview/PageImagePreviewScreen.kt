@@ -70,6 +70,7 @@ import `in`.c1ph3rj.scanly.core.ui.ChromeIconButton
 import `in`.c1ph3rj.scanly.core.ui.MetricChip
 import `in`.c1ph3rj.scanly.core.ui.ZoomableImageState
 import `in`.c1ph3rj.scanly.core.ui.ZoomableImageViewer
+import `in`.c1ph3rj.scanly.core.ui.rememberZoomReset
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.model.ShareArtifact
@@ -201,6 +202,8 @@ fun PageImagePreviewScreen(
             .map(pages::getOrNull)
             .distinctUntilChanged()
             .collectLatest { selectedPage ->
+                // A page left zoomed (by swiping past its edge) is back to fit on return.
+                zoomStates.forEach { (id, state) -> if (id != selectedPage?.id) state.reset() }
                 selectedPage?.let { onSelectPage(it.id) }
             }
     }
@@ -245,7 +248,6 @@ fun PageImagePreviewScreen(
                     .fillMaxSize()
                     .padding(top = pageInsetTop, bottom = pageInsetBottom, end = pageInsetEnd),
                 key = { index -> pages[index].id },
-                userScrollEnabled = visibleZoomState?.isZoomActive != true,
             ) { pageIndex ->
                 val previewPage = pages[pageIndex]
                 ZoomableImageViewer(
@@ -297,7 +299,7 @@ fun PageImagePreviewScreen(
                         PreviewActionButton(
                             icon = Icons.Filled.FitScreen,
                             contentDescription = stringResource(R.string.zoomable_image_reset_zoom),
-                            onClick = visibleZoomState::reset,
+                            onClick = rememberZoomReset(visibleZoomState),
                         )
                     }
                 }

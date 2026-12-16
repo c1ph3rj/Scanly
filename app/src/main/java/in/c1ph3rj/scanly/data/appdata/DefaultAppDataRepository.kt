@@ -17,6 +17,7 @@ import `in`.c1ph3rj.scanly.data.storage.DocumentStorageManager
 import `in`.c1ph3rj.scanly.domain.model.AppStorageUsage
 import `in`.c1ph3rj.scanly.domain.repository.AppDataRepository
 import `in`.c1ph3rj.scanly.domain.repository.QrHistoryRepository
+import `in`.c1ph3rj.scanly.domain.repository.ToolUsageRepository
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
@@ -31,6 +32,7 @@ class DefaultAppDataRepository @Inject constructor(
     private val dispatchers: ScanlyDispatchers,
     private val operationCoordinator: LibraryOperationCoordinator,
     private val qrHistoryRepository: QrHistoryRepository,
+    private val toolUsageRepository: ToolUsageRepository,
 ) : AppDataRepository {
 
     override suspend fun getStorageUsage(): ScanlyResult<AppStorageUsage> =
@@ -83,6 +85,8 @@ class DefaultAppDataRepository @Inject constructor(
                     // Scanned QR contents are private history; clearing through the repository also
                     // resets its in-memory copy.
                     qrHistoryRepository.clear()
+                    // Home and the Tools widget go back to the default tools.
+                    toolUsageRepository.clear()
                     legacyArchiveWorkingDirectory().deleteRecursively()
                     legacyArchiveJournalDirectory().deleteRecursively()
                     thumbnailCache.clearAll()

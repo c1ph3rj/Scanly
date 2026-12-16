@@ -70,6 +70,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -167,6 +168,7 @@ internal fun PdfExportFlow(
     showIdCardLayout: Boolean = false,
     showBookLayout: Boolean = false,
     isArchive: Boolean = false,
+    sheets: PdfSheetsPreview? = null,
 ) {
     var showDestinations by remember { mutableStateOf(false) }
     var picker by rememberSaveable { mutableStateOf<PdfLayoutPicker?>(null) }
@@ -237,7 +239,7 @@ internal fun PdfExportFlow(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = PageInset, vertical = 8.dp),
             ) {
-                PdfExportPreview(fileName, detail, thumbnailPath, thumbnailRevision, isArchive)
+                PdfExportPreview(fileName, detail, thumbnailPath, thumbnailRevision, isArchive, sheets, options.pageNumber)
                 ExportHeading(stringResource(R.string.pdf_export_page_layout))
                 if (showBookLayout) {
                     PdfLayoutRow(
@@ -252,7 +254,7 @@ internal fun PdfExportFlow(
                     PdfLayoutRow(
                         title = stringResource(R.string.id_card_export_title),
                         value = stringResource(layout.labelRes),
-                        icon = { IdCardLayoutIcon(layout) },
+                        icon = { IdCardLayoutIcon(layout, options.pageSize) },
                         onClick = { picker = PdfLayoutPicker.ID_CARD },
                     )
                 }
@@ -337,7 +339,10 @@ internal fun PdfExportFlow(
             choices = PdfPageSize.entries,
             current = options.pageSize,
             label = { stringResource(it.labelRes) },
-            description = { stringResource(it.dimensionsLabelRes) },
+            description = {
+                val cutToCard = it == PdfPageSize.FIT && showIdCardLayout && options.idCardLayout == IdCardExportLayout.ID_COPY
+                stringResource(if (cutToCard) R.string.id_card_copy_auto_fit_detail else it.dimensionsLabelRes)
+            },
             icon = { ExportLayoutIcon(R.drawable.ic_export_page_size) },
             onDismiss = closePicker,
             onSelect = { onOptionsChanged(options.copy(pageSize = it)) },
@@ -366,7 +371,7 @@ internal fun PdfExportFlow(
             current = options.idCardLayout,
             label = { stringResource(it.labelRes) },
             description = { stringResource(it.descriptionRes) },
-            icon = { IdCardLayoutIcon(it) },
+            icon = { IdCardLayoutIcon(it, options.pageSize) },
             onDismiss = closePicker,
             onSelect = { onOptionsChanged(options.copy(idCardLayout = it)) },
         )
@@ -409,6 +414,8 @@ private fun PdfExportPreview(
     thumbnailPath: String?,
     thumbnailRevision: Long,
     isArchive: Boolean,
+    sheets: PdfSheetsPreview?,
+    pageNumber: PdfPageNumber,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -421,16 +428,21 @@ private fun PdfExportPreview(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CachedThumbnail(
-                thumbnailPath = thumbnailPath,
-                title = fileName,
-                contentRevision = thumbnailRevision,
-                modifier = Modifier.size(80.dp, 104.dp),
-                shape = RoundedCornerShape(8.dp),
-                contentScale = ContentScale.Fit,
-                placeholderIcon = { ExportFileIcon(isArchive, Modifier.size(40.dp)) },
-                containerColor = MaterialTheme.colorScheme.surface,
-            )
+            if (sheets?.firstSheet != null) {
+                // Cards and book spreads: the first sheet as it will print, not just its first image.
+                CombinedSheetPreview(sheets.firstSheet, sheets.revisions, pageNumber, Modifier.size(104.dp, 136.dp))
+            } else {
+                CachedThumbnail(
+                    thumbnailPath = thumbnailPath,
+                    title = fileName,
+                    contentRevision = thumbnailRevision,
+                    modifier = Modifier.size(80.dp, 104.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    contentScale = ContentScale.Fit,
+                    placeholderIcon = { ExportFileIcon(isArchive, Modifier.size(40.dp)) },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                )
+            }
             ExportFileLabel(fileName, detail, MaterialTheme.colorScheme.onPrimaryContainer)
         }
     }
@@ -546,6 +558,7 @@ private fun PdfLayoutRow(title: String, value: String, icon: @Composable () -> U
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().semantics { role = Role.Button },
+        shape = MaterialTheme.shapes.medium,
         color = Color.Transparent,
     ) {
         Row(
@@ -578,6 +591,7 @@ private fun PdfOptionToggle(
 ) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp)
+            .clip(MaterialTheme.shapes.medium)
             .toggleable(enabled, role = Role.Switch, onValueChange = onToggle)
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -634,6 +648,7 @@ private fun <T> PdfExportChoiceDialog(
                 choices.forEach { choice ->
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 50.dp)
+                            .clip(MaterialTheme.shapes.medium)
                             .selectable(choice == current, role = Role.RadioButton) {
                                 onSelect(choice)
                                 onDismiss()

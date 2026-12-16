@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.domain.processing
 
+import `in`.c1ph3rj.scanly.core.ml.CardOrientation
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
@@ -15,6 +16,8 @@ interface PageImageProcessor {
         filterAdjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
         /** Tunes still-image detection (Book keeps its gutter trim, ID skips it). */
         scanMode: ScanMode = ScanMode.DOCUMENT,
+        /** Which way round the ID card guide was when the photo was taken, if it was. */
+        cardOrientation: CardOrientation? = null,
     ): ProcessedPageArtifacts
 
     suspend fun reprocessPage(

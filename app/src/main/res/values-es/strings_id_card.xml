@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">Orientación de la tarjeta</string>
+    <string name="id_card_orientation_auto">Automática</string>
+    <string name="id_card_orientation_landscape">Horizontal</string>
+    <string name="id_card_orientation_portrait">Vertical</string>
+    <string name="id_card_orientation_current">Orientación de la tarjeta: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Tarjetas a tamaño real, listas para imprimir. En los tamaños de papel, caben varias por hoja.</string>
+    <string name="id_card_copy_auto_fit_detail">Hoja ajustada a cada tarjeta</string>
+</resources>

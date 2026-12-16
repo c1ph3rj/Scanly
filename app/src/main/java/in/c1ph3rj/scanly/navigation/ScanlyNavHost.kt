@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.navigation
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.foundation.text.TextAutoSize
 import `in`.c1ph3rj.scanly.feature.library.LibraryWideScope
 import `in`.c1ph3rj.scanly.core.ui.LocalLeaveGuard
 import `in`.c1ph3rj.scanly.core.ui.LeaveGuard
@@ -39,7 +42,7 @@ import `in`.c1ph3rj.scanly.feature.settings.SettingsLanguageRoute
 import `in`.c1ph3rj.scanly.feature.settings.SettingsPipRoute
 import `in`.c1ph3rj.scanly.feature.settings.SettingsDetectionRoute
 import `in`.c1ph3rj.scanly.feature.settings.SettingsTextRecognitionRoute
-import `in`.c1ph3rj.scanly.feature.settings.SettingsFaqRoute
+import `in`.c1ph3rj.scanly.feature.help.HelpRoute
 import `in`.c1ph3rj.scanly.feature.settings.SettingsLicensesRoute
 import `in`.c1ph3rj.scanly.feature.settings.SettingsRoute
 import `in`.c1ph3rj.scanly.feature.settings.SettingsStorageRoute
@@ -209,6 +212,7 @@ fun ScanlyNavHost(
     onImport: () -> Unit = {},
 ) {
     val captureActions = remember(onScan, onImport) { ScanlyCaptureActions(onScan, onImport) }
+    TrackToolOpens(navController)
     CompositionLocalProvider(LocalScanlyCaptureActions provides captureActions) {
         ScanlyNavHostLayout(navController, appUpdateUiState, onCheckForUpdates, modifier)
     }
@@ -259,6 +263,12 @@ private fun ScanlyNavHostLayout(
         )
     }
 }
+
+/** A single long word (some languages' "Settings") shrinks to one line instead of breaking inside. */
+private fun navLabelMaxLines(label: String): Int = if (' ' in label) 2 else 1
+
+private fun navLabelAutoSize(maxFontSize: TextUnit) =
+    TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = maxFontSize, stepSize = 0.5.sp)
 
 /** Height of the bottom bar's body, without the strip the capture button rises into. */
 @Composable
@@ -383,7 +393,8 @@ private fun CompactNavItem(
             item.label,
             style = MaterialTheme.typography.labelSmall,
             color = tint,
-            maxLines = 2,
+            maxLines = navLabelMaxLines(item.label),
+            autoSize = navLabelAutoSize(MaterialTheme.typography.labelSmall.fontSize),
             textAlign = TextAlign.Center,
         )
     }
@@ -631,7 +642,8 @@ private fun RailNavItem(
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = tint,
-            maxLines = 2,
+            maxLines = navLabelMaxLines(item.label),
+            autoSize = navLabelAutoSize(MaterialTheme.typography.labelMedium.fontSize),
             textAlign = TextAlign.Center,
         )
     }
@@ -839,6 +851,11 @@ private fun ScanlyNavHostContent(
                         libraryTabRequest = LibraryTab.Folders
                         navigateToTopLevel(navController, ScanlyDestination.Library.route)
                     },
+                    onOpenTool = { route -> navController.navigateSingleTop(route) },
+                    onViewAllTools = { navigateToTopLevel(navController, ScanlyDestination.Tools.route) },
+                    onOpenToolHelp = { tool ->
+                        navController.navigateSingleTop(SettingsFaqDestination.createRoute(tool.name))
+                    },
                 )
             }
         }
@@ -939,6 +956,9 @@ private fun ScanlyNavHostContent(
                     },
                     onOpenTool = { route ->
                         navController.navigateSingleTop(route)
+                    },
+                    onOpenToolHelp = { tool ->
+                        navController.navigateSingleTop(SettingsFaqDestination.createRoute(tool.name))
                     },
                 )
             }
@@ -1194,7 +1214,7 @@ private fun ScanlyNavHostContent(
                 onNavigate = { route -> navigateToTopLevel(navController, route) },
             ) {
                 SettingsRoute(
-                    onOpenFaqs = { navController.navigateSingleTop(SettingsFaqDestination.route) },
+                    onOpenFaqs = { navController.navigateSingleTop(SettingsFaqDestination.createRoute()) },
                     onOpenStorage = { navController.navigateSingleTop(SettingsStorageDestination.route) },
                     onOpenRecentlyDeleted = { navController.navigateSingleTop(LibraryTrashDestination.route) },
                     onOpenAppearance = { navController.navigateSingleTop(SettingsAppearanceDestination.route) },
@@ -1299,7 +1319,7 @@ private fun ScanlyNavHostContent(
                 onOpenLegalDocument = { documentType ->
                     navController.navigateSingleTop(LegalDocumentDestination.route(documentType))
                 },
-                onOpenFaqs = { navController.navigateSingleTop(SettingsFaqDestination.route) },
+                onOpenFaqs = { navController.navigateSingleTop(SettingsFaqDestination.createRoute()) },
                 onOpenLicenses = { navController.navigateSingleTop(SettingsLicensesDestination.route) },
                 onOpenFeedback = { navController.navigateSingleTop(SettingsFeedbackDestination.route) },
                 parentEntry = parentEntry,
@@ -1311,14 +1331,26 @@ private fun ScanlyNavHostContent(
             ModelBenchmarkRoute(onNavigateUp = navController::navigateUp)
         }
         composable(
-            route = SettingsFaqDestination.route,
+            route = SettingsFaqDestination.routePattern,
+            arguments = listOf(
+                navArgument(SettingsFaqDestination.toolIdArgument) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+            ),
         ) {
-            val parentEntry = remember(it) {
-                navController.getBackStackEntry(ScanlyDestination.Settings.route)
-            }
-            SettingsFaqRoute(
+            val captureActions = LocalScanlyCaptureActions.current
+            HelpRoute(
+                toolId = it.arguments?.getString(SettingsFaqDestination.toolIdArgument),
                 onNavigateUp = navController::navigateUp,
-                parentEntry = parentEntry,
+                onOpenToolRoute = { route -> navController.navigateSingleTop(route) },
+                onScan = captureActions.onScan,
+                onImport = captureActions.onImport,
+                onOpenScanSession = { documentId ->
+                    navController.navigateSingleTop(ScanSessionDestination.route(documentId))
+                },
+                onOpenFeedback = { navController.navigateSingleTop(SettingsFeedbackDestination.route) },
             )
         }
         composable(
@@ -1412,6 +1444,9 @@ private fun ScanlyNavHostContent(
                     },
                     onOpenTool = { tool, source ->
                         navController.navigateSingleTop(pdfToolRoute(pdfReaderToolRoute(tool), source))
+                    },
+                    onOpenToolHelp = { tool ->
+                        navController.navigateSingleTop(SettingsFaqDestination.createRoute(tool.actionId.name))
                     },
                 )
             }

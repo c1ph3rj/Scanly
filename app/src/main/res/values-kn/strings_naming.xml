@@ -20,10 +20,10 @@
     <string name="naming_cancel">"ರದ್ದುಮಾಡಿ"</string>
     <string name="naming_save">"ಸೇವ್ ಮಾಡಿ"</string>
     <string name="naming_empty_title">"ಇನ್ನೂ ಯಾವುದೇ ಟೆಂಪ್ಲೇಟ್‌ಗಳಿಲ್ಲ"</string>
-    <string name="naming_empty_body">"ರಸೀದಿ {date} ಅಥವಾ {iso} ಇನ್‌ವಾಯ್ಸ್ {n} ನಂತಹ ಹೆಸರಿನ ಪ್ಯಾಟರ್ನ್ ಸೇವ್ ಮಾಡಿ, ಪ್ರತಿ ಹೊಸ ಡಾಕ್ಯುಮೆಂಟ್‌ಗೆ Scanly ದಿನಾಂಕ ಅಥವಾ ಸಂಖ್ಯೆಯನ್ನು ತುಂಬುತ್ತದೆ."</string>
-    <string name="naming_empty_suggest_hint">"ನಿಮ್ಮ ಟೆಂಪ್ಲೇಟ್‌ಗಳು ಹೆಸರು ಸೂಚಿಸಿ ಯಲ್ಲಿನ ದಿನಾಂಕ ಫಾರ್ಮ್ಯಾಟ್‌ಗಳ ಜೊತೆಗೆ ಕಾಣಿಸುತ್ತವೆ, ಅವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಡೀಫಾಲ್ಟ್ ಮಾಡಬಹುದು."</string>
+    <string name="naming_empty_body">ರಶೀದಿ {date} ಅಥವಾ {iso} ಇನ್‌ವಾಯ್ಸ್ {n} ನಂತಹ ಹೆಸರಿನ ಪ್ಯಾಟರ್ನ್ ಸೇವ್ ಮಾಡಿ, ಪ್ರತಿ ಹೊಸ ಡಾಕ್ಯುಮೆಂಟ್‌ಗೆ Scanly ದಿನಾಂಕ ಅಥವಾ ಸಂಖ್ಯೆಯನ್ನು ತುಂಬುತ್ತದೆ.</string>
+    <string name="naming_empty_suggest_hint">ನಿಮ್ಮ ಟೆಂಪ್ಲೇಟ್‌ಗಳು “ಹೆಸರು ಸೂಚಿಸಿ” ಅಡಿಯಲ್ಲಿ ದಿನಾಂಕ ಫಾರ್ಮ್ಯಾಟ್‌ಗಳ ಜೊತೆಗೆ ಕಾಣಿಸುತ್ತವೆ, ಅವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಡೀಫಾಲ್ಟ್ ಮಾಡಬಹುದು.</string>
     <string name="naming_pattern_label">"ಪ್ಯಾಟರ್ನ್"</string>
-    <string name="naming_pattern_placeholder">"ರಸೀದಿ {date}"</string>
+    <string name="naming_pattern_placeholder">ರಶೀದಿ {date}</string>
     <string name="naming_insert_token">"ಸೇರಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ"</string>
     <string name="naming_preview">"ಪೂರ್ವವೀಕ್ಷಣೆ"</string>
     <string name="naming_preview_unavailable">"ಪೂರ್ವವೀಕ್ಷಣೆ ನೋಡಲು ಪ್ಯಾಟರ್ನ್ ಸರಿಪಡಿಸಿ"</string>

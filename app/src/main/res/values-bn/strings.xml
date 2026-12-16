@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">ওপেন সোর্স</string>
     <string name="settings_detail_screens_try_a_different_word_or">অন্য কোনো শব্দ লিখে দেখুন, বা একটি বিভাগ ঘুরে দেখুন।</string>
     <string name="settings_detail_screens_no_answers_for">“%1$s”-এর কোনো উত্তর নেই।</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">এই বিভাগে কোনো উত্তর নেই।</string>
     <string name="settings_detail_screens_all">সব</string>
     <string name="settings_detail_screens_search_help">সাহায্যে সার্চ করুন</string>
     <string name="settings_detail_screens_help_faq">সাহায্য ও FAQ</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">ভার্সন, আপডেট ও আইনি তথ্য</string>
     <string name="settings_leave_a_rating_on_google">Google Play-তে রেটিং দিন</string>
     <string name="settings_more">আরও</string>
-    <string name="settings_actions_scan_and_qr">অ্যাকশন, স্ক্যান ও QR</string>
     <string name="settings_text_recognition">টেক্সট শনাক্তকরণ</string>
     <string name="settings_intelligence">ইন্টেলিজেন্স</string>
     <string name="settings_pages_kept_documents_and_folders">"পৃষ্ঠা %1$s, ডকুমেন্ট ও ফোল্ডার %2$s রাখা হয়"</string>
@@ -1665,7 +1663,7 @@
     <string name="tools_catalog_merge">"একত্রিত করুন"</string>
     <string name="tools_catalog_sign_any_pdf">"যেকোনো PDF স্বাক্ষর করুন"</string>
     <string name="tools_catalog_from_gallery">"গ্যালারি থেকে"</string>
-    <string name="tools_catalog_images_to_pdf">"PDF-এ ছবি"</string>
+    <string name="tools_catalog_images_to_pdf">ছবি থেকে PDF</string>
     <string name="tools_catalog_create_manage">"তৈরি করুন এবং পরিচালনা করুন"</string>
     <string name="tools_catalog_my_signatures">"আমার স্বাক্ষর"</string>
     <string name="tools_catalog_photos_scans">"ফটো এবং স্ক্যান"</string>
@@ -1887,7 +1885,7 @@
     <string name="settings_language_app_language">"অ্যাপের ভাষা"</string>
     <string name="settings_language_note">"নথির নাম, পৃষ্ঠা থেকে পড়া লেখা এবং খোলা PDF ফাইলগুলি তাদের মূল ভাষাতেই থাকবে।"</string>
     <!-- Manifest -->
-    <string name="intent_open_in_scanly">"Scanly এ খুলুন৷"</string>
+    <string name="intent_open_in_scanly">Scanly এ খুলুন</string>
     <string name="share_images_title">"শেয়ার করা ছবি যোগ করুন"</string>
     <string name="share_images_new_document_description">"এই ছবিগুলো দিয়ে নতুন ডকুমেন্ট শুরু করুন"</string>
     <string name="share_images_add_pages_to">"যে ডকুমেন্টে পৃষ্ঠা যোগ করবেন"</string>
@@ -2129,7 +2127,6 @@
     <string name="id_card_export_separate_pages">আলাদা পৃষ্ঠা</string>
     <string name="id_card_export_separate_pages_description">কার্ডের প্রতিটি দিক আলাদা পৃষ্ঠায় থাকে।</string>
     <string name="id_card_export_id_copy">আইডি কপি</string>
-    <string name="id_card_export_id_copy_description">সামনে ও পেছনের দিক আসল কার্ডের মাপে এক পৃষ্ঠায়, প্রিন্টের জন্য তৈরি।</string>
     <string name="document_page_label_id_front">%1$s · সামনে</string>
     <string name="document_page_label_id_back">%1$s · পেছনে</string>
     <string name="pip_camera_too_shiny_tilt_the_card">খুব চকচক করছে! কার্ডটা একটু কাত করো।</string>

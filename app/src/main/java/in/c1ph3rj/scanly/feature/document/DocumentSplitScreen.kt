@@ -313,6 +313,7 @@ private fun Seam(cut: Boolean, pageNumber: Int, onToggle: () -> Unit) {
         modifier = Modifier
             .width(SeamWidth)
             .height(PageHeight)
+            .clip(RoundedCornerShape(8.dp))
             .toggleable(value = cut, role = Role.Switch, onValueChange = { onToggle() })
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,

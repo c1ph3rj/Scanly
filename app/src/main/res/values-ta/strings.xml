@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">ஓப்பன் சோர்ஸ்</string>
     <string name="settings_detail_screens_try_a_different_word_or">வேறொரு சொல்லை முயலுங்கள், அல்லது ஒரு வகையை உலாவுங்கள்.</string>
     <string name="settings_detail_screens_no_answers_for">“%1$s”-க்குப் பதில்கள் இல்லை.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">இந்த வகையில் பதில்கள் இல்லை.</string>
     <string name="settings_detail_screens_all">அனைத்தும்</string>
     <string name="settings_detail_screens_search_help">உதவியில் தேடு</string>
     <string name="settings_detail_screens_help_faq">உதவி &amp; FAQ</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">பதிப்பு, புதுப்பிப்புகள், சட்டத் தகவல்</string>
     <string name="settings_leave_a_rating_on_google">Google Play-இல் மதிப்பீடு அளியுங்கள்</string>
     <string name="settings_more">மேலும்</string>
-    <string name="settings_actions_scan_and_qr">செயல்கள், ஸ்கேன், QR</string>
     <string name="settings_text_recognition">உரை அறிதல்</string>
     <string name="settings_intelligence">நுண்ணறிவு</string>
     <string name="settings_pages_kept_documents_and_folders">"பக்கங்கள் %1$s, ஆவணங்களும் ஃபோல்டர்களும் %2$s வைக்கப்படும்"</string>
@@ -2121,7 +2119,7 @@
     <string name="scan_mode_id_skip_back">முன்பக்கம் மட்டும்</string>
     <string name="scan_mode_book_frame_one_page">திறந்த புத்தகத்தின் ஒரு பக்கத்தைச் சட்டகத்தில் வைக்கவும்</string>
     <string name="scan_mode_book_turn_the_page">பக்கம் சேமிக்கப்பட்டது. பக்கத்தைத் திருப்பவும்.</string>
-    <string name="tools_catalog_scan_id_card">அடையாள அட்டையை ஸ்கேன் செய்</string>
+    <string name="tools_catalog_scan_id_card">அடையாள அட்டை ஸ்கேன்</string>
     <string name="tools_catalog_front_and_back">முன்பக்கமும் பின்பக்கமும்</string>
     <string name="tools_catalog_scan_book">புத்தகத்தை ஸ்கேன் செய்</string>
     <string name="tools_catalog_page_by_page">பக்கம் பக்கமாக, கை தேவையில்லை</string>
@@ -2129,7 +2127,6 @@
     <string name="id_card_export_separate_pages">தனிப் பக்கங்கள்</string>
     <string name="id_card_export_separate_pages_description">அட்டையின் ஒவ்வொரு பக்கமும் தனிப் பக்கத்தில் இருக்கும்.</string>
     <string name="id_card_export_id_copy">அடையாள நகல்</string>
-    <string name="id_card_export_id_copy_description">முன்பக்கமும் பின்பக்கமும் உண்மையான அட்டை அளவில் ஒரே பக்கத்தில், அச்சிடத் தயார்.</string>
     <string name="document_page_label_id_front">%1$s · முன்பக்கம்</string>
     <string name="document_page_label_id_back">%1$s · பின்பக்கம்</string>
     <string name="pip_camera_too_shiny_tilt_the_card">ரொம்ப மின்னுது! அட்டையைக் கொஞ்சம் சாய்.</string>

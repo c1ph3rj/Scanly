@@ -29,7 +29,7 @@ enum class PdfPageSize(
     B5(R.string.pdf_page_size_b5, R.string.pdf_page_size_17_6_25_0_cm, 499, 709),
     US_LETTER(R.string.pdf_page_size_letter, R.string.pdf_page_size_21_6_27_9_cm, 612, 792),
     TABLOID(R.string.pdf_page_size_tabloid, R.string.pdf_page_size_27_9_43_2_cm, 792, 1_224),
-    LEGAL(R.string.settings_hub_sub_screens_legal, R.string.pdf_page_size_21_6_35_6_cm, 612, 1_008),
+    LEGAL(R.string.pdf_page_size_legal, R.string.pdf_page_size_21_6_35_6_cm, 612, 1_008),
     EXECUTIVE(R.string.pdf_page_size_executive, R.string.pdf_page_size_18_4_26_7_cm, 522, 756),
     POSTCARD(R.string.pdf_page_size_postcard, R.string.pdf_page_size_10_0_14_8_cm, 283, 420),
     AMERICAN_FOOLSCAP(R.string.pdf_page_size_american_foolscap, R.string.pdf_page_size_21_6_33_0_cm, 612, 936),
@@ -75,8 +75,8 @@ enum class IdCardExportLayout(
     /** Each side on its own page, like any other scan. */
     SEPARATE_PAGES(R.string.id_card_export_separate_pages, R.string.id_card_export_separate_pages_description),
 
-    /** Front and back together on one page at real card size, like a photocopy. */
-    ID_COPY(R.string.id_card_export_id_copy, R.string.id_card_export_id_copy_description),
+    /** Cards at their real size: one card per sheet cut to fit, or several on a paper size. */
+    ID_COPY(R.string.id_card_export_id_copy, R.string.id_card_copy_real_size_detail),
 }
 
 enum class BookExportLayout(@param:StringRes val labelRes: Int) {
@@ -125,6 +125,10 @@ internal fun defaultPdfExportOptions(pages: List<ScanPage>): PdfExportOptions = 
 const val MinimumPdfPasswordLength = 4
 const val MaximumPdfPasswordLength = 64
 
+/**
+ * Sheets these pages take, without reading their images. ID copy on a paper size packs several
+ * cards per sheet, which depends on the cards' shapes: this is then the most it can take.
+ */
 internal fun PdfExportOptions.sheetCount(pages: List<ScanPage>): Int {
     val cards = mutableSetOf<String>()
     var pendingBook = false

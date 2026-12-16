@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">แนวของบัตร</string>
+    <string name="id_card_orientation_auto">อัตโนมัติ</string>
+    <string name="id_card_orientation_landscape">แนวนอน</string>
+    <string name="id_card_orientation_portrait">แนวตั้ง</string>
+    <string name="id_card_orientation_current">แนวของบัตร: %1$s</string>
+    <string name="id_card_copy_real_size_detail">บัตรมีขนาดเท่าของจริง พร้อมพิมพ์ หากเลือกขนาดกระดาษ บัตรหลายใบจะอยู่ในแผ่นเดียวกัน</string>
+    <string name="id_card_copy_auto_fit_detail">หน้ามีขนาดพอดีกับบัตรแต่ละใบ</string>
+</resources>

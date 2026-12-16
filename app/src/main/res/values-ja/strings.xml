@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">オープンソース</string>
     <string name="settings_detail_screens_try_a_different_word_or">別の語句で検索するか、カテゴリから探してください。</string>
     <string name="settings_detail_screens_no_answers_for">「%1$s」に関する回答はありません。</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">このカテゴリに回答はありません。</string>
     <string name="settings_detail_screens_all">すべて</string>
     <string name="settings_detail_screens_search_help">ヘルプを検索</string>
     <string name="settings_detail_screens_help_faq">ヘルプとよくある質問</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">バージョン、アップデート、法的情報</string>
     <string name="settings_leave_a_rating_on_google">Google Play で評価する</string>
     <string name="settings_more">その他</string>
-    <string name="settings_actions_scan_and_qr">アクション、スキャン、QR</string>
     <string name="settings_text_recognition">文字認識</string>
     <string name="settings_intelligence">インテリジェンス</string>
     <string name="settings_pages_kept_documents_and_folders">"ページは %1$s、ドキュメントとフォルダは %2$s 保管"</string>
@@ -2095,7 +2093,6 @@
     <string name="id_card_export_separate_pages">別々のページ</string>
     <string name="id_card_export_separate_pages_description">カードの各面を別々のページにします。</string>
     <string name="id_card_export_id_copy">身分証コピー</string>
-    <string name="id_card_export_id_copy_description">表面と裏面を実寸で 1 ページにまとめます。そのまま印刷できます。</string>
     <string name="document_page_label_id_front">%1$s · 表面</string>
     <string name="document_page_label_id_back">%1$s · 裏面</string>
     <string name="pip_camera_too_shiny_tilt_the_card">まぶしすぎるよ！カードを少し傾けてね。</string>

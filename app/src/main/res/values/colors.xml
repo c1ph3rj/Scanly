@@ -11,4 +11,5 @@
     <color name="widget_pill_button">#FFE0E6E4</color>
     <color name="widget_glyph">#FF1B2421</color>
     <color name="widget_pill_label">#FF1B2421</color>
+    <color name="widget_label_secondary">#FF4A5652</color>
 </resources>

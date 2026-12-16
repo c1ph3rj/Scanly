@@ -1,6 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.tags
 
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import `in`.c1ph3rj.scanly.feature.components.accentFilterChipColors
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -126,8 +127,8 @@ fun DocumentTagsRow(
 @Composable
 private fun TagPill(name: String) {
     Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         shape = CircleShape,
     ) {
         Text(
@@ -295,10 +296,6 @@ private fun TagToggleChip(name: String, selected: Boolean, onClick: () -> Unit) 
             null
         },
         shape = CircleShape,
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.inverseSurface,
-            selectedLabelColor = MaterialTheme.colorScheme.inverseOnSurface,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.inverseOnSurface,
-        ),
+        colors = accentFilterChipColors(),
     )
 }

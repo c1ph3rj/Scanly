@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">ดูเครื่องมือทั้งหมด</string>
+    <string name="launch_document_gone">เอกสารนี้ไม่อยู่ในคลังของคุณแล้ว</string>
+    <string name="widget_tools_label">เครื่องมือ Scanly</string>
+    <string name="widget_tools_description">เครื่องมือ 3 รายการที่คุณใช้บ่อยที่สุด พร้อมทางลัดไปยังเครื่องมืออื่นๆ</string>
+    <string name="widget_all_tools">ทั้งหมด</string>
+    <string name="widget_recent_label">เอกสารล่าสุดของ Scanly</string>
+    <string name="widget_recent_description">เปิดเอกสารล่าสุดได้ในแตะเดียว ชื่อและหน้าแรกของเอกสารจะแสดงบนหน้าจอหลัก</string>
+    <string name="widget_recent_empty">เอกสารที่คุณสแกนจะแสดงที่นี่</string>
+    <string name="widget_recent_unavailable">เปิด Scanly เพื่อดูเอกสารของคุณ</string>
+    <string name="widget_recent_sample_1">สัญญาเช่า</string>
+    <string name="widget_recent_sample_1_meta">4 หน้า</string>
+    <string name="widget_recent_sample_2">บิลค่าไฟฟ้า</string>
+    <string name="widget_recent_sample_2_meta">1 หน้า</string>
+    <string name="widget_id_card_label">สแกนบัตรด้วย Scanly</string>
+    <string name="widget_id_card_description">สแกนด้านหน้าและด้านหลังของบัตรประจำตัว</string>
+    <string name="settings_widgets_tools">เครื่องมือที่ใช้บ่อย</string>
+    <string name="settings_widgets_id_card">วิดเจ็ตบัตรประจำตัว</string>
+    <string name="settings_widgets_add">เพิ่ม</string>
+    <string name="settings_widgets_add_named">เพิ่ม %1$s ลงในหน้าจอหลัก</string>
+    <string name="settings_widgets_resize_hint">คุณปรับขนาดวิดเจ็ตเหล่านี้ได้หลังจากเพิ่มแล้ว</string>
+</resources>

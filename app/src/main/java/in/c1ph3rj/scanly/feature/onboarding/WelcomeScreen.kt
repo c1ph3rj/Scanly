@@ -446,7 +446,7 @@ private fun LanguagePicker(
                     }
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { onQueryChange("") }, modifier = Modifier.testTag("welcome_search_clear")) {
-                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.group_detail_clear))
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.document_split_clear))
                         }
                     }
                 }

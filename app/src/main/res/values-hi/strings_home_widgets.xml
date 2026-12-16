@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">सभी टूल देखें</string>
+    <string name="launch_document_gone">यह दस्तावेज़ अब आपकी लाइब्रेरी में नहीं है.</string>
+    <string name="widget_tools_label">Scanly टूल</string>
+    <string name="widget_tools_description">सबसे ज़्यादा इस्तेमाल होने वाले तीन टूल और बाकी सभी टूल तक पहुंचने का बटन.</string>
+    <string name="widget_all_tools">सभी टूल</string>
+    <string name="widget_recent_label">Scanly हाल के दस्तावेज़</string>
+    <string name="widget_recent_description">आपके हाल के दस्तावेज़, बस एक टैप दूर. उनके नाम और पहले पेज आपकी होम स्क्रीन पर दिखते हैं.</string>
+    <string name="widget_recent_empty">आपके स्कैन यहां दिखेंगे.</string>
+    <string name="widget_recent_unavailable">अपने दस्तावेज़ देखने के लिए Scanly खोलें.</string>
+    <string name="widget_recent_sample_1">किराये का एग्रीमेंट</string>
+    <string name="widget_recent_sample_1_meta">4 पेज</string>
+    <string name="widget_recent_sample_2">बिजली का बिल</string>
+    <string name="widget_recent_sample_2_meta">1 पेज</string>
+    <string name="widget_id_card_label">Scanly आईडी कार्ड</string>
+    <string name="widget_id_card_description">आईडी कार्ड के आगे और पीछे का हिस्सा स्कैन करें.</string>
+    <string name="settings_widgets_tools">पसंदीदा टूल</string>
+    <string name="settings_widgets_id_card">आईडी कार्ड विजेट</string>
+    <string name="settings_widgets_add">जोड़ें</string>
+    <string name="settings_widgets_add_named">होम स्क्रीन पर %1$s जोड़ें</string>
+    <string name="settings_widgets_resize_hint">विजेट जोड़ने के बाद आप उनका साइज़ बदल सकते हैं.</string>
+</resources>

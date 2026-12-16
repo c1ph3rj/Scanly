@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">자동</string>
+    <string name="id_card_orientation_title">카드 방향</string>
+    <string name="id_card_orientation_auto">자동</string>
+    <string name="id_card_orientation_landscape">가로</string>
+    <string name="id_card_orientation_portrait">세로</string>
+    <string name="id_card_orientation_current">카드 방향: %1$s</string>
+    <string name="id_card_copy_real_size_detail">카드를 실제 크기로 담아 바로 인쇄할 수 있어요. 용지 크기를 선택하면 한 장에 여러 카드가 들어가요.</string>
+    <string name="id_card_copy_auto_fit_detail">페이지를 각 카드 크기에 맞춰요</string>
+</resources>

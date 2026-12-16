@@ -10,29 +10,37 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.domain.usecase.CreateDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.usecase.DeleteDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.DiscardSharedImagesUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ImportImagesUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.StageSharedImagesUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.StagedImageShare
 import `in`.c1ph3rj.scanly.domain.usecase.SuggestDocumentTitleUseCase
+import `in`.c1ph3rj.scanly.feature.tools.ToolActionId
+import `in`.c1ph3rj.scanly.feature.tools.catalogItem
+import `in`.c1ph3rj.scanly.feature.tools.scanMode
+import `in`.c1ph3rj.scanly.navigation.ScanlyDestination
+import `in`.c1ph3rj.scanly.navigation.ToolsQrDestination
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -49,8 +57,9 @@ data class LaunchImportProgress(
 sealed interface LaunchActionEvent {
     data class OpenScanSession(val documentId: String) : LaunchActionEvent
     data class OpenDocument(val documentId: String) : LaunchActionEvent
-    data object OpenLibrary : LaunchActionEvent
-    data object OpenQr : LaunchActionEvent
+    /** A bottom bar tab. */
+    data class OpenTab(val route: String) : LaunchActionEvent
+    data class OpenTool(val route: String) : LaunchActionEvent
     data object RequestImportPicker : LaunchActionEvent
     data class ShowMessage(val message: String) : LaunchActionEvent
 }
@@ -65,14 +74,17 @@ class LaunchActionViewModel @Inject constructor(
     private val deleteDocumentUseCase: DeleteDocumentUseCase,
     private val stageSharedImagesUseCase: StageSharedImagesUseCase,
     private val discardSharedImagesUseCase: DiscardSharedImagesUseCase,
+    private val observeDocumentUseCase: ObserveDocumentUseCase,
     observeDocumentsUseCase: ObserveDocumentsUseCase,
 ) : ViewModel() {
 
     private val _importProgress = MutableStateFlow(LaunchImportProgress())
     val importProgress: StateFlow<LaunchImportProgress> = _importProgress.asStateFlow()
 
-    private val _events = MutableSharedFlow<LaunchActionEvent>(extraBufferCapacity = 8)
-    val events: SharedFlow<LaunchActionEvent> = _events.asSharedFlow()
+    // A channel, not a shared flow: an event sent while the activity is being recreated waits for
+    // the new one instead of getting lost.
+    private val _events = Channel<LaunchActionEvent>(Channel.BUFFERED)
+    val events: Flow<LaunchActionEvent> = _events.receiveAsFlow()
 
     private val _sharedImages = MutableStateFlow(restoreSharedImages())
 
@@ -94,10 +106,11 @@ class LaunchActionViewModel @Inject constructor(
     private val pendingMessages = mutableListOf<String>()
 
     private var appReady: Boolean = false
-    private var pendingAction: ScanlyLaunchAction? =
-        savedStateHandle.get<String>(KEY_PENDING_ACTION)?.let { name ->
-            runCatching { ScanlyLaunchAction.valueOf(name) }.getOrNull()
-        }
+    private var pendingAction: ScanlyLaunchRequest? =
+        ScanlyLaunchRequest.decode(savedStateHandle.get<String>(KEY_PENDING_ACTION))
+
+    /** The document of the camera session on screen, if one is open. */
+    private var openScanDocumentId: String? = null
 
     init {
         viewModelScope.launch {
@@ -108,11 +121,16 @@ class LaunchActionViewModel @Inject constructor(
     fun onColdStartIntent(intent: Intent?) {
         if (savedStateHandle.get<Boolean>(KEY_COLD_START_HANDLED) == true) return
         savedStateHandle[KEY_COLD_START_HANDLED] = true
-        enqueue(ScanlyLaunchAction.fromIntent(intent) ?: return)
+        enqueue(ScanlyLaunchRequest.fromIntent(intent) ?: return)
     }
 
     fun onNewIntent(intent: Intent?) {
-        enqueue(ScanlyLaunchAction.fromIntent(intent) ?: return)
+        enqueue(ScanlyLaunchRequest.fromIntent(intent) ?: return)
+    }
+
+    /** Told about every screen change: [documentId] is set while a camera session is on screen. */
+    fun onScanSessionShown(documentId: String?) {
+        openScanDocumentId = documentId
     }
 
     fun onAppReady() {
@@ -232,7 +250,7 @@ class LaunchActionViewModel @Inject constructor(
                 val documentId = targetDocumentId ?: when (val createResult = createDocumentUseCase.createImported()) {
                     is ScanlyResult.Success -> createResult.value
                     is ScanlyResult.Failure -> {
-                        _events.emit(LaunchActionEvent.ShowMessage(createResult.error.message))
+                        _events.send(LaunchActionEvent.ShowMessage(createResult.error.message))
                         return@launch
                     }
                 }
@@ -251,8 +269,8 @@ class LaunchActionViewModel @Inject constructor(
                     )
                 ) {
                     is ScanlyResult.Success -> {
-                        _events.emit(LaunchActionEvent.OpenDocument(documentId))
-                        _events.emit(
+                        _events.send(LaunchActionEvent.OpenDocument(documentId))
+                        _events.send(
                             LaunchActionEvent.ShowMessage(
                                 ImageImportSupport.importResultMessage(
                                     importedCount = importResult.value.importedCount,
@@ -266,7 +284,7 @@ class LaunchActionViewModel @Inject constructor(
                     is ScanlyResult.Failure -> {
                         // No page was saved, so drop the empty "Imported" document we just made.
                         if (targetDocumentId == null) deleteDocumentUseCase(documentId)
-                        _events.emit(LaunchActionEvent.ShowMessage(importResult.error.message))
+                        _events.send(LaunchActionEvent.ShowMessage(importResult.error.message))
                     }
                 }
             } finally {
@@ -292,12 +310,16 @@ class LaunchActionViewModel @Inject constructor(
     }
 
     private fun enqueue(action: ScanlyLaunchAction) {
+        ScanlyLaunchRequest.of(action)?.let(::enqueue)
+    }
+
+    private fun enqueue(request: ScanlyLaunchRequest) {
         if (!appReady) {
-            pendingAction = action
-            savedStateHandle[KEY_PENDING_ACTION] = action.name
+            pendingAction = request
+            savedStateHandle[KEY_PENDING_ACTION] = request.encode()
             return
         }
-        execute(action)
+        execute(request)
     }
 
     private fun flushPending() {
@@ -309,7 +331,7 @@ class LaunchActionViewModel @Inject constructor(
 
     private suspend fun showMessage(message: String) {
         if (appReady) {
-            _events.emit(LaunchActionEvent.ShowMessage(message))
+            _events.send(LaunchActionEvent.ShowMessage(message))
         } else {
             pendingMessages += message
         }
@@ -319,7 +341,7 @@ class LaunchActionViewModel @Inject constructor(
         if (pendingMessages.isEmpty()) return
         val messages = pendingMessages.toList()
         pendingMessages.clear()
-        viewModelScope.launch { messages.forEach { _events.emit(LaunchActionEvent.ShowMessage(it)) } }
+        viewModelScope.launch { messages.forEach { _events.send(LaunchActionEvent.ShowMessage(it)) } }
     }
 
     private fun setSharedImages(share: StagedImageShare?) {
@@ -351,28 +373,62 @@ class LaunchActionViewModel @Inject constructor(
         )
     }
 
-    private fun execute(action: ScanlyLaunchAction) {
+    private fun execute(request: ScanlyLaunchRequest) {
         viewModelScope.launch {
-            when (action) {
-                ScanlyLaunchAction.Scan -> startScan()
-                ScanlyLaunchAction.Import -> _events.emit(LaunchActionEvent.RequestImportPicker)
-                ScanlyLaunchAction.Qr -> _events.emit(LaunchActionEvent.OpenQr)
-                ScanlyLaunchAction.Library -> _events.emit(LaunchActionEvent.OpenLibrary)
+            when (request.action) {
+                ScanlyLaunchAction.Scan -> startScan(ScanMode.DOCUMENT)
+                ScanlyLaunchAction.Import -> _events.send(LaunchActionEvent.RequestImportPicker)
+                ScanlyLaunchAction.Qr -> _events.send(LaunchActionEvent.OpenTool(ToolsQrDestination.route("scan")))
+                ScanlyLaunchAction.Library ->
+                    _events.send(LaunchActionEvent.OpenTab(ScanlyDestination.Library.route))
+                ScanlyLaunchAction.Tools -> _events.send(LaunchActionEvent.OpenTab(ScanlyDestination.Tools.route))
+                ScanlyLaunchAction.Tool -> request.toolId?.let { openTool(it) }
+                ScanlyLaunchAction.Document -> request.documentId?.let { openDocument(it) }
             }
         }
     }
 
-    private suspend fun startScan() {
+    /** Like tapping the tool in the app, except that a camera tool names its document itself. */
+    private suspend fun openTool(id: ToolActionId) {
+        val mode = id.scanMode
+        when {
+            mode != null -> startScan(mode)
+            id == ToolActionId.Import -> _events.send(LaunchActionEvent.RequestImportPicker)
+            else -> id.catalogItem().route?.let { _events.send(LaunchActionEvent.OpenTool(it)) }
+        }
+    }
+
+    /** A widget can still list a document that was deleted a moment ago. */
+    private suspend fun openDocument(documentId: String) {
+        val document = observeDocumentUseCase(documentId).firstOrNull()
+        if (document == null || document.deletedAtMillis != null) {
+            _events.send(LaunchActionEvent.ShowMessage(appString(R.string.launch_document_gone)))
+        } else {
+            _events.send(LaunchActionEvent.OpenDocument(documentId))
+        }
+    }
+
+    /** The camera is already open on a new document in [mode]: another tap changes nothing. */
+    private suspend fun isAlreadyStarting(mode: ScanMode): Boolean {
+        val open = openScanDocumentId?.let { observeDocumentUseCase(it).firstOrNull() } ?: return false
+        return open.pageCount == 0 && open.preferredScanMode == mode && open.deletedAtMillis == null
+    }
+
+    private suspend fun startScan(mode: ScanMode) {
         // A fast double tap would otherwise create two documents and stack two camera sessions.
         if (isStartingScan) return
         isStartingScan = true
         try {
+            if (isAlreadyStarting(mode)) return
             val title = suggestDocumentTitleUseCase()
-            when (val result = createDocumentUseCase(title)) {
-                is ScanlyResult.Success ->
-                    _events.emit(LaunchActionEvent.OpenScanSession(result.value))
+            when (val result = createDocumentUseCase(title, scanMode = mode)) {
+                is ScanlyResult.Success -> {
+                    // Already counts as open, for a second tap before the camera is on screen.
+                    openScanDocumentId = result.value
+                    _events.send(LaunchActionEvent.OpenScanSession(result.value))
+                }
                 is ScanlyResult.Failure ->
-                    _events.emit(LaunchActionEvent.ShowMessage(result.error.message))
+                    _events.send(LaunchActionEvent.ShowMessage(result.error.message))
             }
         } finally {
             isStartingScan = false

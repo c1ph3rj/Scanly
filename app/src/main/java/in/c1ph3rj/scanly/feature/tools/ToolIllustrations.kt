@@ -97,7 +97,7 @@ object ToolArtCache {
 }
 
 @DrawableRes
-private fun ToolActionId.artwork(): Int = when (this) {
+internal fun ToolActionId.artwork(): Int = when (this) {
     ToolActionId.Scan -> R.drawable.tools_art_scan
     ToolActionId.ScanIdCard -> R.drawable.tools_art_scan_id_card
     ToolActionId.ScanBook -> R.drawable.tools_art_scan_book

@@ -170,6 +170,12 @@ object LegalDocumentDestination {
 
 object SettingsFaqDestination {
     const val route = "settings/faq"
+    const val toolIdArgument = "toolId"
+    const val routePattern = "$route?$toolIdArgument={$toolIdArgument}"
+
+    /** [toolId] is a ToolActionId name: Help & FAQ opens at that tool's section. */
+    fun createRoute(toolId: String? = null): String =
+        if (toolId == null) route else "$route?$toolIdArgument=$toolId"
 }
 
 object SettingsLicensesDestination {

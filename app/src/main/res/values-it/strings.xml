@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">"Open source"</string>
     <string name="settings_detail_screens_try_a_different_word_or">"Prova con un'altra parola o sfoglia una categoria."</string>
     <string name="settings_detail_screens_no_answers_for">"Nessuna risposta per “%1$s”."</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">"Nessuna risposta in questa categoria."</string>
     <string name="settings_detail_screens_all">"Tutte"</string>
     <string name="settings_detail_screens_search_help">"Cerca nella guida"</string>
     <string name="settings_detail_screens_help_faq">"Guida e domande frequenti"</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">"Versione, aggiornamenti e note legali"</string>
     <string name="settings_leave_a_rating_on_google">"Lascia una valutazione su Google Play"</string>
     <string name="settings_more">"Altro"</string>
-    <string name="settings_actions_scan_and_qr">"Azioni, Scansione e QR"</string>
     <string name="settings_text_recognition">"Riconoscimento del testo"</string>
     <string name="settings_intelligence">"Intelligenza"</string>
     <string name="settings_pages_kept_documents_and_folders">"Pagine conservate per %1$s, documenti e cartelle per %2$s"</string>
@@ -2163,7 +2161,6 @@
     <string name="id_card_export_separate_pages">Pagine separate</string>
     <string name="id_card_export_separate_pages_description">Ogni lato della carta ha la sua pagina.</string>
     <string name="id_card_export_id_copy">Copia documento</string>
-    <string name="id_card_export_id_copy_description">Fronte e retro su una pagina a dimensione reale, pronti da stampare.</string>
     <string name="document_page_label_id_front">%1$s · Fronte</string>
     <string name="document_page_label_id_back">%1$s · Retro</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Troppi riflessi! Inclina un po’ la carta.</string>

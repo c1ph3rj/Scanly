@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">Kierunek karty</string>
+    <string name="id_card_orientation_auto">Automatyczny</string>
+    <string name="id_card_orientation_landscape">Poziomy</string>
+    <string name="id_card_orientation_portrait">Pionowy</string>
+    <string name="id_card_orientation_current">Kierunek karty: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Karty w rzeczywistym rozmiarze, gotowe do druku. Przy formatach papieru na jednym arkuszu mieści się kilka kart.</string>
+    <string name="id_card_copy_auto_fit_detail">Arkusz dopasowany do każdej karty</string>
+</resources>

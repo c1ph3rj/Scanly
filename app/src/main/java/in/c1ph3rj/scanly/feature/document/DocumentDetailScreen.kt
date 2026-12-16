@@ -155,6 +155,7 @@ import `in`.c1ph3rj.scanly.core.ui.ZoomableImageViewer
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.adaptiveColumnCount
+import `in`.c1ph3rj.scanly.core.ui.rememberZoomReset
 import `in`.c1ph3rj.scanly.core.ui.rememberZoomableImageState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.takeOrElse
@@ -183,6 +184,7 @@ import `in`.c1ph3rj.scanly.feature.tags.TagEditorSheet
 import `in`.c1ph3rj.scanly.core.common.DocumentPresentationFormatter
 import `in`.c1ph3rj.scanly.feature.components.ExportFileIcon
 import `in`.c1ph3rj.scanly.feature.components.PdfExportFlow
+import `in`.c1ph3rj.scanly.feature.components.rememberPdfSheetsPreview
 import `in`.c1ph3rj.scanly.feature.components.rememberPdfExportOptions
 import `in`.c1ph3rj.scanly.feature.components.ScanlySheetContent
 import kotlinx.coroutines.delay
@@ -235,6 +237,7 @@ fun DocumentDetailRoute(
     onOpenSign: (pageIndex: Int) -> Unit = {},
     onSplitDocument: () -> Unit = {},
     onOpenTool: (PdfReaderTool, PdfToolSource) -> Unit = { _, _ -> },
+    onOpenToolHelp: (PdfReaderTool) -> Unit = {},
     onEditPage: (String) -> Unit = onOpenPageEditor,
     viewModel: DocumentDetailViewModel = hiltViewModel(),
 ) {
@@ -284,6 +287,7 @@ fun DocumentDetailRoute(
         onOpenSign = onOpenSign,
         onSplitDocument = onSplitDocument,
         onOpenTool = onOpenTool,
+        onOpenToolHelp = onOpenToolHelp,
         onSelectPage = viewModel::selectPage,
         onMovePage = viewModel::movePage,
         onDeleteSelectedPage = viewModel::deleteSelectedPage,
@@ -345,6 +349,7 @@ fun DocumentDetailScreen(
     onOpenSign: (pageIndex: Int) -> Unit = {},
     onSplitDocument: () -> Unit = {},
     onOpenTool: (PdfReaderTool, PdfToolSource) -> Unit = { _, _ -> },
+    onOpenToolHelp: (PdfReaderTool) -> Unit = {},
     onSaveTags: (tagIds: Set<String>, newTagNames: List<String>) -> Unit = { _, _ -> },
     onCancelExport: () -> Unit = {},
     exportDestinationLabel: String? = null,
@@ -583,7 +588,8 @@ fun DocumentDetailScreen(
             pdfOptions = pdfOptions.copy(password = null)
         }
         val firstPage = uiState.pages.first()
-        val pageCount = pdfOptions.sheetCount(uiState.pages)
+        val sheets by rememberPdfSheetsPreview(uiState.pages, pdfOptions)
+        val pageCount = sheets?.sheetCount ?: pdfOptions.sheetCount(uiState.pages)
         PdfExportFlow(
             fileName = "${DocumentPresentationFormatter.safeFileStem(document.title)}.pdf",
             detail = pageCount.toPageCountLabel(),
@@ -591,6 +597,7 @@ fun DocumentDetailScreen(
             thumbnailRevision = firstPage.updatedAtMillis,
             destinationLabel = exportDestinationLabel,
             options = pdfOptions,
+            sheets = sheets,
             showIdCardLayout = hasIdCardPages,
             showBookLayout = hasBookPages,
             onOptionsChanged = { pdfOptions = it },
@@ -640,6 +647,7 @@ fun DocumentDetailScreen(
                 onOpenTool = { tool ->
                     document?.let { onOpenTool(tool, PdfToolSource.LibraryDocument(it.id, it.title)) }
                 },
+                onOpenToolHelp = onOpenToolHelp,
             )
         }
     ) { innerPadding ->
@@ -1117,6 +1125,7 @@ private fun ReviewTopBar(
     splitEnabled: Boolean,
     onSplitDocument: () -> Unit,
     onOpenTool: (PdfReaderTool) -> Unit,
+    onOpenToolHelp: (PdfReaderTool) -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showPdfTools by rememberSaveable { mutableStateOf(false) }
@@ -1312,6 +1321,10 @@ private fun ReviewTopBar(
             onOpenTool = { tool ->
                 showPdfTools = false
                 onOpenTool(tool)
+            },
+            onOpenToolHelp = { tool ->
+                showPdfTools = false
+                onOpenToolHelp(tool)
             },
         )
     }
@@ -1805,13 +1818,14 @@ private fun DocumentMasterDetailLayout(
                 selectedPage != null -> {
                     val imagePath = selectedPage.processedImagePath ?: selectedPage.rawImagePath ?: selectedPage.thumbnailPath
                     val zoomState = rememberZoomableImageState(imagePath)
+                    val resetZoom = rememberZoomReset(zoomState)
                     if (!workspace) {
                         // Phone landscape: title and actions in their own toolbar above the page.
                         PagePreviewToolbar(
                             title = stringResource(R.string.document_detail_page_of, selectedPage.pageIndex + 1, uiState.pages.size),
                             enabled = !uiState.isMutatingPage,
                             zoomActive = zoomState.isZoomActive,
-                            onResetZoom = zoomState::reset,
+                            onResetZoom = resetZoom,
                             onEdit = { onOpenPageEditor(selectedPage.id) },
                             onRetake = { onReplacePage(selectedPage.id) },
                             onText = { onOpenText(selectedPage.pageIndex) },
@@ -1839,7 +1853,7 @@ private fun DocumentMasterDetailLayout(
                             ChromeIconButton(
                                 icon = Icons.Filled.FitScreen,
                                 contentDescription = stringResource(R.string.zoomable_image_reset_zoom),
-                                onClick = zoomState::reset,
+                                onClick = resetZoom,
                                 modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
                                 contentColor = MaterialTheme.colorScheme.onSurface,

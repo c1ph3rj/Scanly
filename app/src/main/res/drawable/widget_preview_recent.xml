@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker image for Android 10 and 11. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="180dp"
+    android:viewportWidth="250"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="#FFF0F3F2"
+        android:pathData="M24,0H226A24,24 0 0,1 250,24V156A24,24 0 0,1 226,180H24A24,24 0 0,1 0,156V24A24,24 0 0,1 24,0Z" />
+    <path
+        android:fillColor="#FF1B2421"
+        android:pathData="M20,24H116A4,4 0 0,1 120,28V29A4,4 0 0,1 116,33H20A4,4 0 0,1 16,29V28A4,4 0 0,1 20,24Z M65,68H179A3,3 0 0,1 182,71V72A3,3 0 0,1 179,75H65A3,3 0 0,1 62,72V71A3,3 0 0,1 65,68Z M65,124H179A3,3 0 0,1 182,127V128A3,3 0 0,1 179,131H65A3,3 0 0,1 62,128V127A3,3 0 0,1 65,124Z" />
+    <path
+        android:fillColor="#FF00796B"
+        android:pathData="M204,28A16,16 0 1,1 236,28A16,16 0 1,1 204,28Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21,58H45A5,5 0 0,1 50,63V97A5,5 0 0,1 45,102H21A5,5 0 0,1 16,97V63A5,5 0 0,1 21,58Z M21,114H45A5,5 0 0,1 50,119V153A5,5 0 0,1 45,158H21A5,5 0 0,1 16,153V119A5,5 0 0,1 21,114Z" />
+    <path
+        android:fillColor="#FFA9B5B1"
+        android:pathData="M65,83H135A3,3 0 0,1 138,86V86A3,3 0 0,1 135,89H65A3,3 0 0,1 62,86V86A3,3 0 0,1 65,83Z M23,70H43A1,1 0 0,1 44,71V72A1,1 0 0,1 43,73H23A1,1 0 0,1 22,72V71A1,1 0 0,1 23,70Z M23,78H43A1,1 0 0,1 44,79V80A1,1 0 0,1 43,81H23A1,1 0 0,1 22,80V79A1,1 0 0,1 23,78Z M65,139H135A3,3 0 0,1 138,142V142A3,3 0 0,1 135,145H65A3,3 0 0,1 62,142V142A3,3 0 0,1 65,139Z M23,126H43A1,1 0 0,1 44,127V128A1,1 0 0,1 43,129H23A1,1 0 0,1 22,128V127A1,1 0 0,1 23,126Z M23,134H43A1,1 0 0,1 44,135V136A1,1 0 0,1 43,137H23A1,1 0 0,1 22,136V135A1,1 0 0,1 23,134Z" />
+</vector>

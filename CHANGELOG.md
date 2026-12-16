@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Upright ID cards** — in ID card mode the camera guide starts in landscape and turns by itself when it sees an upright card. A **Card direction** button sets **Landscape** or **Portrait** by hand, or goes back to **Automatic**. The back of a card starts the way its front was.
+- **Your tools on Home** — Home shows three tools and **View all tools**. They start as Scan ID card, Read PDF and Merge; a tool you keep using takes one of the places, and gives it back when you stop. Usage is counted on this phone only, and **Clear all data** resets it.
+- **Hold a tool for help** — press and hold any tool on Home, in Tools or in a document's PDF tools to open its section in Help & FAQ.
+- **New widgets** — **Favourite tools** (the same three tools as Home), **Recent documents** (opens a document with one tap) and a 1x1 **ID card** widget. **Settings › Widgets** previews each one. Recent documents shows names and first pages on your home screen, and stays off the lock screen on Android 16 and later.
+
+### Changed
+
+- **Help & FAQ** is rebuilt: one section per tool and topic, up-to-date answers for every current flow, search, an **Open** button for each tool, and a link to send feedback. It is now translated into all 25 languages; before, it was in English only.
+- **ID copy** no longer leaves two small cards in the middle of an A4 page. With **Auto fit** the page is cut to the card. On paper sizes, cards print at their real size from the top of the sheet, front and back side by side when they fit, with several cards on one sheet. The export screen previews the sheet.
+- The **Quick actions** widget can be resized and changes its layout to fit.
+- Selected tags and filter chips use the app's accent colour.
+- Older translations were corrected, above all in Russian, Ukrainian, Korean, Malayalam and Kannada.
+
+### Fixed
+
+- PDF reader: in page-by-page view, double tap zooms smoothly into the spot you tapped and back out. A zoomed page stays zoomed when the bars hide, and swiping past its edge turns the page. Page previews zoom the same way.
+- ID cards that are squarer, longer or larger than a bank card are found and cropped along their own edges, and exports keep their proportions.
+- Press highlights fill the exact shape of buttons, rows and cards, instead of showing square corners or stopping short.
+- Widgets: a tap is no longer lost when Scanly had been closed in the background, reopening Scanly from recent apps doesn't repeat an old scan or share, shortcuts no longer close an editor with unsaved changes, and repeated taps on Scan don't create empty documents. Widget text follows Scanly's language.
+- Long tab and tool names, such as "Settings" in Malayalam, no longer break in the middle of a word.
+- Translations: the **Clear** button in Storage and search said "Deselect" in several languages, **Open** on a scanned link said "No security", and the **Legal** paper size was translated as a word.
+
 ## [1.0.23] - 2026-12-15
 
 ### Added

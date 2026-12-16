@@ -2,7 +2,6 @@ package `in`.c1ph3rj.scanly.data.export
 
 import `in`.c1ph3rj.scanly.data.local.db.entity.ScanPageEntity
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
-import `in`.c1ph3rj.scanly.domain.model.IdCardExportLayout
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import android.content.Context
 import android.graphics.Bitmap
@@ -352,7 +351,7 @@ class DefaultDocumentExportRepository @Inject constructor(
         onProgress: ((current: Int, total: Int) -> Unit)?,
     ) {
         options.validationError()?.let(::error)
-        val sheets = PdfSheetPlanner.plan(pages, options.idCardLayout, options.bookLayout)
+        val sheets = PdfSheetPlanner.plan(pages, options, ::exportImageSize)
         // Keyed by image: sheets only carry paths, and a path is one page's image.
         val textByImage = if (options.searchableText) {
             pages.mapNotNull { page -> page.text?.let { page.imagePath to it } }.toMap()
@@ -398,7 +397,7 @@ class DefaultDocumentExportRepository @Inject constructor(
                     is PdfSheet.Single -> sheet.imagePath
                     is PdfSheet.Combined -> {
                         textLayers.add(
-                            writeCombinedSheet(pdfDocument, sheet.imagePaths, sheet is PdfSheet.Book, index + 1, options, backgroundPaint, textByImage),
+                            writeCombinedSheet(pdfDocument, sheet, index + 1, options, backgroundPaint, textByImage),
                         )
                         onProgress?.invoke(index + 1, sheets.size)
                         return@forEachIndexed
@@ -468,30 +467,15 @@ class DefaultDocumentExportRepository @Inject constructor(
      */
     private fun writeCombinedSheet(
         pdfDocument: PdfDocument,
-        paths: List<String>,
-        book: Boolean,
+        sheet: PdfSheet.Combined,
         pageNumber: Int,
         options: PdfExportOptions,
         backgroundPaint: Paint,
         textByImage: Map<String, SearchablePageText>,
     ): List<PlacedTextLine> {
-        val sizes = paths.map { path ->
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(path, bounds)
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                error(appString(R.string.error_could_not_read_the_page_image))
-            }
-            bounds.outWidth to bounds.outHeight
-        }
+        val paths = sheet.imagePaths
+        val placement = sheet.placement
         val margins = PdfPageLayoutResolver.resolve(1, 1, options)
-        val placement = if (book || options.idCardLayout == IdCardExportLayout.LARGE_COPY) {
-            PairedScanLayout.place(sizes, options, book)
-        } else IdCardCopyLayout.place(
-            imageSizes = sizes,
-            options = options,
-            marginPoints = margins.marginPoints,
-            footerPoints = margins.footerPoints,
-        )
         val pageInfo = PdfDocument.PageInfo.Builder(
             placement.pageWidthPoints,
             placement.pageHeightPoints,
@@ -537,7 +521,7 @@ class DefaultDocumentExportRepository @Inject constructor(
         }
         return paths.indices.flatMap { side ->
             val text = textByImage[paths[side]] ?: return@flatMap emptyList()
-            val (width, height) = sizes[side]
+            val (width, height) = sheet.imageSizes[side]
             SearchableTextPlanner.place(
                 lines = text.linesFor(width.toFloat() / height),
                 target = placement.cards[side],
@@ -651,6 +635,13 @@ class DefaultDocumentExportRepository @Inject constructor(
                 zipOut.closeEntry()
             }
         }
+    }
+
+    private fun exportImageSize(path: String): Pair<Int, Int> {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) error(appString(R.string.error_could_not_read_the_page_image))
+        return bounds.outWidth to bounds.outHeight
     }
 
     private fun decodeBitmapForExport(path: String): Bitmap? {

@@ -77,6 +77,13 @@ class ToolsViewModel @Inject constructor(
         }
     }
 
+    /** Starts a scan in [scanMode] with a suggested name, without asking for one (Help & FAQ). */
+    fun startSuggestedScan(scanMode: ScanMode) {
+        viewModelScope.launch {
+            createDocumentForScan(suggestDocumentTitleUseCase(), scanMode)
+        }
+    }
+
     fun importImagesAsDocument(imageUris: List<Uri>) {
         if (imageUris.isEmpty() || _uiState.value.isImporting) return
 

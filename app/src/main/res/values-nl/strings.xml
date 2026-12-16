@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Open source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Probeer een ander woord of blader door een categorie.</string>
     <string name="settings_detail_screens_no_answers_for">Geen antwoorden voor “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Geen antwoorden in deze categorie.</string>
     <string name="settings_detail_screens_all">Alle</string>
     <string name="settings_detail_screens_search_help">Zoeken in Help</string>
     <string name="settings_detail_screens_help_faq">Help en veelgestelde vragen</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Versie, updates en juridische info</string>
     <string name="settings_leave_a_rating_on_google">Laat een beoordeling achter op Google Play</string>
     <string name="settings_more">Meer</string>
-    <string name="settings_actions_scan_and_qr">Acties, Scannen en QR</string>
     <string name="settings_text_recognition">Tekstherkenning</string>
     <string name="settings_intelligence">Intelligentie</string>
     <string name="settings_pages_kept_documents_and_folders">"Pagina\'s %1$s bewaard, documenten en mappen %2$s"</string>
@@ -2129,7 +2127,6 @@
     <string name="id_card_export_separate_pages">Losse pagina’s</string>
     <string name="id_card_export_separate_pages_description">Elke kant van een kaart krijgt een eigen pagina.</string>
     <string name="id_card_export_id_copy">ID-kopie</string>
-    <string name="id_card_export_id_copy_description">Voor- en achterkant op één pagina op echte kaartgrootte, klaar om te printen.</string>
     <string name="document_page_label_id_front">%1$s · Voorkant</string>
     <string name="document_page_label_id_back">%1$s · Achterkant</string>
     <string name="pip_camera_too_shiny_tilt_the_card">Te glanzend! Kantel de kaart een beetje.</string>

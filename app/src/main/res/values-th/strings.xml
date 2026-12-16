@@ -735,7 +735,6 @@
     <string name="settings_detail_screens_open_source">โอเพนซอร์ส</string>
     <string name="settings_detail_screens_try_a_different_word_or">ลองใช้คำอื่น หรือเรียกดูตามหมวดหมู่</string>
     <string name="settings_detail_screens_no_answers_for">ไม่มีคำตอบสำหรับ “%1$s”</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">ไม่มีคำตอบในหมวดหมู่นี้</string>
     <string name="settings_detail_screens_all">ทั้งหมด</string>
     <string name="settings_detail_screens_search_help">ค้นหาความช่วยเหลือ</string>
     <string name="settings_detail_screens_help_faq">ความช่วยเหลือและคำถามที่พบบ่อย</string>
@@ -788,7 +787,6 @@
     <string name="settings_version_updates_and_legal">เวอร์ชัน อัปเดต และข้อมูลทางกฎหมาย</string>
     <string name="settings_leave_a_rating_on_google">ให้คะแนนใน Google Play</string>
     <string name="settings_more">เพิ่มเติม</string>
-    <string name="settings_actions_scan_and_qr">การดำเนินการ สแกน และ QR</string>
     <string name="settings_text_recognition">การจดจำข้อความ</string>
     <string name="settings_intelligence">ระบบอัจฉริยะ</string>
     <string name="settings_pages_kept_documents_and_folders">เก็บหน้าไว้ %1$s เอกสารและโฟลเดอร์ %2$s</string>
@@ -2095,7 +2093,6 @@
     <string name="id_card_export_separate_pages">แยกหน้า</string>
     <string name="id_card_export_separate_pages_description">แต่ละด้านของบัตรอยู่คนละหน้า</string>
     <string name="id_card_export_id_copy">สำเนาบัตร</string>
-    <string name="id_card_export_id_copy_description">ด้านหน้าและด้านหลังอยู่ในหน้าเดียวตามขนาดบัตรจริง พร้อมพิมพ์</string>
     <string name="document_page_label_id_front">%1$s · ด้านหน้า</string>
     <string name="document_page_label_id_back">%1$s · ด้านหลัง</string>
     <string name="pip_camera_too_shiny_tilt_the_card">แสงสะท้อนเยอะไป! เอียงบัตรนิดนึงนะ</string>

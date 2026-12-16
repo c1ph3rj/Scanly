@@ -4,7 +4,7 @@
     <string name="naming_settings_entry_title">"Шаблони назв"</string>
     <string name="naming_settings_entry_summary">"Багаторазові шаблони для назв нових документів"</string>
     <string name="naming_default_section">"Назва за замовчуванням"</string>
-    <string name="naming_default_hint">"Так називатимуться нові документи. «Запропонуйте назву» й надалі перебирає всі варіанти."</string>
+    <string name="naming_default_hint">Так називатимуться нові документи. Кнопка «Запропонувати назву» й надалі перебирає всі варіанти.</string>
     <string name="naming_templates_section">"Шаблони"</string>
     <string name="naming_example">"Приклад: %1$s"</string>
     <string name="naming_default_badge">"За замовчуванням"</string>
@@ -21,7 +21,7 @@
     <string name="naming_save">"Зберегти"</string>
     <string name="naming_empty_title">"Шаблонів ще немає"</string>
     <string name="naming_empty_body">"Збережіть шаблон назви, наприклад Чек {date} або {iso} Рахунок {n}, і Scanly підставить дату чи номер для кожного нового документа."</string>
-    <string name="naming_empty_suggest_hint">"Ваші шаблони з’являться поруч із форматами дати в «Запропонуйте назву», і один із них можна зробити шаблоном за замовчуванням."</string>
+    <string name="naming_empty_suggest_hint">Ваші шаблони з’являться поруч із форматами дати за кнопкою «Запропонувати назву», і один із них можна зробити шаблоном за замовчуванням.</string>
     <string name="naming_pattern_label">"Шаблон"</string>
     <string name="naming_pattern_placeholder">"Чек {date}"</string>
     <string name="naming_insert_token">"Торкніться, щоб вставити"</string>

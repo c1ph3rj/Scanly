@@ -3,12 +3,15 @@ package `in`.c1ph3rj.scanly.feature.library
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.feature.components.PagePreview
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
+import `in`.c1ph3rj.scanly.feature.components.accentFilterChipColors
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material3.ripple
 import androidx.compose.ui.platform.LocalDensity
 import `in`.c1ph3rj.scanly.domain.search.SearchQuery
 import androidx.compose.material.icons.outlined.Search
@@ -672,8 +675,16 @@ private fun SearchFilterRow(
             SearchScope.entries.forEach { option ->
                 val selected = option == scope
                 val colors = MaterialTheme.colorScheme
+                val interactionSource = remember { MutableInteractionSource() }
+                // 48 dp hit area, but the ripple is drawn only on the visible pill.
                 Box(
-                    Modifier.heightIn(min = 48.dp).selectable(selected, role = Role.RadioButton) { onScopeChange(option) },
+                    Modifier.heightIn(min = 48.dp).selectable(
+                        selected = selected,
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = Role.RadioButton,
+                        onClick = { onScopeChange(option) },
+                    ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -682,7 +693,9 @@ private fun SearchFilterRow(
                         maxLines = 1,
                         color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
                         modifier = Modifier
-                            .background(if (selected) colors.primaryContainer else Color.Transparent, CircleShape)
+                            .clip(CircleShape)
+                            .background(if (selected) colors.primaryContainer else Color.Transparent)
+                            .indication(interactionSource, ripple())
                             .padding(horizontal = 9.dp, vertical = 7.dp),
                     )
                 }
@@ -694,6 +707,7 @@ private fun SearchFilterRow(
             label = { Text(if (active > 0) stringResource(R.string.library_search_filters, active) else stringResource(R.string.filter_picker_filters)) },
             leadingIcon = { Icon(Icons.Outlined.Tune, contentDescription = null, Modifier.size(18.dp)) },
             shape = CircleShape,
+            colors = accentFilterChipColors(),
             modifier = Modifier.semantics {
                 contentDescription = if (active > 0) appString(R.string.library_search_filters_on, active) else appString(R.string.filter_picker_filters)
             },
@@ -865,7 +879,7 @@ private fun TextResultCard(
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-            Column(Modifier.padding(vertical = 6.dp)) {
+            Column {
                 visibleHits.forEach { hit ->
                     SnippetRow(hit, onClick = { onOpenPage(hit) })
                 }
@@ -898,7 +912,7 @@ private fun SnippetRow(hit: PageTextHit, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.library_search_show_page_text), onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
@@ -1065,7 +1079,7 @@ private fun SearchLanding(
         if (uiState.recentSearches.isNotEmpty()) {
             LandingSection(
                 title = stringResource(R.string.library_search_recent),
-                action = { TextButton(onClick = onClearRecent) { Text(stringResource(R.string.group_detail_clear)) } },
+                action = { TextButton(onClick = onClearRecent) { Text(stringResource(R.string.document_split_clear)) } },
             ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1309,7 +1323,7 @@ private fun RecentSearchPill(
             Row(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp))
+                    .clip(CircleShape)
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.library_search_search_again), onClick = onSearch)
                     .padding(start = 14.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,

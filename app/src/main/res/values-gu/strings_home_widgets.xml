@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">બધાં સાધનો જુઓ</string>
+    <string name="launch_document_gone">આ દસ્તાવેજ હવે તમારી લાઇબ્રેરીમાં નથી.</string>
+    <string name="widget_tools_label">Scanly સાધનો</string>
+    <string name="widget_tools_description">તમે સૌથી વધુ વાપરો છો તે ત્રણ સાધનો અને બાકીનાં બધાં સાધનો સુધી પહોંચવાનું બટન.</string>
+    <string name="widget_all_tools">બધાં સાધનો</string>
+    <string name="widget_recent_label">Scanly તાજેતરના દસ્તાવેજો</string>
+    <string name="widget_recent_description">તમારા તાજેતરના દસ્તાવેજો, બસ એક ટેપ દૂર. તેમનાં નામ અને પહેલાં પૃષ્ઠો તમારી હોમ સ્ક્રીન પર દેખાય છે.</string>
+    <string name="widget_recent_empty">તમારા સ્કેન અહીં દેખાશે.</string>
+    <string name="widget_recent_unavailable">તમારા દસ્તાવેજો જોવા માટે Scanly ખોલો.</string>
+    <string name="widget_recent_sample_1">ભાડા કરાર</string>
+    <string name="widget_recent_sample_1_meta">4 પૃષ્ઠ</string>
+    <string name="widget_recent_sample_2">વીજળીનું બિલ</string>
+    <string name="widget_recent_sample_2_meta">1 પૃષ્ઠ</string>
+    <string name="widget_id_card_label">Scanly ID કાર્ડ</string>
+    <string name="widget_id_card_description">ID કાર્ડની આગળની અને પાછળની બાજુ સ્કેન કરો.</string>
+    <string name="settings_widgets_tools">મનપસંદ સાધનો</string>
+    <string name="settings_widgets_id_card">ID કાર્ડ વિજેટ</string>
+    <string name="settings_widgets_add">ઉમેરો</string>
+    <string name="settings_widgets_add_named">હોમ સ્ક્રીન પર %1$s ઉમેરો</string>
+    <string name="settings_widgets_resize_hint">વિજેટ ઉમેર્યા પછી તમે તેમનું કદ બદલી શકો છો.</string>
+</resources>

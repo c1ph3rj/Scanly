@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Усі інструменти</string>
+    <string name="launch_document_gone">Цього документа більше немає у вашій бібліотеці.</string>
+    <string name="widget_tools_label">Інструменти Scanly</string>
+    <string name="widget_tools_description">Три інструменти, якими ви користуєтеся найчастіше, і перехід до всіх інших.</string>
+    <string name="widget_all_tools">Усі</string>
+    <string name="widget_recent_label">Нещодавні документи Scanly</string>
+    <string name="widget_recent_description">Ваші останні документи в один дотик. Їхні назви й перші сторінки видно на головному екрані.</string>
+    <string name="widget_recent_empty">Тут з’являться ваші скани.</string>
+    <string name="widget_recent_unavailable">Відкрийте Scanly, щоб побачити документи.</string>
+    <string name="widget_recent_sample_1">Договір оренди</string>
+    <string name="widget_recent_sample_1_meta">4 сторінки</string>
+    <string name="widget_recent_sample_2">Рахунок за електроенергію</string>
+    <string name="widget_recent_sample_2_meta">1 сторінка</string>
+    <string name="widget_id_card_label">Посвідчення Scanly</string>
+    <string name="widget_id_card_description">Відскануйте обидва боки посвідчення.</string>
+    <string name="settings_widgets_tools">Улюблені інструменти</string>
+    <string name="settings_widgets_id_card">Віджет посвідчення</string>
+    <string name="settings_widgets_add">Додати</string>
+    <string name="settings_widgets_add_named">Додати «%1$s» на головний екран</string>
+    <string name="settings_widgets_resize_hint">Після додавання розмір цих віджетів можна змінити.</string>
+</resources>

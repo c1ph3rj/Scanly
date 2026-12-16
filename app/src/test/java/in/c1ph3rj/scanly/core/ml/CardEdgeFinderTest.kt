@@ -84,8 +84,8 @@ class CardEdgeFinderTest {
     fun sheetOfPaperIsNotCardShapedHoweverClearItsEdges() {
         val finder = Photo(DESK).apply { fill(SHEET, PAPER) }.finder()
 
-        assertFalse(finder.isCardShaped(SHEET.quad()))
-        assertTrue(finder.isCardShaped(LEVEL_CARD.quad()))
+        assertFalse(finder.isId1Shaped(SHEET.quad()))
+        assertTrue(finder.isId1Shaped(LEVEL_CARD.quad()))
     }
 
     @Test

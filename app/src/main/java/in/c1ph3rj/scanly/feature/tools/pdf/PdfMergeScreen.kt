@@ -374,7 +374,7 @@ private fun MergeOrderRow(
         Row(
             modifier = Modifier
                 .heightIn(min = 72.dp)
-                .padding(start = 10.dp, end = 2.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 2.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -383,9 +383,11 @@ private fun MergeOrderRow(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    // No clip here: the order number and eye badges sit outside the thumbnail.
+                    // The inset holds the order number and eye badges, which sit outside the
+                    // thumbnail, so the rounded clip does not cut them.
+                    .clip(RoundedCornerShape(12.dp))
                     .clickable(onClickLabel = previewLabel, onClick = onPreview)
-                    .padding(vertical = 4.dp),
+                    .padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {

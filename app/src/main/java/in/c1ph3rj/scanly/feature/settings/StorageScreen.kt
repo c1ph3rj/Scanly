@@ -477,7 +477,7 @@ private fun UsageContent(
                             )
                         } else {
                             TextButton(onClick = onClearExportCache) {
-                                Text(stringResource(R.string.group_detail_clear))
+                                Text(stringResource(R.string.document_split_clear))
                             }
                         }
                     }

@@ -12,6 +12,7 @@ import `in`.c1ph3rj.scanly.domain.model.SearchSort
 import `in`.c1ph3rj.scanly.domain.model.TagMatch
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import `in`.c1ph3rj.scanly.feature.components.accentInputChipColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -142,7 +143,7 @@ fun SearchFiltersSheet(
                     }
                 } else if (page == FilterPage.TAGS && filters.filtersTags) {
                     TextButton(onClick = { onFiltersChange(filters.withTags(emptySet())) }) {
-                        Text(stringResource(R.string.group_detail_clear))
+                        Text(stringResource(R.string.document_split_clear))
                     }
                 }
             }
@@ -418,6 +419,7 @@ private fun RemovableChip(label: String, onRemove: () -> Unit) {
         label = { Text(label, maxLines = 1) },
         trailingIcon = { Icon(Icons.Filled.Close, contentDescription = null, Modifier.size(InputChipDefaults.IconSize)) },
         shape = CircleShape,
+        colors = accentInputChipColors(),
         modifier = Modifier.semantics { contentDescription = appString(R.string.search_filters_remove_filter, label) },
     )
 }

@@ -108,6 +108,51 @@
                 android:resource="@xml/widget_qr_info" />
         </receiver>
 
+        <receiver
+            android:name=".feature.widget.ScanlyToolsWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_tools_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tools_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.ScanlyRecentWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_recent_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_recent_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.ScanlyIdCardWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_id_card_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_id_card_info" />
+        </receiver>
+
+        <!-- Sends widget text again in the new language, also when Scanly isn't running. -->
+        <receiver
+            android:name=".feature.widget.ScanlyWidgetLocaleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

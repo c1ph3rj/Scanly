@@ -12,6 +12,7 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyDispatchers
 import `in`.c1ph3rj.scanly.core.common.runCatchingCancellable
 import `in`.c1ph3rj.scanly.core.ml.AutomaticDocumentModelSelector
 import `in`.c1ph3rj.scanly.core.ml.BookAwareCornerResolver
+import `in`.c1ph3rj.scanly.core.ml.CardOrientation
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerDetector
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.DocumentGateDetector
@@ -55,7 +56,8 @@ class DefaultPageImageProcessor @Inject constructor(
         filterPreset: PageFilterPreset,
         filterAdjustments: PageFilterAdjustments,
         scanMode: ScanMode,
-    ): ProcessedPageArtifacts = reprocessPage(
+        cardOrientation: CardOrientation?,
+    ): ProcessedPageArtifacts = process(
         rawImagePath = rawImagePath,
         processedImagePath = processedImagePath,
         thumbnailPath = thumbnailPath,
@@ -65,6 +67,7 @@ class DefaultPageImageProcessor @Inject constructor(
         filterAdjustments = filterAdjustments,
         detectDocumentWhenCropQuadMissing = true,
         scanMode = scanMode,
+        cardOrientation = cardOrientation,
     )
 
     override suspend fun reprocessPage(
@@ -77,6 +80,30 @@ class DefaultPageImageProcessor @Inject constructor(
         filterAdjustments: PageFilterAdjustments,
         detectDocumentWhenCropQuadMissing: Boolean,
         scanMode: ScanMode,
+    ): ProcessedPageArtifacts = process(
+        rawImagePath = rawImagePath,
+        processedImagePath = processedImagePath,
+        thumbnailPath = thumbnailPath,
+        cropQuad = cropQuad,
+        rotationDegrees = rotationDegrees,
+        filterPreset = filterPreset,
+        filterAdjustments = filterAdjustments,
+        detectDocumentWhenCropQuadMissing = detectDocumentWhenCropQuadMissing,
+        scanMode = scanMode,
+        cardOrientation = null,
+    )
+
+    private suspend fun process(
+        rawImagePath: String,
+        processedImagePath: String,
+        thumbnailPath: String,
+        cropQuad: DocumentCornerQuad?,
+        rotationDegrees: Int,
+        filterPreset: PageFilterPreset,
+        filterAdjustments: PageFilterAdjustments,
+        detectDocumentWhenCropQuadMissing: Boolean,
+        scanMode: ScanMode,
+        cardOrientation: CardOrientation?,
     ): ProcessedPageArtifacts = withContext(dispatchers.default) {
         val exifRotationDegrees = ExifInterface(rawImagePath).rotationDegrees
         val userRotationDegrees = normalizeRotationDegrees(rotationDegrees)
@@ -118,7 +145,7 @@ class DefaultPageImageProcessor @Inject constructor(
             val effectiveCropQuad = if (cropQuad != null) {
                 cropQuad
             } else if (detectDocumentWhenCropQuadMissing) {
-                detectStillImageQuad(editorOrientedBitmap, scanMode)
+                detectStillImageQuad(editorOrientedBitmap, scanMode, cardOrientation)
             } else {
                 null
             }
@@ -208,7 +235,7 @@ class DefaultPageImageProcessor @Inject constructor(
             if (editorOrientedBitmap !== orientedBitmap) {
                 orientedBitmap.recycle()
             }
-            detectStillImageQuad(editorOrientedBitmap, scanMode)
+            detectStillImageQuad(editorOrientedBitmap, scanMode, cardOrientation = null)
         } finally {
             editorOrientedBitmap?.takeIf { !it.isRecycled }?.recycle()
             if (!orientedBitmap.isRecycled) {
@@ -224,15 +251,23 @@ class DefaultPageImageProcessor @Inject constructor(
      * 3) Full frame instead when the page already fills the image (PDF render, screenshot,
      *    clean scan) — see [FlatPageQuadPolicy]
      */
-    private suspend fun detectStillImageQuad(bitmap: Bitmap, scanMode: ScanMode): DocumentCornerQuad? {
-        val quad = detectModelStillImageQuad(bitmap, scanMode) ?: return null
+    private suspend fun detectStillImageQuad(
+        bitmap: Bitmap,
+        scanMode: ScanMode,
+        cardOrientation: CardOrientation?,
+    ): DocumentCornerQuad? {
+        val quad = detectModelStillImageQuad(bitmap, scanMode, cardOrientation) ?: return null
         if (scanMode != ScanMode.DOCUMENT) return quad
         return runCatchingCancellable {
             FlatPageQuadPolicy.resolve(quad, bitmap.toPixelGrid())
         }.getOrDefault(quad)
     }
 
-    private suspend fun detectModelStillImageQuad(bitmap: Bitmap, scanMode: ScanMode): DocumentCornerQuad? {
+    private suspend fun detectModelStillImageQuad(
+        bitmap: Bitmap,
+        scanMode: ScanMode,
+        cardOrientation: CardOrientation?,
+    ): DocumentCornerQuad? {
         val selectedModel = if (settingsRepository.getAutomaticModelSelection()) {
             runCatching { automaticDocumentModelSelector.selection().postProcessingModel }
                 .getOrDefault(settingsRepository.getPostProcessingModel())
@@ -246,6 +281,7 @@ class DefaultPageImageProcessor @Inject constructor(
                 selectedModel = selectedModel,
                 readiness = QuadReadiness.STILL_PROCESS,
                 bookAnalysis = scanMode.stillBookAnalysis(),
+                cardOrientation = cardOrientation,
             ).result.quad
         }.getOrNull()
         if (resolved != null) return resolved

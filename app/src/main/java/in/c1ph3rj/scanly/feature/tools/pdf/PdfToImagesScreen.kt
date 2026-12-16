@@ -515,7 +515,8 @@ private fun FileRoundIconButton(
     enabled: Boolean = true,
     emphasized: Boolean = false,
 ) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(48.dp)) {
+    // No size on the button: it is 40 dp with a 48 dp target, so the ripple matches the disc.
+    IconButton(onClick = onClick, enabled = enabled) {
         Box(
             modifier = Modifier
                 .size(40.dp)

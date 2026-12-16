@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stands in for a document without a thumbnail; readable on light and dark cards. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF8A9A96"
+        android:pathData="M7,2H14L20,8V20C20,21.1 19.1,22 18,22H7C5.9,22 5,21.1 5,20V4C5,2.9 5.9,2 7,2Z M7,4V20H18V9H13V4Z M9,12H16V13.5H9Z M9,15.5H16V17H9Z"
+        android:fillType="evenOdd" />
+</vector>

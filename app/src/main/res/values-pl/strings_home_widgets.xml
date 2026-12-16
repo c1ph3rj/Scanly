@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Zobacz wszystkie narzędzia</string>
+    <string name="launch_document_gone">Tego dokumentu nie ma już w Twojej bibliotece.</string>
+    <string name="widget_tools_label">Narzędzia Scanly</string>
+    <string name="widget_tools_description">Trzy najczęściej używane narzędzia i szybkie przejście do pozostałych.</string>
+    <string name="widget_all_tools">Wszystkie</string>
+    <string name="widget_recent_label">Ostatnie dokumenty Scanly</string>
+    <string name="widget_recent_description">Twoje najnowsze dokumenty pod ręką. Ich nazwy i pierwsze strony są widoczne na ekranie głównym.</string>
+    <string name="widget_recent_empty">Tu pojawią się Twoje skany.</string>
+    <string name="widget_recent_unavailable">Otwórz Scanly, aby zobaczyć dokumenty.</string>
+    <string name="widget_recent_sample_1">Umowa najmu</string>
+    <string name="widget_recent_sample_1_meta">4 strony</string>
+    <string name="widget_recent_sample_2">Rachunek za prąd</string>
+    <string name="widget_recent_sample_2_meta">1 strona</string>
+    <string name="widget_id_card_label">Dowód osobisty Scanly</string>
+    <string name="widget_id_card_description">Zeskanuj przód i tył dowodu osobistego.</string>
+    <string name="settings_widgets_tools">Ulubione narzędzia</string>
+    <string name="settings_widgets_id_card">Widżet dowodu osobistego</string>
+    <string name="settings_widgets_add">Dodaj</string>
+    <string name="settings_widgets_add_named">Dodaj „%1$s” do ekranu głównego</string>
+    <string name="settings_widgets_resize_hint">Po dodaniu możesz zmienić rozmiar tych widżetów.</string>
+</resources>
