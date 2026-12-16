@@ -16,6 +16,10 @@ import androidx.compose.ui.layout.ContentScale
 import android.content.res.Resources
 import android.graphics.ImageDecoder
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -51,12 +55,15 @@ fun ToolArtStage(
     ) {
         val resources = LocalResources.current
         val artwork = id.artwork()
-        val bitmap by produceState(initialValue = ToolArtCache.get(artwork), artwork) {
-            if (value == null) value = ToolArtCache.load(resources, artwork)
+        // Known after the first layout; until then any size that is already decoded will do.
+        var widthPx by remember { mutableIntStateOf(0) }
+        val bitmap by produceState(initialValue = ToolArtCache.get(artwork), artwork, widthPx) {
+            if (widthPx > 0) value = ToolArtCache.load(resources, artwork, widthPx) ?: value
         }
         val artModifier = Modifier
             .fillMaxHeight(artHeightFraction)
             .aspectRatio(4f / 3f)
+            .onSizeChanged { widthPx = it.width }
         val loaded = bitmap
         if (loaded != null) {
             Image(
@@ -76,24 +83,51 @@ fun ToolArtStage(
  * Decoded tool pictures, shared by every screen that shows them.
  *
  * `painterResource` decodes on the main thread during composition; with a picture on every card
- * that made the Tools tab's first frame slow. Here the first use decodes in the background and
- * later uses are a map lookup. The app drops the set when it leaves the screen
- * ([ToolArtCache.clear]), so the bitmaps are only held while they can be seen.
+ * that made the Tools tab's first frame slow. Here the first use decodes in the background, at
+ * about the size it is shown at, and later uses are a map lookup. Decoding all sixteen at full size
+ * into GPU memory made the first frames of Tools and Help & FAQ several times slower.
+ *
+ * The app drops the set when it leaves the screen ([ToolArtCache.clear]), so the bitmaps are only
+ * held while they can be seen.
  */
 object ToolArtCache {
+    /** The best size decoded so far per picture; a larger one also serves smaller uses. */
     private val bitmaps = ConcurrentHashMap<Int, ImageBitmap>()
 
+    // Two at a time: more would compete with the transition that brings the pictures in.
+    private val decoder = Dispatchers.Default.limitedParallelism(2)
+
+    /** The picture at whatever size it was last decoded, to show until [load] is done. */
     fun get(@DrawableRes id: Int): ImageBitmap? = bitmaps[id]
 
-    suspend fun load(resources: Resources, @DrawableRes id: Int): ImageBitmap? =
-        bitmaps[id] ?: withContext(Dispatchers.Default) {
-            runCatching {
-                // Hardware bitmap: decoded straight into GPU memory, no upload on first draw.
-                ImageDecoder.decodeBitmap(ImageDecoder.createSource(resources, id)).asImageBitmap()
-            }.getOrNull()?.also { bitmaps[id] = it }
+    suspend fun load(resources: Resources, @DrawableRes id: Int, widthPx: Int): ImageBitmap? {
+        fun decoded() = bitmaps[id]?.takeIf { it.width >= toolArtDecodeWidth(widthPx, ToolArtWidthPx) }
+        return decoded() ?: withContext(decoder) {
+            decoded() ?: runCatching {
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(resources, id)) { decoder, info, _ ->
+                    val width = toolArtDecodeWidth(widthPx, info.size.width)
+                    decoder.setTargetSize(width, width * info.size.height / info.size.width)
+                    // Not a hardware bitmap: that takes a GPU buffer and a wait for each picture, while
+                    // the screen is sliding in. Uploading one this small with the first draw is cheaper.
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }.asImageBitmap()
+            }.getOrNull()?.let { new -> bitmaps.merge(id, new) { old, _ -> if (old.width >= new.width) old else new } }
         }
+    }
 
     fun clear() = bitmaps.clear()
+}
+
+/** Width of the artwork files. */
+private const val ToolArtWidthPx = 512
+
+/**
+ * Width to decode a picture of [sourceWidth] at for a place [shownWidth] pixels wide: rounded up, so
+ * that nearly equal places share one bitmap, and never larger than the picture itself.
+ */
+internal fun toolArtDecodeWidth(shownWidth: Int, sourceWidth: Int): Int {
+    val step = 64
+    return ((shownWidth + step - 1) / step * step).coerceIn(step, maxOf(step, sourceWidth)).coerceAtMost(sourceWidth)
 }
 
 @DrawableRes

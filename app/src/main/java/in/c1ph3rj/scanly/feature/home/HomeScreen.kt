@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.flow.collectLatest
 import `in`.c1ph3rj.scanly.R
+import `in`.c1ph3rj.scanly.feature.components.SearchPillButton
 import `in`.c1ph3rj.scanly.core.common.appString
 import androidx.compose.ui.res.stringResource
 
@@ -280,7 +281,8 @@ fun HomeScreen(
                         if (showPipNote && !compactHeight) {
                             pipNote(Modifier.padding(bottom = 16.dp))
                         }
-                        HomeSearchPill(
+                        SearchPillButton(
+                            label = stringResource(R.string.home_search_names_and_text_in),
                             onClick = onOpenSearch,
                             modifier = Modifier.padding(bottom = 16.dp),
                         )
@@ -364,7 +366,8 @@ fun HomeScreen(
                     if (showPipNote && !compactHeight) pipNoteItem()
 
                     item(key = "home_search", contentType = "search") {
-                        HomeSearchPill(
+                        SearchPillButton(
+                            label = stringResource(R.string.home_search_names_and_text_in),
                             onClick = onOpenSearch,
                             modifier = Modifier
                                 .padding(horizontal = horizontalPadding)
@@ -384,16 +387,19 @@ fun HomeScreen(
                         )
                     }
 
-                    item(key = "home_tools", contentType = "tools") {
-                        toolsSection(
-                            Modifier
-                                .padding(horizontal = horizontalPadding)
-                                .padding(bottom = 16.dp),
-                        )
-                    }
-
                     if (showPipNote && compactHeight) pipNoteItem()
                     recents(horizontalPadding, horizontalPadding, columns)
+
+                    // Last, so folders and documents stay in view. Waits for them, or it would jump down.
+                    if (!recentsState.isLoading) {
+                        item(key = "home_tools", contentType = "tools") {
+                            toolsSection(
+                                Modifier
+                                    .padding(horizontal = horizontalPadding)
+                                    .padding(top = 20.dp),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -924,43 +930,4 @@ private fun EmptyHomeCard(
         actionIcon = ScanlyIcons.Scan,
         modifier = modifier,
     )
-}
-
-/**
- * Entry point to library search, styled as a field but opening the dedicated search screen
- * so Home stays a launcher (no inline results pushing the quick actions around).
- */
-@Composable
-private fun HomeSearchPill(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    androidx.compose.material3.Surface(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .semantics { contentDescription = appString(R.string.home_search_names_and_text_in) },
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(
-                androidx.compose.material.icons.Icons.Outlined.Search,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(R.string.home_search_names_and_text_in),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
-    }
 }

@@ -1,6 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.help
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,9 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Search
@@ -33,9 +34,7 @@ import androidx.compose.material.icons.outlined.TabletAndroid
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -48,12 +47,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
@@ -73,6 +72,7 @@ import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.feature.components.ScanlyDetailScaffold
+import `in`.c1ph3rj.scanly.feature.components.SearchPillField
 import `in`.c1ph3rj.scanly.feature.components.accentFilterChipColors
 import `in`.c1ph3rj.scanly.feature.pip.LocalPipPreferences
 import `in`.c1ph3rj.scanly.feature.pip.PipLines
@@ -87,7 +87,6 @@ import `in`.c1ph3rj.scanly.feature.tools.ToolsViewModel
 import `in`.c1ph3rj.scanly.feature.tools.pdfTools
 import `in`.c1ph3rj.scanly.feature.tools.utilityTools
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
-import kotlinx.coroutines.flow.drop
 
 /**
  * Help & FAQ. [toolId] is a [ToolActionId] name: its section opens expanded at the top of the list.
@@ -146,16 +145,19 @@ fun HelpScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var selectedGroup by rememberSaveable { mutableStateOf<HelpGroup?>(null) }
     val isSearching = query.isNotBlank()
+    // One function for every section, so opening one leaves the others untouched.
+    val toggle = remember {
+        { id: String -> expandedIds = if (id in expandedIds) expandedIds - id else expandedIds + id }
+    }
     val sections = remember(topics, query, selectedGroup) {
         searchHelp(topics, query, selectedGroup).groupBy { it.group }
     }
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = remember { initialHelpItemIndex(HelpCatalog.topics, focusedTopicId) },
     )
-    // New results start at the top; the first value is the opening position, which stays.
-    LaunchedEffect(listState) {
-        snapshotFlow { query to selectedGroup }.drop(1).collect { listState.scrollToItem(0) }
-    }
+    // New results start at the top. Requested along with the change: the list would otherwise hold on
+    // to the topic that was first before, wherever that ends up.
+    fun showResultsFromTop() = listState.requestScrollToItem(0)
 
     ScanlyDetailScaffold(
         title = stringResource(R.string.settings_detail_screens_help_faq),
@@ -164,9 +166,13 @@ fun HelpScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            HelpSearchField(
+            SearchPillField(
                 query = query,
-                onQueryChange = { query = it },
+                onQueryChange = {
+                    query = it
+                    showResultsFromTop()
+                },
+                placeholder = stringResource(R.string.settings_detail_screens_search_help),
                 modifier = Modifier.padding(
                     start = windowSizeInfo.horizontalPadding,
                     end = windowSizeInfo.horizontalPadding,
@@ -175,7 +181,10 @@ fun HelpScreen(
             )
             HelpGroupChips(
                 selectedGroup = selectedGroup,
-                onSelectGroup = { selectedGroup = it },
+                onSelectGroup = {
+                    selectedGroup = it
+                    showResultsFromTop()
+                },
                 horizontalPadding = windowSizeInfo.horizontalPadding,
                 modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
             )
@@ -192,8 +201,12 @@ fun HelpScreen(
                     item(key = "help_empty") { HelpEmptyState(query = query.trim()) }
                 }
                 for ((group, groupTopics) in sections) {
-                    item(key = "help_group_${group.name}") { HelpGroupHeading(groupTopics.first().groupTitle) }
-                    itemsIndexed(items = groupTopics, key = { _, topic -> topic.id }) { index, topic ->
+                    item(key = "help_group_${group.name}", contentType = "heading") { HelpGroupHeading(groupTopics.first().groupTitle) }
+                    itemsIndexed(
+                        items = groupTopics,
+                        key = { _, topic -> topic.id },
+                        contentType = { _, _ -> "topic" },
+                    ) { index, topic ->
                         val isLast = index == groupTopics.lastIndex
                         val expanded = isSearching || topic.id in expandedIds
                         HelpTopicSection(
@@ -201,11 +214,7 @@ fun HelpScreen(
                             expanded = expanded,
                             focused = topic.id == focusedTopicId && expanded,
                             // Search results stay open, so there is nothing to toggle.
-                            onToggle = if (isSearching) {
-                                null
-                            } else {
-                                { expandedIds = if (expanded) expandedIds - topic.id else expandedIds + topic.id }
-                            },
+                            onToggle = if (isSearching) null else toggle,
                             onOpenTool = onOpenTool,
                             shape = helpSectionShape(isFirst = index == 0, isLast = isLast),
                             showDivider = !isLast,
@@ -273,12 +282,15 @@ private fun HelpGroupHeading(title: String) {
     )
 }
 
+private const val ExpandMillis = 260
+private const val CollapseMillis = 200
+
 @Composable
 private fun HelpTopicSection(
     topic: ResolvedHelpTopic,
     expanded: Boolean,
     focused: Boolean,
-    onToggle: (() -> Unit)?,
+    onToggle: ((topicId: String) -> Unit)?,
     onOpenTool: (ToolActionId) -> Unit,
     shape: Shape,
     showDivider: Boolean,
@@ -294,11 +306,19 @@ private fun HelpTopicSection(
         shape = shape,
     ) {
         Column {
-            HelpTopicHeader(topic = topic, expanded = expanded, focused = focused, onToggle = onToggle)
+            HelpTopicHeader(
+                topic = topic,
+                expanded = expanded,
+                focused = focused,
+                onToggle = onToggle?.let { toggle -> { toggle(topic.id) } },
+            )
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-                exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+                // The text fades in once there is room for it, and is gone before the row closes over it.
+                enter = expandVertically(tween(ExpandMillis, easing = FastOutSlowInEasing), Alignment.Top) +
+                    fadeIn(tween(ExpandMillis / 2, delayMillis = ExpandMillis / 4)),
+                exit = shrinkVertically(tween(CollapseMillis, easing = FastOutSlowInEasing), Alignment.Top) +
+                    fadeOut(tween(CollapseMillis / 2)),
             ) {
                 HelpTopicAnswers(topic = topic, onOpenTool = onOpenTool)
             }
@@ -364,11 +384,17 @@ private fun HelpTopicHeader(
             }
         }
         if (onToggle != null) {
+            val rotation = animateFloatAsState(
+                targetValue = if (expanded) 180f else 0f,
+                animationSpec = tween(if (expanded) ExpandMillis else CollapseMillis, easing = FastOutSlowInEasing),
+                label = "help_chevron",
+            )
             Icon(
-                imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                imageVector = Icons.Filled.KeyboardArrowDown,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
+                // Read while drawing: turning the arrow redraws one layer and recomposes nothing.
+                modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = rotation.value },
             )
         }
     }
@@ -429,30 +455,6 @@ private fun helpTopicIcon(topicId: String): ImageVector = when (topicId) {
     "privacy" -> ScanlyIcons.Privacy
     "tablets" -> Icons.Outlined.TabletAndroid
     else -> ScanlyIcons.Help
-}
-
-@Composable
-private fun HelpSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier.fillMaxWidth(),
-        singleLine = true,
-        shape = MaterialTheme.shapes.extraLarge,
-        placeholder = { Text(stringResource(R.string.settings_detail_screens_search_help)) },
-        leadingIcon = { Icon(imageVector = Icons.Outlined.Search, contentDescription = null) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.library_search_clear_search))
-                }
-            }
-        },
-    )
 }
 
 @Composable
