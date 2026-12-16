@@ -6,14 +6,14 @@ See also [docs/releases.md](docs/releases.md) for release policy and history wit
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.23` |
-| Version code | `23` |
+| Version name | `1.0.24` |
+| Version code | `24` |
 | Application ID | `in.c1ph3rj.scanly` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
 | Room schema version | `14` |
-| Release status | Internal testing (prepared 2026-12-15); not yet public |
-| Branch | `feature/v1.0.23` |
+| Release status | Internal testing (prepared 2026-12-16). Candidate for production; `1.0.22` is the current public release |
+| Branch | `feature/v1.0.24` |
 
 The version shown in **Settings** is read from `versionName` in `app/build.gradle.kts`.
 
@@ -28,9 +28,13 @@ The version shown in **Settings** is read from `versionName` in `app/build.gradl
 
 ## Release History
 
-### 1.0.23 (version code 23)
+### 1.0.24 (version code 24)
 
-Scan modes for ID cards (front then back, glare warning, Large copy and ID copy PDF layouts) and books (one page per capture, hands-free page turns, two pages per sheet), searchable PDFs, Indra OCR as the default text engine with ML Kit fallback, tags, naming templates, sharing images into Scanly, sharing one page or the whole document, and new tablet and large-screen layouts for the Library, documents and the page editor. Room schema 14. See [CHANGELOG.md](CHANGELOG.md) for details.
+The corrected follow-up to 1.0.23. ID cards: an upright camera guide that turns by itself, cards that aren't bank-card shaped, and an ID copy layout that wastes no paper. Smooth double-tap zoom in the PDF reader's page view, press highlights that fit their shapes, steadier widgets, and corrected translations. Adds three favourite tools on Home, a rebuilt and translated Help & FAQ that opens by holding a tool, new Favourite tools, Recent documents and ID card widgets, and faster first opens. Room schema stays at 14. See [CHANGELOG.md](CHANGELOG.md) for details.
+
+### 1.0.23 (version code 23) — internal testing only
+
+Replaced by 1.0.24 before a public release. Scan modes for ID cards (front then back, glare warning, Large copy and ID copy PDF layouts) and books (one page per capture, hands-free page turns, two pages per sheet), searchable PDFs, Indra OCR as the default text engine with ML Kit fallback, tags, naming templates, sharing images into Scanly, sharing one page or the whole document, and new tablet and large-screen layouts for the Library, documents and the page editor. Room schema 14. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ### 1.0.22 (version code 22)
 

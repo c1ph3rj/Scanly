@@ -127,7 +127,9 @@ ViewModels call use cases. Use cases call repository interfaces (or thin process
 | `ResetExportDestinationUseCase` | Return to `Downloads/Scanly` |
 | `ClearExportCacheUseCase` | Remove temporary generated exports |
 | `DeleteEmptyDocumentsUseCase` / `DeleteEmptyGroupsUseCase` | Clean empty library items |
-| `LoadSettingsContentUseCase` | Load FAQs and licenses |
+| `LoadSettingsContentUseCase` | Load licenses, website and version label |
+| `RecordToolOpenUseCase` | Count an opened tool |
+| `ObserveFavoriteToolIdsUseCase` | The three tools for Home and the Tools widget |
 | `ObserveOnboardingCompletedUseCase` | Flow of onboarding flag |
 | `CompleteOnboardingUseCase` | Mark onboarding done |
 | `GetAppStorageUsageUseCase` | Calculate storage byte counts |

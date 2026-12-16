@@ -11,7 +11,7 @@ All Gradle commands below are from the **Scanly repository root** (`Scanly/`) in
 | Android Studio | Recent stable with Jetpack Compose |
 | JDK | Compile target **11**; Gradle daemon **21** (`gradle/gradle-daemon-jvm.properties`) |
 | Android SDK | Compile API **37**, target API **36**, min API **29** |
-| Gradle wrapper | **9.6.0** (`gradlew.bat` — do not install Gradle separately) |
+| Gradle wrapper | **9.9.4** (`gradlew.bat` — do not install Gradle separately) |
 | Device or emulator | Android 10+ (API 29). Camera is optional at install time; scanning needs a camera |
 
 Native libraries ship for **`arm64-v8a`** and **`armeabi-v7a` only**. A physical ARM phone is the most reliable target. An x86_64 emulator still runs (ARM translation) but LiteRT model calibration can SIGSEGV; the connected test suite isolates that so one crash does not abort the rest.

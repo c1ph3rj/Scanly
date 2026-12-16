@@ -27,13 +27,14 @@ Home quick actions are **Scan**, **Import**, and **Folder**. Only **Scan** opens
 
 **Import** opens the gallery picker (up to 50 images; see below). **Folder** opens folder creation with a suggested name.
 
-Home shows **New folder**, up to three recent folders (plus **View all** when there are more), and the four most recently updated documents. Tap a row to open it, or **See all** to browse the full Library. Recent files and folders use the same presentation as Library. A closable Pip tip may appear under the greeting once a day.
+Home shows **New folder**, up to three recent folders (plus **View all** when there are more), and the four most recently updated documents. Tap a row to open it, or **See all** to browse the full Library. Below them are three **Tools** that change to the ones you use most; **View all tools** opens the Tools tab, and holding a tool opens its help. Recent files and folders use the same presentation as Library. A closable Pip tip may appear under the greeting once a day.
 
 ### ID cards and books
 
 Use the switcher above the shutter (beside the preview in landscape), or **Scan ID card** / **Scan book** in **Tools**.
 
 - **ID card**: place the front of the card inside the frame, then flip it for the back. Tap **Front only** if you don't need the back. If a lamp reflects on the card, tilt it slightly.
+- **Upright cards**: the frame starts in landscape and turns by itself when it sees an upright card. Use the **Card direction** button at the top to choose **Landscape** or **Portrait** yourself, or **Automatic** to let Scanly decide. Cards that are squarer or longer than a bank card work too.
 - **Book**: frame one page of the open book. When it is saved, turn the page and Scanly captures the next one.
 
 The document remembers its mode, so pages you add later start in the same one.
@@ -67,7 +68,7 @@ The list layout joins compact rows on one shared card background with internal d
 
 1. From **document detail**, tap a page tile (portrait paper preview with a page number).
 2. **Page preview** opens — swipe between pages.
-3. Pinch or double-tap to zoom. Double-tap again, or use the fit-to-screen action, to reset the image.
+3. Pinch or double-tap to zoom in on that spot. Double-tap again, or use the fit-to-screen action, to reset the image. Swipe past the edge of a zoomed page to go to the next one.
 4. The zoom level appears only while the page is enlarged.
 5. Tap edit to open the **page editor**.
 6. Tap **Share** to send **This page** as an image or the **Whole document** as a PDF. Documents with one page share straight away.
@@ -162,7 +163,7 @@ Before saving or sharing a PDF, choose:
 - auto orientation per scanned page, portrait, or landscape
 - auto fit, A3, A4, A5, B4, B5, Letter, Tabloid, Legal, Executive, Postcard, American foolscap, or European foolscap
 - no, small, or large margins
-- for ID cards: **Large copy** (front and back enlarged on one sheet), **ID copy** (real card size), or **Separate pages**
+- for ID cards: **Large copy** (front and back enlarged on one sheet), **ID copy** (real card size), or **Separate pages**. With **Auto fit**, ID copy cuts the page to the card; on a paper size such as A4, cards start at the top and several share a sheet
 - for book pages: **Two side by side**, **Two stacked**, or separate pages
 
 When password protection is enabled, send the password to the recipient separately from the PDF.
@@ -258,9 +259,13 @@ Library backup and restore are not available in v1.0.18.
 3. All documents, pages, groups, tags, files, export cache, images and PDFs shared in from other apps, and thumbnails are removed. Naming templates and other settings are kept.
 4. **Cannot be undone.**
 
-### FAQs and licenses
+### Help & FAQ
 
-Open **Settings → FAQs** or **Settings → Open-source licenses** for bundled support content.
+Open **Settings → Help & FAQ**, or press and hold a tool on Home, in **Tools** or in a document's **PDF tools** to go straight to its help. Tap a topic to open it, search for a word, or pick a category. Tool topics have a button that opens the tool. If nothing fits, **Send feedback** is at the end of the list.
+
+### Licenses
+
+Open **Settings → About → Open-source licenses**.
 
 ### Send feedback and rate Scanly
 
@@ -281,9 +286,14 @@ Manually checks the update channel built into the installed app. GitHub builds c
 1. Long-press an empty area on the Android home screen → **Widgets**.
 2. Find **Scanly** and choose:
    - **Scanly actions** — Scan · Import · QR · Library
+   - **Scanly Tools** — your three most used tools and **All tools**
+   - **Scanly Recent documents** — your latest documents; tap one to open it
    - **Scanly Scan** — one-tap camera scan
+   - **Scanly ID card** — the camera in ID card mode
    - **Scanly QR** — open the QR tool
-3. Place the widget on the home screen.
+3. Place the widget on the home screen. The first three can be resized.
+
+**Settings → Widgets** shows a preview of each and can add them for you, if your launcher supports it. Recent documents shows names and first pages to anyone who can see your home screen.
 
 ### Launcher quick actions
 
@@ -295,7 +305,7 @@ Long-press the Scanly app icon to open shortcuts for **Scan**, **QR**, **Import*
 | --- | --- |
 | Scan | Creates a document with a suggested title and opens the camera session |
 | Import | Opens the file picker (up to 50 images) and creates an imported document |
-| QR | Opens Tools → QR in scan mode |
+| QR | Opens the QR tool in scan mode; Back returns to where you were |
 | Library | Opens the Library tab |
 
 If onboarding has not finished yet, the action waits until onboarding completes, then continues.
@@ -307,7 +317,7 @@ Open the **Tools** tab for QR and offline PDF utilities. Pick a PDF from the dev
 | Tool | What you do |
 | --- | --- |
 | QR | **Scan** a code (copy or open a link) or **Create** one from a URL or message |
-| Reader | Read a PDF with the full title, page n of m, page-by-page or continuous scroll, pinch-zoom, and tap to hide the bars. The ⋮ menu shares the file, jumps to **All pages**, opens it in any PDF tool below (Back returns to the reader), or opens another PDF |
+| Reader | Read a PDF with the full title, page n of m, page-by-page or continuous scroll, pinch or double-tap to zoom, and tap to hide the bars. The ⋮ menu shares the file, jumps to **All pages**, opens it in any PDF tool below (Back returns to the reader), or opens another PDF |
 | Merge | Add two or more PDFs in listed order, then combine them |
 | Split | Cut one PDF into several: custom page ranges, every N pages, or extract chosen pages |
 | Compress | Choose High / Balanced / Smallest quality, then reduce file size |

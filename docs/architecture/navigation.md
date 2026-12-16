@@ -1,6 +1,6 @@
 ﻿# Navigation
 
-All routes and user flows in Scanly **v1.0.23**.
+All routes and user flows in Scanly **v1.0.24**.
 
 Navigation is implemented with **Navigation Compose** in `ScanlyNavHost.kt`. Route helpers follow the `*Destination` object pattern with `routePattern` and `route()` factory functions.
 
@@ -53,11 +53,11 @@ These top-level routes still exist but show `FeaturePlaceholderScreen` — they 
 | `settings/language` | `SettingsLanguageDestination` | Select System default or one of 25 app languages and tap Apply to save and switch |
 | `settings/pip` | `SettingsPipDestination` | Pip master switch, tips, camera coaching, export cheers, animation |
 | `settings/detection` | `SettingsDetectionDestination` | Models, gate, benchmark link |
-| `settings/widgets` | `SettingsWidgetsDestination` | Pin home-screen widgets |
+| `settings/widgets` | `SettingsWidgetsDestination` | Preview and add home-screen widgets |
 | `settings/tags` | `SettingsTagsDestination` | Create, rename, delete tags (`TagsManageRoute`) |
 | `settings/naming` | `SettingsNamingTemplatesDestination` | Naming templates and the default new-document name (`NamingTemplatesRoute`) |
 | `settings/about` | `SettingsAboutDestination` | Version, updates, legal, support |
-| `settings/faq` | `SettingsFaqDestination` | FAQ sub-screen |
+| `settings/faq?toolId={toolId}` | `SettingsFaqDestination` | Help & FAQ; `createRoute(toolId)` takes a `ToolActionId` name and opens at that tool's section |
 | `settings/licenses` | `SettingsLicensesDestination` | Open-source licenses |
 | `settings/storage` | `SettingsStorageDestination` | Storage usage, export destination, cleanup, clear data |
 | `settings/model-benchmark` | `SettingsModelBenchmarkDestination` | Temporary local model comparison |
@@ -95,7 +95,7 @@ These top-level routes still exist but show `FeaturePlaceholderScreen` — they 
 
 ### Settings sub-screen ViewModel sharing
 
-Settings sub-screens that edit preferences (`appearance`, `detection`, `widgets`, `about`, `faq`, `licenses`, `storage`) share `SettingsViewModel` via the parent `settings` back stack entry. The model benchmark owns a separate ViewModel because its runs and results are temporary.
+Settings sub-screens that edit preferences (`appearance`, `detection`, `widgets`, `about`, `licenses`, `storage`) share `SettingsViewModel` via the parent `settings` back stack entry. The model benchmark owns a separate ViewModel because its runs and results are temporary. Help & FAQ doesn't need the `settings` entry, so any screen can open it.
 
 ## External launch actions (widgets & shortcuts)
 
@@ -105,8 +105,13 @@ Settings sub-screens that edit preferences (`appearance`, `detection`, `widgets`
 | --- | --- | --- |
 | Scan | `in.c1ph3rj.scanly.action.SCAN` | Suggest title → create document → `camera/session/{documentId}` |
 | Import | `in.c1ph3rj.scanly.action.IMPORT` | System photo picker → import pipeline → `document/{documentId}` |
-| QR | `in.c1ph3rj.scanly.action.QR` | Tools tab → `tools/qr?mode=scan` |
+| QR | `in.c1ph3rj.scanly.action.QR` | `tools/qr?mode=scan`, on top of the current screen |
 | Library | `in.c1ph3rj.scanly.action.LIBRARY` | Top-level `library` |
+| Tools | `in.c1ph3rj.scanly.action.TOOLS` | Top-level `tools` |
+| Tool | `in.c1ph3rj.scanly.action.TOOL` + `TOOL_ID` extra | The tool with that `ToolActionId`: its route, the camera in its scan mode, or the photo picker |
+| Document | `in.c1ph3rj.scanly.action.DOCUMENT` + `DOCUMENT_ID` extra | `document/{documentId}`, or a message when it was deleted |
+
+`ScanlyLaunchRequest` checks the arguments, because `MainActivity` is exported. An intent that is delivered again from recent apps is ignored, and a second Scan while a new camera session is open does nothing.
 
 Config: `AndroidManifest.xml` receivers + `res/xml/shortcuts.xml`; providers live under `feature/widget/`.
 

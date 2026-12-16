@@ -1,6 +1,6 @@
 ﻿# Architecture Overview
 
-How Scanly is structured at **v1.0.23**. For navigation detail see [navigation.md](navigation.md). For screen inventory see [screens.md](screens.md).
+How Scanly is structured at **v1.0.24**. For navigation detail see [navigation.md](navigation.md). For screen inventory see [screens.md](screens.md).
 
 ## Layer diagram
 
@@ -37,7 +37,7 @@ How Scanly is structured at **v1.0.23**. For navigation detail see [navigation.m
 - `AppSettingsViewModel` — observes theme mode and pure black preference
 - `OnboardingViewModel` — first-run gate
 - `AppUpdateViewModel` — update checks and dialog state
-- `LaunchActionViewModel` — widget/shortcut actions (scan, import, QR, library)
+- `LaunchActionViewModel` — widget/shortcut actions (scan, import, QR, library, a tool, a document)
 
 `AppLocaleProvider` supplies the saved language’s context, resources, configuration and layout direction to the existing composition. Welcome applies a selection immediately. `SettingsLanguageRoute` keeps the selection in screen state and calls `AppLocales.setLanguage` when the user taps **Apply**. Applying a language preserves the activity, window, navigation and scroll state. `AppLocales` uses the platform per-app locale on Android 13+ and a private preference on Android 10–12. MainActivity handles `locale|layoutDirection|screenLayout` changes without recreation. Application configuration callbacks refresh Compose resources, the non-Compose `AppStrings` cache and widget bindings.
 
@@ -54,12 +54,15 @@ All code under `app/src/main/java/in/c1ph3rj/scanly/`:
 | `feature/text/` | Extracted page-text reading and correction |
 | `feature/sign/` | PDF and scan signing, signature creation and management |
 | `feature/pip/` | Pip mascot: art, speech bubble, lines, `PipViewModel`, `LocalPipPreferences` |
+| `feature/tools/` | Tools hub, shared tool components, and tool artwork (`ToolArtCache`) |
 | `feature/tools/pdf/` | PDF reader and tools; `IncomingPdf` (Open in Scanly), `PdfReaderMenu` (hand-off to tools) |
 | `feature/launch/` | Widget/shortcut launch action parsing and redirects |
-| `feature/widget/` | App widget providers (actions, scan, QR) |
+| `feature/widget/` | Six app widgets. `ScanlyWidgetUpdater` draws them and follows the library, favourite tools and language. Provider class names must never change: launchers store them |
+| `feature/help/` | Help & FAQ: `HelpCatalog` (topics and questions), search and screen |
 | `domain/model/` | Business models |
 | `domain/repository/` | Repository contracts |
 | `domain/usecase/` | Business operations |
+| `domain/tools/` | `FavoriteToolsPolicy`: which three tools Home and the Tools widget show |
 | `domain/processing/` | `PageImageProcessor` interface |
 | `data/local/db/` | Room database, entities, DAOs |
 | `data/document/` | Document repository |

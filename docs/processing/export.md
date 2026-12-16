@@ -40,12 +40,24 @@ Uses Android `PdfDocument` for page rendering. When the PDF is searchable or pas
 | Page size | Auto fit, A3, A4, A5, B4, B5, Letter, Tabloid, Legal, Executive, Postcard, American foolscap, European foolscap |
 | Orientation | Auto per page, portrait, landscape |
 | Margins | None, small, large |
-| ID card layout | Large copy, ID copy (real card size), separate pages |
+| ID card layout | Large copy, ID copy (real card size), separate pages; see [ID card and book sheets](#id-card-and-book-sheets) |
 | Book layout | Two side by side, two stacked, separate pages |
 
 `defaultPdfExportOptions` picks Large copy for documents with ID card pages and Two side by side for documents with book pages.
 
 Fixed paper sizes are encoded in PostScript points (72 points per inch), so exported PDFs retain real print dimensions. Auto fit uses each source image's aspect ratio with an A4-length long edge. When numbering is enabled, the renderer reserves a footer instead of drawing over the scan.
+
+### ID card and book sheets
+
+`PdfSheetPlanner` decides which pages share a sheet. The export and the preview on the **Export PDF** screen both use it, so they always agree.
+
+- **Large copy** — the sides of one card, enlarged to fill a sheet (`PairedScanLayout`).
+- **ID copy** — cards at their real printed size (`IdCardCopyLayout`):
+  - *Auto fit*: one sheet per card, cut to its sides plus a margin of at least 18 pt.
+  - *Paper sizes*: cards start at the top and fill the sheet row by row. Front and back go side by side when they fit, otherwise one above the other. The sides of a card are never split over two sheets. A4 takes four bank-size cards.
+  - Only cards that follow each other share a sheet. A normal page between them starts a new one, so the page order stays.
+  - A photo shows a card's shape but not its size. Each card is scaled until it covers an ID-1 card, in its own proportions, with a longest side of at most 125 mm.
+- **Book pages** — two to a sheet, side by side or stacked.
 
 ### Page source
 

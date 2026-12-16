@@ -10,6 +10,8 @@ Checklist for shipping a public Scanly release.
 4. Update [../releases.md](../releases.md) current release table.
 5. Update [../../README.md](../../README.md) if user-facing behavior or screenshots changed.
 6. Update [../reference/implementation-snapshot.md](../reference/implementation-snapshot.md) if technical snapshot changed.
+7. Write `docs/release-notes/v{versionName}.md`. When the previous version was internal only, include what it added: most people update from the last public release.
+8. Record a new baseline profile if start-up, navigation or a main screen changed; see [../../baselineprofile/README.md](../../baselineprofile/README.md).
 
 ## Pre-release verification
 

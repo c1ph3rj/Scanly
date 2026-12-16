@@ -7,6 +7,7 @@ Guide to files and folders at the Scanly repository root.
 ```
 Scanly/
 ├── app/                    # Android application module
+├── baselineprofile/        # Records the baseline profile; navigation benchmarks
 ├── gradle/                 # Wrapper + libs.versions.toml
 ├── docs/                   # Complete project documentation (start at docs/README.md)
 ├── scanly-web/             # Separate React website repository checkout
@@ -36,13 +37,15 @@ app/
     ├── main/
     │   ├── AndroidManifest.xml
     │   ├── java/in/c1ph3rj/scanly/   # All Kotlin source
-    │   ├── assets/                    # ML model, FAQs, licenses
+    │   ├── baselineProfiles/          # What Android compiles at install
+    │   ├── assets/                    # ML models, licenses
     │   └── res/                       # Compose theme, icons, FileProvider paths
     ├── debug/                         # Local debug update binding
     ├── githubRelease/                 # GitHub release update binding
     ├── playStoreRelease/              # Google Play release update binding
-    ├── test/                          # JVM tests (83 Kotlin files)
-    └── androidTest/                   # Instrumented tests (6 Kotlin files)
+    ├── test/                          # JVM tests (150 Kotlin files)
+    ├── androidTest/                   # Instrumented tests (33 Kotlin files)
+    └── sharedTest/                    # Generated card photos used by both
 ```
 
 ## Key source files
@@ -52,7 +55,7 @@ app/
 | `MainActivity.kt` | App shell |
 | `ScanlyApplication.kt` | Hilt application |
 | `navigation/ScanlyNavHost.kt` | Navigation |
-| `data/local/db/ScanlyDatabase.kt` | Room schema (v11) + migrations |
+| `data/local/db/ScanlyDatabase.kt` | Room schema (v14) + migrations |
 | `data/page/DefaultPageRepository.kt` | Capture finalize and page edits |
 | `feature/editor/` | Page editor, Filters/Adjust overlays, crop route |
 | `data/export/DefaultDocumentExportRepository.kt` | Export |

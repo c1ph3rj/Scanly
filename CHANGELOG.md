@@ -6,10 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.24] - 2026-12-16
+
+Fixes and improvements on top of 1.0.23, which stayed in internal testing. It is in internal testing too, and moves to production if that goes well. Coming from 1.0.22, you also get everything listed under 1.0.23.
+
 ### Added
 
 - **Upright ID cards** — in ID card mode the camera guide starts in landscape and turns by itself when it sees an upright card. A **Card direction** button sets **Landscape** or **Portrait** by hand, or goes back to **Automatic**. The back of a card starts the way its front was.
-- **Your tools on Home** — Home shows three tools and **View all tools**. They start as Scan ID card, Read PDF and Merge; a tool you keep using takes one of the places, and gives it back when you stop. Usage is counted on this phone only, and **Clear all data** resets it.
+- **Your tools on Home** — Home shows three tools and **View all tools** below your recent documents. They start as Scan ID card, Read PDF and Merge; a tool you keep using takes one of the places, and gives it back when you stop. Usage is counted on this phone only, and **Clear all data** resets it.
 - **Hold a tool for help** — press and hold any tool on Home, in Tools or in a document's PDF tools to open its section in Help & FAQ.
 - **New widgets** — **Favourite tools** (the same three tools as Home), **Recent documents** (opens a document with one tap) and a 1x1 **ID card** widget. **Settings › Widgets** previews each one. Recent documents shows names and first pages on your home screen, and stays off the lock screen on Android 16 and later.
 
@@ -17,7 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Help & FAQ** is rebuilt: one section per tool and topic, up-to-date answers for every current flow, search, an **Open** button for each tool, and a link to send feedback. It is now translated into all 25 languages; before, it was in English only.
 - **ID copy** no longer leaves two small cards in the middle of an A4 page. With **Auto fit** the page is cut to the card. On paper sizes, cards print at their real size from the top of the sheet, front and back side by side when they fit, with several cards on one sheet. The export screen previews the sheet.
-- The **Quick actions** widget can be resized and changes its layout to fit.
+- The **Actions** widget can be resized and changes its layout to fit.
+- Help & FAQ has the same search bar as Home.
+- Tools and Help & FAQ open and scroll more smoothly, and sections of Help & FAQ open and close with a lighter animation. Android now prepares the most used screens ahead of time when Scanly is installed or updated.
 - Selected tags and filter chips use the app's accent colour.
 - Older translations were corrected, above all in Russian, Ukrainian, Korean, Malayalam and Kannada.
 
@@ -29,8 +35,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Widgets: a tap is no longer lost when Scanly had been closed in the background, reopening Scanly from recent apps doesn't repeat an old scan or share, shortcuts no longer close an editor with unsaved changes, and repeated taps on Scan don't create empty documents. Widget text follows Scanly's language.
 - Long tab and tool names, such as "Settings" in Malayalam, no longer break in the middle of a word.
 - Translations: the **Clear** button in Storage and search said "Deselect" in several languages, **Open** on a scanned link said "No security", and the **Legal** paper size was translated as a word.
+- Help & FAQ: clearing a search or switching category goes back to the top of the list.
+
+### Technical
+
+- Version `1.0.24` (version code `24`). Room schema stays at **14**. The Gradle wrapper is 9.9.4.
+- ID cards: `CardOrientationTracker` turns the guide after 4 contrary detections over at least 500 ms. Card shapes from 1.14 to 2.10 are accepted, with ID-1 only as a tie-breaker. `PdfSheetPlanner` decides the sheets for both the export and its preview. `IdCardDetectionDeviceTest` measures detection with the real models on generated cards: 217 of 224 live frames with the Accurate model.
+- Help & FAQ moved to `feature/help/`. Topics are in `HelpCatalog`, text is in `strings_help.xml`, and `assets/settings/faqs.json` is gone. The route takes an optional `toolId`.
+- Tool use is counted in one place (`ToolOpenTracking`) and kept in the `tool_usage` DataStore; `FavoriteToolsPolicy` picks the three tools.
+- Widgets are drawn by `ScanlyWidgetUpdater`. New launch actions `TOOLS`, `TOOL` and `DOCUMENT`; `ScanlyLaunchRequest` checks their arguments.
+- Tool artwork is decoded at the size it is shown at, as plain bitmaps. A baseline profile now ships in `app/src/main/baselineProfiles/`.
 
 ## [1.0.23] - 2026-12-15
+
+Internal testing only; 1.0.24 replaced it.
 
 ### Added
 

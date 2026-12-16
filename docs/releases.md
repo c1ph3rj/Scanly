@@ -6,14 +6,14 @@ Version policy and release history for Scanly.
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.23` |
-| Version code | `23` |
+| Version name | `1.0.24` |
+| Version code | `24` |
 | Application ID | `in.c1ph3rj.scanly` |
 | Room schema | `14` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
-| Prepared for release | 2026-12-15 |
-| Status | Internal testing; 1.0.22 is the current public release |
+| Prepared for release | 2026-12-16 |
+| Status | Internal testing, candidate for production; 1.0.22 is the current public release |
 
 Canonical source: `versionCode` and `versionName` in `app/build.gradle.kts`.
 
@@ -21,7 +21,27 @@ The version shown in Settings reads `versionName` via `DefaultSettingsRepository
 
 ### Release highlights
 
-Version **1.0.23** (relative to `1.0.22`):
+Version **1.0.24** (relative to `1.0.23`):
+
+- ID cards: the camera guide turns for upright cards (or is set with **Card direction**), and cards that aren't bank-card shaped are detected and cropped along their own edges
+- **ID copy** prints real-size cards on a sheet cut to the card, or packed from the top of a paper size, with a matching preview
+- PDF reader: double tap in page-by-page view zooms into the tapped spot
+- Home shows three tools that adapt to what you use, and **View all tools**
+- Help & FAQ rebuilt with a section per tool, in all 25 languages; holding a tool opens its section
+- New **Favourite tools**, **Recent documents** and **ID card** widgets; the Actions widget resizes; taps and updates are reliable
+- Tools and Help & FAQ open faster, and a baseline profile lets Android compile the most used screens at install
+- Accent colour for selected tags, press highlights that fit their shapes, and corrected translations
+- No database change
+
+See the compact [v1.0.24 release notes](release-notes/v1.0.24.md) for the in-app update dialog. They also list what 1.0.23 added, because most people will update from 1.0.22.
+
+**Before moving 1.0.24 to production:**
+
+- Scan real ID cards on a phone. Detection was measured on generated card photos, and cards on lined paper are its weakest case.
+- Check a signed `playStoreRelease` build on a phone, including an update from 1.0.22 (schema 12 to 14).
+- Place each widget on a phone's home screen, and update over an installed 1.0.23 with the Actions, Scan and QR widgets in place.
+
+Version **1.0.23** (relative to `1.0.22`; internal testing only, replaced by 1.0.24):
 
 - Scan modes: Document, ID card and Book, switched in the camera and remembered per document; **Scan ID card** and **Scan book** in Tools
 - ID cards print as **Large copy** (default), **ID copy** (real card size) or **Separate pages**; book pages can go two to a sheet
@@ -35,7 +55,7 @@ Version **1.0.23** (relative to `1.0.22`):
 - Cards lying on paper are cropped to the card, and book pages no longer include a strip of the facing page
 - Room schemas 13 (scan modes) and 14 (tags, naming templates)
 
-See the compact [v1.0.23 release notes](release-notes/v1.0.23.md) for the in-app update dialog.
+See the [v1.0.23 release notes](release-notes/v1.0.23.md).
 
 Version **1.0.22** (relative to `1.0.21`):
 
@@ -119,7 +139,14 @@ The compact GitHub release description used by the in-app update dialog is avail
 
 ## Recent releases
 
-### 1.0.23 (code 23) — 2026-12-15 (internal testing)
+### 1.0.24 (code 24) — 2026-12-16 (internal testing, production candidate)
+
+- Upright and unusually shaped ID cards; ID copy without empty pages
+- Favourite tools on Home, Help & FAQ per tool, three new widgets
+- Smooth zoom in the PDF reader, faster first opens, corrected translations
+- Room schema stays at 14
+
+### 1.0.23 (code 23) — 2026-12-15 (internal testing only)
 
 - ID card and Book scan modes with print-ready PDF layouts
 - Searchable PDFs; Indra OCR by default with ML Kit fallback
@@ -249,6 +276,16 @@ Major feature release:
 Full details: [CHANGELOG.md](../CHANGELOG.md)
 
 ## Upgrade notes
+
+### From 1.0.23 to 1.0.24 (schema 14)
+
+- No database changes and no manual migration steps.
+- Placed widgets keep working: the provider class names are unchanged.
+- Tool use is counted from the first start of 1.0.24, so Home begins with the default three tools.
+
+### From 1.0.22 to 1.0.24 (schema 14)
+
+- The steps for 1.0.23 below apply, then those above. They run automatically.
 
 ### From 1.0.22 to 1.0.23 (schema 14)
 

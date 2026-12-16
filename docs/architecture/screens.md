@@ -1,14 +1,14 @@
 ﻿# Screens and ViewModels
 
-Every feature screen in Scanly **v1.0.23** and its responsibilities.
+Every feature screen in Scanly **v1.0.24** and its responsibilities.
 
 ## Screen inventory
 
 | Feature | Screen | ViewModel | Route | Primary responsibilities |
 | --- | --- | --- | --- | --- |
 | Onboarding | `WelcomeScreen`, `OnboardingScreen` (in `OnboardingFlow`) | `OnboardingViewModel` | (gate in MainActivity) | Welcome screen with app language choice, three-page intro, then a camera-permission step when the camera is not yet allowed; persist completion |
-| Home | `HomeScreen` | `HomeViewModel` | `home` | Recent folders and documents (shimmer placeholders until the first load), scan/import/folder, suggest names, daily Pip tip, library shortcut |
-| Widgets / shortcuts | (system chrome) | `LaunchActionViewModel` | via `MainActivity` intents | Scan, Import, QR, Library redirects |
+| Home | `HomeScreen` | `HomeViewModel` | `home` | Recent folders and documents (shimmer placeholders until the first load), scan/import/folder, suggest names, daily Pip tip, three favourite tools, library shortcut |
+| Widgets / shortcuts | (system chrome) | `LaunchActionViewModel` | via `MainActivity` intents | Scan, Import, QR, Library, Tools, single tool and document redirects |
 | Library | `LibraryScreen` | `LibraryViewModel` | `library` | Paper cards, overflow/long-press actions, search, filter pills, sort, CRUD, suggest names |
 | Library search | `LibrarySearchScreen` | `LibrarySearchViewModel` | `library/search` | Search names and page text, recent searches, type filters, ranked excerpts |
 | Extracted text | `PageTextScreen` | `PageTextViewModel` | `document/{documentId}/text` | Read or correct recognized text; copy/share; show text regions on the scan |
@@ -29,7 +29,7 @@ Every feature screen in Scanly **v1.0.23** and its responsibilities.
 | Group detail | `GroupDetailScreen` | `GroupDetailViewModel` | `group/{groupId}` | Membership (Add documents sheet with cover thumbnails and edited dates), rename, delete, group export, create doc in group |
 | Document detail | `DocumentDetailScreen` | `DocumentDetailViewModel` | `document/{documentId}` | Portrait page tiles, tap-to-review, long-press reorder, rename, import, export/save, move to group; ⋮ also opens Split into documents and the PDF tools with this document as `?source=` |
 | Split into documents | `DocumentSplitRoute` | `DocumentSplitViewModel` | `document/{documentId}/split` | Cut grid → `SplitDocumentUseCase` → `DocumentSplitRepository` copies pages, `page_texts` and `page_markups` into new documents; optional move of the original to Recently deleted |
-| Scan session | `ScanSessionScreen` | `ScanSessionViewModel` | `camera/session/{docId}` | Camera permission (ask first), CameraX, gate + multi-model overlay, stability, auto-capture, finalize |
+| Scan session | `ScanSessionScreen` | `ScanSessionViewModel` | `camera/session/{docId}` | Camera permission (ask first), CameraX, gate + multi-model overlay, stability, auto-capture, finalize; scan modes, with an ID card guide that turns (`CardOrientationTracker`, `CardOrientationControl`) |
 | Page preview | `PageImagePreviewScreen` | `PageImagePreviewViewModel` | `preview/page/{pageId}` | Image-only paging, zoom, share/edit/retake/delete overflow |
 | Page editor | `PageEditorScreen` | `PageEditorViewModel` | `editor/page/{pageId}` | Opens filter/adjust/crop; retake, delete |
 | Filter picker | `FilterPickerScreen` | (shares `PageEditorViewModel`) | (editor overlay) | Full-screen live preview + preset chips |
@@ -42,7 +42,8 @@ Every feature screen in Scanly **v1.0.23** and its responsibilities.
 | Tags | `TagsManageRoute` | `TagsManageViewModel` | `settings/tags` | Create, rename and delete tags with document counts |
 | Naming templates | `NamingTemplatesRoute` | `NamingTemplatesViewModel` | `settings/naming` | Saved name patterns, live preview, default name for new documents |
 | Model benchmark | `ModelBenchmarkRoute` | `ModelBenchmarkViewModel` | `settings/model-benchmark` | Per-image overview with polygon overlays on scaled previews for each corner model, plus gate/pipeline stats |
-| FAQs | `SettingsFaqScreen` | `SettingsViewModel` | `settings/faq` | Bundled FAQ content |
+| Help & FAQ | `HelpRoute` / `HelpScreen` | `ToolsViewModel` (opening tools) | `settings/faq` | Topics from `HelpCatalog`, search, category filter, opens at a given tool |
+| Widgets | `SettingsWidgetsScreen` | `SettingsViewModel` | `settings/widgets` | Preview and add each widget |
 | Licenses | `SettingsLicensesScreen` | `SettingsViewModel` | `settings/licenses` | Third-party license list |
 | Legal | `LegalDocumentScreen` | — | `legal/{documentType}` | Privacy / terms WebView content |
 | App update | `AppUpdateDialog` | `AppUpdateViewModel` | (overlay) | Channel-specific update check, cooldown |

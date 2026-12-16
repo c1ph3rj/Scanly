@@ -87,6 +87,11 @@ Downloads/Scanly/           # Default export base; backup/ is no longer created
 - Official Kotlin style (`kotlin.code.style=official` in `gradle.properties`).
 - Match existing naming and file organization in the package you're editing.
 
+## Adding a tool or a widget
+
+- **Tool:** add it to `ToolActionId` and `ToolsCatalog`, and give it a topic in `HelpCatalog` with text in `strings_help.xml`. `HelpCatalogTest` fails without one. Holding the tool then opens its help, and its use is counted for Home.
+- **Widget:** add it to `ScanlyWidget` with a provider, and draw it in `ScanlyWidgetViews`. Never rename or move a provider class: launchers store its name, so placed widgets would disappear.
+
 ## Documentation updates
 
 | Change | Update |

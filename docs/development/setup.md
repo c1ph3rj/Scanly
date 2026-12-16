@@ -18,7 +18,7 @@ git clone https://github.com/c1ph3rj/Scanly.git
 cd Scanly
 ```
 
-Open the project root in Android Studio. Gradle wrapper version: **9.6.0**.
+Open the project root in Android Studio. Gradle wrapper version: **9.9.4**.
 
 ## Build commands
 
