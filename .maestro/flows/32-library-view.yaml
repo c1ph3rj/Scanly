@@ -1,0 +1,52 @@
+# Sorting and the list view are kept while switching tabs, and a document's menu works.
+appId: in.c1ph3rj.scanly
+name: "32 Library view"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-one-page.yaml
+- runFlow:
+    file: ../subflows/rename-document.yaml
+    env:
+      TITLE: "Beta"
+- tapOn: "Back"
+- runFlow: ../subflows/import-one-page.yaml
+- runFlow:
+    file: ../subflows/rename-document.yaml
+    env:
+      TITLE: "Alpha"
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_library"
+- tapOn: "Sort library"
+- tapOn: "Name A.Z"
+- tapOn: "List view"
+- assertVisible:
+    text: "Alpha|Beta"
+    index: 0
+- assertVisible:
+    text: "Beta"
+    below: "Alpha"
+
+# Both start over with the app: only the open app remembers them.
+- tapOn:
+    id: "scanly_nav_home"
+- tapOn:
+    id: "scanly_nav_library"
+- assertVisible: "Name A.Z"
+- assertVisible:
+    text: "Beta"
+    below: "Alpha"
+
+- tapOn:
+    text: "More options"
+    index: 0
+- tapOn: "Delete"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: ".*Alpha.* moved to Recently deleted"
+    timeout: 10000
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "Alpha"
+    timeout: 10000

@@ -1,0 +1,37 @@
+# On an open two-page document: changes to ${SCREEN}, then checks the document and every tab.
+# Ends on the document again.
+appId: in.c1ph3rj.scanly
+---
+- runScript:
+    file: ../support/device.js
+    env:
+      DO: ${SCREEN}
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Page 1"
+    timeout: 15000
+- takeScreenshot: ${SCREEN}
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_tools"
+- assertVisible:
+    id: "tools_screen"
+- tapOn:
+    id: "scanly_nav_settings"
+- assertVisible:
+    id: "settings_screen"
+- tapOn:
+    id: "scanly_nav_library"
+- assertVisible:
+    id: "library_screen"
+- tapOn:
+    id: "scanly_nav_home"
+- assertVisible:
+    id: "home_screen"
+- scrollUntilVisible:
+    element: "Imported .*"
+    centerElement: true
+- tapOn: "Imported .*"
+- extendedWaitUntil:
+    visible: "Page 1"
+    timeout: 15000

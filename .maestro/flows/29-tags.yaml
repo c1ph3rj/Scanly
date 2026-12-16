@@ -1,0 +1,51 @@
+# A tag is created on a document, filters search, and is renamed and deleted in Settings.
+appId: in.c1ph3rj.scanly
+name: "29 Tags"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-one-page.yaml
+- tapOn: "Document options"
+- tapOn: "Edit tags"
+- tapOn: "New tag"
+- inputText: "Receipts"
+- tapOn: "Add tag"
+# The keyboard has a key that is also called Done.
+- hideKeyboard
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Tags: Receipts"
+    timeout: 10000
+- tapOn: "Back"
+
+- tapOn: "Search names and text in pages"
+- hideKeyboard
+- tapOn: "Filters"
+- tapOn: "Tags"
+- tapOn: "Receipts"
+- tapOn: "Show 1 result"
+- assertVisible: "1 document"
+- tapOn: "Remove filter: Tag: Receipts"
+- tapOn: "Back"
+
+- tapOn:
+    id: "scanly_nav_settings"
+- scrollUntilVisible:
+    element: "Create, rename and delete tags"
+    centerElement: true
+- tapOn: "Create, rename and delete tags"
+- tapOn: "Options for Receipts"
+- tapOn: "Rename"
+- eraseText: 20
+- inputText: "Invoices"
+- tapOn: "Rename"
+- extendedWaitUntil:
+    visible: "Options for Invoices"
+    timeout: 10000
+- tapOn: "Options for Invoices"
+- tapOn: "Delete"
+- assertVisible: "Delete tag?"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "No tags yet"
+    timeout: 10000

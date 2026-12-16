@@ -1,0 +1,44 @@
+# Every tab opens its screen, and search opens and closes.
+appId: in.c1ph3rj.scanly
+name: "02 Navigation"
+tags: [smoke]
+---
+- runFlow: ../subflows/start-clean.yaml
+- assertVisible: "Scan"
+- assertVisible: "Import"
+- assertVisible: "Folder"
+
+- tapOn:
+    id: "scanly_nav_library"
+- assertVisible:
+    id: "library_screen"
+- tapOn:
+    id: "library_search"
+- assertVisible:
+    id: "search_screen"
+# The open keyboard has a button that is also called Back.
+- hideKeyboard
+- tapOn: "Back"
+- assertVisible:
+    id: "library_screen"
+
+- tapOn:
+    id: "scanly_nav_tools"
+- assertVisible:
+    id: "tools_screen"
+- assertVisible: "Read PDF"
+- scrollUntilVisible:
+    element: "My signatures"
+
+- tapOn:
+    id: "scanly_nav_settings"
+- assertVisible:
+    id: "settings_screen"
+- assertVisible: "Appearance"
+- scrollUntilVisible:
+    element: "About"
+
+- tapOn:
+    id: "scanly_nav_home"
+- assertVisible:
+    id: "home_screen"

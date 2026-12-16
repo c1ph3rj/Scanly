@@ -1,0 +1,24 @@
+# Compresses a PDF, saves it, and the smaller file still has both pages.
+appId: in.c1ph3rj.scanly
+name: "15 Compress PDF"
+tags: [tools]
+---
+- runFlow:
+    file: ../subflows/tool-on-import.yaml
+    env:
+      TOOL: "Compress"
+- tapOn: "Smallest"
+- tapOn:
+    text: "Compress"
+    index: 1
+- extendedWaitUntil:
+    visible: "Saved \\d+%"
+    timeout: 60000
+- tapOn: "Save to phone"
+- extendedWaitUntil:
+    visible: "Saved to Downloads/Scanly"
+    timeout: 30000
+- tapOn: "Open the finished PDF"
+- extendedWaitUntil:
+    visible: "1 / 2"
+    timeout: 30000

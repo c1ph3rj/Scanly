@@ -1,0 +1,18 @@
+# A two-page document becomes two one-page documents, and the original is kept.
+appId: in.c1ph3rj.scanly
+name: "27 Split document"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-two-pages.yaml
+- tapOn: "Document options"
+- tapOn: "Split into documents"
+- assertVisible: "2 pages · 0 cuts"
+- tapOn: "Cut after page 1"
+- assertVisible: "You'll get 2 documents"
+- tapOn: "Create 2 documents"
+- extendedWaitUntil:
+    visible:
+      id: "library_screen"
+    timeout: 30000
+- assertVisible: "3 documents · 4 pages"

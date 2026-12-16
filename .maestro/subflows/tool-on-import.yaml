@@ -1,0 +1,8 @@
+# Starts clean, imports this run's two pages, opens ${TOOL} and picks that document in it.
+appId: in.c1ph3rj.scanly
+---
+- runFlow: start-clean.yaml
+- runFlow: import-two-pages.yaml
+- tapOn: "Back"
+- runFlow: open-tool.yaml
+- tapOn: "Imported .*"

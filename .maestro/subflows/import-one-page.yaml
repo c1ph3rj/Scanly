@@ -1,0 +1,15 @@
+# From Home: imports this run's page 1 (the newest photo) and ends on the new document.
+appId: in.c1ph3rj.scanly
+---
+- tapOn: "Import"
+- extendedWaitUntil:
+    visible: "Photo taken on .*"
+    timeout: 15000
+- tapOn:
+    text: "Photo taken on .*"
+    index: 0
+- tapOn: "Done|Add.*"
+- extendedWaitUntil:
+    visible: "Page 1"
+    timeout: 60000
+- assertVisible: "1 page"

@@ -1,0 +1,50 @@
+# Create a folder, move a document into it, and delete only the folder.
+appId: in.c1ph3rj.scanly
+name: "07 Folders"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- tapOn: "Folder"
+- tapOn: "Clear name"
+- tapOn: "Folder name"
+- inputText: "Maestro receipts"
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "This folder is empty"
+    timeout: 15000
+- tapOn: "Back"
+
+- runFlow: ../subflows/import-one-page.yaml
+- runFlow:
+    file: ../subflows/rename-document.yaml
+    env:
+      TITLE: "Maestro receipt"
+- tapOn: "No folder"
+- tapOn: "Maestro receipts.*"
+- extendedWaitUntil:
+    notVisible: "Move to folder"
+    timeout: 10000
+- assertVisible: "Maestro receipts"
+- tapOn: "Back"
+
+# The folder in Library holds the document.
+- tapOn:
+    id: "scanly_nav_library"
+- tapOn: "Maestro receipts"
+- extendedWaitUntil:
+    visible: "Maestro receipt"
+    timeout: 10000
+
+# "Delete folder only" keeps the document.
+- tapOn:
+    text: "More options"
+    index: 0
+- tapOn: "Delete folder"
+- tapOn: "Delete folder only"
+- extendedWaitUntil:
+    visible:
+      id: "library_screen"
+    timeout: 15000
+- assertNotVisible: "Maestro receipts"
+- scrollUntilVisible:
+    element: "Maestro receipt"

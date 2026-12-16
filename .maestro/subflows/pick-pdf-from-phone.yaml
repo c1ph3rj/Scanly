@@ -1,0 +1,30 @@
+# In a PDF tool's file list: picks ${FILE} with the system file picker. Searching finds the file
+# whichever folder the picker opens in.
+appId: in.c1ph3rj.scanly
+---
+- tapOn: "Phone storage"
+- tapOn:
+    id: ".*option_menu_search"
+- inputText: ${FILE}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "android:id/title"
+      text: ${FILE}
+    timeout: 15000
+# The list moves up once the search results load, so the first tap can miss the file.
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: "android:id/title"
+        text: ${FILE}
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "android:id/title"
+          text: ${FILE}
+          optional: true
+- assertNotVisible:
+    id: "android:id/title"
+    text: ${FILE}

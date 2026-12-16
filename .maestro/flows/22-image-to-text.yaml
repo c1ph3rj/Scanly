@@ -1,0 +1,48 @@
+# Image to text opens a scan's words; a correction is kept, found by search, and can be undone.
+appId: in.c1ph3rj.scanly
+name: "22 Image to text"
+tags: [tools, ocr]
+---
+- runFlow:
+    file: ../subflows/tool-on-import.yaml
+    env:
+      TOOL: "Image to text"
+- extendedWaitUntil:
+    visible: ".*${SHOP}.*"
+    timeout: 120000
+- tapOn: "Edit"
+- assertVisible: "Your corrections are used for copy, share and search."
+- tapOn: ".*${SHOP}.*"
+- inputText: " zebrafish "
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: ".*zebrafish.*"
+    timeout: 10000
+- tapOn: "More options"
+- tapOn: "Restore original text"
+- extendedWaitUntil:
+    notVisible: ".*zebrafish.*"
+    timeout: 60000
+
+- tapOn: "On page"
+- extendedWaitUntil:
+    visible: "Page image with .* text regions"
+    timeout: 20000
+
+# What was copied can be pasted into search.
+- tapOn: "Text"
+- tapOn: "Copy page"
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_home"
+- tapOn: "Search names and text in pages"
+- runScript:
+    file: ../support/device.js
+    env:
+      DO: "paste"
+- extendedWaitUntil:
+    visible:
+      id: "search_input"
+      text: ".*${SHOP}.*"
+    timeout: 10000

@@ -1,0 +1,50 @@
+# ID card mode asks for the front and then the back; Book mode takes one page at a time.
+# The emulator's camera shows a made-up scene, so this checks the steps and not edge detection.
+appId: in.c1ph3rj.scanly
+name: "36 ID card and book scan"
+tags: [camera]
+---
+- runFlow: ../subflows/start-clean.yaml
+- stopApp
+- launchApp:
+    permissions:
+      camera: allow
+- runFlow:
+    file: ../subflows/open-tool.yaml
+    env:
+      TOOL: "Scan ID card"
+- tapOn: "Scan"
+- extendedWaitUntil:
+    visible: "Close camera"
+    timeout: 20000
+- runFlow:
+    file: ../subflows/capture-until.yaml
+    env:
+      RESULT: "Done, review 1 page"
+- runFlow:
+    file: ../subflows/capture-until.yaml
+    env:
+      RESULT: "Done, review 2 pages"
+- tapOn: "Done, review 2 pages"
+- extendedWaitUntil:
+    visible: ".* · Front"
+    timeout: 30000
+- assertVisible: ".* · Back"
+- tapOn: "Back"
+
+- runFlow:
+    file: ../subflows/open-tool.yaml
+    env:
+      TOOL: "Scan book"
+- tapOn: "Scan"
+- extendedWaitUntil:
+    visible: "Close camera"
+    timeout: 20000
+- runFlow:
+    file: ../subflows/capture-until.yaml
+    env:
+      RESULT: "Done, review 1 page"
+- tapOn: "Done, review 1 page"
+- extendedWaitUntil:
+    visible: "1 page"
+    timeout: 30000

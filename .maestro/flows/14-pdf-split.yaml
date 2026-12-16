@@ -1,0 +1,35 @@
+# Splits a two-page PDF into two files, and extracts one page.
+appId: in.c1ph3rj.scanly
+name: "14 Split PDF"
+tags: [tools]
+---
+- runFlow:
+    file: ../subflows/tool-on-import.yaml
+    env:
+      TOOL: "Split"
+- assertVisible: "2 ranges"
+- tapOn: "Every N pages"
+- assertVisible: "You'll get 2 PDFs"
+- tapOn: "Split into 2 PDFs"
+- extendedWaitUntil:
+    visible: "Step 3 of 3 · Done"
+    timeout: 60000
+- tapOn: "Save all"
+- extendedWaitUntil:
+    visible: ".*Downloads/Scanly.*"
+    timeout: 30000
+- tapOn: "Close"
+
+- runFlow:
+    file: ../subflows/open-tool.yaml
+    env:
+      TOOL: "Split"
+- tapOn: "Imported .*"
+- tapOn: "Extract"
+- assertVisible: "Choose pages to extract"
+- tapOn: "Page 2"
+- assertVisible: "1 of 2 pages"
+- tapOn: "Extract 1 page.*|Create 1 PDF.*"
+- extendedWaitUntil:
+    visible: "Step 3 of 3 · Done"
+    timeout: 60000

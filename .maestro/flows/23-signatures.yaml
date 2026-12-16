@@ -1,0 +1,35 @@
+# Signatures and initials are drawn, kept after a restart, and deleted.
+appId: in.c1ph3rj.scanly
+name: "23 My signatures"
+tags: [tools, sign]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow:
+    file: ../subflows/open-tool.yaml
+    env:
+      TOOL: "My signatures"
+- runFlow: ../subflows/draw-signature.yaml
+- tapOn: "Add initials"
+- assertVisible: "New initials"
+- swipe:
+    start: 30%, 36%
+    end: 60%, 46%
+- tapOn: "Save initials"
+- extendedWaitUntil:
+    visible: "Saved initials"
+    timeout: 15000
+
+- stopApp
+- launchApp
+- runFlow:
+    file: ../subflows/open-tool.yaml
+    env:
+      TOOL: "My signatures"
+- assertVisible: "Saved signature"
+- assertVisible: "Saved initials"
+- tapOn: "Delete signature"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    notVisible: "Saved signature"
+    timeout: 10000
+- assertVisible: "Saved initials"
