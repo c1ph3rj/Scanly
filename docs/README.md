@@ -99,6 +99,7 @@ Choose a path based on your goal:
 | [running-and-testing.md](development/running-and-testing.md) | Install/run the debug app, emulator/adb, JVM flow tests, device UI automation |
 | [conventions.md](development/conventions.md) | Layer rules, adding screens, Room migrations |
 | [testing.md](development/testing.md) | Test inventory, gaps, how to run tests |
+| [.maestro/README.md](../.maestro/README.md) | Maestro UI test suite: running it, what each flow checks, writing a flow |
 | [releasing.md](development/releasing.md) | Version bump checklist, docs to update |
 
 ### Design — the website
@@ -134,7 +135,7 @@ These files live at the repository root for GitHub conventions and quick access:
 | [VERSION.md](../VERSION.md) | Version metadata and upgrade notes |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Contribution workflow |
 | [SECURITY.md](../SECURITY.md) | Vulnerability reporting |
-| [Agents.md](../Agents.md) | AI coding agent guidance |
+| [AGENTS.md](../AGENTS.md) | AI coding agent guidance |
 | [LICENSE](../LICENSE) | AGPL-3.0-only |
 
 ## Key source locations
@@ -155,4 +156,9 @@ These files live at the repository root for GitHub conventions and quick access:
 
 ## Screenshots
 
-UI screenshots are in [`../screenshots/`](../screenshots/). The root [README.md](../README.md) embeds them for GitHub display.
+Images are in [`../screenshots/`](../screenshots/):
+
+| Folder | Contents |
+| --- | --- |
+| `screenshots/store/` | The Google Play images of v1.0.24, as WebP copies sized for the web: feature graphic, phone, 7-inch tablet (`tablet-7/`), 10-inch tablet (`tablet-10/`) and foldable. The root [README.md](../README.md) shows them, and the website config lists the phone ones |
+| `screenshots/mobile/` | Plain app screenshots, `image-1.jpeg` to `image-8.jpeg`. Keep these names: the website loads them from this repository when it falls back to its built-in config |

@@ -12,6 +12,7 @@ Checklist for shipping a public Scanly release.
 6. Update [../reference/implementation-snapshot.md](../reference/implementation-snapshot.md) if technical snapshot changed.
 7. Write `docs/release-notes/v{versionName}.md`. When the previous version was internal only, include what it added: most people update from the last public release.
 8. Record a new baseline profile if start-up, navigation or a main screen changed; see [../../baselineprofile/README.md](../../baselineprofile/README.md).
+9. Update the website's product config, `docs/site/config.json`; see [../site/README.md](../site/README.md). The site reads it from `master`, so it goes live when the release branch is merged.
 
 ## Pre-release verification
 
@@ -19,6 +20,7 @@ Checklist for shipping a public Scanly release.
 ./gradlew.bat assembleDebug
 ./gradlew.bat testDebugUnitTest
 ./gradlew.bat lintDebug
+.maestro/run.ps1 -Build   # UI flows on a device or emulator, 60 to 90 minutes
 ```
 
 Run `./gradlew.bat assembleGithubRelease assemblePlayStoreRelease` to verify both minified production paths. Without configured release credentials, Gradle outputs unsigned artifacts; Android Studio's signed-build wizard supplies the selected key.
@@ -81,7 +83,7 @@ After release, confirm these reflect the new version:
 - [../../VERSION.md](../../VERSION.md)
 - [../releases.md](../releases.md)
 - [../reference/implementation-snapshot.md](../reference/implementation-snapshot.md)
-- [../../Agents.md](../../Agents.md) (version snapshot line)
+- [../../AGENTS.md](../../AGENTS.md) (version snapshot line)
 - [../README.md](../README.md) (version table)
 
 ## Related docs

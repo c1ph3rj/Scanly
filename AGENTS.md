@@ -46,6 +46,7 @@ app/src/main/java/in/c1ph3rj/scanly/
 ./gradlew.bat testDebugUnitTest
 ./gradlew.bat lintDebug
 ./gradlew.bat connectedDebugAndroidTest   # needs adb device
+.maestro/run.ps1 -Tags smoke              # Maestro UI flows; needs adb device and Maestro
 ```
 
 - **Debug** — no minify; `UPDATE_CHANNEL = "github"`.
@@ -104,6 +105,7 @@ Home-screen widgets / quick actions use `in.c1ph3rj.scanly.action.{SCAN,IMPORT,Q
 
 - Unit tests: `app/src/test/java/in/c1ph3rj/scanly/` (150 Kotlin test files).
 - Instrumented: `app/src/androidTest/` (onboarding UI, OpenCV filter processor, smoke).
+- Maestro: `.maestro/` (39 UI flows). Always run them with `.maestro/run.ps1`, which backs up and restores the app's data; flows clear it. See [.maestro/README.md](.maestro/README.md).
 - See [docs/development/testing.md](docs/development/testing.md) for gaps.
 
 ## Agent Guardrails

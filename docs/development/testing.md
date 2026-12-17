@@ -15,6 +15,9 @@ For edge-to-edge changes, check Welcome, Settings › Language, and the full-scr
 
 # Lint
 ./gradlew.bat lintDebug
+
+# Maestro UI flows (device/emulator required, needs Maestro)
+.maestro/run.ps1
 ```
 
 ## Unit tests (`app/src/test/`)
@@ -70,6 +73,22 @@ app/src/test/java/in/c1ph3rj/scanly/{matching/package}/YourTest.kt
 
 Device UI tests use Android Test Orchestrator and clear app data between cases. Full run/install instructions: [running-and-testing.md](running-and-testing.md).
 
+## Maestro UI tests (`.maestro/`)
+
+39 flows drive the installed debug app from the outside, the way a person does, including the system photo and file pickers:
+
+| Area | Flows |
+| --- | --- |
+| Onboarding, navigation, help and settings | 01, 02, 11, 12, 33, 34, 35 |
+| Documents, page editor, folders, tags and the library | 03, 04, 07, 08, 24, 26, 27, 28, 29, 31, 32 |
+| Text recognition and search | 05, 20, 22 |
+| Export | 06, 30 |
+| PDF tools, QR and signatures | 09, 10, 14 to 19, 21, 23 |
+| Camera, retake, ID card and book scanning | 13, 25, 36 |
+| Files from other apps, screen sizes, offline | 37, 38, 39 |
+
+Run them with `.maestro/run.ps1`, not plain `maestro test`: the script makes new test documents, copies Scanly's data aside, restores it and checks every file. It only runs on a debug build. The emulator's camera shows a made-up scene, so edge detection and auto-capture still need a phone. Setup, options and the full list are in [../../.maestro/README.md](../../.maestro/README.md).
+
 ## JVM flow tests (`domain/usecase/`)
 
 These call shipped use cases with in-memory fakes (no device):
@@ -83,7 +102,7 @@ These call shipped use cases with in-memory fakes (no device):
 
 ## Coverage gaps
 
-Still not covered on-device or with real I/O (prioritized):
+Still not covered by unit or instrumented tests on-device or with real I/O (prioritized). The Maestro flows exercise parts of 2, 3 and 5 through the UI: exported files are saved and reopened, a page's words are read and found by search, and the theme survives a restart.
 
 1. **Persistence integration** — repository round-trips
 2. **Export end-to-end** — ZIP bytes from the real exporter and save-to-destination
@@ -100,13 +119,15 @@ Still not covered on-device or with real I/O (prioritized):
 | ViewModel state logic | Unit test for resolvers/state |
 | New use case | Unit test if non-trivial |
 | UI layout | Screenshot or instrumented test for critical flows |
-| Shell navigation / onboarding | `ScanlyDeviceUiTest` on a connected device |
+| Shell navigation / onboarding | `ScanlyDeviceUiTest` on a connected device, or `.maestro/run.ps1 -Tags smoke` |
+| A flow a Maestro test covers | Run that flow, and update it if the screen changed |
 | Room migration | Manual test on device with old schema data |
 | User-facing feature | Update docs + manual device verification |
 
 ## Related docs
 
 - [running-and-testing.md](running-and-testing.md) — install the app, emulator/adb, JVM and device UI suites
+- [../../.maestro/README.md](../../.maestro/README.md) — Maestro UI tests
 - [setup.md](setup.md) — build commands
 - [conventions.md](conventions.md) — code placement rules
 - [../../CONTRIBUTING.md](../../CONTRIBUTING.md) — contribution expectations

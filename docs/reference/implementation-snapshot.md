@@ -79,7 +79,7 @@ Kotlin · Compose · Material 3 · Hilt · Navigation Compose · CameraX · Room
 
 ## Tests
 
-150 JVM test source files (including in-memory fakes) · 33 instrumented-test source files · card photos drawn the same way for both in `src/sharedTest` · new unit coverage for signature ink, mark geometry/codec, and editor state · remaining gaps: repository round-trips, ZIP I/O, live camera
+150 JVM test source files (including in-memory fakes) · 33 instrumented-test source files · 39 Maestro UI flows · card photos drawn the same way for both in `src/sharedTest` · new unit coverage for signature ink, mark geometry/codec, and editor state · remaining gaps: repository round-trips, ZIP I/O, live camera
 
 ## Principles
 

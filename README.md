@@ -3,7 +3,7 @@
 **[Website](https://www.usescanly.co.in)** · **[Get it on Google Play](https://play.google.com/store/apps/details?id=in.c1ph3rj.scanly)** · **[Docs](https://www.usescanly.co.in/docs)** · **[Privacy](https://www.usescanly.co.in/privacy-policy)**
 
 <p align="center">
-  <img src="screenshots/scanly-intro.png" alt="Scanly intro screenshot" width="900" />
+  <img src="screenshots/store/feature-graphic.webp" alt="Scans paper. Keeps secrets. Pip, the pixel paper mascot, in sunglasses, with the Scanly logo and usescanly.co.in" width="900" />
 </p>
 
 Scanly is a free, open-source, offline-first **document scanner for Android** — scan paper, receipts, notes, and ID cards into clean PDFs on your phone with no account, no ads, no watermark, and no cloud upload. Built with Kotlin, Jetpack Compose, and Material 3.
@@ -58,25 +58,46 @@ It is designed for a practical, local-only scanning workflow:
 
 ## Screenshots
 
-### Mobile
+### Phone
 
-<table>
-  <tr>
-	<td><img src="screenshots/mobile/image-1.jpeg" alt="Scanly mobile screenshot 1" width="100%" /></td>
-	<td><img src="screenshots/mobile/image-2.jpeg" alt="Scanly mobile screenshot 2" width="100%" /></td>
-	<td><img src="screenshots/mobile/image-3.jpeg" alt="Scanly mobile screenshot 3" width="100%" /></td>
-  </tr>
-  <tr>
-	<td><img src="screenshots/mobile/image-4.jpeg" alt="Scanly mobile screenshot 4" width="100%" /></td>
-	<td><img src="screenshots/mobile/image-5.jpeg" alt="Scanly mobile screenshot 5" width="100%" /></td>
-	<td><img src="screenshots/mobile/image-6.jpeg" alt="Scanly mobile screenshot 6" width="100%" /></td>
-  </tr>
-  <tr>
-	<td><img src="screenshots/mobile/image-7.jpeg" alt="Scanly mobile screenshot 7" width="100%" /></td>
-	<td><img src="screenshots/mobile/image-8.jpeg" alt="Scanly mobile screenshot 8" width="100%" /></td>
-	<td></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="screenshots/store/phone/1-scans-paper.webp" alt="Scans paper. Keeps secrets. The camera finds the edges of a bakery receipt." width="24%" />
+  <img src="screenshots/store/phone/2-cleans-the-page.webp" alt="Cleans the page. Keeps the coffee. The Magic Color filter on a coffee-stained receipt." width="24%" />
+  <img src="screenshots/store/phone/3-finds-the-receipt.webp" alt="Finds the receipt you swore you kept. A word highlighted on a scanned receipt." width="24%" />
+  <img src="screenshots/store/phone/4-front-and-back.webp" alt="Front and back. On the same page. Both sides of a library card in one PDF." width="24%" />
+  <img src="screenshots/store/phone/5-files-everything.webp" alt="Files everything. Even the cat. The library with folders and documents." width="24%" />
+  <img src="screenshots/store/phone/6-pdf-toolbox.webp" alt="A PDF toolbox. No printers harmed. The Tools screen." width="24%" />
+  <img src="screenshots/store/phone/7-sign-it-now.webp" alt="Sign it now. Find the pen later. A signature placed on a rental agreement." width="24%" />
+  <img src="screenshots/store/phone/8-no-drama.webp" alt="No account. No cloud. No drama. The home screen." width="24%" />
+</p>
+
+### Tablet
+
+<p align="center">
+  <img src="screenshots/store/tablet-10/1-whole-desk.webp" alt="Your whole desk. Minus the mess. The home screen on a tablet." width="49%" />
+  <img src="screenshots/store/tablet-10/2-files-everything.webp" alt="Files everything. Even the cat. The library on a tablet." width="49%" />
+  <img src="screenshots/store/tablet-10/3-keeps-your-notes.webp" alt="Keeps your notes. Grades are on you. A scanned page of physics notes on a tablet." width="49%" />
+  <img src="screenshots/store/tablet-10/4-cleans-the-page.webp" alt="Cleans the page. Keeps the coffee. The page editor on a tablet." width="49%" />
+</p>
+
+<p align="center">
+  <img src="screenshots/store/tablet-7/1-whole-desk.webp" alt="Your whole desk. Minus the mess. The home screen on a tablet." width="24%" />
+  <img src="screenshots/store/tablet-7/2-files-everything.webp" alt="Files everything. Even the cat. The library on a tablet." width="24%" />
+  <img src="screenshots/store/tablet-7/3-keeps-your-notes.webp" alt="Keeps your notes. Grades are on you. A scanned page of physics notes on a tablet." width="24%" />
+  <img src="screenshots/store/tablet-7/4-cleans-the-page.webp" alt="Cleans the page. Keeps the coffee. The page editor on a tablet." width="24%" />
+</p>
+
+### Foldable
+
+<p align="center">
+  <img src="screenshots/store/foldable/1-inner-1x1-your-phone-folds.webp" alt="Your phone folds. Your paper shouldn't. The library on an unfolded screen." width="49%" />
+  <img src="screenshots/store/foldable/4-inner-1x1-tiny-receipt.webp" alt="Bigger screen. Same tiny receipt. The page editor on an unfolded square screen." width="49%" />
+</p>
+
+<p align="center">
+  <img src="screenshots/store/foldable/2-inner-4x3-cleans-the-page.webp" alt="Cleans the page. Keeps the coffee. The page editor on an unfolded 4:3 screen." width="62%" />
+  <img src="screenshots/store/foldable/3-outer-10x16-fold-it-shut.webp" alt="Fold it shut. It still scans. The home screen on the folded outer screen." width="29%" />
+</p>
 
 ## Tech Stack
 
@@ -94,6 +115,7 @@ It is designed for a practical, local-only scanning workflow:
 ## Project Structure
 
 - `app/` – Android application source and module build files
+- `.maestro/` – Maestro UI tests
 - `docs/` – complete project documentation (start at [docs/README.md](docs/README.md))
 - `scanly-web/` – separately versioned React website checkout that renders GitHub-backed marketing content and these docs — live at https://www.usescanly.co.in
 - `gradle/` – wrapper and version catalog configuration
@@ -124,6 +146,12 @@ Install on a connected device or emulator (`adb devices` must show `device`):
 ./gradlew.bat connectedDebugAndroidTest
 ```
 
+Run the Maestro UI tests ([.maestro/README.md](.maestro/README.md)):
+
+```powershell
+.maestro/run.ps1 -Tags smoke
+```
+
 Full run, emulator, and test-suite instructions: [docs/development/running-and-testing.md](docs/development/running-and-testing.md).
 
 For an additional verification pass:
@@ -149,7 +177,7 @@ For an additional verification pass:
 | [CHANGELOG.md](CHANGELOG.md) | User-facing release history |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution workflow |
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting |
-| [Agents.md](Agents.md) | AI coding agent guidance |
+| [AGENTS.md](AGENTS.md) | AI coding agent guidance |
 | [LICENSE](LICENSE) | GNU AGPL-3.0-only |
 
 ## Links

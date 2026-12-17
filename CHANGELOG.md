@@ -45,6 +45,7 @@ Fixes and improvements on top of 1.0.23, which stayed in internal testing. It is
 - Tool use is counted in one place (`ToolOpenTracking`) and kept in the `tool_usage` DataStore; `FavoriteToolsPolicy` picks the three tools.
 - Widgets are drawn by `ScanlyWidgetUpdater`. New launch actions `TOOLS`, `TOOL` and `DOCUMENT`; `ScanlyLaunchRequest` checks their arguments.
 - Tool artwork is decoded at the size it is shown at, as plain bitmaps. A baseline profile now ships in `app/src/main/baselineProfiles/`.
+- A Maestro UI test suite in `.maestro/`: 39 flows over onboarding, documents, tools, settings, screen sizes and offline use. `run.ps1` backs up Scanly's data, restores it and checks every file.
 
 ## [1.0.23] - 2026-12-15
 

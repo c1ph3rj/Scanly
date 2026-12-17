@@ -101,7 +101,7 @@ Downloads/Scanly/           # Default export base; backup/ is no longer created
 | Processing pipeline | `docs/processing/` pages |
 | Build workflow | This file or [setup.md](setup.md) |
 | Public release | [../../VERSION.md](../../VERSION.md), [../releases.md](../releases.md) |
-| Agent guidance | [../../Agents.md](../../Agents.md) |
+| Agent guidance | [../../AGENTS.md](../../AGENTS.md) |
 
 ## Related docs
 
