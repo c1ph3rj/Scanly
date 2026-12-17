@@ -167,8 +167,27 @@ try {
     if ($Tags) { $arguments += @('--include-tags', ($Tags -join ',')) }
     # With -Flow the files are named; otherwise the folder runs with config.yaml.
     $arguments += if ($Flow) { $flowFiles.FullName } else { $Here }
-    & $Maestro @arguments
-    $exitCode = $LASTEXITCODE
+    # Maestro can leave a full APK per permission check on Windows. Once its JVM exits,
+    # the file handles are closed and we can safely remove just this run's scratch files.
+    $tempName = 'tmp-' + [guid]::NewGuid().ToString('N')
+    $tempDir = New-Item -ItemType Directory -Path (Join-Path $Reports $tempName)
+    $previousOpts = $env:MAESTRO_OPTS
+    try {
+        $env:MAESTRO_OPTS = "$previousOpts `"-Djava.io.tmpdir=$($tempDir.FullName)`""
+        & $Maestro @arguments
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $env:MAESTRO_OPTS = $previousOpts
+        try {
+            $path = $tempDir.FullName
+            if ($path -ne (Join-Path $Reports $tempName) -or $tempDir.LinkType) {
+                throw "Unexpected Maestro temporary directory: $path"
+            }
+            Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction Stop
+        }
+        catch { Write-Warning "Could not clean Maestro temporary files in $path. $_" }
+    }
 }
 finally {
     # Each step runs even if the one before it failed; the app's data matters most and goes first.
