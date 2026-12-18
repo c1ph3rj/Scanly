@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
@@ -51,7 +50,6 @@ import `in`.c1ph3rj.scanly.feature.components.LibrarySectionTitle
 import `in`.c1ph3rj.scanly.feature.tools.ToolActionId
 import `in`.c1ph3rj.scanly.feature.tools.ToolArtStage
 import `in`.c1ph3rj.scanly.feature.tools.ToolItem
-import `in`.c1ph3rj.scanly.feature.tools.ToolTokens
 import `in`.c1ph3rj.scanly.feature.tools.catalogItem
 import `in`.c1ph3rj.scanly.feature.tools.favoriteToolActions
 
@@ -78,8 +76,9 @@ internal fun homeToolsLayout(width: Dp, fontScale: Float): HomeToolsLayout {
 }
 
 /**
- * "Tools" on Home: the user's three favourite tools and the way to all of them. Kept low so that
- * recent documents stay in view. Holding a tool opens its help.
+ * "Tools" on Home: the user's three favourite tools and the way to all of them. The tiles share the
+ * size, corners and spacing of the Scan / Import / Folder cards above, and show their picture in a
+ * full-width panel like the Tools screen does. Holding a tool opens its help.
  *
  * @param tools null while the favourites are read; the tiles are drawn empty to hold their space.
  */
@@ -167,7 +166,7 @@ private fun HomeToolTile(
     modifier: Modifier = Modifier,
 ) {
     val tool = id.catalogItem()
-    val shape = RoundedCornerShape(ToolTokens.CardRadius)
+    val shape = MaterialTheme.shapes.extraLarge
     val haptics = LocalHapticFeedback.current
     val interaction = if (loaded) {
         Modifier
@@ -187,7 +186,10 @@ private fun HomeToolTile(
         Modifier.clearAndSetSemantics {}
     }
     Surface(
-        modifier = modifier.heightIn(min = 56.dp).clip(shape).then(interaction),
+        modifier = modifier
+            .heightIn(min = if (layout == HomeToolsLayout.Columns) HomeToolTileHeight else HomeToolRowHeight)
+            .clip(shape)
+            .then(interaction),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -205,35 +207,45 @@ private fun HomeToolTile(
 @Composable
 private fun HomeToolContent(tool: ToolItem, layout: HomeToolsLayout) {
     if (layout == HomeToolsLayout.Columns) {
+        // Picture panel across the tile, title under it: the Tools screen's cards at Home's scale.
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(HomeToolInset),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             ToolArtStage(
                 id = tool.id,
-                modifier = Modifier.size(width = 56.dp, height = 40.dp),
-                artHeightFraction = 0.9f,
+                modifier = Modifier.fillMaxWidth().height(HomeToolArtHeight),
+                cornerRadius = HomeToolArtRadius,
+                artHeightFraction = 0.8f,
             )
-            HomeToolTitle(tool.title, TextAlign.Center)
+            HomeToolTitle(
+                title = tool.title,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 2.dp).padding(bottom = 4.dp),
+            )
         }
     } else {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(HomeToolInset),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             ToolArtStage(
                 id = tool.id,
-                modifier = Modifier.size(width = 56.dp, height = 42.dp),
-                artHeightFraction = 0.9f,
+                modifier = Modifier.size(width = 84.dp, height = 64.dp),
+                cornerRadius = HomeToolArtRadius,
+                artHeightFraction = 0.8f,
             )
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 HomeToolTitle(tool.title, TextAlign.Start)
                 if (layout == HomeToolsLayout.WideColumns) {
                     Text(
                         text = tool.caption,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -245,12 +257,13 @@ private fun HomeToolContent(tool: ToolItem, layout: HomeToolsLayout) {
 }
 
 @Composable
-private fun HomeToolTitle(title: String, textAlign: TextAlign) {
+private fun HomeToolTitle(title: String, textAlign: TextAlign, modifier: Modifier = Modifier) {
     Text(
         text = title,
+        modifier = modifier,
         // Long translated names break at a hyphen instead of in the middle of a word. Indic scripts
         // show no hyphen at such a break, so there words stay whole.
-        style = MaterialTheme.typography.labelLarge.copy(
+        style = MaterialTheme.typography.titleSmall.copy(
             hyphens = if (title.any { it in '\u0900'..'\u0DFF' }) Hyphens.None else Hyphens.Auto,
             lineBreak = LineBreak.Paragraph,
         ),
@@ -262,4 +275,15 @@ private fun HomeToolTitle(title: String, textAlign: TextAlign) {
     )
 }
 
-private val HomeToolGap = 8.dp
+/** Same gap as the quick actions above, so the two rows line up. */
+private val HomeToolGap = 12.dp
+
+/** Matches the quick action cards (120dp tall, 80dp when they turn into rows on wide screens). */
+private val HomeToolTileHeight = 120.dp
+private val HomeToolRowHeight = 80.dp
+
+private val HomeToolInset = 8.dp
+private val HomeToolArtHeight = 68.dp
+
+/** The tile's 28dp corner less its 8dp inset, so the panel sits evenly inside it. */
+private val HomeToolArtRadius = 20.dp
