@@ -1,6 +1,6 @@
 ﻿# Scanly
 
-**[Website](https://www.usescanly.co.in)** · **[Get it on Google Play](https://play.google.com/store/apps/details?id=in.c1ph3rj.scanly)** · **[Docs](https://www.usescanly.co.in/docs)** · **[Privacy](https://www.usescanly.co.in/privacy-policy)**
+**[Website](https://www.usescanly.co.in)** · **[Get it on Google Play](https://play.google.com/store/apps/details?id=in.c1ph3rj.scanly)** · **[Docs](https://www.usescanly.co.in/docs)** · **[Video](https://www.youtube.com/watch?v=-52TZ5IMoPk)** · **[Privacy](https://www.usescanly.co.in/privacy-policy)**
 
 <p align="center">
   <img src="screenshots/store/feature-graphic.webp" alt="Scans paper. Keeps secrets. Pip, the pixel paper mascot, in sunglasses, with the Scanly logo and usescanly.co.in" width="900" />
@@ -29,6 +29,16 @@ It is designed for a practical, local-only scanning workflow:
 
 - **Google Play:** [Scanly on Google Play](https://play.google.com/store/apps/details?id=in.c1ph3rj.scanly)
 - **Website:** [www.usescanly.co.in](https://www.usescanly.co.in)
+
+## Watch the video
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=-52TZ5IMoPk">
+    <img src="screenshots/store/video-thumbnail.webp" alt="Play the video: Meet Scanly. A Document Scanner That Minds Its Own Business." width="720" />
+  </a>
+</p>
+
+[Meet Scanly. A Document Scanner That Minds Its Own Business.](https://www.youtube.com/watch?v=-52TZ5IMoPk) (YouTube)
 
 ## Highlights
 
@@ -185,6 +195,7 @@ For an additional verification pass:
 - Website: [https://www.usescanly.co.in](https://www.usescanly.co.in)
 - Google Play: [https://play.google.com/store/apps/details?id=in.c1ph3rj.scanly](https://play.google.com/store/apps/details?id=in.c1ph3rj.scanly)
 - Docs: [https://www.usescanly.co.in/docs](https://www.usescanly.co.in/docs)
+- Video: [https://www.youtube.com/watch?v=-52TZ5IMoPk](https://www.youtube.com/watch?v=-52TZ5IMoPk)
 - llms.txt (AI-readable summary): [https://www.usescanly.co.in/llms.txt](https://www.usescanly.co.in/llms.txt)
 - Privacy policy: [https://www.usescanly.co.in/privacy-policy](https://www.usescanly.co.in/privacy-policy)
 - Terms: [https://www.usescanly.co.in/terms-and-conditions](https://www.usescanly.co.in/terms-and-conditions)
