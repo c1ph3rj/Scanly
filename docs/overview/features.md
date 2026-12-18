@@ -8,7 +8,7 @@ Complete inventory of Scanly features as of **v1.0.25**.
 - Quick actions: **Scan**, **Import**, **Folder**
 - **Recent folders** row: **New folder**, up to three recent folders, and a **View all** tile when more exist
 - **Recent documents** — up to four, as compact rows with a cover thumbnail, page count, and edited date
-- **Tools** — three tools below the recents (beside them on wide screens) and **View all tools**. They start as Scan ID card, Read PDF and Merge. A tool opened at least three times can take a place; it gives the place back once it is hardly used. Holding a tool opens its help
+- **Tools** — three tools below the recents (beside them on wide screens) and **View all tools**, in tiles as large as the Scan, Import and Folder cards, each with its picture across the top. They start as Scan ID card, Read PDF and Merge. A tool opened at least three times can take a place; it gives the place back once it is hardly used. Holding a tool opens its help
 - **Loading placeholders** — shimmering folder tiles and document rows show until the library's first load, so Home never flashes its empty state
 - **Daily tip** — one closable Pip tip a day about a real feature, under the greeting (see [Pip](#pip-the-helper))
 - **Gallery import** — pick up to 50 images from the system image picker (photo picker, Gallery, Google Photos, Files, Drive) to start a new document
@@ -19,7 +19,7 @@ Complete inventory of Scanly features as of **v1.0.25**.
 ## Library
 
 - Primary place to search, browse, and manage all content
-- **Three filter pills:** All, Folders (groups), Documents — rounded Material 3 surfaces (not underline tabs)
+- **Folder shelf** above the documents: **New folder**, your recent folders, and **See all**, which opens every folder as a grid in the same place. Each folder moves smoothly from the shelf into the grid, the documents step aside, and Back (or the arrow beside **Folders**) returns to the shelf
 - **Search** across document and group titles, with page-text matches in the dedicated search screen
 - **Six sort options** (name, date created, date updated — ascending and descending)
 - Paper-shaped document and folder cards with title and compact metadata; tap opens the item
@@ -27,7 +27,7 @@ Complete inventory of Scanly features as of **v1.0.25**.
 - Create, rename, and delete documents and groups; new items start with a suggested name plus clear / **Suggest name**
 - Move documents between groups or create a new group inline when moving
 - Open document detail or group detail from any list item
-- **All tab semantics:** foldered documents appear under their group, not in the main All list (unless searching)
+- **All documents:** the document list includes documents that are in folders; open a folder to see only its documents
 
 On tablets, the Library uses a sidebar or filter chips for document types and folders. Tapping a scan opens it; its Details panel is part of the document screen. Drag the divider to resize the sidebar, or hide it from the toolbar. A folder's menu has **Add documents** and **Export and share**. Use **Select** to check several scans and open **Merge PDFs** with those scans in selection order.
 

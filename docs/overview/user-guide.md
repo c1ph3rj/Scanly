@@ -27,7 +27,7 @@ Home quick actions are **Scan**, **Import**, and **Folder**. Only **Scan** opens
 
 **Import** opens the gallery picker (up to 50 images; see below). **Folder** opens folder creation with a suggested name.
 
-Home shows **New folder**, up to three recent folders (plus **View all** when there are more), and the four most recently updated documents. Tap a row to open it, or **See all** to browse the full Library. Below them are three **Tools** that change to the ones you use most; **View all tools** opens the Tools tab, and holding a tool opens its help. Recent files and folders use the same presentation as Library. A closable Pip tip may appear under the greeting once a day.
+Home shows **New folder**, up to three recent folders (plus **View all** when there are more), and the four most recently updated documents. Tap a row to open it, or **See all** to browse the full Library. Below them are three **Tools**, in tiles as large as the Scan, Import and Folder cards, that change to the ones you use most; **View all tools** opens the Tools tab, and holding a tool opens its help. Recent files and folders use the same presentation as Library. A closable Pip tip may appear under the greeting once a day.
 
 ### ID cards and books
 
@@ -43,7 +43,7 @@ The document remembers its mode, so pages you add later start in the same one.
 
 Same scan flow — create a new document from the Library FAB menu.
 
-Library opens in a document grid. Use the grid/list controls beside **Last modified** to change layout, and tap the sort label for other ordering options. **All** includes documents in folders; a folder chip filters to its members. **Folders** opens folder management. Tap the magnifying glass for a separate search screen that always includes both documents and folders. Search matches names, including documents inside folders; returning to Library keeps its filters independent of the search query.
+Library opens in a document grid. Use the grid/list controls beside **Last modified** to change layout, and tap the sort label for other ordering options. **All** includes documents in folders; a folder chip filters to its members. **Folders** opens folder management. On a phone, your folders sit on a shelf above the documents: **See all** turns the shelf into a grid of every folder right there, each folder sliding into place, and Back returns to the shelf. Tap the magnifying glass for a separate search screen that always includes both documents and folders. Search matches names, including documents inside folders; returning to Library keeps its filters independent of the search query.
 
 The list layout joins compact rows on one shared card background with internal dividers, full-page thumbnails, filenames, page counts, and relative dates such as **Today**. Grid items do not display document tags. The overflow action stays within each card, and tapping a grid tile highlights only that tile's rounded bounds.
 

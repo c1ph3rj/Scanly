@@ -12,8 +12,8 @@ Version policy and release history for Scanly.
 | Room schema | `14` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
-| Prepared for release | In development since 2026-12-18 |
-| Status | In development; 1.0.24 is in internal testing and 1.0.22 is the current public release |
+| Released | 2026-12-18 |
+| Status | **Stable public release.** Replaces 1.0.22 and includes 1.0.23 and 1.0.24, which stayed in internal testing |
 
 Canonical source: `versionCode` and `versionName` in `app/build.gradle.kts`.
 
@@ -21,14 +21,16 @@ The version shown in Settings reads `versionName` via `DefaultSettingsRepository
 
 ### Release highlights
 
-Version **1.0.25** (relative to `1.0.24`; in development):
+Version **1.0.25** is the stable public release (relative to `1.0.22`, the previous public release). 1.0.23 and 1.0.24 were internal testing builds, so 1.0.25 is where their work reaches everyone:
 
-- The tools on Home are the same size as the Scan, Import and Folder cards, with larger pictures
-- No database change
+- **New in 1.0.25:** the tools on Home are the same size as the Scan, Import and Folder cards, with larger pictures; **See all** in the Library opens the folder grid with a smooth animation (each folder moves into place), without the "No documents" flash on the way back; folder tiles cost less to draw
+- **From 1.0.24:** upright and unusually shaped ID cards, ID copy at real card size, smooth zoom in the PDF reader, three favourite tools on Home, Help & FAQ per tool in 25 languages, new Favourite tools, Recent documents and ID card widgets, faster first opens
+- **From 1.0.23:** ID card and Book scan modes with print-ready PDF layouts, searchable PDFs, Indra OCR by default with ML Kit as the fallback, tags and naming templates, sharing images into Scanly, sharing one page or the whole document, tablet and large-screen layouts
+- Room schema 12 → 14; the migrations run automatically on first start
 
-See the [v1.0.25 release notes](release-notes/v1.0.25.md).
+See the [v1.0.25 release notes](release-notes/v1.0.25.md), which the in-app update dialog shows.
 
-Version **1.0.24** (relative to `1.0.23`):
+Version **1.0.24** (relative to `1.0.23`; internal testing only, released publicly in 1.0.25):
 
 - ID cards: the camera guide turns for upright cards (or is set with **Card direction**), and cards that aren't bank-card shaped are detected and cropped along their own edges
 - **ID copy** prints real-size cards on a sheet cut to the card, or packed from the top of a paper size, with a matching preview
@@ -40,15 +42,16 @@ Version **1.0.24** (relative to `1.0.23`):
 - Accent colour for selected tags, press highlights that fit their shapes, and corrected translations
 - No database change
 
-See the compact [v1.0.24 release notes](release-notes/v1.0.24.md) for the in-app update dialog. They also list what 1.0.23 added, because most people will update from 1.0.22.
+See the [v1.0.24 release notes](release-notes/v1.0.24.md).
 
-**Before moving 1.0.24 to production:**
+**Release checks for 1.0.25** (carried over from 1.0.24, plus the Library animation):
 
 - Scan real ID cards on a phone. Detection was measured on generated card photos, and cards on lined paper are its weakest case.
 - Check a signed `playStoreRelease` build on a phone, including an update from 1.0.22 (schema 12 to 14).
-- Place each widget on a phone's home screen, and update over an installed 1.0.23 with the Actions, Scan and QR widgets in place.
+- Place each widget on a phone's home screen, and update over an installed 1.0.22 with the Actions, Scan and QR widgets in place.
+- Open and close **See all** in the Library on a phone. The folder animation was profiled only on the emulator, whose graphics path limits every app to about 16 frames a second.
 
-Version **1.0.23** (relative to `1.0.22`; internal testing only, replaced by 1.0.24):
+Version **1.0.23** (relative to `1.0.22`; internal testing only, replaced by 1.0.24 and released publicly in 1.0.25):
 
 - Scan modes: Document, ID card and Book, switched in the camera and remembered per document; **Scan ID card** and **Scan book** in Tools
 - ID cards print as **Large copy** (default), **ID copy** (real card size) or **Separate pages**; book pages can go two to a sheet
@@ -146,19 +149,21 @@ The compact GitHub release description used by the in-app update dialog is avail
 
 ## Recent releases
 
-### 1.0.25 (code 25) — in development
+### 1.0.25 (code 25) — 2026-12-18 (stable public release)
 
+- The public release of everything in 1.0.23 and 1.0.24
 - Larger tools on Home, matching the quick actions
-- Room schema stays at 14
+- Animated folder grid behind **See all** in the Library, without the "No documents" flash
+- Room schema 14 (12 in 1.0.22)
 
-### 1.0.24 (code 24) — 2026-12-16 (internal testing, production candidate)
+### 1.0.24 (code 24) — 2026-12-16 (internal testing only; released in 1.0.25)
 
 - Upright and unusually shaped ID cards; ID copy without empty pages
 - Favourite tools on Home, Help & FAQ per tool, three new widgets
 - Smooth zoom in the PDF reader, faster first opens, corrected translations
 - Room schema stays at 14
 
-### 1.0.23 (code 23) — 2026-12-15 (internal testing only)
+### 1.0.23 (code 23) — 2026-12-15 (internal testing only; released in 1.0.25)
 
 - ID card and Book scan modes with print-ready PDF layouts
 - Searchable PDFs; Indra OCR by default with ML Kit fallback
@@ -299,9 +304,10 @@ Full details: [CHANGELOG.md](../CHANGELOG.md)
 - Placed widgets keep working: the provider class names are unchanged.
 - Tool use is counted from the first start of 1.0.24, so Home begins with the default three tools.
 
-### From 1.0.22 to 1.0.24 (schema 14)
+### From 1.0.22 to 1.0.25 (schema 12 → 14), the public update
 
-- The steps for 1.0.23 below apply, then those above. They run automatically.
+- The steps for 1.0.23 below apply, then those for 1.0.24 and 1.0.25 above. They run automatically on first start; nothing needs to be done by hand.
+- Tool use is counted from the first start of 1.0.25, so Home begins with the default three tools.
 
 ### From 1.0.22 to 1.0.23 (schema 14)
 

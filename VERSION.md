@@ -12,7 +12,7 @@ See also [docs/releases.md](docs/releases.md) for release policy and history wit
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
 | Room schema version | `14` |
-| Release status | In development (started 2026-12-18). `1.0.24` is in internal testing and `1.0.22` is the current public release |
+| Release status | **Stable public release** (2026-12-18). Replaces `1.0.22`, the previous public release, and brings everything from `1.0.23` and `1.0.24`, which stayed in internal testing |
 | Branch | `feature/v1.0.25` |
 
 The version shown in **Settings** is read from `versionName` in `app/build.gradle.kts`.
@@ -28,17 +28,17 @@ The version shown in **Settings** is read from `versionName` in `app/build.gradl
 
 ## Release History
 
-### 1.0.25 (version code 25) — in development
+### 1.0.25 (version code 25) — stable public release, 2026-12-18
 
-The tools on Home are the same size as the Scan, Import and Folder cards above them, with larger pictures. Room schema stays at 14. See [CHANGELOG.md](CHANGELOG.md) for details.
+The stable release of the work in 1.0.23 and 1.0.24, which were in internal testing only: everyone updating from 1.0.22 gets all three versions' changes. New in 1.0.25 itself: the tools on Home are the same size as the Scan, Import and Folder cards above them, and **See all** in the Library opens the folder grid with a smooth animation, without the "No documents" flash on the way back. Room schema stays at 14 (from 12 in 1.0.22; migrations run automatically). See [CHANGELOG.md](CHANGELOG.md) for details.
 
-### 1.0.24 (version code 24)
+### 1.0.24 (version code 24) — internal testing only
 
-The corrected follow-up to 1.0.23. ID cards: an upright camera guide that turns by itself, cards that aren't bank-card shaped, and an ID copy layout that wastes no paper. Smooth double-tap zoom in the PDF reader's page view, press highlights that fit their shapes, steadier widgets, and corrected translations. Adds three favourite tools on Home, a rebuilt and translated Help & FAQ that opens by holding a tool, new Favourite tools, Recent documents and ID card widgets, and faster first opens. Room schema stays at 14. See [CHANGELOG.md](CHANGELOG.md) for details.
+Replaced by 1.0.25, its stable release. The corrected follow-up to 1.0.23. ID cards: an upright camera guide that turns by itself, cards that aren't bank-card shaped, and an ID copy layout that wastes no paper. Smooth double-tap zoom in the PDF reader's page view, press highlights that fit their shapes, steadier widgets, and corrected translations. Adds three favourite tools on Home, a rebuilt and translated Help & FAQ that opens by holding a tool, new Favourite tools, Recent documents and ID card widgets, and faster first opens. Room schema stays at 14. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ### 1.0.23 (version code 23) — internal testing only
 
-Replaced by 1.0.24 before a public release. Scan modes for ID cards (front then back, glare warning, Large copy and ID copy PDF layouts) and books (one page per capture, hands-free page turns, two pages per sheet), searchable PDFs, Indra OCR as the default text engine with ML Kit fallback, tags, naming templates, sharing images into Scanly, sharing one page or the whole document, and new tablet and large-screen layouts for the Library, documents and the page editor. Room schema 14. See [CHANGELOG.md](CHANGELOG.md) for details.
+Replaced by 1.0.24, and released publicly as part of 1.0.25. Scan modes for ID cards (front then back, glare warning, Large copy and ID copy PDF layouts) and books (one page per capture, hands-free page turns, two pages per sheet), searchable PDFs, Indra OCR as the default text engine with ML Kit fallback, tags, naming templates, sharing images into Scanly, sharing one page or the whole document, and new tablet and large-screen layouts for the Library, documents and the page editor. Room schema 14. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ### 1.0.22 (version code 22)
 

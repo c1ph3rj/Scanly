@@ -21,7 +21,7 @@ Scanly is a local-only document scanner for Android. Users capture or import pag
 | Export | PDFBox PDFs and image archives; signed PDFs can be saved or shared |
 | Distribution | `githubRelease` (GitHub updates) and `playStoreRelease` (Play in-app updates) |
 | License | AGPL-3.0-only ([LICENSE](../LICENSE)) |
-| Current version | `1.0.25` (version code `25`) |
+| Current version | `1.0.25` (version code `25`), stable public release (2026-12-18) |
 
 ## Core workflow
 

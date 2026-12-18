@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [1.0.25] - Unreleased
+## [1.0.25] - 2026-12-18
 
-In development on top of 1.0.24.
+**Stable public release.** 1.0.23 and 1.0.24 stayed in internal testing, so this is the first public version since 1.0.22, and it includes everything listed under 1.0.24 and 1.0.23 below. The changes made in 1.0.25 itself:
 
 ### Changed
 
@@ -28,7 +28,7 @@ In development on top of 1.0.24.
 
 ## [1.0.24] - 2026-12-16
 
-Fixes and improvements on top of 1.0.23, which stayed in internal testing. It is in internal testing too, and moves to production if that goes well. Coming from 1.0.22, you also get everything listed under 1.0.23.
+Fixes and improvements on top of 1.0.23, which stayed in internal testing. Internal testing only; released publicly as part of 1.0.25. Coming from 1.0.22, you also get everything listed under 1.0.23.
 
 ### Added
 
@@ -69,7 +69,7 @@ Fixes and improvements on top of 1.0.23, which stayed in internal testing. It is
 
 ## [1.0.23] - 2026-12-15
 
-Internal testing only; 1.0.24 replaced it.
+Internal testing only; 1.0.24 replaced it, and its changes were released publicly in 1.0.25.
 
 ### Added
 
