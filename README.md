@@ -62,7 +62,7 @@ It is designed for a practical, local-only scanning workflow:
 
 <p align="center">
   <img src="screenshots/store/phone/1-scans-paper.webp" alt="Scans paper. Keeps secrets. The camera finds the edges of a bakery receipt." width="24%" />
-  <img src="screenshots/store/phone/2-cleans-the-page.webp" alt="Cleans the page. Keeps the coffee. The Magic Color filter on a coffee-stained receipt." width="24%" />
+  <img src="screenshots/store/phone/2-flatbed-results.webp" alt="Flatbed results. No flatbed. The Magic Color filter on a bakery receipt." width="24%" />
   <img src="screenshots/store/phone/3-finds-the-receipt.webp" alt="Finds the receipt you swore you kept. A word highlighted on a scanned receipt." width="24%" />
   <img src="screenshots/store/phone/4-front-and-back.webp" alt="Front and back. On the same page. Both sides of a library card in one PDF." width="24%" />
   <img src="screenshots/store/phone/5-files-everything.webp" alt="Files everything. Even the cat. The library with folders and documents." width="24%" />
@@ -77,14 +77,14 @@ It is designed for a practical, local-only scanning workflow:
   <img src="screenshots/store/tablet-10/1-whole-desk.webp" alt="Your whole desk. Minus the mess. The home screen on a tablet." width="49%" />
   <img src="screenshots/store/tablet-10/2-files-everything.webp" alt="Files everything. Even the cat. The library on a tablet." width="49%" />
   <img src="screenshots/store/tablet-10/3-keeps-your-notes.webp" alt="Keeps your notes. Grades are on you. A scanned page of physics notes on a tablet." width="49%" />
-  <img src="screenshots/store/tablet-10/4-cleans-the-page.webp" alt="Cleans the page. Keeps the coffee. The page editor on a tablet." width="49%" />
+  <img src="screenshots/store/tablet-10/4-flatbed-results.webp" alt="Flatbed results. No flatbed. The page editor on a tablet." width="49%" />
 </p>
 
 <p align="center">
   <img src="screenshots/store/tablet-7/1-whole-desk.webp" alt="Your whole desk. Minus the mess. The home screen on a tablet." width="24%" />
   <img src="screenshots/store/tablet-7/2-files-everything.webp" alt="Files everything. Even the cat. The library on a tablet." width="24%" />
   <img src="screenshots/store/tablet-7/3-keeps-your-notes.webp" alt="Keeps your notes. Grades are on you. A scanned page of physics notes on a tablet." width="24%" />
-  <img src="screenshots/store/tablet-7/4-cleans-the-page.webp" alt="Cleans the page. Keeps the coffee. The page editor on a tablet." width="24%" />
+  <img src="screenshots/store/tablet-7/4-flatbed-results.webp" alt="Flatbed results. No flatbed. The page editor on a tablet." width="24%" />
 </p>
 
 ### Foldable
@@ -95,7 +95,7 @@ It is designed for a practical, local-only scanning workflow:
 </p>
 
 <p align="center">
-  <img src="screenshots/store/foldable/2-inner-4x3-cleans-the-page.webp" alt="Cleans the page. Keeps the coffee. The page editor on an unfolded 4:3 screen." width="62%" />
+  <img src="screenshots/store/foldable/2-inner-4x3-flatbed-results.webp" alt="Flatbed results. No flatbed. The page editor on an unfolded 4:3 screen." width="62%" />
   <img src="screenshots/store/foldable/3-outer-10x16-fold-it-shut.webp" alt="Fold it shut. It still scans. The home screen on the folded outer screen." width="29%" />
 </p>
 

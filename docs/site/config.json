@@ -21,9 +21,9 @@
       },
       {
         "id": "editor",
-        "imageUrl": "screenshots/store/phone/2-cleans-the-page.webp",
+        "imageUrl": "screenshots/store/phone/2-flatbed-results.webp",
         "fallbackAsset": "editor",
-        "title": "Cleans the page. Keeps the coffee.",
+        "title": "Flatbed results. No flatbed.",
         "body": "Crop, pick a filter, and tweak brightness or contrast until the page looks right."
       },
       {
