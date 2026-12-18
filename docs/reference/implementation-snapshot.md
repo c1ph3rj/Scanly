@@ -1,14 +1,14 @@
 ﻿# Implementation Snapshot
 
-One-page technical summary of Scanly **v1.0.24**. For detail see the full docs index at [../README.md](../README.md).
+One-page technical summary of Scanly **v1.0.25**. For detail see the full docs index at [../README.md](../README.md).
 
 ## Release
 
 | Field | Value |
 | --- | --- |
-| Version | `1.0.24` (code `24`) |
+| Version | `1.0.25` (code `25`) |
 | Room schema | `14` (`MIGRATION_7_8`–`MIGRATION_9_10` Recently deleted; `MIGRATION_10_11` OCR engine provenance; `MIGRATION_11_12` derived search text; `MIGRATION_12_13` scan modes; `MIGRATION_13_14` tags and naming templates) |
-| Prepared for release | `2026-12-16` (internal testing, production candidate) |
+| Prepared for release | In development since `2026-12-18`; 1.0.24 is in internal testing |
 | Min SDK | 29 |
 | Target SDK | 36 |
 | Module | `:app` only |

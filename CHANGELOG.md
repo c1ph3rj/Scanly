@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.25] - Unreleased
+
+In development on top of 1.0.24.
+
+### Changed
+
+- **Bigger tools on Home** — the three tools on Home are now the same size as the Scan, Import and Folder cards above them, with the same rounded corners and spacing, and each tool's picture fills the top of its tile as on the Tools screen. On tablets and with large text they grow to match as well.
+
+### Technical
+
+- Version `1.0.25` (version code `25`). Room schema stays at **14**.
+- `HomeTools.kt`: tiles are at least 120dp tall (80dp as rows), use `shapes.extraLarge` and 12dp gaps, the art panel is 68dp tall across the tile, and titles use `titleSmall`. `homeToolsLayout` picks the same layouts as before.
+
 ## [1.0.24] - 2026-12-16
 
 Fixes and improvements on top of 1.0.23, which stayed in internal testing. It is in internal testing too, and moves to production if that goes well. Coming from 1.0.22, you also get everything listed under 1.0.23.

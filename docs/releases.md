@@ -6,20 +6,27 @@ Version policy and release history for Scanly.
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.24` |
-| Version code | `24` |
+| Version name | `1.0.25` |
+| Version code | `25` |
 | Application ID | `in.c1ph3rj.scanly` |
 | Room schema | `14` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
-| Prepared for release | 2026-12-16 |
-| Status | Internal testing, candidate for production; 1.0.22 is the current public release |
+| Prepared for release | In development since 2026-12-18 |
+| Status | In development; 1.0.24 is in internal testing and 1.0.22 is the current public release |
 
 Canonical source: `versionCode` and `versionName` in `app/build.gradle.kts`.
 
 The version shown in Settings reads `versionName` via `DefaultSettingsRepository`.
 
 ### Release highlights
+
+Version **1.0.25** (relative to `1.0.24`; in development):
+
+- The tools on Home are the same size as the Scan, Import and Folder cards, with larger pictures
+- No database change
+
+See the [v1.0.25 release notes](release-notes/v1.0.25.md).
 
 Version **1.0.24** (relative to `1.0.23`):
 
@@ -138,6 +145,11 @@ The compact GitHub release description used by the in-app update dialog is avail
 - Keep [VERSION.md](../VERSION.md) aligned with Gradle values.
 
 ## Recent releases
+
+### 1.0.25 (code 25) — in development
+
+- Larger tools on Home, matching the quick actions
+- Room schema stays at 14
 
 ### 1.0.24 (code 24) — 2026-12-16 (internal testing, production candidate)
 
@@ -276,6 +288,10 @@ Major feature release:
 Full details: [CHANGELOG.md](../CHANGELOG.md)
 
 ## Upgrade notes
+
+### From 1.0.24 to 1.0.25 (schema 14)
+
+- No database changes and no manual migration steps.
 
 ### From 1.0.23 to 1.0.24 (schema 14)
 

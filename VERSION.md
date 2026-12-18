@@ -6,14 +6,14 @@ See also [docs/releases.md](docs/releases.md) for release policy and history wit
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.24` |
-| Version code | `24` |
+| Version name | `1.0.25` |
+| Version code | `25` |
 | Application ID | `in.c1ph3rj.scanly` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
 | Room schema version | `14` |
-| Release status | Internal testing (prepared 2026-12-16). Candidate for production; `1.0.22` is the current public release |
-| Branch | `feature/v1.0.24` |
+| Release status | In development (started 2026-12-18). `1.0.24` is in internal testing and `1.0.22` is the current public release |
+| Branch | `feature/v1.0.25` |
 
 The version shown in **Settings** is read from `versionName` in `app/build.gradle.kts`.
 
@@ -27,6 +27,10 @@ The version shown in **Settings** is read from `versionName` in `app/build.gradl
 - Record user-visible changes in `CHANGELOG.md` and keep this file aligned with the Gradle values.
 
 ## Release History
+
+### 1.0.25 (version code 25) — in development
+
+The tools on Home are the same size as the Scan, Import and Folder cards above them, with larger pictures. Room schema stays at 14. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ### 1.0.24 (version code 24)
 

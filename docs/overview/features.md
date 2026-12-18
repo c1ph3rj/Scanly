@@ -1,6 +1,6 @@
 ﻿# Features
 
-Complete inventory of Scanly features as of **v1.0.24**.
+Complete inventory of Scanly features as of **v1.0.25**.
 
 ## Home dashboard
 
