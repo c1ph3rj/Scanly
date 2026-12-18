@@ -13,11 +13,17 @@ In development on top of 1.0.24.
 ### Changed
 
 - **Bigger tools on Home** — the three tools on Home are now the same size as the Scan, Import and Folder cards above them, with the same rounded corners and spacing, and each tool's picture fills the top of its tile as on the Tools screen. On tablets and with large text they grow to match as well.
+- **Smooth folders in the Library** — **See all** now opens the folder grid with an animation: each folder on the shelf moves to its place in the grid while the section grows, and Back moves them home again as the documents slide back in.
+
+### Fixed
+
+- Going back from all folders to the Library no longer flashes "No documents" for a moment before the documents reappear.
 
 ### Technical
 
 - Version `1.0.25` (version code `25`). Room schema stays at **14**.
 - `HomeTools.kt`: tiles are at least 120dp tall (80dp as rows), use `shapes.extraLarge` and 12dp gaps, the art panel is 68dp tall across the tile, and titles use `titleSmall`. `homeToolsLayout` picks the same layouts as before.
+- Library: the folder shelf and grid are one `LibraryFoldersSection` item (`SharedTransitionLayout` + `AnimatedContent`, 380 ms emphasized decelerate). The sorted Library content no longer depends on the All/Folders switch, so switching never re-sorts.
 
 ## [1.0.24] - 2026-12-16
 

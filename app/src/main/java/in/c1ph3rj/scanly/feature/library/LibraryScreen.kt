@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -215,14 +216,18 @@ fun LibraryScreen(
     }
     val showingFolders = uiState.selectedTab == LibraryTab.Folders && uiState.groups.isNotEmpty()
     val locale = LocalConfiguration.current.locales[0]
-    val content by produceState<LibraryContent?>(null, uiState, locale) {
-        if (!uiState.isLoading) {
+    // All and Folders show the same folders and documents, only laid out differently, so the
+    // sorted lists ignore that switch. Recomputing them on it left the documents empty for a
+    // moment when going back to All: the "No documents" card flashed and every card popped in.
+    val contentState = if (uiState.selectedTab == LibraryTab.Folders) uiState.copy(selectedTab = LibraryTab.All) else uiState
+    val content by produceState<LibraryContent?>(null, contentState, locale) {
+        if (!contentState.isLoading) {
             value = withContext(Dispatchers.Default) {
-                val documents = uiState.visibleDocuments
+                val documents = contentState.visibleDocuments
                 LibraryContent(
-                    groups = uiState.visibleGroups,
+                    groups = contentState.visibleGroups,
                     documentCount = documents.size,
-                    sections = libraryDocumentSections(documents, uiState.sortOption, locale = locale),
+                    sections = libraryDocumentSections(documents, contentState.sortOption, locale = locale),
                 )
             }
         }
@@ -266,9 +271,6 @@ fun LibraryScreen(
             val documentColumns = adaptiveColumnCount(rowWidth, gridCellMinWidth, minColumns = 2)
             val listColumns = adaptiveColumnCount(rowWidth, LibraryListCellMinWidth, minColumns = 1, maxColumns = 2)
             val folderColumns = adaptiveColumnCount(rowWidth, LibraryFolderCellMinWidth, minColumns = 3, maxColumns = 8)
-            val folderGridRows = remember(visibleGroups, folderColumns, showingFolders) {
-                if (showingFolders) (listOf<DocumentGroup?>(null) + visibleGroups).chunked(folderColumns) else emptyList()
-            }
             // Shelf: as many recent folders as fit beside the "New folder" and "View all" tiles.
             val shelfSlots = adaptiveColumnCount(rowWidth, folderShelfTileWidth + 4.dp, minColumns = 5, maxColumns = 12)
             val previewGroups = remember(visibleGroups, shelfSlots) {
@@ -347,93 +349,41 @@ fun LibraryScreen(
                             }
                         }
                     } else {
-                        item(key = "folders_header") {
-                            if (showingFolders) {
-                                LibraryFoldersExpandedHeader(
-                                    folderCount = visibleGroups.size,
-                                    sortOption = uiState.sortOption,
-                                    onBack = { onTabSelected(LibraryTab.All) },
-                                    onSort = { showSortSheet = true },
-                                    modifier = inset,
-                                )
-                            } else {
-                                LibrarySectionHeader(
-                                    title = stringResource(R.string.library_folders),
-                                    count = visibleGroups.size,
-                                    actionLabel = if (visibleGroups.isNotEmpty()) stringResource(R.string.home_see_all) else null,
-                                    onAction = { onTabSelected(LibraryTab.Folders) },
-                                    modifier = inset,
-                                )
-                            }
-                        }
-                        if (showingFolders) {
-                            // Expanded in place: the shelf becomes a grid and documents are hidden.
-                            items(
-                                items = folderGridRows,
-                                key = { rowItems -> "folder_row_${rowItems.first()?.id ?: "new"}" },
-                                contentType = { "folder_row" },
-                            ) { rowItems ->
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier
-                                        .padding(horizontal = folderRowInset)
-                                        .fillMaxWidth()
-                                        .padding(bottom = 8.dp)
-                                        .animateItem(),
-                                ) {
-                                    rowItems.forEach { group ->
-                                        if (group == null) {
-                                            LibraryNewFolderTile(
-                                                onClick = { createGroupDialogVisible = true },
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                        } else {
-                                            LibraryFolderTile(
-                                                group = group,
-                                                onOpen = { onOpenGroup(group.id) },
-                                                onRename = { renameGroupTarget = group },
-                                                onDelete = { deleteGroupTarget = group },
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                        }
-                                    }
-                                    repeat(folderColumns - rowItems.size) {
-                                        Spacer(modifier = Modifier.weight(1f))
-                                    }
-                                }
-                            }
-                        } else {
-                            item(key = "folders_shelf") {
-                                LazyRow(
-                                    modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
-                                    contentPadding = PaddingValues(horizontal = folderRowInset),
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    item(key = "new_folder") {
-                                        LibraryNewFolderTile(
-                                            onClick = { createGroupDialogVisible = true },
-                                            modifier = Modifier.width(folderShelfTileWidth),
+                        item(key = "folders", contentType = "folders") {
+                            LibraryFoldersSection(
+                                expanded = showingFolders,
+                                groups = visibleGroups,
+                                previewGroups = previewGroups,
+                                folderColumns = folderColumns,
+                                shelfTileWidth = folderShelfTileWidth,
+                                rowInset = folderRowInset,
+                                onNewFolder = { createGroupDialogVisible = true },
+                                onViewAll = { onTabSelected(LibraryTab.Folders) },
+                                onOpenGroup = { onOpenGroup(it.id) },
+                                onRenameGroup = { renameGroupTarget = it },
+                                onDeleteGroup = { deleteGroupTarget = it },
+                                header = { expanded ->
+                                    if (expanded) {
+                                        LibraryFoldersExpandedHeader(
+                                            folderCount = visibleGroups.size,
+                                            sortOption = uiState.sortOption,
+                                            onBack = { onTabSelected(LibraryTab.All) },
+                                            onSort = { showSortSheet = true },
+                                            modifier = inset,
+                                        )
+                                    } else {
+                                        LibrarySectionHeader(
+                                            title = stringResource(R.string.library_folders),
+                                            count = visibleGroups.size,
+                                            actionLabel = if (visibleGroups.isNotEmpty()) stringResource(R.string.home_see_all) else null,
+                                            onAction = { onTabSelected(LibraryTab.Folders) },
+                                            modifier = inset,
                                         )
                                     }
-                                    items(previewGroups, key = { it.id }) { group ->
-                                        LibraryFolderTile(
-                                            group = group,
-                                            onOpen = { onOpenGroup(group.id) },
-                                            onRename = { renameGroupTarget = group },
-                                            onDelete = { deleteGroupTarget = group },
-                                            modifier = Modifier.width(folderShelfTileWidth),
-                                        )
-                                    }
-                                    if (visibleGroups.size > previewGroups.size) {
-                                        item(key = "view_all_folders") {
-                                            LibraryViewAllFoldersTile(
-                                                onClick = { onTabSelected(LibraryTab.Folders) },
-                                                modifier = Modifier.width(folderShelfTileWidth),
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                                },
+                                // Moves as one block, so the documents below slide with its height.
+                                modifier = Modifier.animateItem(),
+                            )
                         }
 
                         if (!showingFolders) {
@@ -470,7 +420,7 @@ fun LibraryScreen(
                                             modifier = inset
                                                 .padding(top = 8.dp, bottom = 8.dp)
                                                 .semantics { heading() }
-                                                .animateItem(),
+                                                .animateItem(fadeOutSpec = DocumentFadeOut),
                                         )
                                     }
                                 }
@@ -485,7 +435,7 @@ fun LibraryScreen(
                                                 .padding(horizontal = gridRowInset)
                                                 .fillMaxWidth()
                                                 .padding(bottom = 8.dp)
-                                                .animateItem(),
+                                                .animateItem(fadeOutSpec = DocumentFadeOut),
                                         ) {
                                             rowItems.forEach { document ->
                                                 DocumentCard(
@@ -516,7 +466,7 @@ fun LibraryScreen(
                                         Row(
                                             modifier = inset
                                                 .padding(bottom = if (index == rows.lastIndex) 20.dp else 8.dp)
-                                                .animateItem(),
+                                                .animateItem(fadeOutSpec = DocumentFadeOut),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
                                             rowItems.forEach { document ->
@@ -552,7 +502,7 @@ fun LibraryScreen(
                                             last = index == section.documents.lastIndex,
                                             modifier = inset
                                                 .padding(bottom = if (index == section.documents.lastIndex) 20.dp else 0.dp)
-                                                .animateItem(),
+                                                .animateItem(fadeOutSpec = DocumentFadeOut),
                                         ) {
                                             DocumentCard(
                                                 document = document,
@@ -706,6 +656,12 @@ private val LibraryTabletGridCellMinWidth = 196.dp
 
 /** List rows split into two columns once each can be this wide. */
 private val LibraryListCellMinWidth = 340.dp
+
+/**
+ * Documents leave quickly when "See all" opens the folder grid, before the grid fades in over
+ * where they were, so the two never overlap.
+ */
+private val DocumentFadeOut = tween<Float>(durationMillis = 90)
 
 /** Folder tiles in the expanded "All folders" grid. */
 private val LibraryFolderCellMinWidth = 124.dp
