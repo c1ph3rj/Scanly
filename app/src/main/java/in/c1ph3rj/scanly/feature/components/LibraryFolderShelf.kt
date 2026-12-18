@@ -54,6 +54,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
 import `in`.c1ph3rj.scanly.R
 import androidx.compose.ui.res.stringResource
@@ -204,17 +207,14 @@ fun LibraryFolderArt(
     val coverPath = group.coverThumbnailPath
     val hasMultipleDocuments = group.documentCount > 1
 
-    BoxWithConstraints(modifier = modifier) {
-        val width = maxWidth
-        val density = LocalDensity.current
-        val sheetShiftPx = with(density) { (width * -0.05f).toPx() }
-        val paperRotation = if (hasMultipleDocuments) 3f else 0f
+    // Every layer is placed as a fraction of the art's width by a layout modifier, not by
+    // BoxWithConstraints: that ran a subcomposition per tile, on every resize.
+    val paperRotation = if (hasMultipleDocuments) 3f else 0f
 
+    Box(modifier = modifier) {
         val paperModifier = Modifier
             .align(Alignment.TopCenter)
-            .padding(top = width * 0.18f)
-            .fillMaxWidth(0.64f)
-            .height(width * 0.6f)
+            .fractionOfWidth(top = 0.18f, width = 0.64f, height = 0.6f)
             .graphicsLayer { rotationZ = paperRotation }
 
         // 1. Back panel with a tab, drawn first.
@@ -243,12 +243,11 @@ fun LibraryFolderArt(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = width * 0.20f)
-                    .fillMaxWidth(0.60f)
-                    .height(width * 0.6f)
+                    .fractionOfWidth(top = 0.20f, width = 0.60f, height = 0.6f)
                     .graphicsLayer {
                         rotationZ = -7f
-                        translationX = sheetShiftPx
+                        // 5% of the art's width to the left; this sheet is 60% of it.
+                        translationX = -size.width * (0.05f / 0.60f)
                     }
                     .clip(RoundedCornerShape(4.dp))
                     .background(colors.surfaceContainerHighest),
@@ -305,6 +304,20 @@ fun LibraryFolderArt(
         }
     }
 }
+
+/**
+ * Measures the content at [width] x [height] fractions of the incoming maximum width and places it
+ * [top] (also a fraction of that width) below the top, so a layer scales with the art.
+ */
+private fun Modifier.fractionOfWidth(top: Float, width: Float, height: Float): Modifier =
+    layout { measurable, constraints ->
+        val artWidth = constraints.maxWidth
+        val placeable = measurable.measure(
+            Constraints.fixed((artWidth * width).roundToInt(), (artWidth * height).roundToInt()),
+        )
+        val offset = (artWidth * top).roundToInt()
+        layout(placeable.width, placeable.height + offset) { placeable.place(0, offset) }
+    }
 
 /**
  * "New folder" tile with a dashed outline. Shares the same outer geometry as

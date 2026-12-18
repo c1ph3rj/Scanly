@@ -2,6 +2,8 @@ package `in`.c1ph3rj.scanly.feature.library
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
@@ -24,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
@@ -44,7 +47,7 @@ private val FolderBoundsTransform = BoundsTransform { _, _ ->
  * The Library's folders, as a shelf or, after "See all", as a grid in the same place.
  *
  * One block that animates between the two, so nothing else in the list is rebuilt: each folder
- * tile moves from its spot on the shelf to its spot in the grid (and back), the header
+ * tile moves (and scales) from its spot on the shelf to its spot in the grid and back, the header
  * cross-fades, and the block grows or shrinks to its new height while the documents below move
  * with it.
  *
@@ -171,11 +174,17 @@ private fun FolderSlot(
     onDeleteGroup: (DocumentGroup) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // sharedBounds, not sharedElement: sharedElement re-measures its content at the in-between
+    // size on every frame, which laid out each title and folder picture again about 25 times per
+    // switch. Scaling measures the tile once. Both copies look the same, so neither fades.
     val sharedModifier = with(shared) {
-        modifier.sharedElement(
+        modifier.sharedBounds(
             sharedContentState = rememberSharedContentState(key = "library_folder_${group?.id ?: "new"}"),
             animatedVisibilityScope = visibility,
+            enter = EnterTransition.None,
+            exit = ExitTransition.None,
             boundsTransform = FolderBoundsTransform,
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth),
         )
     }
     if (group == null) {

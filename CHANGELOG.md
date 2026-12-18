@@ -24,6 +24,7 @@ In development on top of 1.0.24.
 - Version `1.0.25` (version code `25`). Room schema stays at **14**.
 - `HomeTools.kt`: tiles are at least 120dp tall (80dp as rows), use `shapes.extraLarge` and 12dp gaps, the art panel is 68dp tall across the tile, and titles use `titleSmall`. `homeToolsLayout` picks the same layouts as before.
 - Library: the folder shelf and grid are one `LibraryFoldersSection` item (`SharedTransitionLayout` + `AnimatedContent`, 380 ms emphasized decelerate). The sorted Library content no longer depends on the All/Folders switch, so switching never re-sorts.
+- The folder tiles move with `sharedBounds` and `scaleToBounds`, not `sharedElement`, which re-measured each tile at its in-between size on every frame (text layout during a switch fell from 132 ms to 23 ms in a trace). `LibraryFolderArt` places its layers with a layout modifier instead of `BoxWithConstraints`, so a folder tile no longer runs a subcomposition.
 
 ## [1.0.24] - 2026-12-16
 
