@@ -236,6 +236,8 @@
     <string name="export_share_off">ปิด</string>
     <string name="export_share_a_password_will_be_required">ต้องใช้รหัสผ่านเพื่อเปิด PDF</string>
     <string name="export_share_password_protection">การป้องกันด้วยรหัสผ่าน</string>
+    <string name="export_share_searchable_text">ข้อความที่ค้นหาได้</string>
+    <string name="export_share_searchable_text_description">ค้นหา เลือก และคัดลอกคำได้ในแอป PDF ทุกแอป หน้าที่ยังไม่ได้อ่านจะถูกอ่านบนโทรศัพท์เครื่องนี้ก่อน</string>
     <string name="export_share_cancel">ยกเลิก</string>
     <string name="export_share_add_white_space_around_the">เพิ่มขอบว่างรอบหน้าที่สแกน</string>
     <string name="export_share_margins">ระยะขอบ</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">สว่าง</string>
     <string name="settings_system">ตามระบบ</string>
     <string name="settings_tap_to_check">แตะเพื่อตรวจสอบ %1$s</string>
-    <string name="settings_you_are_on_latest_is">คุณใช้เวอร์ชัน %1$s เวอร์ชันล่าสุดคือ %2$s</string>
     <string name="settings_scanly_is_available_on">Scanly %1$s พร้อมให้ดาวน์โหลดใน %2$s แล้ว</string>
     <string name="settings_checking">กำลังตรวจสอบ %1$s…</string>
     <string name="settings_check_for_updates">ตรวจหาอัปเดต</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">โอเพนซอร์ส</string>
     <string name="settings_detail_screens_try_a_different_word_or">ลองใช้คำอื่น หรือเรียกดูตามหมวดหมู่</string>
     <string name="settings_detail_screens_no_answers_for">ไม่มีคำตอบสำหรับ “%1$s”</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">ไม่มีคำตอบในหมวดหมู่นี้</string>
     <string name="settings_detail_screens_all">ทั้งหมด</string>
     <string name="settings_detail_screens_search_help">ค้นหาความช่วยเหลือ</string>
     <string name="settings_detail_screens_help_faq">ความช่วยเหลือและคำถามที่พบบ่อย</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">เวอร์ชัน อัปเดต และข้อมูลทางกฎหมาย</string>
     <string name="settings_leave_a_rating_on_google">ให้คะแนนใน Google Play</string>
     <string name="settings_more">เพิ่มเติม</string>
-    <string name="settings_actions_scan_and_qr">การดำเนินการ สแกน และ QR</string>
     <string name="settings_text_recognition">การจดจำข้อความ</string>
     <string name="settings_intelligence">ระบบอัจฉริยะ</string>
     <string name="settings_pages_kept_documents_and_folders">เก็บหน้าไว้ %1$s เอกสารและโฟลเดอร์ %2$s</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">ทั้งสองเครื่องมือทำงานในอุปกรณ์ ไม่มีการอัปโหลดหน้าเพื่ออ่าน</string>
     <string name="settings_text_recognition_stays_on_your_phone">อยู่ในโทรศัพท์ของคุณ</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit เป็นค่าเริ่มต้น ทำงานเร็วและแม่นยำมากกับภาษาที่ใช้อักษรละติน เช่น อังกฤษ สเปน ฝรั่งเศส และเยอรมัน\n\nIndra OCR ใช้สำหรับภาษาอื่นๆ ทั้งหมด อ่านได้มากกว่า 100 ภาษา รวมถึงฮินดี ทมิฬ เบงกาลี อาหรับ อูรดู จีน ญี่ปุ่น เกาหลี และไทย ทั้งยังรองรับหน้าที่มีหลายภาษาปนกัน แต่ยังอยู่ในขั้นทดลองและทำงานช้ากว่า หน้าจึงใช้เวลานานขึ้นกว่าจะค้นหาได้</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR เป็นค่าเริ่มต้น อ่านได้กว่า 100 ภาษา รวมถึงฮินดี ทมิฬ เบงกาลี อาหรับ อูรดู จีน ญี่ปุ่น เกาหลี และไทย และรองรับหน้าที่มีหลายภาษาปนกัน\n\nML Kit เป็นตัวสำรอง หาก Indra OCR อ่านหน้าไม่ได้ ใช้เวลานานเกินไป หรือหยุดทำงาน ML Kit จะอ่านแทน ML Kit ทำงานเร็วและแม่นยำมากกับภาษาที่ใช้อักษรละติน เช่น อังกฤษ สเปน ฝรั่งเศส และเยอรมัน คุณจึงเลือกใช้ได้หากเอกสารทั้งหมดเป็นภาษาเหล่านี้"</string>
+    <string name="settings_text_recognition_fallback">"สำรอง"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · มากกว่า 100 ภาษา"</string>
     <string name="settings_text_recognition_choosing_an_engine">การเลือกเครื่องมือ</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">หลังจากสแกน Scanly จะอ่านคำในแต่ละหน้า ข้อความนั้นช่วยให้คุณค้นหาในคลังจากเนื้อหาในหน้า คัดลอกหรือแชร์ข้อความจากภาพสแกน และส่งออกได้</string>
     <string name="settings_text_recognition_what_it_does">ทำอะไรได้บ้าง</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">"แตะพื้นที่ที่มีเค้าร่างเพื่อคัดลอกเฉพาะส่วนนั้น"</string>
     <string name="page_text_regions_are_hidden_because_this">"ภูมิภาคถูกซ่อนไว้เนื่องจากหน้านี้เปลี่ยนไปหลังจากอ่านข้อความแล้ว"</string>
     <string name="page_text_page_image_with_text_regions">"รูปภาพหน้าพร้อมขอบเขตข้อความ %1$s"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">"อ่านด้วย Indra OCR (ทดลอง)"</string>
+    <string name="page_text_read_with_indra_ocr">"อ่านด้วย Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">"อ่านด้วย ML Kit (Indra OCR ไม่สามารถอ่านหน้านี้ได้)"</string>
     <string name="page_text_edited">"แก้ไข"</string>
     <string name="page_text_read_again">"อ่านอีกครั้ง"</string>
@@ -1867,6 +1869,9 @@
     <string name="settings_language_note">"ชื่อเอกสาร ข้อความที่อ่านจากหน้าเอกสาร และ PDF ที่เปิดจะยังคงเป็นภาษาเดิม"</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"เปิดใน Scanly"</string>
+    <string name="share_images_title">"เพิ่มรูปภาพที่แชร์"</string>
+    <string name="share_images_new_document_description">"สร้างเอกสารใหม่จากรูปภาพเหล่านี้"</string>
+    <string name="share_images_add_pages_to">"เพิ่มหน้าลงใน"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">"7 วันก่อนหน้า"</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2065,4 +2070,48 @@
     <string name="welcome_greeting">ยินดีต้อนรับ</string>
     <string name="welcome_tagline">เปลี่ยนเอกสารกระดาษเป็น PDF ที่คมชัดและค้นหาได้</string>
     <string name="welcome_no_language_match">ไม่มีภาษาที่ตรงกับ “%1$s”</string>
+    <string name="scan_mode_document">เอกสาร</string>
+    <string name="scan_mode_id_card">บัตรประจำตัว</string>
+    <string name="scan_mode_book">หนังสือ</string>
+    <string name="scan_mode_selector_description">โหมดสแกน</string>
+    <string name="error_could_not_save_scan_mode">บันทึกโหมดสแกนไม่ได้</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">บัตรมีแสงสะท้อน เอียงบัตรเล็กน้อยหรือถอยห่างจากแสง</string>
+    <string name="scan_mode_id_scan_the_front">วางด้านหน้าของบัตรให้อยู่ในกรอบ</string>
+    <string name="scan_mode_id_scan_the_back">วางด้านหลังของบัตรให้อยู่ในกรอบ</string>
+    <string name="scan_mode_id_flip_the_card">บันทึกด้านหน้าแล้ว พลิกบัตรเพื่อสแกนด้านหลัง</string>
+    <string name="scan_mode_id_card_saved_next">บันทึกบัตรแล้ว สแกนบัตรใบอื่นหรือแตะเสร็จสิ้น</string>
+    <string name="scan_mode_id_front_of_card">ด้านหน้าของบัตร</string>
+    <string name="scan_mode_id_back_of_card">ด้านหลังของบัตร</string>
+    <string name="scan_mode_id_skip_back">ด้านหน้าเท่านั้น</string>
+    <string name="scan_mode_book_frame_one_page">จัดหน้าหนังสือที่เปิดอยู่ 1 หน้าให้อยู่ในกรอบ</string>
+    <string name="scan_mode_book_turn_the_page">บันทึกหน้าแล้ว พลิกหน้าถัดไป</string>
+    <string name="tools_catalog_scan_id_card">สแกนบัตรประจำตัว</string>
+    <string name="tools_catalog_front_and_back">ด้านหน้าและด้านหลัง</string>
+    <string name="tools_catalog_scan_book">สแกนหนังสือ</string>
+    <string name="tools_catalog_page_by_page">ทีละหน้า ไม่ต้องใช้มือ</string>
+    <string name="id_card_export_title">บัตรประจำตัว</string>
+    <string name="id_card_export_separate_pages">แยกหน้า</string>
+    <string name="id_card_export_separate_pages_description">แต่ละด้านของบัตรอยู่คนละหน้า</string>
+    <string name="id_card_export_id_copy">สำเนาบัตร</string>
+    <string name="document_page_label_id_front">%1$s · ด้านหน้า</string>
+    <string name="document_page_label_id_back">%1$s · ด้านหลัง</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">แสงสะท้อนเยอะไป! เอียงบัตรนิดนึงนะ</string>
+    <string name="library_wide_all_documents">เอกสารทั้งหมด</string>
+    <string name="library_wide_column_name">ชื่อ</string>
+    <string name="library_wide_column_modified">แก้ไขเมื่อ</string>
+    <string name="library_wide_open">เปิด</string>
+    <string name="library_wide_no_selection_title">เลือกเอกสาร</string>
+    <string name="document_find_text">ค้นหาในเอกสาร</string>
+    <string name="document_find_previous">ผลการค้นหาก่อนหน้า</string>
+    <string name="document_find_next">ผลการค้นหาถัดไป</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">แถบด้านข้างคลังเอกสาร</string>
+    <string name="library_resize_sidebar">ปรับขนาดแถบด้านข้างคลังเอกสาร</string>
+    <string name="page_editor_tool_rotate">หมุน</string>
+    <string name="id_large_copy">สำเนาขยาย</string>
+    <string name="id_large_copy_detail">ขยายด้านหน้าและด้านหลังให้พอดีกับกระดาษแผ่นเดียว</string>
+    <string name="book_side_by_side">สองหน้าเคียงกัน</string>
+    <string name="book_stacked">สองหน้าบนล่าง</string>
+    <string name="share_sheet_this_page">หน้านี้</string>
+    <string name="share_sheet_whole_document">ทั้งเอกสาร</string>
 </resources>

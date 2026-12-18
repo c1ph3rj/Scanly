@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">ಎಲ್ಲಾ ಟೂಲ್‌ಗಳನ್ನು ನೋಡಿ</string>
+    <string name="launch_document_gone">ಈ ಡಾಕ್ಯುಮೆಂಟ್ ಈಗ ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿಲ್ಲ.</string>
+    <string name="widget_tools_label">Scanly ಟೂಲ್‌ಗಳು</string>
+    <string name="widget_tools_description">ನೀವು ಹೆಚ್ಚು ಬಳಸುವ ಮೂರು ಟೂಲ್‌ಗಳು, ಜೊತೆಗೆ ಉಳಿದೆಲ್ಲಾ ಟೂಲ್‌ಗಳಿಗೆ ದಾರಿ.</string>
+    <string name="widget_all_tools">ಎಲ್ಲಾ ಟೂಲ್</string>
+    <string name="widget_recent_label">Scanly ಇತ್ತೀಚಿನ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು</string>
+    <string name="widget_recent_description">ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳನ್ನು ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ. ಅವುಗಳ ಹೆಸರು ಮತ್ತು ಮೊದಲ ಪುಟ ನಿಮ್ಮ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
+    <string name="widget_recent_empty">ನಿಮ್ಮ ಸ್ಕ್ಯಾನ್‌ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
+    <string name="widget_recent_unavailable">ನಿಮ್ಮ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳನ್ನು ನೋಡಲು Scanly ತೆರೆಯಿರಿ.</string>
+    <string name="widget_recent_sample_1">ಬಾಡಿಗೆ ಒಪ್ಪಂದ</string>
+    <string name="widget_recent_sample_1_meta">4 ಪುಟಗಳು</string>
+    <string name="widget_recent_sample_2">ವಿದ್ಯುತ್ ಬಿಲ್</string>
+    <string name="widget_recent_sample_2_meta">1 ಪುಟ</string>
+    <string name="widget_id_card_label">Scanly ID ಕಾರ್ಡ್</string>
+    <string name="widget_id_card_description">ID ಕಾರ್ಡ್‌ನ ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</string>
+    <string name="settings_widgets_tools">ಮೆಚ್ಚಿನ ಟೂಲ್‌ಗಳು</string>
+    <string name="settings_widgets_id_card">ID ಕಾರ್ಡ್ ವಿಜೆಟ್</string>
+    <string name="settings_widgets_add">ಸೇರಿಸಿ</string>
+    <string name="settings_widgets_add_named">%1$s ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ</string>
+    <string name="settings_widgets_resize_hint">ಸೇರಿಸಿದ ನಂತರ ನೀವು ಈ ವಿಜೆಟ್‌ಗಳ ಗಾತ್ರವನ್ನು ಬದಲಾಯಿಸಬಹುದು.</string>
+</resources>

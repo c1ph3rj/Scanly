@@ -1,0 +1,76 @@
+# Pages can be added, reordered, deleted and brought back.
+appId: in.c1ph3rj.scanly
+name: "24 Page changes"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-two-pages.yaml
+
+# Page 1 moves behind page 2, so page 1 now has the other page's text.
+- runScript:
+    file: ../support/device.js
+    env:
+      DO: "drag-page-1-to-2"
+- waitForAnimationToEnd
+- tapOn: "Document options"
+- tapOn: "Extract text"
+- extendedWaitUntil:
+    visible: ".*${SHOP}.*"
+    timeout: 120000
+- assertVisible: "Page 2 of 2"
+- tapOn: "Previous page"
+- extendedWaitUntil:
+    visible: ".*${SECOND_WORD} Notes.*"
+    timeout: 120000
+- assertVisible: "Page 1 of 2"
+- tapOn: "Back"
+
+- tapOn: "Add page. Scan or import."
+- tapOn: "Choose images"
+- extendedWaitUntil:
+    visible: "Photo taken on .*"
+    timeout: 15000
+- tapOn:
+    text: "Photo taken on .*"
+    index: 0
+- tapOn: "Done|Add.*"
+- extendedWaitUntil:
+    visible: "3 pages"
+    timeout: 60000
+
+- tapOn: "Page 2"
+- assertVisible: "Page 2 of 3"
+- tapOn: "Delete"
+- assertVisible: "Page 2 moves to Recently deleted.*"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "Page 2 moved to Recently deleted"
+    timeout: 10000
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "Page . of 3"
+    timeout: 10000
+- tapOn: "Back"
+- assertVisible: "3 pages"
+
+# Deleted for real this time, then restored from Recently deleted.
+- tapOn: "Page 3"
+- tapOn: "Delete"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "Page . of 2"
+    timeout: 10000
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_settings"
+- tapOn: "Recently deleted"
+- assertVisible: "Page 3"
+- tapOn: "Restore page 3.*"
+- extendedWaitUntil:
+    visible: "Nothing here"
+    timeout: 10000
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_home"
+- assertVisible: "3 pages.*"

@@ -1,0 +1,50 @@
+# Filter and crop changes are saved with the page.
+appId: in.c1ph3rj.scanly
+name: "04 Page editor"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-one-page.yaml
+- tapOn: "Page 1"
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+
+- tapOn: "Filters"
+- tapOn: "B&W"
+- assertVisible: "B&W filter preview"
+- tapOn: "Done"
+
+- tapOn: "Crop"
+- extendedWaitUntil:
+    visible: "Page crop preview"
+    timeout: 20000
+- tapOn: "Left"
+- tapOn: "Apply crop"
+
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Page 1 of 1"
+    timeout: 30000
+
+# Opened again, the page still has the filter that was picked.
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+- tapOn: "Filters"
+- assertVisible: "B&W filter preview"
+- tapOn: "Back"
+
+# Leaving with an unsaved filter asks first.
+- tapOn: "Filters"
+- tapOn: "Whiteboard"
+- tapOn: "Done"
+- tapOn: "Back"
+- assertVisible: "Keep editing"
+- tapOn: "Discard"
+- assertVisible: "Page 1 of 1"

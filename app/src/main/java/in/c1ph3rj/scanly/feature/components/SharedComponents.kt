@@ -1,5 +1,15 @@
 package `in`.c1ph3rj.scanly.feature.components
 
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -37,18 +47,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOff
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,7 +63,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -106,21 +110,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import dagger.hilt.android.EntryPointAccessors
 import `in`.c1ph3rj.scanly.core.common.DocumentPresentationFormatter
+import `in`.c1ph3rj.scanly.core.common.buildTitleSuggestionOptions
+import `in`.c1ph3rj.scanly.core.common.stableKey
 import `in`.c1ph3rj.scanly.core.common.runCatchingCancellable
-import `in`.c1ph3rj.scanly.core.ui.ChromeIconButton
-import `in`.c1ph3rj.scanly.core.ui.MetricChip
 import `in`.c1ph3rj.scanly.core.ui.PreviewDisplaySize
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.core.ui.PreviewImageSizer
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
-import `in`.c1ph3rj.scanly.domain.model.DocumentTitleFormat
+import `in`.c1ph3rj.scanly.domain.model.TitleSuggestionOption
 import `in`.c1ph3rj.scanly.domain.model.GroupTitleFormat
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.model.previewImagePath
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 import `in`.c1ph3rj.scanly.R
@@ -252,9 +254,7 @@ fun CachedThumbnail(
             return@produceState
         }
         if (cachedImage != null) value = cachedImage
-        val decoded = withContext(Dispatchers.IO) {
-            cache.decode(path, targetPx, contentRevision)?.asImageBitmap()
-        }
+        val decoded = cache.decode(path, targetPx, contentRevision)?.asImageBitmap()
         value = decoded
         decodeFailed = decoded == null
     }
@@ -729,32 +729,34 @@ fun NameTextField(
 
 @Composable
 fun DocumentTitleSuggestRow(
-    onSuggestTitle: suspend (DocumentTitleFormat) -> String,
+    suggestionOptions: List<TitleSuggestionOption>,
+    onSuggestTitle: suspend (TitleSuggestionOption) -> String,
     onSuggested: (String) -> Unit,
     modifier: Modifier = Modifier,
-    initialFormatIndex: Int = 0,
+    initialOptionIndex: Int = 0,
     enabled: Boolean = true,
 ) {
+    val options = suggestionOptions.ifEmpty { DefaultTitleSuggestionOptions }
     val scope = rememberCoroutineScope()
     var isSuggesting by remember { mutableStateOf(false) }
-    var formatIndex by rememberSaveable { mutableIntStateOf(initialFormatIndex) }
-    LaunchedEffect(initialFormatIndex) {
-        if (initialFormatIndex > formatIndex) {
-            formatIndex = initialFormatIndex
+    var optionIndex by rememberSaveable { mutableIntStateOf(initialOptionIndex) }
+    LaunchedEffect(initialOptionIndex) {
+        if (initialOptionIndex > optionIndex) {
+            optionIndex = initialOptionIndex
         }
     }
-    val activeFormat = DocumentTitleFormat.entries[formatIndex]
+    val activeOption = options[optionIndex.mod(options.size)]
 
-    fun suggestWithActiveFormat() {
+    fun suggestWithActiveOption() {
         if (isSuggesting) return
-        val format = activeFormat
+        val option = activeOption
         scope.launch {
             isSuggesting = true
             try {
-                val suggested = runCatchingCancellable { onSuggestTitle(format) }.getOrNull()
+                val suggested = runCatchingCancellable { onSuggestTitle(option) }.getOrNull()
                 if (suggested != null) {
                     onSuggested(suggested)
-                    formatIndex = (formatIndex + 1) % DocumentTitleFormat.entries.size
+                    optionIndex = (optionIndex.mod(options.size) + 1) % options.size
                 }
             } finally {
                 isSuggesting = false
@@ -763,7 +765,7 @@ fun DocumentTitleSuggestRow(
     }
 
     OutlinedButton(
-        onClick = ::suggestWithActiveFormat,
+        onClick = ::suggestWithActiveOption,
         enabled = enabled && !isSuggesting,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -793,15 +795,33 @@ fun DocumentTitleSuggestRow(
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
-                    text = activeFormat.shortLabel,
+                    text = activeOption.subtitle(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
 }
 
+/** Built-in formats only, for callers that don't pass options (no saved templates). */
+private val DefaultTitleSuggestionOptions: List<TitleSuggestionOption> =
+    buildTitleSuggestionOptions(emptyList())
+
+/** What "Suggest name" will use next: a built-in's short label or a template's pattern. */
+@Composable
+private fun TitleSuggestionOption.subtitle(): String = when (this) {
+    is TitleSuggestionOption.BuiltIn -> stringResource(format.shortLabelRes)
+    is TitleSuggestionOption.Template -> template.pattern
+}
+
+/**
+ * Suggests the first of [suggestionOptions] (the default) when [autoFillSuggestedName] is set,
+ * then cycles through them from "Suggest name". Callers order options with
+ * `buildTitleSuggestionOptions`; an empty list means the built-in formats.
+ */
 @Composable
 fun DocumentTitleDialog(
     title: String,
@@ -809,29 +829,40 @@ fun DocumentTitleDialog(
     confirmLabel: String,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
-    onSuggestTitle: (suspend (DocumentTitleFormat) -> String)? = null,
+    onSuggestTitle: (suspend (TitleSuggestionOption) -> String)? = null,
+    suggestionOptions: List<TitleSuggestionOption> = emptyList(),
     autoFillSuggestedName: Boolean = false,
 ) {
+    val options = suggestionOptions.ifEmpty { DefaultTitleSuggestionOptions }
     var value by rememberSaveable(initialValue) { mutableStateOf(initialValue) }
     var isFillingName by remember {
         mutableStateOf(
             autoFillSuggestedName && initialValue.isBlank() && onSuggestTitle != null,
         )
     }
-    var suggestFormatIndex by rememberSaveable { mutableIntStateOf(0) }
+    var suggestOptionIndex by rememberSaveable { mutableIntStateOf(0) }
+    // The name auto-filled, and the option it came from. Saved templates load in the background, so
+    // if the default option changes after the dialog opened, an untouched auto-filled name is
+    // suggested again from the new default (rotation keeps the same option and doesn't refill).
+    var autoFilledName by rememberSaveable { mutableStateOf<String?>(null) }
+    var autoFilledFrom by rememberSaveable { mutableStateOf<String?>(null) }
+    val defaultOption = options.first()
 
-    LaunchedEffect(autoFillSuggestedName) {
-        if (!autoFillSuggestedName || onSuggestTitle == null || value.isNotBlank()) {
+    LaunchedEffect(autoFillSuggestedName, defaultOption.stableKey) {
+        val untouched = value.isBlank() || value == autoFilledName
+        if (!autoFillSuggestedName || onSuggestTitle == null || !untouched ||
+            autoFilledFrom == defaultOption.stableKey
+        ) {
             isFillingName = false
             return@LaunchedEffect
         }
         isFillingName = true
-        val suggested = runCatchingCancellable { onSuggestTitle(DocumentTitleFormat.default) }.getOrNull()
-        if (value.isBlank() && !suggested.isNullOrBlank()) {
+        val suggested = runCatchingCancellable { onSuggestTitle(defaultOption) }.getOrNull()
+        if ((value.isBlank() || value == autoFilledName) && !suggested.isNullOrBlank()) {
             value = suggested
-            suggestFormatIndex = DocumentTitleFormat.entries.indexOf(
-                DocumentTitleFormat.default.next(),
-            )
+            autoFilledName = suggested
+            autoFilledFrom = defaultOption.stableKey
+            suggestOptionIndex = 1 % options.size
         }
         isFillingName = false
     }
@@ -856,9 +887,10 @@ fun DocumentTitleDialog(
         )
         if (onSuggestTitle != null) {
             DocumentTitleSuggestRow(
+                suggestionOptions = options,
                 onSuggestTitle = onSuggestTitle,
                 onSuggested = { value = it },
-                initialFormatIndex = suggestFormatIndex,
+                initialOptionIndex = suggestOptionIndex,
                 enabled = !isFillingName,
             )
         }
@@ -1061,7 +1093,7 @@ fun MoveToFolderSheet(
 
             FolderPickerRow(
                 label = stringResource(R.string.shared_no_folder),
-                icon = Icons.Filled.FolderOff,
+                icon = Icons.Outlined.FolderOff,
                 selected = currentGroupId == null,
                 onClick = { onSelectFolder(null) },
             )
@@ -1074,7 +1106,7 @@ fun MoveToFolderSheet(
                     items(groups, key = { it.id }) { group ->
                         FolderPickerRow(
                             label = group.title,
-                            icon = Icons.Filled.Folder,
+                            icon = Icons.Outlined.Folder,
                             selected = currentGroupId == group.id,
                             onClick = { onSelectFolder(group.id) },
                         )
@@ -1126,7 +1158,7 @@ fun MoveToFolderSheet(
             } else {
                 FolderPickerRow(
                     label = stringResource(R.string.shared_create_new_folder),
-                    icon = Icons.Filled.CreateNewFolder,
+                    icon = Icons.Outlined.CreateNewFolder,
                     selected = false,
                     onClick = { creatingFolder = true },
                 )
@@ -1301,7 +1333,7 @@ fun GroupCard(
                     },
                     placeholderIcon = {
                         Icon(
-                            imageVector = Icons.Filled.Folder,
+                            imageVector = Icons.Outlined.Folder,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(32.dp),
@@ -1336,7 +1368,7 @@ fun GroupCard(
                     },
                     placeholderIcon = {
                         Icon(
-                            imageVector = Icons.Filled.Folder,
+                            imageVector = Icons.Outlined.Folder,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(28.dp),
@@ -1362,6 +1394,8 @@ fun DocumentCard(
     deleteIsRemoveFromFolder: Boolean = false,
     /** True when a section header above the card already names the day or month. */
     sectionedDate: Boolean = false,
+    fittedCover: Boolean = false,
+    enableContextMenu: Boolean = false,
 ) {
     val updatedDate = remember(document.updatedAtMillis, style, sectionedDate) {
         when {
@@ -1377,6 +1411,7 @@ fun DocumentCard(
         deleteIsRemoveFromFolder = deleteIsRemoveFromFolder,
     )
     var menuExpanded by remember { mutableStateOf(false) }
+    val contextMenuModifier = documentContextMenu(enableContextMenu && actions.isNotEmpty()) { menuExpanded = true }
     val overflowMenu: @Composable () -> Unit = {
         LibraryCardOverflowMenu(
             actions = actions,
@@ -1410,6 +1445,7 @@ fun DocumentCard(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(contextMenuModifier)
                 .libraryCardGestures(
                     onOpen = onOpen,
                     hasOverflowActions = actions.isNotEmpty(),
@@ -1436,6 +1472,7 @@ fun DocumentCard(
             if (style == LibraryCardStyle.Preview) {
                 LibraryDocumentPreview(
                     document = document,
+                    fittedCover = fittedCover,
                     meta = formatDocumentCardMeta(document.pageCount, updatedDate),
                     overflowVisible = actions.isNotEmpty(),
                     menuExpanded = menuExpanded,
@@ -1476,6 +1513,23 @@ fun DocumentCard(
     }
 }
 
+@Composable
+internal fun documentContextMenu(enabled: Boolean, onOpen: () -> Unit): Modifier {
+    val currentOnOpen by rememberUpdatedState(onOpen)
+    if (!enabled) return Modifier
+    return Modifier.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
+                    event.changes.forEach { it.consume() }
+                    currentOnOpen()
+                }
+            }
+        }
+    }
+}
+
 private fun Modifier.libraryCardGestures(
     onOpen: () -> Unit,
     hasOverflowActions: Boolean,
@@ -1488,6 +1542,7 @@ private fun Modifier.libraryCardGestures(
 @Composable
 private fun LibraryDocumentPreview(
     document: ScanDocument,
+    fittedCover: Boolean,
     meta: String,
     overflowVisible: Boolean,
     menuExpanded: Boolean,
@@ -1511,8 +1566,8 @@ private fun LibraryDocumentPreview(
                 .aspectRatio(libraryCardCoverAspectRatio())
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), coverShape),
             shape = coverShape,
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.TopCenter,
+            contentScale = if (fittedCover) ContentScale.Fit else ContentScale.Crop,
+            alignment = if (fittedCover) Alignment.Center else Alignment.TopCenter,
             placeholderIcon = placeholderIcon,
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
@@ -1752,8 +1807,7 @@ private fun LibraryCardOverflowMenu(
         onDismissRequest = onDismiss,
     ) {
         actions.forEachIndexed { index, action ->
-            val destructive = action == LibraryCardSecondaryAction.Delete ||
-                action == LibraryCardSecondaryAction.RemoveFromFolder
+            val destructive = action == LibraryCardSecondaryAction.Delete
             // Separate destructive items so a tap meant for Rename can't land on Delete.
             if (destructive && index > 0) HorizontalDivider()
             DropdownMenuItem(
@@ -1770,11 +1824,10 @@ private fun LibraryCardOverflowMenu(
                 leadingIcon = {
                     Icon(
                         imageVector = when (action) {
-                            LibraryCardSecondaryAction.Rename -> Icons.Filled.Edit
-                            LibraryCardSecondaryAction.Move -> Icons.Filled.Folder
-                            LibraryCardSecondaryAction.Delete,
-                            LibraryCardSecondaryAction.RemoveFromFolder,
-                            -> Icons.Filled.DeleteOutline
+                            LibraryCardSecondaryAction.Rename -> Icons.Outlined.Edit
+                            LibraryCardSecondaryAction.Move -> Icons.AutoMirrored.Filled.DriveFileMove
+                            LibraryCardSecondaryAction.RemoveFromFolder -> Icons.Outlined.FolderOff
+                            LibraryCardSecondaryAction.Delete -> Icons.Outlined.Delete
                         },
                         contentDescription = null,
                         tint = if (destructive) {

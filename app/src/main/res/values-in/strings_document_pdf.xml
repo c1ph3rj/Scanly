@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_menu_pdf_tools">"Alat PDF"</string>
+    <string name="document_pdf_tools_sheet_subtitle">"Setiap alat membuat PDF baru dari “%1$s”. Hasil pindaian Anda tetap seperti semula."</string>
+    <string name="document_pdf_tools_password_caption">"Kunci dengan sandi"</string>
+    <string name="document_pdf_tools_images_caption">"Satu file gambar per halaman"</string>
+    <string name="pdf_export_title">Ekspor PDF</string>
+    <string name="pdf_export_page_layout">Tata letak halaman</string>
+    <string name="pdf_export_text_and_security">Teks dan keamanan</string>
+    <string name="pdf_export_save_or_share">Simpan atau bagikan</string>
+    <string name="pdf_export_choose_an_app">Pilih aplikasi</string>
+</resources>

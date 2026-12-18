@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import androidx.compose.material.icons.outlined.CloudOff
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -240,7 +240,7 @@ private fun LegalDocumentLoadError(
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.CloudOff,
+            imageVector = Icons.Outlined.CloudOff,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

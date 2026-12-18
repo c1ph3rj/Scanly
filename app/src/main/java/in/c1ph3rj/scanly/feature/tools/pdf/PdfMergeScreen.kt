@@ -18,11 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MergeType
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +38,7 @@ import androidx.compose.ui.Alignment
 import `in`.c1ph3rj.scanly.feature.tools.ToolSplitMaxWidth
 import `in`.c1ph3rj.scanly.feature.tools.ToolColumnMaxWidth
 import androidx.compose.ui.Modifier
+import `in`.c1ph3rj.scanly.feature.components.PdfFileIcon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.Visibility
@@ -83,6 +82,7 @@ fun PdfMergeRoute(
     onNavigateUp: () -> Unit,
     onPreviewPdf: (ExportArtifact) -> Unit,
     initialSource: PdfToolSource? = null,
+    initialDocumentIds: List<String> = emptyList(),
 ) {
     val viewModel: PdfMergeViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -101,7 +101,12 @@ fun PdfMergeRoute(
     }
 
     // Opened from the reader's menu with that PDF: skip the picker, and back returns to the reader.
-    val fromReader = initialSource != null
+    LaunchedEffect(viewModel, initialDocumentIds) {
+        if (initialDocumentIds.isNotEmpty() && viewModel.seedLibrarySelection(initialDocumentIds)) {
+            goTo(MergeStep.Order)
+        }
+    }
+
     var initialSourceApplied by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialSource) {
         if (initialSource != null && !initialSourceApplied) {
@@ -340,7 +345,7 @@ private fun MergeOrderStep(
                     text = if (count >= 2) stringResource(R.string.pdf_merge_merge_files, count) else stringResource(R.string.pdf_merge_merge_pdfs),
                     onClick = onMerge,
                     enabled = count >= 2 && !uiState.isProcessing,
-                    icon = Icons.AutoMirrored.Filled.MergeType,
+                    icon = PdfReaderTool.MERGE.icon,
                 )
             }
         }
@@ -369,7 +374,7 @@ private fun MergeOrderRow(
         Row(
             modifier = Modifier
                 .heightIn(min = 72.dp)
-                .padding(start = 10.dp, end = 2.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 2.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -378,9 +383,11 @@ private fun MergeOrderRow(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    // No clip here: the order number and eye badges sit outside the thumbnail.
+                    // The inset holds the order number and eye badges, which sit outside the
+                    // thumbnail, so the rounded clip does not cut them.
+                    .clip(RoundedCornerShape(12.dp))
                     .clickable(onClickLabel = previewLabel, onClick = onPreview)
-                    .padding(vertical = 4.dp),
+                    .padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -470,12 +477,7 @@ private fun PaperPlaceholder(width: Dp) {
             .background(Color.White),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            Icons.Filled.PictureAsPdf,
-            contentDescription = null,
-            tint = Color(0xFF6B757C),
-            modifier = Modifier.size(width * 0.45f),
-        )
+        PdfFileIcon(Modifier.size(width * 0.55f))
     }
 }
 

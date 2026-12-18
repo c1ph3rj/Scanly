@@ -236,6 +236,8 @@
     <string name="export_share_off">Désactivé</string>
     <string name="export_share_a_password_will_be_required">Un mot de passe sera nécessaire pour ouvrir le PDF.</string>
     <string name="export_share_password_protection">Protection par mot de passe</string>
+    <string name="export_share_searchable_text">Recherche dans le texte</string>
+    <string name="export_share_searchable_text_description">Recherchez, sélectionnez et copiez des mots dans n’importe quelle appli PDF. Les pages pas encore lues sont d’abord lues sur ce téléphone.</string>
     <string name="export_share_cancel">Annuler</string>
     <string name="export_share_add_white_space_around_the">Ajoutez une bordure blanche autour de la page numérisée.</string>
     <string name="export_share_margins">Marges</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">Clair</string>
     <string name="settings_system">Système</string>
     <string name="settings_tap_to_check">"Appuyez pour vérifier sur %1$s"</string>
-    <string name="settings_you_are_on_latest_is">Vous utilisez la version %1$s. La dernière est la %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s est disponible sur %2$s."</string>
     <string name="settings_checking">Vérification sur %1$s…</string>
     <string name="settings_check_for_updates">Rechercher des mises à jour</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Open source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Essayez un autre mot ou parcourez une catégorie.</string>
     <string name="settings_detail_screens_no_answers_for">Aucune réponse pour « %1$s ».</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Aucune réponse dans cette catégorie.</string>
     <string name="settings_detail_screens_all">Tout</string>
     <string name="settings_detail_screens_search_help">Rechercher dans l’aide</string>
     <string name="settings_detail_screens_help_faq">Aide et FAQ</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Version, mises à jour et mentions légales</string>
     <string name="settings_leave_a_rating_on_google">Laisser une note sur Google Play</string>
     <string name="settings_more">Plus</string>
-    <string name="settings_actions_scan_and_qr">Actions, Numériser et QR</string>
     <string name="settings_text_recognition">Reconnaissance de texte</string>
     <string name="settings_intelligence">Intelligence</string>
     <string name="settings_pages_kept_documents_and_folders">"Pages conservées %1$s, documents et dossiers %2$s"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">Les deux moteurs fonctionnent sur l’appareil. Les pages ne sont jamais envoyées pour être lues.</string>
     <string name="settings_text_recognition_stays_on_your_phone">Tout reste sur votre téléphone</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit est le moteur par défaut. Il est rapide et très précis pour les langues en alphabet latin comme l’anglais, l’espagnol, le français et l’allemand.\n\nIndra OCR sert pour tout le reste. Il lit plus de 100 langues, dont l’hindi, le tamoul, le bengali, l’arabe, l’ourdou, le chinois, le japonais, le coréen et le thaï, et gère les pages qui mélangent plusieurs langues. Il est expérimental et plus lent : les pages mettent plus de temps à devenir consultables par la recherche.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR est le moteur par défaut. Il lit plus de 100 langues, dont l’hindi, le tamoul, le bengali, l’arabe, l’ourdou, le chinois, le japonais, le coréen et le thaï, et gère les pages qui mélangent les langues.\n\nML Kit sert de secours. Si Indra OCR ne peut pas lire une page, prend trop de temps ou s’arrête, ML Kit la lit à sa place. Il est rapide et très précis pour les langues en alphabet latin comme l’anglais, l’espagnol, le français et l’allemand : vous pouvez donc aussi le choisir si tous vos documents utilisent ces langues."</string>
+    <string name="settings_text_recognition_fallback">"Secours"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · plus de 100 langues"</string>
     <string name="settings_text_recognition_choosing_an_engine">Choisir un moteur</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">Après la numérisation, Scanly lit les mots de chaque page. C’est grâce à ce texte que vous pouvez rechercher dans votre bibliothèque selon le contenu d’une page, copier ou partager le texte d’une numérisation, et l’exporter.</string>
     <string name="settings_text_recognition_what_it_does">À quoi ça sert</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">Appuyez sur une zone encadrée pour ne copier que celle-ci.</string>
     <string name="page_text_regions_are_hidden_because_this">Les zones sont masquées, car cette page a été modifiée après la lecture de son texte.</string>
     <string name="page_text_page_image_with_text_regions">"Image de la page avec %1$s zones de texte"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Lu avec Indra OCR (expérimental)</string>
+    <string name="page_text_read_with_indra_ocr">"Lu avec Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Lu avec ML Kit (Indra OCR n’a pas pu lire cette page)</string>
     <string name="page_text_edited">Modifié</string>
     <string name="page_text_read_again">Relire</string>
@@ -1901,6 +1903,9 @@
     <string name="settings_language_note">Les noms de vos documents, le texte reconnu sur les pages et les PDF que vous ouvrez restent dans leur langue d’origine.</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">Ouvrir dans Scanly</string>
+    <string name="share_images_title">"Ajouter les images partagées"</string>
+    <string name="share_images_new_document_description">"Créer un document avec ces images"</string>
+    <string name="share_images_add_pages_to">"Ajouter des pages à"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">7 derniers jours</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2133,4 +2138,48 @@
     <string name="welcome_greeting">Bienvenue</string>
     <string name="welcome_tagline">Transformez vos papiers en PDF nets, avec recherche dans le texte.</string>
     <string name="welcome_no_language_match">Aucune langue ne correspond à « %1$s »</string>
+    <string name="scan_mode_document">Document</string>
+    <string name="scan_mode_id_card">Carte d’identité</string>
+    <string name="scan_mode_book">Livre</string>
+    <string name="scan_mode_selector_description">Mode de numérisation</string>
+    <string name="error_could_not_save_scan_mode">Impossible d’enregistrer le mode de numérisation.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">Reflets sur la carte. Inclinez-la légèrement ou éloignez-vous de la lumière.</string>
+    <string name="scan_mode_id_scan_the_front">Placez le recto de la carte dans le cadre</string>
+    <string name="scan_mode_id_scan_the_back">Placez le verso de la carte dans le cadre</string>
+    <string name="scan_mode_id_flip_the_card">Recto enregistré. Retournez la carte pour numériser le verso.</string>
+    <string name="scan_mode_id_card_saved_next">Carte enregistrée. Numérisez une autre carte ou appuyez sur OK.</string>
+    <string name="scan_mode_id_front_of_card">Recto de la carte</string>
+    <string name="scan_mode_id_back_of_card">Verso de la carte</string>
+    <string name="scan_mode_id_skip_back">Recto seulement</string>
+    <string name="scan_mode_book_frame_one_page">Cadrez une page du livre ouvert</string>
+    <string name="scan_mode_book_turn_the_page">Page enregistrée. Tournez la page.</string>
+    <string name="tools_catalog_scan_id_card">Numériser une carte d’identité</string>
+    <string name="tools_catalog_front_and_back">Recto et verso</string>
+    <string name="tools_catalog_scan_book">Numériser un livre</string>
+    <string name="tools_catalog_page_by_page">Page par page, sans les mains</string>
+    <string name="id_card_export_title">Cartes d’identité</string>
+    <string name="id_card_export_separate_pages">Pages séparées</string>
+    <string name="id_card_export_separate_pages_description">Chaque face de la carte a sa propre page.</string>
+    <string name="id_card_export_id_copy">Copie de carte</string>
+    <string name="document_page_label_id_front">%1$s · Recto</string>
+    <string name="document_page_label_id_back">%1$s · Verso</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">Ça brille trop ! Inclinez un peu la carte.</string>
+    <string name="library_wide_all_documents">Tous les documents</string>
+    <string name="library_wide_column_name">Nom</string>
+    <string name="library_wide_column_modified">Modifié</string>
+    <string name="library_wide_open">Ouvrir</string>
+    <string name="library_wide_no_selection_title">Sélectionnez un document</string>
+    <string name="document_find_text">Rechercher dans le document</string>
+    <string name="document_find_previous">Résultat précédent</string>
+    <string name="document_find_next">Résultat suivant</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Barre latérale de la bibliothèque</string>
+    <string name="library_resize_sidebar">Redimensionner la barre latérale</string>
+    <string name="page_editor_tool_rotate">Pivoter</string>
+    <string name="id_large_copy">Copie agrandie</string>
+    <string name="id_large_copy_detail">Recto et verso agrandis sur une feuille.</string>
+    <string name="book_side_by_side">Deux côte à côte</string>
+    <string name="book_stacked">Deux superposées</string>
+    <string name="share_sheet_this_page">Cette page</string>
+    <string name="share_sheet_whole_document">Document entier</string>
 </resources>

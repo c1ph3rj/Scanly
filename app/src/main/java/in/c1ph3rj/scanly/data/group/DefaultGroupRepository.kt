@@ -8,6 +8,7 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.data.local.db.ScanlyDatabase
 import `in`.c1ph3rj.scanly.data.local.db.dao.DocumentDao
 import `in`.c1ph3rj.scanly.data.local.db.dao.DocumentGroupDao
+import `in`.c1ph3rj.scanly.data.local.db.dao.TagDao
 import `in`.c1ph3rj.scanly.data.local.db.entity.DocumentGroupEntity
 import `in`.c1ph3rj.scanly.data.local.db.entity.DocumentGroupStats
 import `in`.c1ph3rj.scanly.data.common.LibraryOperationCoordinator
@@ -18,6 +19,8 @@ import `in`.c1ph3rj.scanly.domain.model.TrashedFolder
 import `in`.c1ph3rj.scanly.data.storage.DocumentStorageManager
 import `in`.c1ph3rj.scanly.domain.repository.GroupRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -31,6 +34,7 @@ class DefaultGroupRepository @Inject constructor(
     private val database: ScanlyDatabase,
     private val documentGroupDao: DocumentGroupDao,
     private val documentDao: DocumentDao,
+    private val tagDao: TagDao,
     private val documentStorageManager: DocumentStorageManager,
     private val dispatchers: ScanlyDispatchers,
     private val operationCoordinator: LibraryOperationCoordinator,
@@ -39,20 +43,20 @@ class DefaultGroupRepository @Inject constructor(
     override fun observeGroupsWithStats(): Flow<List<DocumentGroup>> =
         documentGroupDao.observeGroupsWithStats().map { list ->
             list.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observeRecentGroups(limit: Int): Flow<List<DocumentGroup>> =
         documentGroupDao.observeRecentGroupsWithStats(limit).map { list ->
             list.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observeGroupWithStats(groupId: String): Flow<DocumentGroup?> =
-        documentGroupDao.observeGroupWithStats(groupId).map { it?.toDomain() }
+        documentGroupDao.observeGroupWithStats(groupId).map { it?.toDomain() }.distinctUntilChanged()
 
     override fun observeGroupDocuments(groupId: String): Flow<List<ScanDocument>> =
         documentDao.observeDocumentsByGroup(groupId).map { list ->
             list.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override suspend fun getAllGroupTitles(): List<String> =
         withContext(dispatchers.io) {
@@ -202,7 +206,10 @@ class DefaultGroupRepository @Inject constructor(
         if (groupIds.isEmpty()) return 0
         val documentIds = groupIds.flatMap { documentDao.getIdsDeletedWithGroup(it) }
         database.withTransaction {
-            documentIds.forEach { documentDao.deleteById(it) }
+            documentIds.forEach {
+                tagDao.deleteDocumentTags(it)
+                documentDao.deleteById(it)
+            }
             // Documents deleted on their own earlier keep their bin entry; the FK moves them out.
             groupIds.forEach {
                 documentDao.forgetReleasedGroup(it)
@@ -299,5 +306,6 @@ class DefaultGroupRepository @Inject constructor(
             createdAtMillis = createdAtMillis,
             updatedAtMillis = updatedAtMillis,
             groupId = groupId,
+            preferredScanMode = `in`.c1ph3rj.scanly.domain.model.ScanMode.fromStorage(preferredScanMode),
         )
 }

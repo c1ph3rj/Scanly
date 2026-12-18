@@ -1,0 +1,47 @@
+# Removes empty folders, clears temporary exports, and clears all data.
+appId: in.c1ph3rj.scanly
+name: "33 Storage"
+tags: [settings]
+---
+- runFlow: ../subflows/start-clean.yaml
+- tapOn: "Folder"
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "This folder is empty"
+    timeout: 15000
+- tapOn: "Back"
+- runFlow: ../subflows/import-one-page.yaml
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_settings"
+- tapOn: "Storage"
+- assertVisible: "Downloads/Scanly"
+- tapOn: "Remove empty folders"
+- assertVisible: "Remove empty folders\\?"
+- tapOn: "Remove"
+- extendedWaitUntil:
+    notVisible: "Remove empty folders\\?"
+    timeout: 10000
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_library"
+- assertNotVisible: "Folder .*"
+- assertVisible: "Imported .*"
+
+- tapOn:
+    id: "scanly_nav_settings"
+- tapOn: "Storage"
+- scrollUntilVisible:
+    element: "Clear all data"
+- tapOn: "Clear all data"
+- assertVisible: "Clear all data\\?"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    notVisible: "Clear all data\\?"
+    timeout: 30000
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_home"
+- extendedWaitUntil:
+    visible: "No documents yet"
+    timeout: 15000

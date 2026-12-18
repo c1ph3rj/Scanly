@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_menu_pdf_tools">"PDF tools"</string>
+    <string name="document_pdf_tools_sheet_subtitle">"Each tool makes a new PDF from “%1$s”. Your scan stays as it is."</string>
+    <string name="document_pdf_tools_password_caption">"Lock it with a password"</string>
+    <string name="document_pdf_tools_images_caption">"One image file per page"</string>
+    <string name="pdf_export_title">Export PDF</string>
+    <string name="pdf_export_page_layout">Page layout</string>
+    <string name="pdf_export_text_and_security">Text and security</string>
+    <string name="pdf_export_save_or_share">Save or share</string>
+    <string name="pdf_export_choose_an_app">Choose an app</string>
+</resources>

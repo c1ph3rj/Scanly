@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">自动</string>
+    <string name="id_card_orientation_title">卡片方向</string>
+    <string name="id_card_orientation_auto">自动</string>
+    <string name="id_card_orientation_landscape">横向</string>
+    <string name="id_card_orientation_portrait">纵向</string>
+    <string name="id_card_orientation_current">卡片方向：%1$s</string>
+    <string name="id_card_copy_real_size_detail">卡片保持实际尺寸，可直接打印。选择纸张尺寸时，一张纸可放多张卡片。</string>
+    <string name="id_card_copy_auto_fit_detail">页面大小贴合每张卡片</string>
+</resources>

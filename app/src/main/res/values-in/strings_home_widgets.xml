@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Lihat semua alat</string>
+    <string name="launch_document_gone">Dokumen ini sudah tidak ada di koleksi Anda.</string>
+    <string name="widget_tools_label">Alat Scanly</string>
+    <string name="widget_tools_description">Tiga alat yang paling sering Anda pakai, plus akses ke semua alat lainnya.</string>
+    <string name="widget_all_tools">Semua</string>
+    <string name="widget_recent_label">Dokumen terbaru Scanly</string>
+    <string name="widget_recent_description">Buka dokumen terbaru dengan sekali ketuk. Nama dan halaman pertamanya tampil di layar utama Anda.</string>
+    <string name="widget_recent_empty">Pindaian Anda akan muncul di sini.</string>
+    <string name="widget_recent_unavailable">Buka Scanly untuk melihat dokumen Anda.</string>
+    <string name="widget_recent_sample_1">Perjanjian sewa</string>
+    <string name="widget_recent_sample_1_meta">4 halaman</string>
+    <string name="widget_recent_sample_2">Tagihan listrik</string>
+    <string name="widget_recent_sample_2_meta">1 halaman</string>
+    <string name="widget_id_card_label">Kartu identitas Scanly</string>
+    <string name="widget_id_card_description">Pindai sisi depan dan belakang kartu identitas.</string>
+    <string name="settings_widgets_tools">Alat favorit</string>
+    <string name="settings_widgets_id_card">Widget Kartu identitas</string>
+    <string name="settings_widgets_add">Tambah</string>
+    <string name="settings_widgets_add_named">Tambahkan %1$s ke layar utama</string>
+    <string name="settings_widgets_resize_hint">Anda bisa mengubah ukuran widget ini setelah menambahkannya.</string>
+</resources>

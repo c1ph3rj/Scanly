@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.sign.create
 
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material3.ripple
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -118,7 +119,7 @@ fun ScannedPagePickerSheet(
 
 /** One scanned document: cover thumbnail, title, page count and a chevron. */
 @Composable
-private fun ScannedDocumentRow(
+internal fun ScannedDocumentRow(
     document: ScanDocument,
     onClick: () -> Unit,
 ) {
@@ -140,7 +141,7 @@ private fun ScannedDocumentRow(
                 modifier = Modifier.size(width = 44.dp, height = 58.dp),
                 placeholderIcon = {
                     Icon(
-                        imageVector = Icons.Filled.Description,
+                        imageVector = Icons.Outlined.Description,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
@@ -228,7 +229,14 @@ private fun ScannedPageTile(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick),
+            .clip(PageTileShape)
+            .clickable(
+                interactionSource = null,
+                // Shows on the white page as well as on a dark sheet.
+                indication = ripple(color = MaterialTheme.colorScheme.primary),
+                role = Role.Button,
+                onClick = onClick,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

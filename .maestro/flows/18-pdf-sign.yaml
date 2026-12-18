@@ -1,0 +1,41 @@
+# Draws a signature, then places it, a date and a checkbox on a PDF.
+appId: in.c1ph3rj.scanly
+name: "18 Sign PDF"
+tags: [tools, sign]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-two-pages.yaml
+- tapOn: "Back"
+- runFlow:
+    file: ../subflows/open-tool.yaml
+    env:
+      TOOL: "My signatures"
+- runFlow: ../subflows/draw-signature.yaml
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_home"
+- tapOn:
+    id: "scanly_nav_tools"
+- scrollUntilVisible:
+    element: "Sign"
+    direction: UP
+    centerElement: true
+- tapOn: "Sign"
+- tapOn: "Imported .*"
+- extendedWaitUntil:
+    visible: "Page 1 of 2"
+    timeout: 30000
+- tapOn:
+    text: "Signature"
+    index: 0
+- assertVisible: "Duplicate"
+- tapOn: "Date"
+- tapOn: "Next page"
+- assertVisible: "Page 2 of 2"
+- tapOn: "Checkbox"
+- assertVisible: "Untick"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Signed"
+    timeout: 60000
+- assertVisible: "3 marks · 2 pages"

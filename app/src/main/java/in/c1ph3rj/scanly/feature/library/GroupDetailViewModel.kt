@@ -6,10 +6,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
+import `in`.c1ph3rj.scanly.domain.model.ExportDestination
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
 import `in`.c1ph3rj.scanly.domain.model.ShareArtifact
-import `in`.c1ph3rj.scanly.domain.model.DocumentTitleFormat
+import `in`.c1ph3rj.scanly.core.common.buildTitleSuggestionOptions
+import `in`.c1ph3rj.scanly.domain.model.TitleSuggestionOption
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveNamingTemplatesUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.CreateDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SuggestDocumentTitleUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.MoveGroupToTrashUseCase
@@ -20,6 +23,8 @@ import `in`.c1ph3rj.scanly.domain.usecase.ObserveGroupUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveUngroupedDocumentsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareGroupPdfShareUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareGroupZippedPdfsShareUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveExportDestinationUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ReadTextForSearchablePdfUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecordPositiveMomentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RenameGroupUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SetDocumentGroupUseCase
@@ -32,6 +37,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -76,6 +82,9 @@ class GroupDetailViewModel @Inject constructor(
     private val prepareGroupZippedPdfsShareUseCase: PrepareGroupZippedPdfsShareUseCase,
     private val suggestDocumentTitleUseCase: SuggestDocumentTitleUseCase,
     private val recordPositiveMomentUseCase: RecordPositiveMomentUseCase,
+    observeNamingTemplatesUseCase: ObserveNamingTemplatesUseCase,
+    private val readTextForSearchablePdfUseCase: ReadTextForSearchablePdfUseCase,
+    observeExportDestinationUseCase: ObserveExportDestinationUseCase,
 ) : ViewModel() {
 
     val groupId: String = checkNotNull(savedStateHandle["groupId"])
@@ -83,6 +92,12 @@ class GroupDetailViewModel @Inject constructor(
     private val _exportProgress = MutableStateFlow<ExportProgress?>(null)
     private val _events = MutableSharedFlow<GroupDetailEvent>()
     val events: SharedFlow<GroupDetailEvent> = _events.asSharedFlow()
+
+    val exportDestination: StateFlow<ExportDestination?> = observeExportDestinationUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = null,
+    )
 
     private var exportJob: Job? = null
 
@@ -149,8 +164,14 @@ class GroupDetailViewModel @Inject constructor(
         }
     }
 
-    suspend fun suggestDocumentTitle(format: DocumentTitleFormat): String =
-        suggestDocumentTitleUseCase(format)
+    /** "Suggest name" cycle: the default option first, so auto-fill uses it. */
+    val titleSuggestionOptions: StateFlow<List<TitleSuggestionOption>> =
+        observeNamingTemplatesUseCase()
+            .map(::buildTitleSuggestionOptions)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, buildTitleSuggestionOptions(emptyList()))
+
+    suspend fun suggestDocumentTitle(option: TitleSuggestionOption): String =
+        suggestDocumentTitleUseCase(option)
 
     /** Move one or more ungrouped documents into this folder. */
     fun addDocumentsToGroup(documentIds: Collection<String>) {
@@ -197,6 +218,7 @@ class GroupDetailViewModel @Inject constructor(
         runGroupExport(
             progressLabel = { current, total -> appString(R.string.group_detail_generating_page_of, current, total) },
             action = { onProgress ->
+                readTextForPdf(options)
                 when (val generated = exportGroupPdfUseCase(groupId, options, onProgress)) {
                     is ScanlyResult.Success -> saveExportArtifactUseCase(generated.value)
                     is ScanlyResult.Failure -> generated
@@ -216,7 +238,10 @@ class GroupDetailViewModel @Inject constructor(
     fun shareMergedPdf(options: PdfExportOptions = PdfExportOptions()) {
         runGroupExport(
             progressLabel = { current, total -> appString(R.string.group_detail_generating_page_of, current, total) },
-            action = { onProgress -> prepareGroupPdfShareUseCase(groupId, options, onProgress) },
+            action = { onProgress ->
+                readTextForPdf(options)
+                prepareGroupPdfShareUseCase(groupId, options, onProgress)
+            },
             onSuccess = { artifact -> _events.emit(GroupDetailEvent.ShareFiles(artifact)) },
         )
     }
@@ -226,6 +251,7 @@ class GroupDetailViewModel @Inject constructor(
         runGroupExport(
             progressLabel = { current, total -> appString(R.string.group_detail_generating_pdf_of, current, total) },
             action = { onProgress ->
+                readTextForPdf(options)
                 when (val generated = exportGroupZippedPdfsUseCase(groupId, options, onProgress)) {
                     is ScanlyResult.Success -> saveExportArtifactUseCase(generated.value)
                     is ScanlyResult.Failure -> generated
@@ -245,7 +271,10 @@ class GroupDetailViewModel @Inject constructor(
     fun shareZippedPdfs(options: PdfExportOptions = PdfExportOptions()) {
         runGroupExport(
             progressLabel = { current, total -> appString(R.string.group_detail_generating_pdf_of, current, total) },
-            action = { onProgress -> prepareGroupZippedPdfsShareUseCase(groupId, options, onProgress) },
+            action = { onProgress ->
+                readTextForPdf(options)
+                prepareGroupZippedPdfsShareUseCase(groupId, options, onProgress)
+            },
             onSuccess = { artifact -> _events.emit(GroupDetailEvent.ShareFiles(artifact)) },
         )
     }
@@ -253,6 +282,22 @@ class GroupDetailViewModel @Inject constructor(
     fun cancelExport() {
         exportJob?.cancel()
         _exportProgress.value = null
+    }
+
+    /**
+     * For a searchable PDF, reads the folder's pages that have no up-to-date text first, showing
+     * which page (Cancel stays available). A page that cannot be read is exported without text.
+     */
+    private suspend fun readTextForPdf(options: PdfExportOptions) {
+        readTextForSearchablePdfUseCase.forGroup(groupId, options) { done, total ->
+            if (done < total) {
+                _exportProgress.value = ExportProgress(
+                    current = done,
+                    total = total,
+                    label = appString(R.string.page_text_reading_page_of, done + 1, total),
+                )
+            }
+        }
     }
 
     private fun <T> runGroupExport(

@@ -1,0 +1,32 @@
+# The words generated for this run are read from the page and found by search.
+appId: in.c1ph3rj.scanly
+name: "05 Text and search"
+tags: [documents, ocr]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-two-pages.yaml
+- tapOn: "Document options"
+- tapOn: "Extract text"
+- extendedWaitUntil:
+    visible: ".*${SHOP}.*"
+    timeout: 120000
+- assertVisible: ".*Invoice for ${CUSTOMER}.*"
+- tapOn: "Back"
+- tapOn: "Back"
+
+# Page 2's text is only in the page, so a hit proves page-text search and not a name match.
+- tapOn: "Search names and text in pages"
+- assertVisible:
+    id: "search_screen"
+- inputText: ${SECOND_WORD}
+- extendedWaitUntil:
+    visible: "${SECOND_WORD} Notes.*"
+    timeout: 120000
+- assertVisible: "1 match in 1 document"
+- assertVisible: "Page 2"
+
+- tapOn: "Clear search"
+- inputText: "qqxxzz"
+- extendedWaitUntil:
+    visible: "No results found"
+    timeout: 20000

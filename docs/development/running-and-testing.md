@@ -11,7 +11,7 @@ All Gradle commands below are from the **Scanly repository root** (`Scanly/`) in
 | Android Studio | Recent stable with Jetpack Compose |
 | JDK | Compile target **11**; Gradle daemon **21** (`gradle/gradle-daemon-jvm.properties`) |
 | Android SDK | Compile API **37**, target API **36**, min API **29** |
-| Gradle wrapper | **9.6.0** (`gradlew.bat` — do not install Gradle separately) |
+| Gradle wrapper | **9.9.4** (`gradlew.bat` — do not install Gradle separately) |
 | Device or emulator | Android 10+ (API 29). Camera is optional at install time; scanning needs a camera |
 
 Native libraries ship for **`arm64-v8a`** and **`armeabi-v7a` only**. A physical ARM phone is the most reliable target. An x86_64 emulator still runs (ARM translation) but LiteRT model calibration can SIGSEGV; the connected test suite isolates that so one crash does not abort the rest.
@@ -98,16 +98,17 @@ After Home is visible:
 3. **Tools** — QR (scan or generate), PDF workspace.
 4. **Settings** — Appearance, Storage, Document detection.
 
-Live camera, the system file picker, SAF folder pick, share sheet, widgets, and Play in-app updates are manual-only (not in the automated UI suite).
+Live camera, the system file picker, SAF folder pick, share sheet, widgets, and Play in-app updates are not in the instrumented UI suite. The Maestro flows cover the file picker, the share sheet and opening the camera; the rest is manual-only.
 
 ## Automated tests
 
-Two layers:
+Three layers:
 
 | Layer | Command | Needs device? | What it proves |
 | --- | --- | --- | --- |
 | JVM unit | `./gradlew.bat testDebugUnitTest` | No | Domain use cases, routing helpers, library visibility, page-text search, signing, export/QR/PDF/settings flows with in-memory fakes |
 | Instrumented | `./gradlew.bat connectedDebugAndroidTest` | Yes (`adb` status `device`) | Real `MainActivity` UI, onboarding Compose, OpenCV filters, package smoke |
+| Maestro UI | `.maestro/run.ps1` | Yes, with the debug app | Whole tasks from the outside: scan, import, edit, search, export, every tool, settings, screen sizes, offline |
 
 Also useful:
 
@@ -198,6 +199,19 @@ Run only the shell UI class:
 
 Live CameraX capture, LiteRT corner/gate on a real camera, auto-capture, torch, system file picker, SAF folder picker, Android share sheet, widget pin, Play in-app update UI, and a single NavHost marathon of every route.
 
+### Maestro UI tests
+
+39 flows in `.maestro/flows/` tap through the installed debug app. They need [Maestro](https://maestro.mobile.dev), PowerShell 7, Python with Pillow, and one device or emulator set to English.
+
+```powershell
+.maestro/run.ps1              # every flow, 60 to 90 minutes
+.maestro/run.ps1 -Build       # build and install the debug app first
+.maestro/run.ps1 -Tags smoke  # the short check
+.maestro/run.ps1 -Flow 04,06  # only these flows
+```
+
+Every flow starts with cleared app data. The script copies Scanly's data aside first, restores it at the end and compares every file, but don't use it on a device whose documents exist nowhere else. Results are in `build/maestro/`. Details: [../../.maestro/README.md](../../.maestro/README.md).
+
 ### Lint
 
 ```powershell
@@ -219,6 +233,7 @@ Live CameraX capture, LiteRT corner/gate on a real camera, auto-capture, torch, 
 ## Related docs
 
 - [setup.md](setup.md) — SDK levels, variants, signing
+- [../../.maestro/README.md](../../.maestro/README.md) — Maestro flows, device safety, writing a flow
 - [testing.md](testing.md) — unit-test inventory and contribution expectations
 - [../overview/user-guide.md](../overview/user-guide.md) — product workflows
 - [../architecture/navigation.md](../architecture/navigation.md) — routes

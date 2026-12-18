@@ -1,5 +1,13 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.navigation.GroupDetailDestination
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import `in`.c1ph3rj.scanly.feature.components.LibraryCardStyle
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
@@ -32,18 +40,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.FolderZip
-import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.BottomSheetDefaults
@@ -56,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -70,6 +70,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,7 +91,7 @@ import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.adaptiveColumnCount
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import androidx.compose.ui.unit.takeOrElse
-import `in`.c1ph3rj.scanly.domain.model.DocumentTitleFormat
+import `in`.c1ph3rj.scanly.domain.model.TitleSuggestionOption
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
 import `in`.c1ph3rj.scanly.feature.components.DocumentCard
@@ -101,13 +102,14 @@ import `in`.c1ph3rj.scanly.feature.components.GroupNameDialog
 import `in`.c1ph3rj.scanly.feature.components.ScanlyConfirmDialog
 import `in`.c1ph3rj.scanly.feature.components.ScanlySheetContent
 import `in`.c1ph3rj.scanly.feature.components.FullScreenLoader
-import `in`.c1ph3rj.scanly.feature.components.PdfOptionsSheet
+import `in`.c1ph3rj.scanly.feature.components.ExportFileIcon
+import `in`.c1ph3rj.scanly.feature.components.PdfExportFlow
+import `in`.c1ph3rj.scanly.feature.components.rememberPdfExportOptions
 import `in`.c1ph3rj.scanly.feature.components.ScanlyExtendedFab
 import kotlinx.coroutines.flow.collectLatest
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.common.appString
 import androidx.compose.ui.res.stringResource
-import androidx.annotation.StringRes
 import androidx.compose.ui.res.pluralStringResource
 
 // Route argument key — must match ScanlyNavHost composable declaration
@@ -118,8 +120,13 @@ fun GroupDetailRoute(
     onNavigateUp: () -> Unit,
     onOpenDocument: (String) -> Unit,
     viewModel: GroupDetailViewModel = hiltViewModel(),
+    onSearchFolder: (String) -> Unit = {},
+    /** [GroupDetailDestination.ADD_DOCUMENTS] or [GroupDetailDestination.EXPORT]: open that sheet first. */
+    initialAction: String? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val exportDestination by viewModel.exportDestination.collectAsStateWithLifecycle()
+    val titleSuggestionOptions by viewModel.titleSuggestionOptions.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -144,12 +151,16 @@ fun GroupDetailRoute(
         onAddDocuments = viewModel::addDocumentsToGroup,
         onCreateDocument = viewModel::createDocumentInGroup,
         onSuggestTitle = viewModel::suggestDocumentTitle,
+        titleSuggestionOptions = titleSuggestionOptions,
         onRemoveDocument = viewModel::removeDocumentFromGroup,
         onSaveMergedPdf = viewModel::saveMergedPdf,
         onShareMergedPdf = viewModel::shareMergedPdf,
         onSaveZippedPdfs = viewModel::saveZippedPdfs,
         onShareZippedPdfs = viewModel::shareZippedPdfs,
         onCancelExport = viewModel::cancelExport,
+        exportDestinationLabel = exportDestination?.exportLabel,
+        onSearch = uiState.group?.let { group -> { onSearchFolder(group.id) } },
+        initialAction = initialAction,
     )
 }
 
@@ -164,21 +175,25 @@ private fun GroupDetailScreen(
     onDeleteGroup: (includeDocuments: Boolean) -> Unit,
     onAddDocuments: (Collection<String>) -> Unit,
     onCreateDocument: (String) -> Unit,
-    onSuggestTitle: suspend (DocumentTitleFormat) -> String,
+    onSuggestTitle: suspend (TitleSuggestionOption) -> String,
+    titleSuggestionOptions: List<TitleSuggestionOption> = emptyList(),
     onRemoveDocument: (String) -> Unit,
     onSaveMergedPdf: (PdfExportOptions) -> Unit,
     onShareMergedPdf: (PdfExportOptions) -> Unit,
     onSaveZippedPdfs: (PdfExportOptions) -> Unit,
     onShareZippedPdfs: (PdfExportOptions) -> Unit,
     onCancelExport: () -> Unit,
+    exportDestinationLabel: String?,
+    onSearch: (() -> Unit)?,
+    initialAction: String?,
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var showExportSheet by remember { mutableStateOf(false) }
-    var pendingExportAction by remember { mutableStateOf<GroupExportAction?>(null) }
-    var pdfOptions by remember { mutableStateOf(PdfExportOptions()) }
-    var showAddSheet by remember { mutableStateOf(false) }
+    var showExportSheet by rememberSaveable { mutableStateOf(initialAction == GroupDetailDestination.EXPORT) }
+    var exportFormat by rememberSaveable { mutableStateOf<GroupExportFormat?>(null) }
+    var pdfOptions by rememberPdfExportOptions()
+    var showAddSheet by rememberSaveable { mutableStateOf(initialAction == GroupDetailDestination.ADD_DOCUMENTS) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var removeTarget by remember { mutableStateOf<ScanDocument?>(null) }
 
@@ -186,6 +201,42 @@ private fun GroupDetailScreen(
     val group = uiState.group
     val hasDocuments = uiState.documents.isNotEmpty()
     val isCompactWidth = windowSizeInfo.widthClass == WindowWidthClass.Compact
+    val documentListState = rememberLazyListState()
+
+    val format = exportFormat
+    if (format != null && group != null && hasDocuments) {
+        val closePdfExport = {
+            exportFormat = null
+            pdfOptions = pdfOptions.copy(password = null)
+        }
+        val cover = uiState.documents.firstOrNull { it.coverThumbnailPath != null }
+        val fileStem = DocumentPresentationFormatter.safeFileStem(group.title)
+        val itemCount = if (format.isArchive) uiState.documents.size else uiState.documents.sumOf { it.pageCount }
+        PdfExportFlow(
+            fileName = if (format.isArchive) "${fileStem}_documents.zip" else "$fileStem.pdf",
+            detail = pluralStringResource(
+                if (format.isArchive) R.plurals.common_documents else R.plurals.common_pages,
+                itemCount,
+                itemCount,
+            ),
+            thumbnailPath = cover?.coverThumbnailPath,
+            thumbnailRevision = cover?.updatedAtMillis ?: 0L,
+            destinationLabel = exportDestinationLabel,
+            options = pdfOptions,
+            isArchive = format.isArchive,
+            onOptionsChanged = { pdfOptions = it },
+            onDismiss = closePdfExport,
+            onSave = {
+                closePdfExport()
+                if (format.isArchive) onSaveZippedPdfs(it) else onSaveMergedPdf(it)
+            },
+            onShare = {
+                closePdfExport()
+                if (format.isArchive) onShareZippedPdfs(it) else onShareMergedPdf(it)
+            },
+        )
+        return
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -194,11 +245,14 @@ private fun GroupDetailScreen(
                 title = group?.title ?: stringResource(R.string.home_folder),
                 onNavigateUp = onNavigateUp,
                 actions = {
+                    if (onSearch != null) IconButton(onClick = onSearch) {
+                        Icon(Icons.Outlined.Search, stringResource(R.string.home_search_names_and_text_in))
+                    }
                     IconButton(
                         onClick = { showExportSheet = true },
-                        enabled = hasDocuments,
+                        enabled = hasDocuments && uiState.exportProgress == null,
                     ) {
-                        Icon(Icons.Filled.IosShare, contentDescription = stringResource(R.string.group_detail_export_and_share))
+                        Icon(ScanlyIcons.Export, contentDescription = stringResource(R.string.group_detail_export_and_share))
                     }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
@@ -210,7 +264,7 @@ private fun GroupDetailScreen(
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.group_detail_rename_folder)) },
-                                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                                 onClick = {
                                     showMenu = false
                                     showRenameDialog = true
@@ -225,7 +279,7 @@ private fun GroupDetailScreen(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        Icons.Filled.DeleteOutline,
+                                        Icons.Outlined.Delete,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error,
                                     )
@@ -253,49 +307,79 @@ private fun GroupDetailScreen(
             if (uiState.isLoading) {
                 FullScreenLoader(modifier = Modifier.padding(innerPadding))
             } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .widthIn(max = windowSizeInfo.wideContentMaxWidth)
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(
-                        start = windowSizeInfo.horizontalPadding,
-                        end = windowSizeInfo.horizontalPadding,
-                        top = 12.dp,
-                        bottom = 100.dp,
-                    ),
+                Row(
+                    Modifier.widthIn(max = windowSizeInfo.wideContentMaxWidth).fillMaxSize().padding(innerPadding),
                 ) {
-                    // Spacing is per item: the phone list is segmented and must not get extra gaps.
-                    group?.let { g ->
-                        item(key = "header") {
-                            Box(modifier = Modifier.padding(bottom = 12.dp)) {
-                                GroupStatsHeader(
-                                    documentCount = g.documentCount,
-                                    totalPageCount = g.totalPageCount,
-                                )
+                    LazyColumn(
+                        state = documentListState,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentPadding = PaddingValues(
+                            start = windowSizeInfo.horizontalPadding,
+                            end = windowSizeInfo.horizontalPadding,
+                            top = 12.dp,
+                            bottom = 100.dp,
+                        ),
+                    ) {
+                        // Spacing is per item: the phone list is segmented and must not get extra gaps.
+                        group?.let { g ->
+                            item(key = "header") {
+                                Box(modifier = Modifier.padding(bottom = 12.dp)) {
+                                    GroupStatsHeader(
+                                        documentCount = g.documentCount,
+                                        totalPageCount = g.totalPageCount,
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    if (uiState.documents.isEmpty()) {
-                        item(key = "empty") {
-                            EmptyGroupCard(onAddDocument = { showAddSheet = true })
-                        }
-                    } else if (documentRows != null) {
-                        // Tablet: multi-column grid rows
-                        items(
-                            items = documentRows,
-                            key = { rowItems -> "doc_row_${rowItems.first().id}" },
-                            contentType = { "document_row" },
-                        ) { rowItems ->
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 10.dp)
-                                    .animateItem(),
-                            ) {
-                                rowItems.forEach { document ->
+                        if (uiState.documents.isEmpty()) {
+                            item(key = "empty") {
+                                EmptyGroupCard(onAddDocument = { showAddSheet = true })
+                            }
+                        } else if (documentRows != null) {
+                            // Tablet: multi-column grid rows
+                            items(
+                                items = documentRows,
+                                key = { rowItems -> "doc_row_${rowItems.first().id}" },
+                                contentType = { "document_row" },
+                            ) { rowItems ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 10.dp)
+                                        .animateItem(),
+                                ) {
+                                    rowItems.forEach { document ->
+                                        DocumentCard(
+                                            document = document,
+                                            onOpen = { onOpenDocument(document.id) },
+                                            onDelete = { removeTarget = document },
+                                            showRename = false,
+                                            deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
+                                            deleteIsRemoveFromFolder = true,
+                                            style = LibraryCardStyle.Preview,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                    val emptyCells = gridColumns - rowItems.size
+                                    repeat(emptyCells) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        } else {
+                            // Phone: segmented list, same rows and relative dates as the Library.
+                            itemsIndexed(
+                                items = uiState.documents,
+                                key = { _, document -> document.id },
+                                contentType = { _, _ -> "document_row" },
+                            ) { index, document ->
+                                LibraryListItem(
+                                    first = index == 0,
+                                    last = index == uiState.documents.lastIndex,
+                                    modifier = Modifier.animateItem(),
+                                ) {
                                     DocumentCard(
                                         document = document,
                                         onOpen = { onOpenDocument(document.id) },
@@ -303,37 +387,9 @@ private fun GroupDetailScreen(
                                         showRename = false,
                                         deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
                                         deleteIsRemoveFromFolder = true,
-                                        style = LibraryCardStyle.Preview,
-                                        modifier = Modifier.weight(1f),
+                                        style = LibraryCardStyle.PreviewList,
                                     )
                                 }
-                                val emptyCells = gridColumns - rowItems.size
-                                repeat(emptyCells) {
-                                    Spacer(modifier = Modifier.weight(1f))
-                                }
-                            }
-                        }
-                    } else {
-                        // Phone: segmented list, same rows and relative dates as the Library.
-                        itemsIndexed(
-                            items = uiState.documents,
-                            key = { _, document -> document.id },
-                            contentType = { _, _ -> "document_row" },
-                        ) { index, document ->
-                            LibraryListItem(
-                                first = index == 0,
-                                last = index == uiState.documents.lastIndex,
-                                modifier = Modifier.animateItem(),
-                            ) {
-                                DocumentCard(
-                                    document = document,
-                                    onOpen = { onOpenDocument(document.id) },
-                                    onDelete = { removeTarget = document },
-                                    showRename = false,
-                                    deleteContentDescription = stringResource(R.string.library_card_presentation_remove_from_folder),
-                                    deleteIsRemoveFromFolder = true,
-                                    style = LibraryCardStyle.PreviewList,
-                                )
                             }
                         }
                     }
@@ -357,7 +413,8 @@ private fun GroupDetailScreen(
             }
 
             // Hidden while exporting: it sat on top of the progress bar's Cancel button.
-            if (uiState.exportProgress == null) {
+            // Hidden while empty too: the empty card already has the same "Add documents" button.
+            if (uiState.exportProgress == null && hasDocuments) {
                 ScanlyExtendedFab(
                     text = stringResource(R.string.group_detail_add_documents_2),
                     onClick = { showAddSheet = true },
@@ -440,6 +497,7 @@ private fun GroupDetailScreen(
                 }
             },
             onSuggestTitle = onSuggestTitle,
+            suggestionOptions = titleSuggestionOptions,
             autoFillSuggestedName = true,
         )
     }
@@ -448,46 +506,18 @@ private fun GroupDetailScreen(
         GroupExportShareSheet(
             documentCount = uiState.documents.size,
             onDismiss = { showExportSheet = false },
-            onSelectAction = { action ->
+            onSelectFormat = { selection ->
                 showExportSheet = false
-                pendingExportAction = action
+                exportFormat = selection
             },
         )
     }
 
-    pendingExportAction?.let { action ->
-        PdfOptionsSheet(
-            options = pdfOptions,
-            confirmLabel = if (action.isShare) stringResource(R.string.document_detail_share_2) else stringResource(R.string.document_detail_save),
-            titleText = action.optionsTitle,
-            onDismiss = { pendingExportAction = null },
-            onOptionsChanged = { updated -> pdfOptions = updated },
-            onConfirm = {
-                val selectedOptions = pdfOptions
-                pdfOptions = pdfOptions.copy(password = null)
-                pendingExportAction = null
-                when (action) {
-                    GroupExportAction.SAVE_MERGED -> onSaveMergedPdf(selectedOptions)
-                    GroupExportAction.SHARE_MERGED -> onShareMergedPdf(selectedOptions)
-                    GroupExportAction.SAVE_ZIPPED -> onSaveZippedPdfs(selectedOptions)
-                    GroupExportAction.SHARE_ZIPPED -> onShareZippedPdfs(selectedOptions)
-                }
-            },
-        )
-    }
 }
 
-private enum class GroupExportAction(
-    val isShare: Boolean,
-    @param:StringRes val optionsTitleRes: Int,
-) {
-    SAVE_MERGED(isShare = false, optionsTitleRes = R.string.group_export_action_merged_pdf_options),
-    SHARE_MERGED(isShare = true, optionsTitleRes = R.string.group_export_action_merged_pdf_options),
-    SAVE_ZIPPED(isShare = false, optionsTitleRes = R.string.group_export_action_separate_pdfs_options),
-    SHARE_ZIPPED(isShare = true, optionsTitleRes = R.string.group_export_action_separate_pdfs_options),
-    ;
-
-    val optionsTitle: String get() = appString(optionsTitleRes)
+private enum class GroupExportFormat(val isArchive: Boolean) {
+    MERGED_PDF(false),
+    ZIPPED_PDFS(true),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -495,7 +525,7 @@ private enum class GroupExportAction(
 private fun GroupExportShareSheet(
     documentCount: Int,
     onDismiss: () -> Unit,
-    onSelectAction: (GroupExportAction) -> Unit,
+    onSelectFormat: (GroupExportFormat) -> Unit,
 ) {
     val sheetState = rememberScanlySheetState()
     val docLabel = pluralStringResource(R.plurals.common_documents, documentCount, documentCount)
@@ -512,49 +542,24 @@ private fun GroupExportShareSheet(
                 fontWeight = FontWeight.SemiBold,
             )
 
-            GroupExportSectionLabel(
-                text = stringResource(R.string.group_detail_single_pdf_merged_into_one, docLabel),
-            )
             ExportActionRow(
-                icon = Icons.Filled.PictureAsPdf,
-                title = stringResource(R.string.group_detail_save_merged_pdf),
+                title = stringResource(R.string.pdf_merge_merged_pdf),
+                description = stringResource(R.string.group_detail_single_pdf_merged_into_one, docLabel),
                 enabled = true,
-                onClick = { onSelectAction(GroupExportAction.SAVE_MERGED) },
-            )
+                onClick = { onSelectFormat(GroupExportFormat.MERGED_PDF) },
+            ) { tint ->
+                ExportFileIcon(isArchive = false, modifier = Modifier.size(24.dp), tint = tint)
+            }
             ExportActionRow(
-                icon = Icons.Filled.Share,
-                title = stringResource(R.string.group_detail_share_merged_pdf),
+                title = stringResource(R.string.pdf_split_separate_pdfs),
+                description = stringResource(R.string.group_detail_separate_pdfs_one_pdf_per),
                 enabled = true,
-                onClick = { onSelectAction(GroupExportAction.SHARE_MERGED) },
-            )
-
-            GroupExportSectionLabel(
-                text = stringResource(R.string.group_detail_separate_pdfs_one_pdf_per),
-            )
-            ExportActionRow(
-                icon = Icons.Filled.FolderZip,
-                title = stringResource(R.string.group_detail_save_pdfs_as_zip),
-                enabled = true,
-                onClick = { onSelectAction(GroupExportAction.SAVE_ZIPPED) },
-            )
-            ExportActionRow(
-                icon = Icons.Filled.Share,
-                title = stringResource(R.string.group_detail_share_pdfs_as_zip),
-                enabled = true,
-                onClick = { onSelectAction(GroupExportAction.SHARE_ZIPPED) },
-            )
+                onClick = { onSelectFormat(GroupExportFormat.ZIPPED_PDFS) },
+            ) { tint ->
+                ExportFileIcon(isArchive = true, modifier = Modifier.size(24.dp), tint = tint)
+            }
         }
     }
-}
-
-@Composable
-private fun GroupExportSectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp),
-    )
 }
 
 private fun shareGroupArtifact(
@@ -594,11 +599,11 @@ private fun GroupStatsHeader(documentCount: Int, totalPageCount: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MetricChip(
             label = pluralStringResource(R.plurals.common_documents, documentCount, documentCount),
-            icon = Icons.Filled.FolderOpen,
+            icon = Icons.Outlined.Description,
         )
         MetricChip(
             label = pluralStringResource(R.plurals.common_pages, totalPageCount, totalPageCount),
-            icon = Icons.Filled.FileOpen,
+            icon = Icons.Outlined.ContentCopy,
         )
     }
 }

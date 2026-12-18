@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Alle tools bekijken</string>
+    <string name="launch_document_gone">Dit document staat niet meer in je bibliotheek.</string>
+    <string name="widget_tools_label">Scanly Tools</string>
+    <string name="widget_tools_description">De drie tools die je het meest gebruikt, met toegang tot alle andere.</string>
+    <string name="widget_all_tools">Alle tools</string>
+    <string name="widget_recent_label">Scanly Recente documenten</string>
+    <string name="widget_recent_description">Je nieuwste documenten, binnen handbereik. De namen en eerste pagina’s zijn zichtbaar op je startscherm.</string>
+    <string name="widget_recent_empty">Je scans verschijnen hier.</string>
+    <string name="widget_recent_unavailable">Open Scanly om je documenten te zien.</string>
+    <string name="widget_recent_sample_1">Huurcontract</string>
+    <string name="widget_recent_sample_1_meta">4 pagina’s</string>
+    <string name="widget_recent_sample_2">Energierekening</string>
+    <string name="widget_recent_sample_2_meta">1 pagina</string>
+    <string name="widget_id_card_label">Scanly ID-kaart</string>
+    <string name="widget_id_card_description">Scan de voor- en achterkant van een ID-kaart.</string>
+    <string name="settings_widgets_tools">Favoriete tools</string>
+    <string name="settings_widgets_id_card">ID-kaartwidget</string>
+    <string name="settings_widgets_add">Toevoegen</string>
+    <string name="settings_widgets_add_named">%1$s toevoegen aan startscherm</string>
+    <string name="settings_widgets_resize_hint">Je kunt het formaat van deze widgets wijzigen nadat je ze hebt toegevoegd.</string>
+</resources>

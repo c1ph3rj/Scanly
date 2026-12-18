@@ -1,0 +1,51 @@
+# Exports with a password and page numbers, as a ZIP of images, and opens the share sheet.
+appId: in.c1ph3rj.scanly
+name: "30 Export options"
+tags: [documents, export]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-two-pages.yaml
+- runFlow:
+    file: ../subflows/rename-document.yaml
+    env:
+      TITLE: "maestro options ${RUN_ID}"
+- tapOn: "Document options"
+- tapOn: "Export & share"
+- tapOn: "Export PDF"
+- tapOn: "Center"
+- tapOn: "Page size"
+- tapOn: "A4.*"
+- scrollUntilVisible:
+    element: "Password protection"
+    centerElement: true
+- tapOn: "Password protection"
+- scrollUntilVisible:
+    element: "Confirm password"
+- tapOn: "PDF password"
+- inputText: "test1234"
+- hideKeyboard
+- tapOn: "Confirm password"
+- inputText: "test1234"
+- hideKeyboard
+- tapOn: "Continue"
+- tapOn: "Save PDF"
+- extendedWaitUntil:
+    visible: "Saved maestro_options_${RUN_ID}.pdf to Downloads/Scanly"
+    timeout: 120000
+
+- tapOn: "Document options"
+- tapOn: "Export & share"
+- tapOn: "Save images ZIP"
+- extendedWaitUntil:
+    visible: "Saved maestro_options_${RUN_ID}.*zip to Downloads/Scanly"
+    timeout: 60000
+
+- tapOn: "Document options"
+- tapOn: "Export & share"
+- tapOn: "Share pages"
+- extendedWaitUntil:
+    visible:
+      id: ".*(content_preview|chooser|resolver).*"
+    timeout: 60000
+- back
+- assertVisible: "Document options"

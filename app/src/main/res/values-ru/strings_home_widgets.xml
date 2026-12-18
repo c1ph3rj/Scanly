@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Все инструменты</string>
+    <string name="launch_document_gone">Этого документа больше нет в вашей библиотеке.</string>
+    <string name="widget_tools_label">Инструменты Scanly</string>
+    <string name="widget_tools_description">Три инструмента, которыми вы пользуетесь чаще всего, и переход ко всем остальным.</string>
+    <string name="widget_all_tools">Все</string>
+    <string name="widget_recent_label">Недавние документы Scanly</string>
+    <string name="widget_recent_description">Ваши последние документы в одно касание. Их названия и первые страницы видны на главном экране.</string>
+    <string name="widget_recent_empty">Здесь появятся ваши сканы.</string>
+    <string name="widget_recent_unavailable">Откройте Scanly, чтобы увидеть документы.</string>
+    <string name="widget_recent_sample_1">Договор аренды</string>
+    <string name="widget_recent_sample_1_meta">4 страницы</string>
+    <string name="widget_recent_sample_2">Счёт за электричество</string>
+    <string name="widget_recent_sample_2_meta">1 страница</string>
+    <string name="widget_id_card_label">Удостоверение Scanly</string>
+    <string name="widget_id_card_description">Отсканируйте обе стороны удостоверения.</string>
+    <string name="settings_widgets_tools">Избранные инструменты</string>
+    <string name="settings_widgets_id_card">Виджет удостоверения</string>
+    <string name="settings_widgets_add">Добавить</string>
+    <string name="settings_widgets_add_named">Добавить «%1$s» на главный экран</string>
+    <string name="settings_widgets_resize_hint">После добавления размер этих виджетов можно изменить.</string>
+</resources>

@@ -236,6 +236,8 @@
     <string name="export_share_off">Tắt</string>
     <string name="export_share_a_password_will_be_required">Cần nhập mật khẩu để mở PDF.</string>
     <string name="export_share_password_protection">Bảo vệ bằng mật khẩu</string>
+    <string name="export_share_searchable_text">Văn bản tìm kiếm được</string>
+    <string name="export_share_searchable_text_description">Tìm, chọn và sao chép chữ trong mọi ứng dụng PDF. Các trang chưa được đọc sẽ được đọc trước ngay trên điện thoại này.</string>
     <string name="export_share_cancel">Hủy</string>
     <string name="export_share_add_white_space_around_the">Thêm khoảng trắng quanh trang quét.</string>
     <string name="export_share_margins">Lề</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">Sáng</string>
     <string name="settings_system">Theo hệ thống</string>
     <string name="settings_tap_to_check">"Nhấn để kiểm tra %1$s"</string>
-    <string name="settings_you_are_on_latest_is">Bạn đang dùng %1$s. Bản mới nhất là %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s đã có trên %2$s."</string>
     <string name="settings_checking">Đang kiểm tra %1$s...</string>
     <string name="settings_check_for_updates">Kiểm tra bản cập nhật</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Nguồn mở</string>
     <string name="settings_detail_screens_try_a_different_word_or">Hãy thử từ khác hoặc duyệt theo danh mục.</string>
     <string name="settings_detail_screens_no_answers_for">Không có câu trả lời cho “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Danh mục này chưa có câu trả lời.</string>
     <string name="settings_detail_screens_all">Tất cả</string>
     <string name="settings_detail_screens_search_help">Tìm trong trợ giúp</string>
     <string name="settings_detail_screens_help_faq">Trợ giúp và câu hỏi thường gặp</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Phiên bản, bản cập nhật và pháp lý</string>
     <string name="settings_leave_a_rating_on_google">Để lại đánh giá trên Google Play</string>
     <string name="settings_more">Khác</string>
-    <string name="settings_actions_scan_and_qr">Thao tác, Quét và QR</string>
     <string name="settings_text_recognition">Nhận dạng văn bản</string>
     <string name="settings_intelligence">Trí tuệ</string>
     <string name="settings_pages_kept_documents_and_folders">"Giữ trang %1$s, tài liệu và thư mục %2$s"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">Cả hai công cụ đều chạy trên thiết bị. Trang không bao giờ bị tải lên để đọc.</string>
     <string name="settings_text_recognition_stays_on_your_phone">Chỉ nằm trên điện thoại của bạn</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit là công cụ mặc định. Công cụ này nhanh và rất chính xác với các ngôn ngữ dùng chữ Latinh như tiếng Anh, Tây Ban Nha, Pháp và Đức.\n\nIndra OCR dành cho các ngôn ngữ còn lại. Công cụ này đọc được hơn 100 ngôn ngữ, gồm tiếng Hindi, Tamil, Bengal, Ả Rập, Urdu, Trung Quốc, Nhật Bản, Hàn Quốc và Thái, đồng thời xử lý được trang có nhiều ngôn ngữ. Đây là tính năng thử nghiệm và chậm hơn, nên trang sẽ mất nhiều thời gian hơn để tìm kiếm được.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR là công cụ mặc định. Công cụ này đọc được hơn 100 ngôn ngữ, gồm tiếng Hindi, Tamil, Bengal, Ả Rập, Urdu, Trung Quốc, Nhật, Hàn và Thái, và xử lý được trang có nhiều ngôn ngữ.\n\nML Kit là công cụ dự phòng. Nếu Indra OCR không đọc được trang, mất quá nhiều thời gian hoặc dừng lại, ML Kit sẽ đọc thay. ML Kit nhanh và rất chính xác với các ngôn ngữ dùng chữ Latinh như tiếng Anh, Tây Ban Nha, Pháp và Đức, nên bạn cũng có thể chọn nó nếu mọi tài liệu của bạn đều dùng các ngôn ngữ này."</string>
+    <string name="settings_text_recognition_fallback">"Dự phòng"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · hơn 100 ngôn ngữ"</string>
     <string name="settings_text_recognition_choosing_an_engine">Chọn công cụ</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">Sau khi bạn quét, Scanly sẽ đọc chữ trên từng trang. Nhờ văn bản đó, bạn có thể tìm trong thư viện theo nội dung trang, sao chép hoặc chia sẻ văn bản từ bản quét và xuất văn bản.</string>
     <string name="settings_text_recognition_what_it_does">Tính năng này làm gì</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">Nhấn vào một vùng có viền để chỉ sao chép phần đó.</string>
     <string name="page_text_regions_are_hidden_because_this">Các vùng bị ẩn vì trang này đã thay đổi sau khi được đọc văn bản.</string>
     <string name="page_text_page_image_with_text_regions">"Ảnh trang có %1$s vùng văn bản"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Đọc bằng Indra OCR (thử nghiệm)</string>
+    <string name="page_text_read_with_indra_ocr">"Đọc bằng Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Đọc bằng ML Kit (Indra OCR không đọc được trang này)</string>
     <string name="page_text_edited">Đã sửa</string>
     <string name="page_text_read_again">Đọc lại</string>
@@ -1867,6 +1869,9 @@
     <string name="settings_language_note">Tên tài liệu, văn bản nhận dạng trên trang và các PDF bạn mở vẫn giữ nguyên ngôn ngữ của chúng.</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">Mở trong Scanly</string>
+    <string name="share_images_title">"Thêm ảnh được chia sẻ"</string>
+    <string name="share_images_new_document_description">"Tạo tài liệu mới từ những ảnh này"</string>
+    <string name="share_images_add_pages_to">"Thêm trang vào"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">7 ngày trước</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2065,4 +2070,48 @@
     <string name="welcome_greeting">Chào mừng bạn</string>
     <string name="welcome_tagline">Biến giấy tờ thành PDF rõ nét, tìm kiếm được.</string>
     <string name="welcome_no_language_match">Không có ngôn ngữ nào khớp với “%1$s”</string>
+    <string name="scan_mode_document">Tài liệu</string>
+    <string name="scan_mode_id_card">Thẻ căn cước</string>
+    <string name="scan_mode_book">Sách</string>
+    <string name="scan_mode_selector_description">Chế độ quét</string>
+    <string name="error_could_not_save_scan_mode">Không lưu được chế độ quét.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">Thẻ bị lóa sáng. Nghiêng nhẹ thẻ hoặc tránh xa nguồn sáng.</string>
+    <string name="scan_mode_id_scan_the_front">Đặt mặt trước của thẻ vào trong khung</string>
+    <string name="scan_mode_id_scan_the_back">Đặt mặt sau của thẻ vào trong khung</string>
+    <string name="scan_mode_id_flip_the_card">Đã lưu mặt trước. Lật thẻ để quét mặt sau.</string>
+    <string name="scan_mode_id_card_saved_next">Đã lưu thẻ. Quét thẻ khác hoặc nhấn Xong.</string>
+    <string name="scan_mode_id_front_of_card">Mặt trước của thẻ</string>
+    <string name="scan_mode_id_back_of_card">Mặt sau của thẻ</string>
+    <string name="scan_mode_id_skip_back">Chỉ mặt trước</string>
+    <string name="scan_mode_book_frame_one_page">Đưa một trang của cuốn sách đang mở vào khung</string>
+    <string name="scan_mode_book_turn_the_page">Đã lưu trang. Lật sang trang tiếp.</string>
+    <string name="tools_catalog_scan_id_card">Quét thẻ căn cước</string>
+    <string name="tools_catalog_front_and_back">Mặt trước và mặt sau</string>
+    <string name="tools_catalog_scan_book">Quét sách</string>
+    <string name="tools_catalog_page_by_page">Từng trang, rảnh tay</string>
+    <string name="id_card_export_title">Thẻ căn cước</string>
+    <string name="id_card_export_separate_pages">Các trang riêng</string>
+    <string name="id_card_export_separate_pages_description">Mỗi mặt thẻ nằm trên một trang riêng.</string>
+    <string name="id_card_export_id_copy">Bản sao thẻ</string>
+    <string name="document_page_label_id_front">%1$s · Mặt trước</string>
+    <string name="document_page_label_id_back">%1$s · Mặt sau</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">Bóng quá! Nghiêng thẻ một chút nhé.</string>
+    <string name="library_wide_all_documents">Tất cả tài liệu</string>
+    <string name="library_wide_column_name">Tên</string>
+    <string name="library_wide_column_modified">Đã sửa</string>
+    <string name="library_wide_open">Mở</string>
+    <string name="library_wide_no_selection_title">Chọn một tài liệu</string>
+    <string name="document_find_text">Tìm trong tài liệu</string>
+    <string name="document_find_previous">Kết quả trước</string>
+    <string name="document_find_next">Kết quả tiếp theo</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Thanh bên thư viện</string>
+    <string name="library_resize_sidebar">Đổi kích thước thanh bên thư viện</string>
+    <string name="page_editor_tool_rotate">Xoay</string>
+    <string name="id_large_copy">Bản sao lớn</string>
+    <string name="id_large_copy_detail">Phóng to mặt trước và mặt sau trên cùng một tờ.</string>
+    <string name="book_side_by_side">Hai trang cạnh nhau</string>
+    <string name="book_stacked">Hai trang trên dưới</string>
+    <string name="share_sheet_this_page">Trang này</string>
+    <string name="share_sheet_whole_document">Toàn bộ tài liệu</string>
 </resources>

@@ -1,0 +1,16 @@
+# Starts Scanly as a new install without camera access and goes through onboarding to Home.
+appId: in.c1ph3rj.scanly
+---
+- runFlow: first-launch.yaml
+- tapOn:
+    id: "welcome_continue"
+- tapOn:
+    id: "onboarding_skip"
+- tapOn:
+    id: "onboarding_get_started"
+- tapOn:
+    id: "onboarding_camera_later"
+- extendedWaitUntil:
+    visible:
+      id: "home_screen"
+    timeout: 15000

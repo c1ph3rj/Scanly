@@ -6,6 +6,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,10 +54,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import androidx.compose.ui.Modifier
@@ -63,10 +70,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -324,11 +336,19 @@ fun ToolFieldLabel(
 // Surfaces
 // ---------------------------------------------------------------------------------------------
 
-/** Card: surface fill + hairline border, 14dp radius. Clickable when [onClick] is set. */
+/**
+ * Card: surface fill + hairline border, 14dp radius. Clickable when [onClick] is set.
+ *
+ * [onLongClick] is for tool tiles: it opens the tool's help, with haptic feedback. It also works
+ * without [onClick], so a disabled tool can still be held.
+ */
 @Composable
 fun ToolCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    /** What holding does, for screen readers. */
+    onLongClickLabel: String? = onLongClick?.let { stringResource(R.string.help_hold_action) },
     selected: Boolean = false,
     shape: RoundedCornerShape = RoundedCornerShape(ToolTokens.CardRadius),
     color: Color = MaterialTheme.colorScheme.surfaceContainer,
@@ -340,7 +360,26 @@ fun ToolCard(
         BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     }
     val fill = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else color
-    if (onClick != null) {
+    if (onLongClick != null) {
+        val hold = if (onClick != null) {
+            // Gives its own long-press haptic.
+            Modifier.combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = onLongClickLabel,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            )
+        } else {
+            Modifier.holdWhileDisabled(onLongClickLabel, onLongClick)
+        }
+        Surface(
+            modifier = modifier.clip(shape).then(hold),
+            shape = shape,
+            color = fill,
+            border = border,
+            content = content,
+        )
+    } else if (onClick != null) {
         Surface(
             onClick = onClick,
             modifier = modifier,
@@ -352,6 +391,30 @@ fun ToolCard(
     } else {
         Surface(modifier = modifier, shape = shape, color = fill, border = border, content = content)
     }
+}
+
+/** Long press only: the tile reads as a disabled button and taps do nothing. */
+@Composable
+private fun Modifier.holdWhileDisabled(label: String?, onHold: () -> Unit): Modifier {
+    val haptics = LocalHapticFeedback.current
+    val currentOnHold by rememberUpdatedState(onHold)
+    return this
+        .semantics(mergeDescendants = true) {
+            role = Role.Button
+            disabled()
+            onLongClick(label) {
+                currentOnHold()
+                true
+            }
+        }
+        .pointerInput(Unit) {
+            detectTapGestures(
+                onLongPress = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    currentOnHold()
+                },
+            )
+        }
 }
 
 /** 38dp rounded icon well used in tool tiles and list rows. */
@@ -522,7 +585,7 @@ fun ToolPrimaryButton(
     Surface(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().height(toolButtonHeight()),
+        modifier = modifier.fillMaxWidth().heightIn(min = toolButtonHeight()),
         shape = RoundedCornerShape(ToolTokens.CardRadius),
         color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -545,7 +608,7 @@ fun ToolSecondaryButton(
     Surface(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().height(toolButtonHeight()),
+        modifier = modifier.fillMaxWidth().heightIn(min = toolButtonHeight()),
         shape = RoundedCornerShape(ToolTokens.CardRadius),
         color = Color.Transparent,
         contentColor = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -563,7 +626,7 @@ private fun toolButtonHeight() =
 @Composable
 private fun ToolButtonContent(text: String, icon: ImageVector?, loading: Boolean) {
     Row(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -582,8 +645,7 @@ private fun ToolButtonContent(text: String, icon: ImageVector?, loading: Boolean
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.5.sp),
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -604,6 +666,7 @@ fun <T> ToolSegmented(
 ) {
     Row(
         modifier = modifier
+            .height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(ToolTokens.FieldRadius))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(4.dp)
@@ -616,7 +679,8 @@ fun <T> ToolSegmented(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(ToolTokens.MinTouch)
+                    .heightIn(min = ToolTokens.MinTouch)
+                    .fillMaxHeight()
                     .then(
                         if (isSelected) {
                             Modifier
@@ -639,7 +703,7 @@ fun <T> ToolSegmented(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(horizontal = 6.dp),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                 ) {
                     if (vector != null) {
                         Icon(
@@ -655,8 +719,9 @@ fun <T> ToolSegmented(
                             style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp),
                             fontWeight = FontWeight.SemiBold,
                             color = tint,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -983,6 +1048,9 @@ fun ToolPaperPage(
     aspectRatio: Float? = null,
     elevation: Dp = 6.dp,
     contentDescription: String? = null,
+    /** Opens the page on tap. Handled inside the sheet so the ripple keeps its corners and shadow. */
+    onClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val ratio = aspectRatio
@@ -994,7 +1062,21 @@ fun ToolPaperPage(
             .aspectRatio(ratio)
             .shadow(elevation, shape, clip = false)
             .clip(shape)
-            .background(Color.White),
+            .background(Color.White)
+            .then(
+                if (onClick != null) {
+                    // Dark ripple: the sheet is white in every theme.
+                    Modifier.clickable(
+                        interactionSource = null,
+                        indication = ripple(color = Color.Black),
+                        onClickLabel = onClickLabel,
+                        role = Role.Button,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (bitmap != null && !bitmap.isRecycled) {

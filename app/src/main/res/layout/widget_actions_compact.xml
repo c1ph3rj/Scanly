@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick actions, narrow: four icons share the width. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@android:id/background"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_widget_pill"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="7dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="7dp"
+        android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:id="@+id/widget_cell_1"
+            style="@style/ScanlyWidget.Cell"
+            android:contentDescription="@string/widget_action_scan">
+
+            <ImageView
+                android:id="@+id/widget_icon_1"
+                style="@style/ScanlyWidget.Well.Primary"
+                android:src="@drawable/ic_glyph_scan" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_cell_2"
+            style="@style/ScanlyWidget.Cell"
+            android:contentDescription="@string/widget_action_import">
+
+            <ImageView
+                android:id="@+id/widget_icon_2"
+                style="@style/ScanlyWidget.Well"
+                android:src="@drawable/ic_glyph_import" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_cell_3"
+            style="@style/ScanlyWidget.Cell"
+            android:contentDescription="@string/widget_action_qr">
+
+            <ImageView
+                android:id="@+id/widget_icon_3"
+                style="@style/ScanlyWidget.Well"
+                android:src="@drawable/ic_bar_qr" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_cell_4"
+            style="@style/ScanlyWidget.Cell"
+            android:contentDescription="@string/widget_action_library">
+
+            <ImageView
+                android:id="@+id/widget_icon_4"
+                style="@style/ScanlyWidget.Well"
+                android:src="@drawable/ic_bar_library" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

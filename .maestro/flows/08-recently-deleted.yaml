@@ -1,0 +1,48 @@
+# A deleted document can be restored, and deleting it forever empties the bin.
+appId: in.c1ph3rj.scanly
+name: "08 Recently deleted"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-one-page.yaml
+- runFlow:
+    file: ../subflows/rename-document.yaml
+    env:
+      TITLE: "Maestro trash"
+- tapOn: "Document options"
+- tapOn: "Delete document"
+- assertVisible: ".*moves to Recently deleted.*"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible:
+      id: "home_screen"
+    timeout: 15000
+- assertVisible: "No documents yet"
+
+- tapOn:
+    id: "scanly_nav_settings"
+- tapOn: "Recently deleted"
+- assertVisible: "Maestro trash"
+- tapOn: "Restore .*"
+- extendedWaitUntil:
+    visible: "Nothing here"
+    timeout: 10000
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_home"
+- assertVisible: "Maestro trash"
+
+# Deleted forever, it is gone from the bin too.
+- tapOn: "Maestro trash"
+- tapOn: "Document options"
+- tapOn: "Delete document"
+- tapOn: "Delete"
+- tapOn:
+    id: "scanly_nav_settings"
+- tapOn: "Recently deleted"
+- tapOn: "Delete .* forever"
+- assertVisible: "Delete forever\\?"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "Nothing here"
+    timeout: 10000

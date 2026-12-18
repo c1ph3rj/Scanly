@@ -1,0 +1,12 @@
+# On a document: renames it to ${TITLE}.
+appId: in.c1ph3rj.scanly
+---
+- tapOn: "Document options"
+- tapOn: "Rename document"
+- tapOn: "Clear name"
+- tapOn: "Title"
+- inputText: ${TITLE}
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: ${TITLE}
+    timeout: 10000

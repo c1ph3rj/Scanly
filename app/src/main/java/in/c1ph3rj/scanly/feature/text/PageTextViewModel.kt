@@ -51,6 +51,8 @@ data class PageTextItem(
     val isStale: Boolean get() = text != null && text.sourceUpdatedAtMillis != page.updatedAtMillis
 }
 
+internal data class PageTextDraft(val pageId: String, val text: String)
+
 sealed interface RecognitionStatus {
     data object Idle : RecognitionStatus
     data class Running(val done: Int, val total: Int) : RecognitionStatus
@@ -81,7 +83,7 @@ sealed interface PageTextEvent {
 
 @HiltViewModel
 class PageTextViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     observeDocumentUseCase: ObserveDocumentUseCase,
     observeDocumentPagesUseCase: ObserveDocumentPagesUseCase,
     observeDocumentTextsUseCase: ObserveDocumentTextsUseCase,
@@ -97,7 +99,24 @@ class PageTextViewModel @Inject constructor(
         is String -> raw.toIntOrNull()
         else -> null
     } ?: 0
-    private val query = MutableStateFlow(savedStateHandle.get<String>(PageTextDestination.queryArgument).orEmpty())
+    // Kept in saved state so an unsaved edit survives the process being killed in the background.
+    private val _draft = MutableStateFlow(
+        savedStateHandle.get<String>(DRAFT_PAGE_KEY)?.let { pageId ->
+            PageTextDraft(pageId, savedStateHandle.get<String>(DRAFT_TEXT_KEY).orEmpty())
+        },
+    )
+    internal val draft: StateFlow<PageTextDraft?> = _draft
+
+    internal fun setDraft(value: PageTextDraft?) {
+        _draft.value = value
+        savedStateHandle[DRAFT_PAGE_KEY] = value?.pageId
+        savedStateHandle[DRAFT_TEXT_KEY] = value?.text
+    }
+
+    private val query = savedStateHandle.getStateFlow(
+        "textFindQuery",
+        savedStateHandle.get<String>(PageTextDestination.queryArgument).orEmpty(),
+    )
     private val recognition = MutableStateFlow<RecognitionStatus>(RecognitionStatus.Idle)
     private val _events = MutableSharedFlow<PageTextEvent>()
     val events: SharedFlow<PageTextEvent> = _events.asSharedFlow()
@@ -183,7 +202,14 @@ class PageTextViewModel @Inject constructor(
         viewModelScope.launch { recordPositiveMomentUseCase() }
     }
 
-    fun clearQuery() {
-        query.value = ""
+    fun setQuery(value: String) {
+        savedStateHandle["textFindQuery"] = value
+    }
+
+    fun clearQuery() = setQuery("")
+
+    private companion object {
+        const val DRAFT_PAGE_KEY = "textDraftPage"
+        const val DRAFT_TEXT_KEY = "textDraftText"
     }
 }

@@ -60,7 +60,7 @@ enum class QrInkColor(@param:StringRes val labelRes: Int, val argb: Long) {
 
 /** What the big button does for a decoded code (result screen and scan card). */
 enum class QrPrimaryAction(@param:StringRes val resultLabelRes: Int, @param:StringRes val cardLabelRes: Int) {
-    OpenLink(R.string.legal_document_open_in_browser, R.string.wifi_security_open),
+    OpenLink(R.string.legal_document_open_in_browser, R.string.library_wide_open),
     PayUpi(R.string.qr_primary_action_pay_with_a_upi_app, R.string.qr_primary_action_pay),
     JoinWifi(R.string.qr_primary_action_join_this_network, R.string.qr_primary_action_join),
     SaveContact(R.string.qr_primary_action_save_to_contacts, R.string.document_detail_save),

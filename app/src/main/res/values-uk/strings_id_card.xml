@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">АВТО</string>
+    <string name="id_card_orientation_title">Формат картки</string>
+    <string name="id_card_orientation_auto">Автоматичний</string>
+    <string name="id_card_orientation_landscape">Горизонтальний</string>
+    <string name="id_card_orientation_portrait">Вертикальний</string>
+    <string name="id_card_orientation_current">Формат картки: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Картки в реальному розмірі, готові до друку. Якщо вибрано формат паперу, на аркуші вміщується кілька карток.</string>
+    <string name="id_card_copy_auto_fit_detail">Аркуш за розміром кожної картки</string>
+</resources>

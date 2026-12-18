@@ -1,0 +1,56 @@
+# Renames a folder, exports it as one PDF, and deletes it with its document.
+appId: in.c1ph3rj.scanly
+name: "31 Folder actions"
+tags: [documents, export]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-one-page.yaml
+- tapOn: "No folder"
+- tapOn: "Create new folder"
+- tapOn: "Clear name"
+- tapOn: "New folder name"
+- inputText: "Maestro bills"
+- hideKeyboard
+- tapOn: "Create & move"
+- extendedWaitUntil:
+    visible: "Maestro bills"
+    timeout: 10000
+- tapOn: "Back"
+
+- tapOn:
+    id: "scanly_nav_library"
+- tapOn: "Maestro bills"
+- extendedWaitUntil:
+    visible: "Export and share"
+    timeout: 10000
+- tapOn:
+    text: "More options"
+    index: 0
+- tapOn: "Rename folder"
+- tapOn: "Clear name"
+- tapOn: "Folder name|Title"
+- inputText: "maestro folder ${RUN_ID}"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "maestro folder ${RUN_ID}"
+    timeout: 10000
+
+- tapOn: "Export and share"
+- tapOn: "Merged PDF"
+- tapOn: "Continue"
+- tapOn: "Save PDF"
+- extendedWaitUntil:
+    visible: "Saved .* to Downloads/Scanly"
+    timeout: 60000
+
+- tapOn:
+    text: "More options"
+    index: 0
+- tapOn: "Delete folder"
+- tapOn: "Delete folder and documents"
+- extendedWaitUntil:
+    visible:
+      id: "library_screen"
+    timeout: 15000
+- assertNotVisible: "maestro folder ${RUN_ID}"
+- assertNotVisible: "Imported .*"

@@ -236,6 +236,8 @@
     <string name="export_share_off">बंद है</string>
     <string name="export_share_a_password_will_be_required">PDF खोलने के लिए पासवर्ड डालना होगा.</string>
     <string name="export_share_password_protection">पासवर्ड सुरक्षा</string>
+    <string name="export_share_searchable_text">खोजा जा सकने वाला टेक्स्ट</string>
+    <string name="export_share_searchable_text_description">किसी भी PDF ऐप में शब्द खोजें, चुनें और कॉपी करें. जो पेज अभी तक पढ़े नहीं गए हैं, वे पहले इसी फ़ोन पर पढ़े जाते हैं.</string>
     <string name="export_share_cancel">रद्द करें</string>
     <string name="export_share_add_white_space_around_the">स्कैन किए गए पेज के चारों ओर खाली जगह जोड़ें.</string>
     <string name="export_share_margins">मार्जिन</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">हल्की</string>
     <string name="settings_system">सिस्टम</string>
     <string name="settings_tap_to_check">"%1$s देखने के लिए टैप करें"</string>
-    <string name="settings_you_are_on_latest_is">आपके पास %1$s है. सबसे नया वर्शन %2$s है.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s, %2$s पर उपलब्ध है."</string>
     <string name="settings_checking">%1$s की जांच हो रही है...</string>
     <string name="settings_check_for_updates">अपडेट देखें</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">ओपन सोर्स</string>
     <string name="settings_detail_screens_try_a_different_word_or">कोई दूसरा शब्द आज़माएं या कोई कैटगरी ब्राउज़ करें.</string>
     <string name="settings_detail_screens_no_answers_for">“%1$s” के लिए कोई जवाब नहीं मिला.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">इस कैटगरी में कोई जवाब नहीं है.</string>
     <string name="settings_detail_screens_all">सभी</string>
     <string name="settings_detail_screens_search_help">सहायता में खोजें</string>
     <string name="settings_detail_screens_help_faq">सहायता और अक्सर पूछे जाने वाले सवाल</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">वर्शन, अपडेट और कानूनी जानकारी</string>
     <string name="settings_leave_a_rating_on_google">Google Play पर रेटिंग दें</string>
     <string name="settings_more">ज़्यादा</string>
-    <string name="settings_actions_scan_and_qr">कार्रवाइयां, स्कैन और QR</string>
     <string name="settings_text_recognition">टेक्स्ट की पहचान</string>
     <string name="settings_intelligence">इंटेलिजेंस</string>
     <string name="settings_pages_kept_documents_and_folders">"पेज %1$s तक, दस्तावेज़ और फ़ोल्डर %2$s तक रखे जाते हैं"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">दोनों इंजन डिवाइस पर ही चलते हैं. पेज पढ़ने के लिए कभी अपलोड नहीं किए जाते.</string>
     <string name="settings_text_recognition_stays_on_your_phone">सब आपके फ़ोन पर ही रहता है</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit डिफ़ॉल्ट है. यह अंग्रेज़ी, स्पैनिश, फ़्रेंच और जर्मन जैसी लैटिन लिपि वाली भाषाओं के लिए तेज़ और बहुत सटीक है.\n\nबाकी सबके लिए Indra OCR है. यह हिंदी, तमिल, बांग्ला, अरबी, उर्दू, चीनी, जापानी, कोरियाई और थाई समेत 100+ भाषाएं पढ़ता है, और कई भाषाओं वाले पेज भी संभाल लेता है. यह प्रयोग के तौर पर है और धीमा है, इसलिए पेज खोजने लायक बनने में ज़्यादा समय लगता है.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR डिफ़ॉल्ट है. यह हिंदी, तमिल, बांग्ला, अरबी, उर्दू, चीनी, जापानी, कोरियाई और थाई समेत 100+ भाषाएं पढ़ता है, और कई भाषाओं वाले पेज भी संभालता है.\n\nML Kit बैकअप है. अगर Indra OCR कोई पेज नहीं पढ़ पाता, बहुत ज़्यादा समय लेता है या रुक जाता है, तो उसकी जगह ML Kit पेज पढ़ता है. यह अंग्रेज़ी, स्पैनिश, फ़्रेंच और जर्मन जैसी लैटिन लिपि वाली भाषाओं के लिए तेज़ और बहुत सटीक है, इसलिए अगर आपके सभी दस्तावेज़ इन्हीं भाषाओं में हैं, तो आप इसे भी चुन सकते हैं."</string>
+    <string name="settings_text_recognition_fallback">"बैकअप"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100+ भाषाएं"</string>
     <string name="settings_text_recognition_choosing_an_engine">इंजन चुनना</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">स्कैन करने के बाद Scanly हर पेज के शब्द पढ़ता है. इसी टेक्स्ट की मदद से आप पेज में लिखी बातों से अपनी लाइब्रेरी में खोज सकते हैं, स्कैन से टेक्स्ट कॉपी या शेयर कर सकते हैं और उसे एक्सपोर्ट कर सकते हैं.</string>
     <string name="settings_text_recognition_what_it_does">यह क्या करता है</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">सिर्फ़ उस हिस्से को कॉपी करने के लिए, घेरे गए हिस्से पर टैप करें.</string>
     <string name="page_text_regions_are_hidden_because_this">हिस्से छिपाए गए हैं, क्योंकि टेक्स्ट पढ़े जाने के बाद यह पेज बदल गया था.</string>
     <string name="page_text_page_image_with_text_regions">"%1$s टेक्स्ट वाले हिस्सों के साथ पेज की इमेज"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Indra OCR से पढ़ा गया (प्रयोग के तौर पर)</string>
+    <string name="page_text_read_with_indra_ocr">"Indra OCR से पढ़ा गया"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit से पढ़ा गया (Indra OCR यह पेज नहीं पढ़ सका)</string>
     <string name="page_text_edited">बदलाव किया गया</string>
     <string name="page_text_read_again">फिर से पढ़ें</string>
@@ -1884,6 +1886,9 @@
     <string name="settings_language_note">"दस्तावेज़ों के नाम, पेजों से पहचाना गया टेक्स्ट और खोली गई PDF अपनी मूल भाषा में ही रहेंगे।"</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"Scanly में खोलें"</string>
+    <string name="share_images_title">"शेयर की गई इमेज जोड़ें"</string>
+    <string name="share_images_new_document_description">"इन इमेज से नया दस्तावेज़ बनाएं"</string>
+    <string name="share_images_add_pages_to">"इसमें पेज जोड़ें"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">"पिछले 7 दिन"</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2099,4 +2104,48 @@
     <string name="welcome_greeting">स्वागत है</string>
     <string name="welcome_tagline">काग़ज़ों को साफ़, खोजे जा सकने वाले PDF में बदलें।</string>
     <string name="welcome_no_language_match">“%1$s” से मेल खाती कोई भाषा नहीं</string>
+    <string name="scan_mode_document">दस्तावेज़</string>
+    <string name="scan_mode_id_card">आईडी कार्ड</string>
+    <string name="scan_mode_book">किताब</string>
+    <string name="scan_mode_selector_description">स्कैन मोड</string>
+    <string name="error_could_not_save_scan_mode">स्कैन मोड सेव नहीं हो सका.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">कार्ड पर चमक है. इसे थोड़ा झुकाएं या रोशनी से दूर हटें.</string>
+    <string name="scan_mode_id_scan_the_front">कार्ड का आगे का हिस्सा फ़्रेम के अंदर रखें</string>
+    <string name="scan_mode_id_scan_the_back">कार्ड का पीछे का हिस्सा फ़्रेम के अंदर रखें</string>
+    <string name="scan_mode_id_flip_the_card">आगे का हिस्सा सेव हो गया. पीछे का हिस्सा स्कैन करने के लिए कार्ड पलटें.</string>
+    <string name="scan_mode_id_card_saved_next">कार्ड सेव हो गया. दूसरा कार्ड स्कैन करें या हो गया पर टैप करें.</string>
+    <string name="scan_mode_id_front_of_card">कार्ड का आगे का हिस्सा</string>
+    <string name="scan_mode_id_back_of_card">कार्ड का पीछे का हिस्सा</string>
+    <string name="scan_mode_id_skip_back">सिर्फ़ आगे का हिस्सा</string>
+    <string name="scan_mode_book_frame_one_page">खुली किताब का एक पेज फ़्रेम में रखें</string>
+    <string name="scan_mode_book_turn_the_page">पेज सेव हो गया. पेज पलटें.</string>
+    <string name="tools_catalog_scan_id_card">आईडी कार्ड स्कैन करें</string>
+    <string name="tools_catalog_front_and_back">आगे और पीछे</string>
+    <string name="tools_catalog_scan_book">किताब स्कैन करें</string>
+    <string name="tools_catalog_page_by_page">एक-एक पेज, बिना हाथ लगाए</string>
+    <string name="id_card_export_title">आईडी कार्ड</string>
+    <string name="id_card_export_separate_pages">अलग-अलग पेज</string>
+    <string name="id_card_export_separate_pages_description">कार्ड के हर हिस्से को अलग पेज मिलता है.</string>
+    <string name="id_card_export_id_copy">आईडी कॉपी</string>
+    <string name="document_page_label_id_front">%1$s · आगे</string>
+    <string name="document_page_label_id_back">%1$s · पीछे</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">बहुत चमक है! कार्ड को थोड़ा झुकाओ.</string>
+    <string name="library_wide_all_documents">सभी दस्तावेज़</string>
+    <string name="library_wide_column_name">नाम</string>
+    <string name="library_wide_column_modified">बदला गया</string>
+    <string name="library_wide_open">खोलें</string>
+    <string name="library_wide_no_selection_title">कोई दस्तावेज़ चुनें</string>
+    <string name="document_find_text">दस्तावेज़ में खोजें</string>
+    <string name="document_find_previous">पिछला मिलान</string>
+    <string name="document_find_next">अगला मिलान</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">लाइब्रेरी साइडबार</string>
+    <string name="library_resize_sidebar">लाइब्रेरी साइडबार का आकार बदलें</string>
+    <string name="page_editor_tool_rotate">घुमाएँ</string>
+    <string name="id_large_copy">बड़ी कॉपी</string>
+    <string name="id_large_copy_detail">आगे और पीछे के हिस्से एक ही शीट पर बड़े करके।</string>
+    <string name="book_side_by_side">दो अगल-बगल</string>
+    <string name="book_stacked">दो ऊपर-नीचे</string>
+    <string name="share_sheet_this_page">यह पेज</string>
+    <string name="share_sheet_whole_document">पूरा दस्तावेज़</string>
 </resources>

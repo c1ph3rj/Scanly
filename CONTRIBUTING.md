@@ -29,6 +29,12 @@ With a phone or emulator attached (`adb devices` shows `device`):
 ./gradlew.bat connectedDebugAndroidTest
 ```
 
+For changes to screens or flows, also run the Maestro UI tests ([.maestro/README.md](.maestro/README.md)):
+
+```powershell
+.maestro/run.ps1 -Tags smoke
+```
+
 See [docs/development/running-and-testing.md](docs/development/running-and-testing.md) for install, emulator, and which tests cover which flows.
 
 4. Update documentation when you change public behavior ([README.md](README.md), [CHANGELOG.md](CHANGELOG.md), and [VERSION.md](VERSION.md) when releasing). Update the relevant page under [docs/](docs/) when architecture, data flow, or processing changes.

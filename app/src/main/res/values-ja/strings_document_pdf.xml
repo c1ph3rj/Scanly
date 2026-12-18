@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_menu_pdf_tools">"PDF ツール"</string>
+    <string name="document_pdf_tools_sheet_subtitle">"各ツールは「%1$s」から新しい PDF を作成します。スキャン自体は変更されません。"</string>
+    <string name="document_pdf_tools_password_caption">"パスワードでロック"</string>
+    <string name="document_pdf_tools_images_caption">"ページごとに1つの画像ファイル"</string>
+    <string name="pdf_export_title">PDFをエクスポート</string>
+    <string name="pdf_export_page_layout">ページレイアウト</string>
+    <string name="pdf_export_text_and_security">テキストとセキュリティ</string>
+    <string name="pdf_export_save_or_share">保存または共有</string>
+    <string name="pdf_export_choose_an_app">アプリを選択</string>
+</resources>

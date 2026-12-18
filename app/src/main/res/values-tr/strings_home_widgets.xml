@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Tüm araçları göster</string>
+    <string name="launch_document_gone">Bu belge artık kitaplığınızda değil.</string>
+    <string name="widget_tools_label">Scanly Araçlar</string>
+    <string name="widget_tools_description">En çok kullandığınız üç araç ve diğerlerine kısa yol.</string>
+    <string name="widget_all_tools">Tümü</string>
+    <string name="widget_recent_label">Scanly Son belgeler</string>
+    <string name="widget_recent_description">En yeni belgeleriniz tek dokunuş uzağınızda. Adları ve ilk sayfaları ana ekranınızda görünür.</string>
+    <string name="widget_recent_empty">Taramalarınız burada görünecek.</string>
+    <string name="widget_recent_unavailable">Belgelerinizi görmek için Scanly’yi açın.</string>
+    <string name="widget_recent_sample_1">Kira sözleşmesi</string>
+    <string name="widget_recent_sample_1_meta">4 sayfa</string>
+    <string name="widget_recent_sample_2">Elektrik faturası</string>
+    <string name="widget_recent_sample_2_meta">1 sayfa</string>
+    <string name="widget_id_card_label">Scanly Kimlik kartı</string>
+    <string name="widget_id_card_description">Kimlik kartının ön ve arka yüzünü tarayın.</string>
+    <string name="settings_widgets_tools">Favori araçlar</string>
+    <string name="settings_widgets_id_card">Kimlik kartı widget’ı</string>
+    <string name="settings_widgets_add">Ekle</string>
+    <string name="settings_widgets_add_named">Ana ekrana ekle: %1$s</string>
+    <string name="settings_widgets_resize_hint">Bu widget’ları ekledikten sonra yeniden boyutlandırabilirsiniz.</string>
+</resources>

@@ -236,6 +236,8 @@
     <string name="export_share_off">Nonaktif</string>
     <string name="export_share_a_password_will_be_required">Sandi diperlukan untuk membuka PDF.</string>
     <string name="export_share_password_protection">Perlindungan sandi</string>
+    <string name="export_share_searchable_text">Teks yang bisa dicari</string>
+    <string name="export_share_searchable_text_description">Cari, pilih, dan salin kata di aplikasi PDF apa pun. Halaman yang belum dibaca akan dibaca dulu di ponsel ini.</string>
     <string name="export_share_cancel">Batal</string>
     <string name="export_share_add_white_space_around_the">Tambahkan ruang putih di sekitar halaman pindaian.</string>
     <string name="export_share_margins">Margin</string>
@@ -667,12 +669,12 @@
     <string name="model_benchmark_detection_preview">"Pratinjau deteksi %1$s"</string>
     <string name="model_benchmark_avg_1f_p50_1f_p95" formatted="false">rata-rata %.1f · P50 %.1f · P95 %.1f ms · terdeteksi %d/%d · gagal %d</string>
     <string name="model_benchmark_avg_1f_p95_1f_ms" formatted="false">rata-rata %.1f · P95 %.1f ms · diterima %d/%d</string>
-    <string name="model_benchmark_document_gate">Gerbang dokumen</string>
+    <string name="model_benchmark_document_gate">Pemeriksaan dokumen</string>
     <string name="model_benchmark_aggregate">Agregat</string>
     <string name="model_benchmark_images_processed">"%1$s / %2$s gambar diproses"</string>
     <string name="model_benchmark_choose_images_and_run">Pilih gambar dan jalankan</string>
     <string name="model_benchmark_benchmark_running">Benchmark berjalan…</string>
-    <string name="model_benchmark_select_more_photos_to_measure">Pilih lebih banyak foto untuk mengukur latensi gerbang, deteksi sudut, overlay poligon, dan waktu pipeline lengkap.</string>
+    <string name="model_benchmark_select_more_photos_to_measure">Pilih lebih banyak foto untuk mengukur kecepatan pemeriksaan dokumen, deteksi sudut, garis tepi, dan total waktu pemrosesan.</string>
     <string name="model_benchmark_run_another_pass">Jalankan lagi</string>
     <string name="model_benchmark_images_stay_on_this_device">Gambar tetap di perangkat ini. Tidak ada yang diupload.</string>
     <string name="model_benchmark_choose_real_documents_or_rectangular">Pilih dokumen asli atau benda persegi panjang. Scanly akan mengukur waktu setiap detektor dan menampilkan tepi yang terdeteksi.</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">Terang</string>
     <string name="settings_system">Sistem</string>
     <string name="settings_tap_to_check">"Ketuk untuk memeriksa %1$s"</string>
-    <string name="settings_you_are_on_latest_is">Versi Anda %1$s. Versi terbaru %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s tersedia di %2$s."</string>
     <string name="settings_checking">Memeriksa %1$s...</string>
     <string name="settings_check_for_updates">Periksa update</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Open source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Coba kata lain, atau jelajahi kategori.</string>
     <string name="settings_detail_screens_no_answers_for">Tidak ada jawaban untuk “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Tidak ada jawaban di kategori ini.</string>
     <string name="settings_detail_screens_all">Semua</string>
     <string name="settings_detail_screens_search_help">Telusuri bantuan</string>
     <string name="settings_detail_screens_help_faq">Bantuan &amp; FAQ</string>
@@ -761,7 +761,7 @@
     <string name="settings_hub_sub_screens_compare_all_models_on_local">Bandingkan semua model pada gambar lokal</string>
     <string name="settings_hub_sub_screens_tools">Alat</string>
     <string name="settings_hub_sub_screens_reject_screens_and_non_documents">Tolak layar dan bukan dokumen sebelum deteksi tepi</string>
-    <string name="settings_hub_sub_screens_physical_document_gate">Gerbang dokumen fisik</string>
+    <string name="settings_hub_sub_screens_physical_document_gate">Pemeriksaan dokumen kertas</string>
     <string name="settings_hub_sub_screens_capture_quality">Kualitas pengambilan</string>
     <string name="settings_hub_sub_screens_used_after_camera_or_gallery">Dipakai setelah pengambilan dari kamera atau galeri</string>
     <string name="settings_hub_sub_screens_selected_automatically_for_higher_accuracy">Dipilih otomatis untuk akurasi lebih tinggi</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Versi, update, dan hukum</string>
     <string name="settings_leave_a_rating_on_google">Beri rating di Google Play</string>
     <string name="settings_more">Lainnya</string>
-    <string name="settings_actions_scan_and_qr">Tindakan, Pindai, dan QR</string>
     <string name="settings_text_recognition">Pengenalan teks</string>
     <string name="settings_intelligence">Kecerdasan</string>
     <string name="settings_pages_kept_documents_and_folders">"Halaman disimpan %1$s, dokumen dan folder %2$s"</string>
@@ -797,8 +796,8 @@
     <string name="settings_save_location_cleanup">Lokasi simpan &amp; pembersihan</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ bahasa (eksperimental)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · bahasa beraksara Latin</string>
-    <string name="settings_gate_off">"%1$s · Gerbang nonaktif"</string>
-    <string name="settings_gate_on">"%1$s · Gerbang aktif"</string>
+    <string name="settings_gate_off">%1$s · Pemeriksaan nonaktif</string>
+    <string name="settings_gate_on">%1$s · Pemeriksaan aktif</string>
     <string name="settings_manual_models">Model manual</string>
     <string name="settings_automatic_models">Model otomatis</string>
     <string name="settings_calibrating">"Mengalibrasi…"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">Kedua mesin berjalan di perangkat. Halaman tidak pernah diupload untuk dibaca.</string>
     <string name="settings_text_recognition_stays_on_your_phone">Tetap di ponsel Anda</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit adalah mesin default. Cepat dan sangat akurat untuk bahasa beraksara Latin seperti Indonesia, Inggris, Spanyol, dan Jerman.\n\nIndra OCR untuk bahasa lainnya. Mesin ini membaca 100+ bahasa, termasuk Hindi, Tamil, Bengali, Arab, Urdu, Mandarin, Jepang, Korea, dan Thai, serta dapat menangani halaman dengan campuran bahasa. Masih eksperimental dan lebih lambat, jadi halaman perlu waktu lebih lama agar bisa ditelusuri.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR adalah mesin default. Mesin ini membaca 100+ bahasa, termasuk Hindi, Tamil, Bengali, Arab, Urdu, Mandarin, Jepang, Korea, dan Thai, serta dapat menangani halaman dengan campuran bahasa.\n\nML Kit adalah cadangan. Jika Indra OCR tidak dapat membaca halaman, terlalu lama, atau berhenti, ML Kit yang membacanya. ML Kit cepat dan sangat akurat untuk bahasa beraksara Latin seperti Indonesia, Inggris, Spanyol, dan Jerman, jadi Anda juga bisa memilihnya jika semua dokumen Anda memakai bahasa tersebut."</string>
+    <string name="settings_text_recognition_fallback">"Cadangan"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100+ bahasa"</string>
     <string name="settings_text_recognition_choosing_an_engine">Memilih mesin</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">Setelah Anda memindai, Scanly membaca kata-kata di setiap halaman. Teks inilah yang memungkinkan Anda menelusuri koleksi berdasarkan isi halaman, menyalin atau membagikan teks dari pindaian, dan mengekspornya.</string>
     <string name="settings_text_recognition_what_it_does">Fungsinya</string>
@@ -845,7 +847,7 @@
     <string name="settings_reading_1_page_again_in">Membaca ulang 1 halaman di latar belakang.</string>
     <string name="settings_no_pages_to_read_again">Tidak ada halaman untuk dibaca ulang.</string>
     <string name="settings_could_not_update_the_text">Tidak dapat memperbarui mesin pengenalan teks.</string>
-    <string name="settings_could_not_update_the_physical">Tidak dapat memperbarui gerbang dokumen fisik.</string>
+    <string name="settings_could_not_update_the_physical">Tidak dapat mengubah pemeriksaan dokumen kertas.</string>
     <string name="settings_could_not_update_automatic_model">Tidak dapat memperbarui pemilihan model otomatis.</string>
     <string name="settings_could_not_update_the_post">Tidak dapat memperbarui model pascapemrosesan.</string>
     <string name="settings_could_not_update_the_live">Tidak dapat memperbarui model pratinjau langsung.</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">Ketuk area bergaris tepi untuk menyalin bagian itu saja.</string>
     <string name="page_text_regions_are_hidden_because_this">Area disembunyikan karena halaman ini berubah setelah teksnya dibaca.</string>
     <string name="page_text_page_image_with_text_regions">"Gambar halaman dengan %1$s area teks"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Dibaca dengan Indra OCR (eksperimental)</string>
+    <string name="page_text_read_with_indra_ocr">"Dibaca dengan Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Dibaca dengan ML Kit (Indra OCR tidak dapat membaca halaman ini)</string>
     <string name="page_text_edited">Diedit</string>
     <string name="page_text_read_again">Baca ulang</string>
@@ -1798,7 +1800,7 @@
     <string name="pdf_password_strength_weak">Lemah</string>
     <string name="pdf_password_strength_fair">Cukup</string>
     <string name="pdf_password_strength_strong">Kuat</string>
-    <string name="model_benchmark_gate_prefix">Gerbang: %1$s</string>
+    <string name="model_benchmark_gate_prefix">Pemeriksaan: %1$s</string>
     <string name="model_benchmark_unavailable">Tidak tersedia</string>
     <!-- Error messages shown in snackbars and dialogs -->
     <string name="error_document_not_found">Dokumen tidak ditemukan.</string>
@@ -1867,6 +1869,9 @@
     <string name="settings_language_note">Nama dokumen, teks halaman yang dikenali, dan PDF yang Anda buka tetap dalam bahasa aslinya.</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">Buka di Scanly</string>
+    <string name="share_images_title">"Tambahkan gambar yang dibagikan"</string>
+    <string name="share_images_new_document_description">"Mulai dokumen baru dengan gambar ini"</string>
+    <string name="share_images_add_pages_to">"Tambahkan halaman ke"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">7 hari sebelumnya</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2065,4 +2070,48 @@
     <string name="welcome_greeting">Selamat datang</string>
     <string name="welcome_tagline">Ubah kertas menjadi PDF yang rapi dan bisa dicari.</string>
     <string name="welcome_no_language_match">Tidak ada bahasa yang cocok dengan “%1$s”</string>
+    <string name="scan_mode_document">Dokumen</string>
+    <string name="scan_mode_id_card">Kartu identitas</string>
+    <string name="scan_mode_book">Buku</string>
+    <string name="scan_mode_selector_description">Mode pindai</string>
+    <string name="error_could_not_save_scan_mode">Tidak dapat menyimpan mode pindai.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">Ada pantulan cahaya di kartu. Miringkan sedikit atau menjauh dari cahaya.</string>
+    <string name="scan_mode_id_scan_the_front">Letakkan sisi depan kartu di dalam bingkai</string>
+    <string name="scan_mode_id_scan_the_back">Letakkan sisi belakang kartu di dalam bingkai</string>
+    <string name="scan_mode_id_flip_the_card">Sisi depan disimpan. Balik kartu untuk memindai sisi belakang.</string>
+    <string name="scan_mode_id_card_saved_next">Kartu disimpan. Pindai kartu lain atau ketuk Selesai.</string>
+    <string name="scan_mode_id_front_of_card">Sisi depan kartu</string>
+    <string name="scan_mode_id_back_of_card">Sisi belakang kartu</string>
+    <string name="scan_mode_id_skip_back">Hanya sisi depan</string>
+    <string name="scan_mode_book_frame_one_page">Bingkai satu halaman dari buku yang terbuka</string>
+    <string name="scan_mode_book_turn_the_page">Halaman disimpan. Balik halaman.</string>
+    <string name="tools_catalog_scan_id_card">Pindai kartu identitas</string>
+    <string name="tools_catalog_front_and_back">Depan dan belakang</string>
+    <string name="tools_catalog_scan_book">Pindai buku</string>
+    <string name="tools_catalog_page_by_page">Halaman demi halaman, tanpa tangan</string>
+    <string name="id_card_export_title">Kartu identitas</string>
+    <string name="id_card_export_separate_pages">Halaman terpisah</string>
+    <string name="id_card_export_separate_pages_description">Setiap sisi kartu mendapat halamannya sendiri.</string>
+    <string name="id_card_export_id_copy">Salinan kartu</string>
+    <string name="document_page_label_id_front">%1$s · Depan</string>
+    <string name="document_page_label_id_back">%1$s · Belakang</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">Terlalu mengilap! Miringkan kartunya sedikit.</string>
+    <string name="library_wide_all_documents">Semua dokumen</string>
+    <string name="library_wide_column_name">Nama</string>
+    <string name="library_wide_column_modified">Diubah</string>
+    <string name="library_wide_open">Buka</string>
+    <string name="library_wide_no_selection_title">Pilih dokumen</string>
+    <string name="document_find_text">Cari dalam dokumen</string>
+    <string name="document_find_previous">Hasil sebelumnya</string>
+    <string name="document_find_next">Hasil berikutnya</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Bilah sisi pustaka</string>
+    <string name="library_resize_sidebar">Ubah ukuran bilah sisi pustaka</string>
+    <string name="page_editor_tool_rotate">Putar</string>
+    <string name="id_large_copy">Salinan besar</string>
+    <string name="id_large_copy_detail">Sisi depan dan belakang diperbesar dalam satu lembar.</string>
+    <string name="book_side_by_side">Dua berdampingan</string>
+    <string name="book_stacked">Dua atas bawah</string>
+    <string name="share_sheet_this_page">Halaman ini</string>
+    <string name="share_sheet_whole_document">Seluruh dokumen</string>
 </resources>

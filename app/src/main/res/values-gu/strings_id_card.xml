@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">કાર્ડની દિશા</string>
+    <string name="id_card_orientation_auto">ઑટોમૅટિક</string>
+    <string name="id_card_orientation_landscape">આડું</string>
+    <string name="id_card_orientation_portrait">વર્ટિકલ</string>
+    <string name="id_card_orientation_current">કાર્ડની દિશા: %1$s</string>
+    <string name="id_card_copy_real_size_detail">કાર્ડ સાચા કદમાં, પ્રિન્ટ માટે તૈયાર. કાગળનું કદ પસંદ કરો તો એક શીટ પર ઘણાં કાર્ડ આવે છે.</string>
+    <string name="id_card_copy_auto_fit_detail">દરેક શીટ એક કાર્ડના કદની</string>
+</resources>

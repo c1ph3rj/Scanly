@@ -110,6 +110,20 @@ class DefaultPageTextRepository @Inject constructor(
         }
     }
 
+    override suspend fun recognizeGroup(
+        groupId: String,
+        onProgress: (done: Int, total: Int) -> Unit,
+    ): ScanlyResult<Unit> = withContext(dispatchers.io) {
+        resultOf(appString(R.string.default_page_text_repository_could_not_read_text_from_2)) {
+            val pages = dao.getPendingPagesForGroup(groupId)
+            onProgress(0, pages.size)
+            pages.forEachIndexed { index, page ->
+                recognizeSource(page, force = false)
+                onProgress(index + 1, pages.size)
+            }
+        }
+    }
+
     override suspend fun recognizePage(pageId: String, force: Boolean): ScanlyResult<Unit> =
         withContext(dispatchers.io) {
             resultOf(appString(R.string.default_page_text_repository_could_not_read_text_from)) {

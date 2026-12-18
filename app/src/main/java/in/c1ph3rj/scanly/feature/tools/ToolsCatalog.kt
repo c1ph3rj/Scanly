@@ -1,20 +1,18 @@
 package `in`.c1ph3rj.scanly.feature.tools
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.CallSplit
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.MergeType
+import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.QrCode2
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.ui.graphics.vector.ImageVector
 import `in`.c1ph3rj.scanly.navigation.SignatureManageDestination
 import `in`.c1ph3rj.scanly.navigation.ToolsImageTextDestination
@@ -34,6 +32,8 @@ import `in`.c1ph3rj.scanly.R
 /** Identifies what a hub tile does. Hub-local actions have no [ToolItem.route]. */
 enum class ToolActionId {
     Scan,
+    ScanIdCard,
+    ScanBook,
     Import,
     Qr,
     ImageText,
@@ -70,8 +70,24 @@ val scanTools: List<ToolItem> get() = listOf(
         id = ToolActionId.Scan,
         title = appString(R.string.tools_catalog_scan_a_document),
         caption = appString(R.string.tools_catalog_camera_with_edge_detection),
-        icon = Icons.Outlined.DocumentScanner,
+        icon = ScanlyIcons.Scan,
         accent = true,
+    ),
+)
+
+/** Camera shortcuts that open straight into a scan mode, under the main Scan action. */
+val scanModeTools: List<ToolItem> get() = listOf(
+    ToolItem(
+        id = ToolActionId.ScanIdCard,
+        title = appString(R.string.tools_catalog_scan_id_card),
+        caption = appString(R.string.tools_catalog_front_and_back),
+        icon = Icons.Outlined.Badge,
+    ),
+    ToolItem(
+        id = ToolActionId.ScanBook,
+        title = appString(R.string.tools_catalog_scan_book),
+        caption = appString(R.string.tools_catalog_page_by_page),
+        icon = Icons.AutoMirrored.Outlined.MenuBook,
     ),
 )
 
@@ -99,7 +115,7 @@ val pdfTools: List<ToolItem> get() = listOf(
         id = ToolActionId.Import,
         title = appString(R.string.tools_catalog_images_to_pdf),
         caption = appString(R.string.tools_catalog_from_gallery),
-        icon = Icons.Outlined.PhotoLibrary,
+        icon = Icons.Outlined.AddPhotoAlternate,
     ),
     ToolItem(
         id = ToolActionId.PdfToImages,
@@ -112,14 +128,14 @@ val pdfTools: List<ToolItem> get() = listOf(
         id = ToolActionId.PdfMerge,
         title = appString(R.string.tools_catalog_merge),
         caption = appString(R.string.tools_catalog_combine_files),
-        icon = Icons.AutoMirrored.Outlined.MergeType,
+        icon = ScanlyIcons.Merge,
         route = ToolsPdfMergeDestination.route,
     ),
     ToolItem(
         id = ToolActionId.PdfSplit,
         title = appString(R.string.tools_catalog_split),
         caption = appString(R.string.tools_catalog_cut_into_parts),
-        icon = Icons.AutoMirrored.Outlined.CallSplit,
+        icon = Icons.Outlined.ContentCut,
         route = ToolsPdfSplitDestination.route,
     ),
     ToolItem(
@@ -147,7 +163,7 @@ val pdfTools: List<ToolItem> get() = listOf(
         id = ToolActionId.PdfWatermark,
         title = appString(R.string.pdf_watermark_watermark),
         caption = appString(R.string.tools_catalog_stamp_text),
-        icon = Icons.Outlined.WaterDrop,
+        icon = ScanlyIcons.Watermark,
         route = ToolsPdfWatermarkDestination.route,
     ),
 )
@@ -161,14 +177,14 @@ val utilityTools: List<ToolItem> get() = listOf(
         id = ToolActionId.Qr,
         title = appString(R.string.tools_catalog_qr_barcode),
         caption = appString(R.string.tools_catalog_scan_or_create),
-        icon = Icons.Outlined.QrCode2,
+        icon = Icons.Outlined.QrCodeScanner,
         route = ToolsQrDestination.route,
     ),
     ToolItem(
         id = ToolActionId.ImageText,
         title = appString(R.string.image_text_image_to_text),
         caption = appString(R.string.tools_catalog_photos_scans),
-        icon = Icons.Outlined.TextFields,
+        icon = ScanlyIcons.RecognizeText,
         route = ToolsImageTextDestination.route,
     ),
     ToolItem(

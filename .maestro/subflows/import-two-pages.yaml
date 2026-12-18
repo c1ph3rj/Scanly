@@ -1,0 +1,19 @@
+# From Home: imports this run's pages 1 and 2 (the two newest photos) and ends on the new document.
+appId: in.c1ph3rj.scanly
+---
+- tapOn: "Import"
+- extendedWaitUntil:
+    visible: "Photo taken on .*"
+    timeout: 15000
+- tapOn:
+    text: "Photo taken on .*"
+    index: 0
+- tapOn:
+    text: "Photo taken on .*"
+    index: 1
+- assertVisible: "2 photos or videos selected"
+- tapOn: "Done|Add.*"
+- extendedWaitUntil:
+    visible: "Page 2"
+    timeout: 90000
+- assertVisible: "2 pages"

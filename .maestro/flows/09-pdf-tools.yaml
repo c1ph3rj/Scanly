@@ -1,0 +1,45 @@
+# Reads a three-page PDF from the phone, then merges it with a one-page PDF into four pages.
+appId: in.c1ph3rj.scanly
+name: "09 PDF tools"
+tags: [tools]
+---
+- runFlow: ../subflows/start-clean.yaml
+- tapOn:
+    id: "scanly_nav_tools"
+- tapOn: "Read PDF"
+- runFlow:
+    file: ../subflows/pick-pdf-from-phone.yaml
+    env:
+      FILE: "maestro-report-${RUN_ID}.pdf"
+- extendedWaitUntil:
+    visible: "1 / 3"
+    timeout: 30000
+# Back to the file list, then to Tools.
+- tapOn: "Back"
+- assertVisible: "Choose a file"
+- tapOn: "Back"
+- assertVisible:
+    id: "tools_screen"
+
+- scrollUntilVisible:
+    element: "Merge"
+    centerElement: true
+- tapOn: "Merge"
+- runFlow:
+    file: ../subflows/pick-pdf-from-phone.yaml
+    env:
+      FILE: "maestro-report-${RUN_ID}.pdf"
+- runFlow:
+    file: ../subflows/pick-pdf-from-phone.yaml
+    env:
+      FILE: "maestro-letter-${RUN_ID}.pdf"
+- tapOn: "Next.*"
+- assertVisible: "2 files"
+- tapOn: "Merge 2 files"
+- extendedWaitUntil:
+    visible: "Merged"
+    timeout: 60000
+- tapOn: "Open the finished PDF"
+- extendedWaitUntil:
+    visible: "1 / 4"
+    timeout: 30000

@@ -1,0 +1,5 @@
+# Workspace settings for `maestro test .maestro`. Run the suite with .maestro/run.ps1.
+flows:
+  - "flows/*"
+executionOrder:
+  continueOnFailure: true

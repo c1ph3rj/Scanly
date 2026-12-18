@@ -1,0 +1,11 @@
+# Opens ${TOOL} from the Tools tab.
+appId: in.c1ph3rj.scanly
+---
+- tapOn:
+    id: "scanly_nav_tools"
+- assertVisible:
+    id: "tools_screen"
+- scrollUntilVisible:
+    element: ${TOOL}
+    centerElement: true
+- tapOn: ${TOOL}

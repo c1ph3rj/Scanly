@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">すべてのツールを表示</string>
+    <string name="launch_document_gone">このドキュメントはライブラリにありません。</string>
+    <string name="widget_tools_label">Scanly ツール</string>
+    <string name="widget_tools_description">よく使う 3 つのツールを表示します。ほかのツールもここから開けます。</string>
+    <string name="widget_all_tools">すべて</string>
+    <string name="widget_recent_label">Scanly 最近のドキュメント</string>
+    <string name="widget_recent_description">最近のドキュメントをワンタップで開けます。名前と最初のページがホーム画面に表示されます。</string>
+    <string name="widget_recent_empty">スキャンするとここに表示されます。</string>
+    <string name="widget_recent_unavailable">ドキュメントを見るには Scanly を開いてください。</string>
+    <string name="widget_recent_sample_1">賃貸契約書</string>
+    <string name="widget_recent_sample_1_meta">4 ページ</string>
+    <string name="widget_recent_sample_2">電気料金の請求書</string>
+    <string name="widget_recent_sample_2_meta">1 ページ</string>
+    <string name="widget_id_card_label">Scanly 身分証</string>
+    <string name="widget_id_card_description">身分証の表面と裏面をスキャンします。</string>
+    <string name="settings_widgets_tools">よく使うツール</string>
+    <string name="settings_widgets_id_card">身分証ウィジェット</string>
+    <string name="settings_widgets_add">追加</string>
+    <string name="settings_widgets_add_named">%1$s をホーム画面に追加</string>
+    <string name="settings_widgets_resize_hint">ウィジェットのサイズは、追加した後に変更できます。</string>
+</resources>

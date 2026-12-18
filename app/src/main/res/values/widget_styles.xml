@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Corners of the widget cards; Android 12+ uses the launcher's own radius (values-v31). -->
+    <dimen name="widget_corner_radius">24dp</dimen>
+
+    <!--
+      Styles for home-screen widgets. Colours stay resource references so the launcher resolves them
+      for its own light or dark mode, and android:tint is used because RemoteViews inflate framework
+      ImageViews.
+    -->
+    <style name="ScanlyWidget" />
+
+    <style name="ScanlyWidget.Cell">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_widget_cell</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+    </style>
+
+    <!-- Quick action icon in a soft round well. -->
+    <style name="ScanlyWidget.Well">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/bg_widget_pill_button</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:padding">11dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/widget_glyph</item>
+    </style>
+
+    <!-- The main action: the same well in the brand colour. -->
+    <style name="ScanlyWidget.Well.Primary">
+        <item name="android:background">@drawable/bg_widget_icon</item>
+        <item name="android:tint">@color/widget_on_primary</item>
+    </style>
+
+    <!-- A tool's own full-colour picture, as in the Tools tab. -->
+    <style name="ScanlyWidget.Art">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <!-- Fixed height with auto-sizing text: long translations and large fonts shrink, never spill. -->
+    <style name="ScanlyWidget.Label">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">34dp</item>
+        <item name="android:autoSizeMaxTextSize">12sp</item>
+        <item name="android:autoSizeMinTextSize">7sp</item>
+        <item name="android:autoSizeStepGranularity">0.5sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">top|center_horizontal</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:textColor">@color/widget_pill_label</item>
+    </style>
+
+    <style name="ScanlyWidget.Title">
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/widget_pill_label</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ScanlyWidget.Thumbnail">
+        <item name="android:layout_width">34dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+</resources>

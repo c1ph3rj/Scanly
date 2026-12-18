@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.camera
 
+import androidx.compose.material.icons.outlined.Description
 import android.Manifest
 import android.content.Context
 import android.hardware.display.DisplayManager
@@ -25,6 +26,8 @@ import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -48,11 +51,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FlashlightOn
+import androidx.compose.material.icons.outlined.FlashlightOff
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Grid3x3
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -78,6 +80,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -87,6 +90,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.heightIn
+import `in`.c1ph3rj.scanly.core.ml.CardOrientation
+import `in`.c1ph3rj.scanly.domain.model.IdCardSide
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
+import `in`.c1ph3rj.scanly.feature.components.ScanModeSelector
+import `in`.c1ph3rj.scanly.feature.components.ScanModeSelectorLayout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -100,6 +110,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.c1ph3rj.scanly.core.ui.ChromeIconButton
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.core.ml.DetectionFrame
+import `in`.c1ph3rj.scanly.core.ml.ScanGuide
 import `in`.c1ph3rj.scanly.domain.model.PageCaptureDraft
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.feature.components.PagePreview
@@ -245,6 +256,9 @@ fun ScanSessionRoute(
         onCapture = viewModel::requestCapture,
         onAutoCaptureEnabledChange = viewModel::onAutoCaptureEnabledChanged,
         onGridEnabledChange = viewModel::onGridEnabledChanged,
+        onScanModeChange = viewModel::onScanModeChanged,
+        onSkipIdCardBack = viewModel::onSkipIdCardBack,
+        onCardOrientationModeChange = viewModel::onCardOrientationModeChanged,
         onPreviewFrame = viewModel::onPreviewFrame,
         torchEnabled = torchEnabled,
         torchAvailable = torchAvailable,
@@ -301,6 +315,9 @@ fun ScanSessionScreen(
     onAutoCaptureEnabledChange: (Boolean) -> Unit,
     onGridEnabledChange: (Boolean) -> Unit,
     onPreviewFrame: (() -> DetectionFrame?) -> Boolean,
+    onScanModeChange: (ScanMode) -> Unit = {},
+    onSkipIdCardBack: () -> Unit = {},
+    onCardOrientationModeChange: (CardOrientationMode) -> Unit = {},
     torchEnabled: Boolean,
     torchAvailable: Boolean,
     onTorchToggle: () -> Unit,
@@ -315,7 +332,13 @@ fun ScanSessionScreen(
         containerColor = Color.Black,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
+            // In portrait the capture dock (and mode chips) sit at the bottom; keep messages above them.
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(bottom = if (windowSizeInfo.isLandscape) 0.dp else CameraSnackbarPortraitLift),
+            )
         },
     ) { innerPadding ->
         if (uiState.missingDocument) {
@@ -363,6 +386,9 @@ fun ScanSessionScreen(
                 onCameraReady = onCameraReady,
                 onPreviewFrame = onPreviewFrame,
                 onTapToFocus = onTapToFocus,
+                onScanModeChange = onScanModeChange,
+                onSkipIdCardBack = onSkipIdCardBack,
+                onCardOrientationModeChange = onCardOrientationModeChange,
             )
         }
     }
@@ -386,8 +412,26 @@ private fun CameraCaptureLayout(
     onCameraReady: (ImageCapture, PreviewView, Camera) -> Unit,
     onPreviewFrame: (() -> DetectionFrame?) -> Boolean,
     onTapToFocus: (Offset) -> Boolean,
+    onScanModeChange: (ScanMode) -> Unit,
+    onSkipIdCardBack: () -> Unit,
+    onCardOrientationModeChange: (CardOrientationMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The grid is only drawn for documents; with the ID card frame, its place in the controls goes
+    // to the card direction.
+    val cardOrientationControl: (@Composable () -> Unit)? = if (uiState.scanMode == ScanMode.ID_CARD) {
+        {
+            CardOrientationButton(
+                guide = uiState.cardGuide,
+                enabled = !uiState.captureInProgress,
+                onModeSelected = onCardOrientationModeChange,
+            )
+        }
+    } else {
+        null
+    }
+    // A retake keeps the page's mode, so there is nothing to choose.
+    val showModeSelector = !uiState.isReplacementMode
     if (isLandscape) {
         Row(
             modifier = modifier.background(Color.Black).fillMaxSize(),
@@ -403,6 +447,7 @@ private fun CameraCaptureLayout(
                 torchEnabled = torchEnabled,
                 torchAvailable = torchAvailable,
                 onTorchToggle = onTorchToggle,
+                cardOrientationControl = cardOrientationControl,
                 modifier = Modifier
                     .width(96.dp)
                     .fillMaxHeight()
@@ -413,7 +458,11 @@ private fun CameraCaptureLayout(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    // Keep the preview (and the labels drawn on it) clear of the status bar and gesture handle.
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(vertical = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 CameraPreviewViewport(
@@ -423,9 +472,29 @@ private fun CameraCaptureLayout(
                     onCameraReady = onCameraReady,
                     onPreviewFrame = onPreviewFrame,
                     onTapToFocus = onTapToFocus,
+                    scanMode = uiState.scanMode,
+                    idCard = uiState.idCard,
+                    cardOrientation = uiState.cardGuide.orientation,
+                    cardActionsLocked = uiState.scanModeLocked,
+                    onSkipIdCardBack = onSkipIdCardBack,
                 )
             }
-            
+
+            if (showModeSelector) {
+                ScanModeSelector(
+                    selectedMode = uiState.scanMode,
+                    onModeSelected = onScanModeChange,
+                    enabled = !uiState.scanModeLocked,
+                    dark = true,
+                    layout = ScanModeSelectorLayout.VERTICAL,
+                    modifier = Modifier
+                        .width(136.dp)
+                        .padding(start = 8.dp)
+                        .statusBarsPadding()
+                        .navigationBarsPadding(),
+                )
+            }
+
             CameraCaptureDock(
                 uiState = uiState,
                 onCapture = onCapture,
@@ -457,6 +526,7 @@ private fun CameraCaptureLayout(
                     torchEnabled = torchEnabled,
                     torchAvailable = torchAvailable,
                     onTorchToggle = onTorchToggle,
+                    cardOrientationControl = cardOrientationControl,
                     modifier = Modifier
                         .statusBarsPadding()
                         .height(64.dp)
@@ -474,7 +544,24 @@ private fun CameraCaptureLayout(
                 onCameraReady = onCameraReady,
                 onPreviewFrame = onPreviewFrame,
                 onTapToFocus = onTapToFocus,
+                scanMode = uiState.scanMode,
+                idCard = uiState.idCard,
+                cardOrientation = uiState.cardGuide.orientation,
+                cardActionsLocked = uiState.scanModeLocked,
+                onSkipIdCardBack = onSkipIdCardBack,
             )
+
+            if (showModeSelector) {
+                ScanModeSelector(
+                    selectedMode = uiState.scanMode,
+                    onModeSelected = onScanModeChange,
+                    enabled = !uiState.scanModeLocked,
+                    dark = true,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(top = 4.dp, bottom = 6.dp),
+                )
+            }
 
             CameraCaptureDock(
                 uiState = uiState,
@@ -501,6 +588,7 @@ private fun CameraLeftRail(
     torchEnabled: Boolean,
     torchAvailable: Boolean,
     onTorchToggle: () -> Unit,
+    cardOrientationControl: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -523,6 +611,7 @@ private fun CameraLeftRail(
                 torchEnabled = torchEnabled,
                 torchAvailable = torchAvailable,
                 onTorchToggle = onTorchToggle,
+                cardOrientationControl = cardOrientationControl,
             )
             ChromeIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
@@ -573,6 +662,11 @@ private fun CameraPreviewViewport(
     onCameraReady: (ImageCapture, PreviewView, Camera) -> Unit,
     onPreviewFrame: (() -> DetectionFrame?) -> Boolean,
     onTapToFocus: (Offset) -> Boolean,
+    scanMode: ScanMode = ScanMode.DOCUMENT,
+    idCard: IdCardCaptureState = IdCardCaptureState(),
+    cardOrientation: CardOrientation = CardOrientation.LANDSCAPE,
+    cardActionsLocked: Boolean = false,
+    onSkipIdCardBack: () -> Unit = {},
 ) {
     BoxWithConstraints(
         modifier = modifier,
@@ -598,13 +692,155 @@ private fun CameraPreviewViewport(
                 onTapToFocus = onTapToFocus,
             )
             ScanGridOverlay(
-                visible = liveDetection.isGridEnabled,
+                // The card guide has its own frame; thirds lines would only clutter it.
+                visible = liveDetection.isGridEnabled && scanMode == ScanMode.DOCUMENT,
                 modifier = Modifier.fillMaxSize(),
             )
+            if (scanMode == ScanMode.ID_CARD) {
+                IdCardGuideOverlay(
+                    side = idCard.nextSide,
+                    orientation = cardOrientation,
+                    canSkipBack = idCard.nextSide == IdCardSide.BACK && !cardActionsLocked,
+                    onSkipBack = onSkipIdCardBack,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            if (scanMode == ScanMode.BOOK && !liveDetection.hasOverlay) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val guide = ScanGuide.book(size.width / size.height)
+                    val height = size.height * guide.height
+                    val width = size.width * guide.width
+                    val origin = Offset((size.width - width) / 2, (size.height - height) / 2)
+                    drawRect(
+                        Color.White.copy(alpha = 0.75f), origin, androidx.compose.ui.geometry.Size(width, height),
+                        style = Stroke(2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                            floatArrayOf(10.dp.toPx(), 6.dp.toPx()),
+                        )),
+                    )
+                }
+            }
             CameraPreviewFeedback(
+                mode = scanMode,
+                side = idCard.nextSide,
                 liveDetection = liveDetection,
                 modifier = Modifier.fillMaxSize(),
             )
+        }
+    }
+}
+
+/**
+ * Darkens everything outside a centred card frame (ID-1 proportions, level or upright, turning with
+ * an animation) and names the side to scan. Cards of other formats need not match it exactly.
+ * Live ID detection only accepts cards near the frame centre, which is where this guide sits.
+ */
+@Composable
+private fun IdCardGuideOverlay(
+    side: IdCardSide,
+    orientation: CardOrientation,
+    canSkipBack: Boolean,
+    onSkipBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier) {
+        // The frame stays centred (live detection expects the card there) but never grows into the
+        // bands above and below it, which hold the side label and Pip's coaching bubble.
+        val maxGuideHeight = (maxHeight - IdCardGuideReservedBand * 2).coerceAtLeast(maxHeight * 0.4f)
+        val ratio = ScanGuide.cardRatio(orientation)
+        val targetWidth = minOf(
+            maxWidth * ScanGuide.card(maxWidth / maxHeight, orientation).width,
+            maxGuideHeight * ratio,
+        )
+        val guideWidth by animateDpAsState(targetWidth, tween(CardGuideTurnMillis), label = "card_guide_width")
+        val guideHeight by animateDpAsState(targetWidth / ratio, tween(CardGuideTurnMillis), label = "card_guide_height")
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val guideWidthPx = guideWidth.toPx()
+            val guideHeightPx = guideHeight.toPx()
+            val left = (size.width - guideWidthPx) / 2f
+            val top = (size.height - guideHeightPx) / 2f
+            val guideRect = androidx.compose.ui.geometry.Rect(left, top, left + guideWidthPx, top + guideHeightPx)
+            val cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx())
+            val outsideMask = Path().apply {
+                fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
+                addRect(androidx.compose.ui.geometry.Rect(Offset.Zero, size))
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(guideRect, cornerRadius))
+            }
+            drawPath(path = outsideMask, color = Color.Black.copy(alpha = 0.52f))
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.7f),
+                topLeft = guideRect.topLeft,
+                size = guideRect.size,
+                cornerRadius = cornerRadius,
+                style = Stroke(width = 1.5.dp.toPx()),
+            )
+            // Corner brackets follow the frame's rounded corners instead of poking out past them.
+            val arm = 26.dp.toPx()
+            val radius = cornerRadius.x
+            val bracketStroke = Stroke(width = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            val corners = listOf(
+                guideRect.topLeft to Offset(1f, 1f),
+                guideRect.topRight to Offset(-1f, 1f),
+                guideRect.bottomRight to Offset(-1f, -1f),
+                guideRect.bottomLeft to Offset(1f, -1f),
+            )
+            corners.forEach { (corner, d) ->
+                val bracket = Path().apply {
+                    moveTo(corner.x + arm * d.x, corner.y)
+                    lineTo(corner.x + radius * d.x, corner.y)
+                    quadraticTo(corner.x, corner.y, corner.x, corner.y + radius * d.y)
+                    lineTo(corner.x, corner.y + arm * d.y)
+                }
+                drawPath(bracket, Color.White, style = bracketStroke)
+            }
+        }
+        // Sits just above the frame so it reads as the frame's title, not as text over the card.
+        Row(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    val gap = 10.dp.roundToPx()
+                    val y = -(guideHeight.roundToPx() / 2 + gap + placeable.height / 2)
+                    layout(placeable.width, placeable.height) { placeable.place(0, y) }
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = Color.Black.copy(alpha = 0.6f),
+            ) {
+                Text(
+                    text = when (side) {
+                        IdCardSide.FRONT -> stringResource(R.string.scan_mode_id_front_of_card)
+                        IdCardSide.BACK -> stringResource(R.string.scan_mode_id_back_of_card)
+                    },
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
+            if (canSkipBack) {
+                Surface(
+                    onClick = onSkipBack,
+                    shape = CircleShape,
+                    color = Color.Black.copy(alpha = 0.6f),
+                    // Accent outline and text set the action apart from the side label next to it.
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.heightIn(min = 40.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        Text(
+                            text = stringResource(R.string.scan_mode_id_skip_back),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -654,6 +890,8 @@ private fun ScanGridOverlay(
 
 @Composable
 private fun CameraPreviewFeedback(
+    mode: ScanMode,
+    side: IdCardSide,
     liveDetection: LiveDetectionUiState,
     modifier: Modifier = Modifier,
 ) {
@@ -662,6 +900,8 @@ private fun CameraPreviewFeedback(
     ) {
         if (LocalPipPreferences.current.showCameraCoaching) {
             PipCameraCoach(
+                mode = mode,
+                side = side,
                 liveDetection = liveDetection,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -672,8 +912,8 @@ private fun CameraPreviewFeedback(
             PreviewStatusHud(
                 liveDetection = liveDetection,
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 16.dp),
+                    .align(if (mode == ScanMode.ID_CARD) Alignment.BottomCenter else Alignment.TopCenter)
+                    .padding(vertical = 16.dp),
             )
         }
     }
@@ -776,7 +1016,7 @@ private fun RecentCaptureStack(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Description,
+                    imageVector = Icons.Outlined.Description,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.48f),
                     modifier = Modifier.size(22.dp),
@@ -842,6 +1082,7 @@ private fun CameraTopBar(
     torchEnabled: Boolean,
     torchAvailable: Boolean,
     onTorchToggle: () -> Unit,
+    cardOrientationControl: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -866,6 +1107,7 @@ private fun CameraTopBar(
             torchEnabled = torchEnabled,
             torchAvailable = torchAvailable,
             onTorchToggle = onTorchToggle,
+            cardOrientationControl = cardOrientationControl,
         )
     }
 }
@@ -880,10 +1122,11 @@ private fun CaptureControlStrip(
     torchEnabled: Boolean,
     torchAvailable: Boolean,
     onTorchToggle: () -> Unit,
+    cardOrientationControl: (@Composable () -> Unit)?,
 ) {
     val controls: @Composable () -> Unit = {
         TopControlButton(
-            icon = if (torchEnabled) Icons.Filled.FlashOn else Icons.Filled.FlashOff,
+            icon = if (torchEnabled) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
             label = if (torchEnabled) stringResource(R.string.scan_session_turn_flash_off) else stringResource(R.string.scan_session_turn_flash_on),
             active = torchEnabled,
             enabled = torchAvailable,
@@ -893,12 +1136,16 @@ private fun CaptureControlStrip(
             enabled = autoCaptureEnabled,
             onClick = onAutoCaptureToggle,
         )
-        TopControlButton(
-            icon = Icons.Filled.Grid3x3,
-            label = if (gridEnabled) stringResource(R.string.scan_session_hide_grid) else stringResource(R.string.scan_session_show_grid),
-            active = gridEnabled,
-            onClick = onGridToggle,
-        )
+        if (cardOrientationControl != null) {
+            cardOrientationControl()
+        } else {
+            TopControlButton(
+                icon = Icons.Filled.Grid3x3,
+                label = if (gridEnabled) stringResource(R.string.scan_session_hide_grid) else stringResource(R.string.scan_session_show_grid),
+                active = gridEnabled,
+                onClick = onGridToggle,
+            )
+        }
     }
 
     if (horizontal) {
@@ -1514,42 +1761,54 @@ private fun ImageProxy.toDetectionFrame(): DetectionFrame? {
     }
 
     val packedBytes = ByteArray(width * height * RgbaPixelStride)
-    val buffer = rgbaPlane.buffer
-    buffer.rewind()
-    val rowBuffer = ByteArray(rgbaPlane.rowStride)
+    val buffer = rgbaPlane.buffer.duplicate().apply { rewind() }
+    val packedRowBytes = width * RgbaPixelStride
+    val sourceRowBytes = (width - 1) * rgbaPlane.pixelStride + RgbaPixelStride
+    if (rgbaPlane.rowStride < sourceRowBytes ||
+        (height - 1L) * rgbaPlane.rowStride + sourceRowBytes > buffer.limit()
+    ) return null
 
-    for (rowIndex in 0 until height) {
-        val readableBytes = minOf(rgbaPlane.rowStride, buffer.remaining())
-        buffer.get(rowBuffer, 0, readableBytes)
-        for (columnIndex in 0 until width) {
-            val sourceIndex = columnIndex * rgbaPlane.pixelStride
-            if (sourceIndex + 3 >= readableBytes) {
-                break
+    if (rgbaPlane.pixelStride == RgbaPixelStride) {
+        if (rgbaPlane.rowStride == packedRowBytes) {
+            buffer.get(packedBytes)
+        } else {
+            for (row in 0 until height) {
+                buffer.position(row * rgbaPlane.rowStride)
+                buffer.get(packedBytes, row * packedRowBytes, packedRowBytes)
             }
-
-            val destinationIndex = ((rowIndex * width) + columnIndex) * RgbaPixelStride
-            packedBytes[destinationIndex] = rowBuffer[sourceIndex]
-            packedBytes[destinationIndex + 1] = rowBuffer[sourceIndex + 1]
-            packedBytes[destinationIndex + 2] = rowBuffer[sourceIndex + 2]
-            packedBytes[destinationIndex + 3] = rowBuffer[sourceIndex + 3]
+        }
+    } else {
+        for (row in 0 until height) {
+            for (column in 0 until width) {
+                buffer.position(row * rgbaPlane.rowStride + column * rgbaPlane.pixelStride)
+                buffer.get(packedBytes, row * packedRowBytes + column * RgbaPixelStride, RgbaPixelStride)
+            }
         }
     }
 
+    val crop = cropRect
     return DetectionFrame(
         width = width,
         height = height,
         rotationDegrees = imageInfo.rotationDegrees,
         bytes = packedBytes,
-        cropLeft = cropRect.left,
-        cropTop = cropRect.top,
-        cropRight = cropRect.right,
-        cropBottom = cropRect.bottom,
+        cropLeft = crop.left,
+        cropTop = crop.top,
+        cropRight = crop.right,
+        cropBottom = crop.bottom,
     )
 }
 
 private val OverlayFill = Color(0x2EFFFFFF)
 private val OverlayGrid = Color(0x22FFFFFF)
 private val OverlayGuide = Color(0xC2FFFFFF)
+
+/** Space kept clear above and below the ID card frame for the side label and the coaching bubble. */
+private val IdCardGuideReservedBand = 76.dp
+private const val CardGuideTurnMillis = 320
+
+/** Capture dock (144dp) plus the scan mode chips above it. */
+private val CameraSnackbarPortraitLift = 204.dp
 private val OverlayWarning = Color(0xFFFFC857)
 private const val RgbaPixelStride = 4
 private const val CameraPreviewTag = "ScanCameraPreview"

@@ -1,9 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.ui.res.pluralStringResource
 import `in`.c1ph3rj.scanly.feature.library.retentionLabel
 import `in`.c1ph3rj.scanly.domain.trash.TrashKind
-import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.expandVertically
@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,16 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.DocumentScanner
-import androidx.compose.material.icons.filled.Feedback
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.core.ui.ScanlyTestTags
@@ -59,10 +52,10 @@ import `in`.c1ph3rj.scanly.feature.rating.launchRating
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import `in`.c1ph3rj.scanly.R
+import `in`.c1ph3rj.scanly.feature.help.HelpCatalog
 import androidx.compose.ui.res.stringResource
 import `in`.c1ph3rj.scanly.core.common.appString
 import `in`.c1ph3rj.scanly.core.common.AppLocales
-import androidx.compose.material.icons.filled.Language
 
 @Composable
 fun SettingsRoute(
@@ -77,6 +70,8 @@ fun SettingsRoute(
     onOpenLanguage: () -> Unit = {},
     onOpenPip: () -> Unit = {},
     onOpenRecentlyDeleted: () -> Unit = {},
+    onOpenTags: () -> Unit = {},
+    onOpenNamingTemplates: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -100,6 +95,8 @@ fun SettingsRoute(
         onOpenPip = onOpenPip,
         onOpenStorage = onOpenStorage,
         onOpenRecentlyDeleted = onOpenRecentlyDeleted,
+        onOpenTags = onOpenTags,
+        onOpenNamingTemplates = onOpenNamingTemplates,
         onOpenDetection = onOpenDetection,
         onOpenTextRecognition = onOpenTextRecognition,
         onOpenWidgets = onOpenWidgets,
@@ -135,6 +132,8 @@ fun SettingsScreen(
     onOpenAbout: () -> Unit,
     onRateApp: () -> Unit,
     onOpenRecentlyDeleted: () -> Unit = {},
+    onOpenTags: () -> Unit = {},
+    onOpenNamingTemplates: () -> Unit = {},
     onDismissRatingCard: () -> Unit,
 ) {
     val content = uiState.content
@@ -159,7 +158,11 @@ fun SettingsScreen(
     }
     val textRecognitionSubtitle = when (uiState.ocrEngine) {
         OcrEngine.ML_KIT -> stringResource(R.string.settings_ml_kit_latin_script_languages)
-        OcrEngine.INDRA -> stringResource(R.string.settings_indra_ocr_100_languages_experimental)
+        OcrEngine.INDRA -> if (uiState.defaultOcrEngine == OcrEngine.INDRA) {
+            stringResource(R.string.settings_indra_ocr_100_languages)
+        } else {
+            stringResource(R.string.settings_indra_ocr_100_languages_experimental)
+        }
     }
     val storageSubtitle = buildString {
         uiState.storageUsage?.let {
@@ -175,11 +178,30 @@ fun SettingsScreen(
     LaunchedEffect(uiState.showRatingCard) {
         ratingCardState.targetState = uiState.showRatingCard
     }
+    val ratingCard: LazyListScope.() -> Unit = {
+        if (ratingCardState.currentState || ratingCardState.targetState) {
+            item(key = "rating") {
+                AnimatedVisibility(
+                    visibleState = ratingCardState,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    RateScanlyCard(
+                        onRate = onRateApp,
+                        onDismiss = {
+                            ratingCardState.targetState = false
+                            onDismissRatingCard()
+                        },
+                    )
+                }
+            }
+        }
+    }
 
     val preferencesGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_preferences)) {
             SettingsNavigationRow(
-                icon = Icons.Filled.Palette,
+                icon = ScanlyIcons.Appearance,
                 title = stringResource(R.string.settings_hub_sub_screens_appearance),
                 subtitle = appearanceSubtitle,
                 onClick = onOpenAppearance,
@@ -188,7 +210,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.Language,
+                icon = ScanlyIcons.Language,
                 title = stringResource(R.string.settings_language),
                 subtitle = languageSubtitle,
                 onClick = onOpenLanguage,
@@ -197,7 +219,6 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.Palette,
                 title = stringResource(R.string.settings_pip_your_helper),
                 subtitle = pipPreferences.settingsSummary(),
                 onClick = onOpenPip,
@@ -208,7 +229,7 @@ fun SettingsScreen(
     val libraryGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.library_library)) {
             SettingsNavigationRow(
-                icon = Icons.Filled.Storage,
+                icon = ScanlyIcons.Storage,
                 title = stringResource(R.string.settings_storage),
                 subtitle = storageSubtitle,
                 onClick = onOpenStorage,
@@ -217,17 +238,35 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.RestoreFromTrash,
+                icon = ScanlyIcons.RecentlyDeleted,
                 title = stringResource(R.string.recently_deleted_recently_deleted),
                 subtitle = stringResource(R.string.settings_pages_kept_documents_and_folders, TrashKind.PAGE.retentionLabel(), TrashKind.DOCUMENT.retentionLabel()),
                 onClick = onOpenRecentlyDeleted,
+            )
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            SettingsNavigationRow(
+                icon = ScanlyIcons.Tag,
+                title = stringResource(R.string.tags_settings_entry_title),
+                subtitle = stringResource(R.string.tags_settings_entry_summary),
+                onClick = onOpenTags,
+            )
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            SettingsNavigationRow(
+                icon = ScanlyIcons.NamingTemplate,
+                title = stringResource(R.string.naming_settings_entry_title),
+                subtitle = stringResource(R.string.naming_settings_entry_summary),
+                onClick = onOpenNamingTemplates,
             )
         }
     }
     val scanningGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_intelligence)) {
             SettingsNavigationRow(
-                icon = Icons.Filled.DocumentScanner,
+                icon = ScanlyIcons.DetectEdges,
                 title = stringResource(R.string.settings_hub_sub_screens_document_detection),
                 subtitle = detectionSubtitle,
                 onClick = onOpenDetection,
@@ -236,7 +275,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.TextFields,
+                icon = ScanlyIcons.RecognizeText,
                 title = stringResource(R.string.settings_text_recognition),
                 subtitle = textRecognitionSubtitle,
                 onClick = onOpenTextRecognition,
@@ -246,35 +285,41 @@ fun SettingsScreen(
     val homeScreenGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_home_screen)) {
             SettingsNavigationRow(
-                icon = Icons.Filled.Widgets,
+                icon = ScanlyIcons.Widgets,
                 title = stringResource(R.string.settings_hub_sub_screens_widgets),
-                subtitle = stringResource(R.string.settings_actions_scan_and_qr),
+                subtitle = stringResource(
+                    R.string.common_two_parts,
+                    stringResource(R.string.settings_widgets_tools),
+                    stringResource(R.string.home_recent_documents),
+                ),
                 onClick = onOpenWidgets,
             )
         }
     }
     val moreGroup: @Composable () -> Unit = {
         SettingsGroup(title = stringResource(R.string.settings_more)) {
-            if (!content?.faqs.isNullOrEmpty()) {
-                SettingsNavigationRow(
-                    icon = Icons.AutoMirrored.Filled.HelpOutline,
-                    title = stringResource(R.string.settings_detail_screens_help_faq),
-                    subtitle = pluralStringResource(R.plurals.common_topics, content.faqs.size, content.faqs.size),
-                    onClick = onOpenFaqs,
-                )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-            }
             SettingsNavigationRow(
-                icon = Icons.Filled.Feedback,
+                icon = ScanlyIcons.Help,
+                title = stringResource(R.string.settings_detail_screens_help_faq),
+                subtitle = pluralStringResource(
+                    R.plurals.common_topics,
+                    HelpCatalog.topics.size,
+                    HelpCatalog.topics.size,
+                ),
+                onClick = onOpenFaqs,
+            )
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            SettingsNavigationRow(
+                icon = ScanlyIcons.Feedback,
                 title = stringResource(R.string.feedback_title),
                 subtitle = stringResource(R.string.feedback_summary),
                 onClick = onOpenFeedback,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SettingsNavigationRow(
-                icon = Icons.Outlined.StarOutline,
+                icon = ScanlyIcons.Rate,
                 title = stringResource(R.string.home_rating_prompt_rate_scanly),
                 subtitle = stringResource(R.string.settings_leave_a_rating_on_google),
                 onClick = onRateApp,
@@ -283,7 +328,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
             SettingsNavigationRow(
-                icon = Icons.Filled.Info,
+                icon = ScanlyIcons.About,
                 title = stringResource(R.string.settings_hub_sub_screens_about),
                 subtitle = content?.appVersionLabel?.let { stringResource(R.string.settings_scanly, it) }
                     ?: stringResource(R.string.settings_version_updates_and_legal),
@@ -309,12 +354,17 @@ fun SettingsScreen(
                 CircularProgressIndicator()
             }
         } else {
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(bottom = innerPadding.calculateBottomPadding()),
                 contentAlignment = Alignment.TopCenter,
             ) {
+                val groupSpacing = 20.dp
+                val minGroupWidth = 280.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val twoPane = windowSizeInfo.useTwoPaneLayout &&
+                    minOf(maxWidth, windowSizeInfo.contentMaxWidth) -
+                    windowSizeInfo.horizontalPadding * 2 >= minGroupWidth * 2 + groupSpacing
                 LazyColumn(
                     modifier = if (windowSizeInfo.widthClass == WindowWidthClass.Compact) {
                         Modifier.fillMaxSize()
@@ -337,28 +387,12 @@ fun SettingsScreen(
                         )
                     }
 
-                    if (ratingCardState.currentState || ratingCardState.targetState) {
-                        item(key = "rating") {
-                            AnimatedVisibility(
-                                visibleState = ratingCardState,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically(),
-                            ) {
-                                RateScanlyCard(
-                                    onRate = onRateApp,
-                                    onDismiss = {
-                                        ratingCardState.targetState = false
-                                        onDismissRatingCard()
-                                    },
-                                )
-                            }
-                        }
-                    }
+                    if (!windowSizeInfo.isHeightConstrained) ratingCard()
 
-                    if (windowSizeInfo.useTwoPaneLayout) {
+                    if (twoPane) {
                         // Wide windows: two balanced columns of groups instead of rows stretched edge to edge.
                         item(key = "groups_two_pane") {
-                            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(groupSpacing)) {
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -383,6 +417,7 @@ fun SettingsScreen(
                         item(key = "home") { homeScreenGroup() }
                         item(key = "more") { moreGroup() }
                     }
+                    if (windowSizeInfo.isHeightConstrained) ratingCard()
                 }
             }
         }

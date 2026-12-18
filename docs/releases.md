@@ -6,19 +6,66 @@ Version policy and release history for Scanly.
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.22` |
-| Version code | `22` |
+| Version name | `1.0.25` |
+| Version code | `25` |
 | Application ID | `in.c1ph3rj.scanly` |
-| Room schema | `12` |
+| Room schema | `14` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
-| Prepared for release | 2026-11-20 |
+| Released | 2026-12-18 |
+| Status | **Stable public release.** Replaces 1.0.22 and includes 1.0.23 and 1.0.24, which stayed in internal testing |
 
 Canonical source: `versionCode` and `versionName` in `app/build.gradle.kts`.
 
 The version shown in Settings reads `versionName` via `DefaultSettingsRepository`.
 
 ### Release highlights
+
+Version **1.0.25** is the stable public release (relative to `1.0.22`, the previous public release). 1.0.23 and 1.0.24 were internal testing builds, so 1.0.25 is where their work reaches everyone:
+
+- **New in 1.0.25:** the tools on Home are the same size as the Scan, Import and Folder cards, with larger pictures; **See all** in the Library opens the folder grid with a smooth animation (each folder moves into place), without the "No documents" flash on the way back; folder tiles cost less to draw
+- **From 1.0.24:** upright and unusually shaped ID cards, ID copy at real card size, smooth zoom in the PDF reader, three favourite tools on Home, Help & FAQ per tool in 25 languages, new Favourite tools, Recent documents and ID card widgets, faster first opens
+- **From 1.0.23:** ID card and Book scan modes with print-ready PDF layouts, searchable PDFs, Indra OCR by default with ML Kit as the fallback, tags and naming templates, sharing images into Scanly, sharing one page or the whole document, tablet and large-screen layouts
+- Room schema 12 → 14; the migrations run automatically on first start
+
+See the [v1.0.25 release notes](release-notes/v1.0.25.md), which the in-app update dialog shows.
+
+Version **1.0.24** (relative to `1.0.23`; internal testing only, released publicly in 1.0.25):
+
+- ID cards: the camera guide turns for upright cards (or is set with **Card direction**), and cards that aren't bank-card shaped are detected and cropped along their own edges
+- **ID copy** prints real-size cards on a sheet cut to the card, or packed from the top of a paper size, with a matching preview
+- PDF reader: double tap in page-by-page view zooms into the tapped spot
+- Home shows three tools that adapt to what you use, and **View all tools**
+- Help & FAQ rebuilt with a section per tool, in all 25 languages; holding a tool opens its section
+- New **Favourite tools**, **Recent documents** and **ID card** widgets; the Actions widget resizes; taps and updates are reliable
+- Tools and Help & FAQ open faster, and a baseline profile lets Android compile the most used screens at install
+- Accent colour for selected tags, press highlights that fit their shapes, and corrected translations
+- No database change
+
+See the [v1.0.24 release notes](release-notes/v1.0.24.md).
+
+**Release checks for 1.0.25** (carried over from 1.0.24, plus the Library animation):
+
+- Scan real ID cards on a phone. Detection was measured on generated card photos, and cards on lined paper are its weakest case.
+- Check a signed `playStoreRelease` build on a phone, including an update from 1.0.22 (schema 12 to 14).
+- Place each widget on a phone's home screen, and update over an installed 1.0.22 with the Actions, Scan and QR widgets in place.
+- Open and close **See all** in the Library on a phone. The folder animation was profiled only on the emulator, whose graphics path limits every app to about 16 frames a second.
+
+Version **1.0.23** (relative to `1.0.22`; internal testing only, replaced by 1.0.24 and released publicly in 1.0.25):
+
+- Scan modes: Document, ID card and Book, switched in the camera and remembered per document; **Scan ID card** and **Scan book** in Tools
+- ID cards print as **Large copy** (default), **ID copy** (real card size) or **Separate pages**; book pages can go two to a sheet
+- Searchable PDFs, on by default, in every language Scanly reads
+- Indra OCR v1.2.0 is the default text engine, with ML Kit as the fallback; an engine you chose yourself is kept
+- Tags and naming templates, each with its own Settings page; search filters match any or all tags, or untagged documents
+- Share images from other apps into a new or existing document
+- **Share** on an open page offers this page (image) or the whole document (PDF)
+- Tablet and large-screen layouts for the Library, document workspace and page editor
+- Full-page PDF export setup with a scan preview
+- Cards lying on paper are cropped to the card, and book pages no longer include a strip of the facing page
+- Room schemas 13 (scan modes) and 14 (tags, naming templates)
+
+See the [v1.0.23 release notes](release-notes/v1.0.23.md).
 
 Version **1.0.22** (relative to `1.0.21`):
 
@@ -101,6 +148,29 @@ The compact GitHub release description used by the in-app update dialog is avail
 - Keep [VERSION.md](../VERSION.md) aligned with Gradle values.
 
 ## Recent releases
+
+### 1.0.25 (code 25) — 2026-12-18 (stable public release)
+
+- The public release of everything in 1.0.23 and 1.0.24
+- Larger tools on Home, matching the quick actions
+- Animated folder grid behind **See all** in the Library, without the "No documents" flash
+- Room schema 14 (12 in 1.0.22)
+
+### 1.0.24 (code 24) — 2026-12-16 (internal testing only; released in 1.0.25)
+
+- Upright and unusually shaped ID cards; ID copy without empty pages
+- Favourite tools on Home, Help & FAQ per tool, three new widgets
+- Smooth zoom in the PDF reader, faster first opens, corrected translations
+- Room schema stays at 14
+
+### 1.0.23 (code 23) — 2026-12-15 (internal testing only; released in 1.0.25)
+
+- ID card and Book scan modes with print-ready PDF layouts
+- Searchable PDFs; Indra OCR by default with ML Kit fallback
+- Tags, naming templates, and sharing images into Scanly
+- Share one page or the whole document
+- Tablet and large-screen layouts
+- Room schema 14
 
 ### 1.0.22 (code 22) — 2026-11-20
 
@@ -223,6 +293,28 @@ Major feature release:
 Full details: [CHANGELOG.md](../CHANGELOG.md)
 
 ## Upgrade notes
+
+### From 1.0.24 to 1.0.25 (schema 14)
+
+- No database changes and no manual migration steps.
+
+### From 1.0.23 to 1.0.24 (schema 14)
+
+- No database changes and no manual migration steps.
+- Placed widgets keep working: the provider class names are unchanged.
+- Tool use is counted from the first start of 1.0.24, so Home begins with the default three tools.
+
+### From 1.0.22 to 1.0.25 (schema 12 → 14), the public update
+
+- The steps for 1.0.23 below apply, then those for 1.0.24 and 1.0.25 above. They run automatically on first start; nothing needs to be done by hand.
+- Tool use is counted from the first start of 1.0.25, so Home begins with the default three tools.
+
+### From 1.0.22 to 1.0.23 (schema 14)
+
+- `MIGRATION_12_13` adds scan modes: `documents.preferredScanMode`, and `scan_pages.scanMode`, `idCardPairId` and `idCardSide`. Existing documents and pages become `document`.
+- `MIGRATION_13_14` adds the `tags`, `document_tags` and `naming_templates` tables. Existing rows are unchanged.
+- New pages are read with Indra OCR unless you picked an engine yourself. Pages already read keep their text until **Re-read existing pages**.
+- No manual migration steps are required.
 
 ### From 1.0.21 to 1.0.22 (schema 12)
 

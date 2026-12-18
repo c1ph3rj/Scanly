@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">АВТО</string>
+    <string name="id_card_orientation_title">Формат карты</string>
+    <string name="id_card_orientation_auto">Автоматический</string>
+    <string name="id_card_orientation_landscape">Горизонтальный</string>
+    <string name="id_card_orientation_portrait">Вертикальный</string>
+    <string name="id_card_orientation_current">Формат карты: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Карты в реальном размере, готовы к печати. Если выбран формат бумаги, на листе помещается несколько карт.</string>
+    <string name="id_card_copy_auto_fit_detail">Лист по размеру каждой карты</string>
+</resources>

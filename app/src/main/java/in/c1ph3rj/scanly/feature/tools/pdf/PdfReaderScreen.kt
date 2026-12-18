@@ -1,8 +1,14 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.animate
@@ -66,13 +72,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FitScreen
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.filled.ViewCarousel
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -320,7 +321,7 @@ private fun PdfReaderPasswordOverlay(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 ToolIconWell(
-                    icon = Icons.Filled.Lock,
+                    icon = Icons.Outlined.Lock,
                     size = 56.dp,
                     iconSize = 26.dp,
                     accent = true,
@@ -343,7 +344,7 @@ private fun PdfReaderPasswordOverlay(
                     trailingIcon = {
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
-                                imageVector = if (showPassword) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                imageVector = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                 contentDescription = if (showPassword) stringResource(R.string.export_share_hide_password) else stringResource(R.string.export_share_show_password),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -383,12 +384,18 @@ private fun PdfReaderViewer(
         initialPage = uiState.currentPageIndex.coerceAtLeast(0),
         pageCount = { uiState.pageCount.coerceAtLeast(1) },
     )
-    var zoomActive by remember { mutableStateOf(false) }
+    var documentZoomActive by remember { mutableStateOf(false) }
     var zoomResetKey by remember { mutableIntStateOf(0) }
     var showPages by rememberSaveable { mutableStateOf(false) }
     val zoomStates = remember(uiState.pageCount) {
         (0 until uiState.pageCount).associateWith { ZoomableImageState() }
     }
+    val zoomActive = if (uiState.readerLayout == PdfReaderLayout.Paged) {
+        zoomStates[pagerState.currentPage]?.isZoomActive == true
+    } else {
+        documentZoomActive
+    }
+    val zoomScope = rememberCoroutineScope()
     val pageCounter = formatPdfReaderPageCounter(uiState.currentPageIndex, uiState.pageCount)
     val documentTitle = uiState.documentTitle.ifBlank { "PDF" }
     val source = uiState.source
@@ -397,6 +404,12 @@ private fun PdfReaderViewer(
         snapshotFlow { pagerState.settledPage }
             .distinctUntilChanged()
             .collect { onPageChange(it) }
+    }
+    LaunchedEffect(pagerState, zoomStates) {
+        // A page left zoomed (by swiping past its edge) is back to fit on return.
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            zoomStates.forEach { (index, state) -> if (index != page) state.reset() }
+        }
     }
     LaunchedEffect(uiState.currentPageIndex) {
         if (pagerState.currentPage != uiState.currentPageIndex &&
@@ -422,20 +435,16 @@ private fun PdfReaderViewer(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(top = topInset, bottom = bottomInset),
-                        userScrollEnabled = pdfReaderParentScrollerEnabled(zoomActive),
                         key = { it },
                     ) { pageIndex ->
                         val bitmap = uiState.pageBitmaps[pageIndex]
                         val zoomState = zoomStates[pageIndex] ?: rememberZoomableImageState(pageIndex)
                         if (bitmap != null) {
                             ZoomableBitmapViewer(
-                                imageBitmap = bitmap.asImageBitmap(),
+                                imageBitmap = remember(bitmap) { bitmap.asImageBitmap() },
                                 state = zoomState,
                                 allowParentHorizontalGestures = pdfReaderAllowParentScrollGestures(),
                                 onSingleTap = onToggleChrome,
-                                onZoomActiveChange = {
-                                    zoomActive = pdfReaderZoomActive(zoomStates)
-                                },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         } else {
@@ -466,7 +475,7 @@ private fun PdfReaderViewer(
                         zoomActive = zoomActive,
                         onPageChange = onPageChange,
                         onToggleChrome = onToggleChrome,
-                        onZoomActiveChange = { active -> zoomActive = active },
+                        onZoomActiveChange = { active -> documentZoomActive = active },
                         topInset = topInset,
                         bottomInset = bottomInset,
                         zoomResetKey = zoomResetKey,
@@ -510,11 +519,13 @@ private fun PdfReaderViewer(
                     zoomActive = zoomActive,
                     canShare = pdfReaderCanShare(source),
                     onOpenPages = { showPages = true },
-                    onToggleLayout = onToggleReaderLayout,
-                    onResetZoom = {
+                    onToggleLayout = {
                         resetPdfReaderZoom(zoomStates)
+                        onToggleReaderLayout()
+                    },
+                    onResetZoom = {
+                        zoomStates[pagerState.currentPage]?.let { zoomScope.launch { it.animateReset() } }
                         zoomResetKey++
-                        zoomActive = false
                     },
                     onShare = { source?.let { sharePdfSource(context, it) } },
                 )
@@ -814,13 +825,13 @@ private fun ReaderBottomChrome(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ReaderBottomAction(
-                    icon = Icons.Filled.GridView,
+                    icon = Icons.Outlined.GridView,
                     label = stringResource(R.string.document_detail_pages),
                     onClick = onOpenPages,
                     modifier = Modifier.weight(1f),
                 )
                 ReaderBottomAction(
-                    icon = if (layout == PdfReaderLayout.Paged) Icons.Filled.ViewAgenda else Icons.Filled.ViewCarousel,
+                    icon = if (layout == PdfReaderLayout.Paged) Icons.Outlined.ViewAgenda else Icons.Outlined.ViewCarousel,
                     label = pdfReaderLayoutActionLabel(layout),
                     onClick = onToggleLayout,
                     modifier = Modifier.weight(1f),
@@ -835,7 +846,7 @@ private fun ReaderBottomChrome(
                 }
                 if (canShare) {
                     ReaderBottomAction(
-                        icon = Icons.Filled.Share,
+                        icon = Icons.Outlined.Share,
                         label = stringResource(R.string.document_detail_share_2),
                         onClick = onShare,
                         modifier = Modifier.weight(1f),
@@ -982,7 +993,14 @@ private fun ReaderPageThumbnail(
             .fillMaxWidth()
             // Clip before selectable so the ripple follows the 8dp highlight corners.
             .clip(highlightShape)
-            .selectable(selected = selected, role = Role.Button, onClick = onClick),
+            .selectable(
+                selected = selected,
+                interactionSource = null,
+                // Shows on the white page as well as on a dark sheet.
+                indication = ripple(color = MaterialTheme.colorScheme.primary),
+                role = Role.Button,
+                onClick = onClick,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

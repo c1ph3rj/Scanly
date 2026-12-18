@@ -28,7 +28,7 @@
     <string name="feedback_image_failed">ಕೆಲವು ಚಿತ್ರಗಳನ್ನು ಸೇರಿಸಲಾಗಲಿಲ್ಲ. 40 MB ವರೆಗಿನ ಓದಬಹುದಾದ ಚಿತ್ರಗಳನ್ನು ಬಳಸಿ.</string>
     <string name="feedback_missing_images">ಒಂದು ಚಿತ್ರ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ತೆಗೆದುಹಾಕಿ ಮತ್ತೆ ಸೇರಿಸಿ.</string>
     <string name="feedback_copy_images_note">ಪಠ್ಯ ನಕಲಿಸಲಾಗಿದೆ. ಇಮೇಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಚಿತ್ರಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಲಗತ್ತಿಸಿ.</string>
-    <string name="feedback_close_preview">ಮುನ್ನೋಟ ಮುಚ್ಚಿ</string>
+    <string name="feedback_close_preview">ಪೂರ್ವವೀಕ್ಷಣೆ ಮುಚ್ಚಿ</string>
     <string name="feedback_sent_title">ನಿಮ್ಮ ಅಭಿಪ್ರಾಯ ಕಳುಹಿಸಿದ್ದೀರಾ?</string>
     <string name="feedback_sent_message">ಇಮೇಲ್ ಕಳುಹಿಸಿದ್ದರೆ, ಈ ಫಾರ್ಮ್ ಅನ್ನು ಖಾಲಿ ಮಾಡಿ ಮುಚ್ಚಬಹುದು. ಇಲ್ಲದಿದ್ದರೆ ನಂತರ ಮುಂದುವರಿಸಲು ಕರಡನ್ನು ಉಳಿಸಿಕೊಳ್ಳಿ.</string>
     <string name="feedback_sent_yes">ಹೌದು, ಕಳುಹಿಸಿದ್ದೇನೆ</string>

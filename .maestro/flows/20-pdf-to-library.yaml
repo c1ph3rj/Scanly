@@ -1,0 +1,27 @@
+# A PDF from the phone becomes a document whose text can be read.
+appId: in.c1ph3rj.scanly
+name: "20 Add PDF to library"
+tags: [tools, ocr]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow:
+    file: ../subflows/open-tool.yaml
+    env:
+      TOOL: "Add to library"
+- runFlow:
+    file: ../subflows/pick-pdf-from-phone.yaml
+    env:
+      FILE: "maestro-report-${RUN_ID}.pdf"
+- tapOn: "Add 3 pages"
+- extendedWaitUntil:
+    visible: "Added to your library"
+    timeout: 90000
+- tapOn: "Open document"
+- extendedWaitUntil:
+    visible: "3 pages"
+    timeout: 20000
+- tapOn: "Document options"
+- tapOn: "Extract text"
+- extendedWaitUntil:
+    visible: ".*${SHOP} report.*"
+    timeout: 120000

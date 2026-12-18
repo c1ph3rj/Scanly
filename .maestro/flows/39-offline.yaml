@@ -1,0 +1,23 @@
+# Without any connection: import, read the text, find it, and export.
+appId: in.c1ph3rj.scanly
+name: "39 Offline"
+tags: [smoke, documents, ocr]
+---
+- setAirplaneMode: enabled
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-one-page.yaml
+- tapOn: "Document options"
+- tapOn: "Extract text"
+- extendedWaitUntil:
+    visible: ".*${SHOP}.*"
+    timeout: 120000
+- tapOn: "Back"
+- tapOn: "Document options"
+- tapOn: "Export & share"
+- tapOn: "Export PDF"
+- tapOn: "Continue"
+- tapOn: "Save PDF"
+- extendedWaitUntil:
+    visible: "Saved .*.pdf to Downloads/Scanly"
+    timeout: 120000
+- setAirplaneMode: disabled

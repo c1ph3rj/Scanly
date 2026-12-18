@@ -6,18 +6,18 @@ See also [docs/releases.md](docs/releases.md) for release policy and history wit
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.22` |
-| Version code | `22` |
+| Version name | `1.0.25` |
+| Version code | `25` |
 | Application ID | `in.c1ph3rj.scanly` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
-| Room schema version | `12` |
-| Release status | Prepared for release (2026-11-20) |
-| Branch | `master` |
+| Room schema version | `14` |
+| Release status | **Stable public release** (2026-12-18). Replaces `1.0.22`, the previous public release, and brings everything from `1.0.23` and `1.0.24`, which stayed in internal testing |
+| Branch | `feature/v1.0.25` |
 
 The version shown in **Settings** is read from `versionName` in `app/build.gradle.kts`.
 
-**Database:** Room schema **12**. Schemas **8–10** add Recently deleted (`MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`), schema **11** records the OCR engine for each page (`MIGRATION_10_11`), and schema **12** adds derived search text and rebuilds the page-text index (`MIGRATION_11_12`). Migrations run automatically; existing pages are re-indexed in the background without being read again.
+**Database:** Room schema **14**. Schemas **8–10** add Recently deleted (`MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`), schema **11** records the OCR engine for each page (`MIGRATION_10_11`), schema **12** adds derived search text and rebuilds the page-text index (`MIGRATION_11_12`), schema **13** adds scan modes (`MIGRATION_12_13`: the document's preferred mode, each page's mode, and the ID card pair and side), and schema **14** adds tags and naming templates (`MIGRATION_13_14`). Migrations run automatically; existing pages are re-indexed in the background without being read again.
 
 ## Versioning Policy
 
@@ -27,6 +27,18 @@ The version shown in **Settings** is read from `versionName` in `app/build.gradl
 - Record user-visible changes in `CHANGELOG.md` and keep this file aligned with the Gradle values.
 
 ## Release History
+
+### 1.0.25 (version code 25) — stable public release, 2026-12-18
+
+The stable release of the work in 1.0.23 and 1.0.24, which were in internal testing only: everyone updating from 1.0.22 gets all three versions' changes. New in 1.0.25 itself: the tools on Home are the same size as the Scan, Import and Folder cards above them, and **See all** in the Library opens the folder grid with a smooth animation, without the "No documents" flash on the way back. Room schema stays at 14 (from 12 in 1.0.22; migrations run automatically). See [CHANGELOG.md](CHANGELOG.md) for details.
+
+### 1.0.24 (version code 24) — internal testing only
+
+Replaced by 1.0.25, its stable release. The corrected follow-up to 1.0.23. ID cards: an upright camera guide that turns by itself, cards that aren't bank-card shaped, and an ID copy layout that wastes no paper. Smooth double-tap zoom in the PDF reader's page view, press highlights that fit their shapes, steadier widgets, and corrected translations. Adds three favourite tools on Home, a rebuilt and translated Help & FAQ that opens by holding a tool, new Favourite tools, Recent documents and ID card widgets, and faster first opens. Room schema stays at 14. See [CHANGELOG.md](CHANGELOG.md) for details.
+
+### 1.0.23 (version code 23) — internal testing only
+
+Replaced by 1.0.24, and released publicly as part of 1.0.25. Scan modes for ID cards (front then back, glare warning, Large copy and ID copy PDF layouts) and books (one page per capture, hands-free page turns, two pages per sheet), searchable PDFs, Indra OCR as the default text engine with ML Kit fallback, tags, naming templates, sharing images into Scanly, sharing one page or the whole document, and new tablet and large-screen layouts for the Library, documents and the page editor. Room schema 14. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ### 1.0.22 (version code 22)
 

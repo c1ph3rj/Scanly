@@ -1,6 +1,6 @@
 ﻿# Features
 
-Complete inventory of Scanly features as of **v1.0.22**.
+Complete inventory of Scanly features as of **v1.0.25**.
 
 ## Home dashboard
 
@@ -8,6 +8,7 @@ Complete inventory of Scanly features as of **v1.0.22**.
 - Quick actions: **Scan**, **Import**, **Folder**
 - **Recent folders** row: **New folder**, up to three recent folders, and a **View all** tile when more exist
 - **Recent documents** — up to four, as compact rows with a cover thumbnail, page count, and edited date
+- **Tools** — three tools below the recents (beside them on wide screens) and **View all tools**, in tiles as large as the Scan, Import and Folder cards, each with its picture across the top. They start as Scan ID card, Read PDF and Merge. A tool opened at least three times can take a place; it gives the place back once it is hardly used. Holding a tool opens its help
 - **Loading placeholders** — shimmering folder tiles and document rows show until the library's first load, so Home never flashes its empty state
 - **Daily tip** — one closable Pip tip a day about a real feature, under the greeting (see [Pip](#pip-the-helper))
 - **Gallery import** — pick up to 50 images from the system image picker (photo picker, Gallery, Google Photos, Files, Drive) to start a new document
@@ -18,7 +19,7 @@ Complete inventory of Scanly features as of **v1.0.22**.
 ## Library
 
 - Primary place to search, browse, and manage all content
-- **Three filter pills:** All, Folders (groups), Documents — rounded Material 3 surfaces (not underline tabs)
+- **Folder shelf** above the documents: **New folder**, your recent folders, and **See all**, which opens every folder as a grid in the same place. Each folder moves smoothly from the shelf into the grid, the documents step aside, and Back (or the arrow beside **Folders**) returns to the shelf
 - **Search** across document and group titles, with page-text matches in the dedicated search screen
 - **Six sort options** (name, date created, date updated — ascending and descending)
 - Paper-shaped document and folder cards with title and compact metadata; tap opens the item
@@ -26,13 +27,16 @@ Complete inventory of Scanly features as of **v1.0.22**.
 - Create, rename, and delete documents and groups; new items start with a suggested name plus clear / **Suggest name**
 - Move documents between groups or create a new group inline when moving
 - Open document detail or group detail from any list item
-- **All tab semantics:** foldered documents appear under their group, not in the main All list (unless searching)
+- **All documents:** the document list includes documents that are in folders; open a folder to see only its documents
+
+On tablets, the Library uses a sidebar or filter chips for document types and folders. Tapping a scan opens it; its Details panel is part of the document screen. Drag the divider to resize the sidebar, or hide it from the toolbar. A folder's menu has **Add documents** and **Export and share**. Use **Select** to check several scans and open **Merge PDFs** with those scans in selection order.
 
 ### Search inside scans
 
-- ML Kit Text Recognition v2 reads pages on-device using the bundled model; page images and recognized text are not uploaded
+- Indra OCR reads pages on-device, with the bundled ML Kit model as the fallback (or the engine you pick in **Settings › Text recognition**); page images and recognized text are not uploaded
 - Library search can match recognized or corrected page text as well as document and folder names
 - Results include highlighted excerpts and page numbers; documents with page-text matches rank above name-only matches
+- Search launched from a folder, unfiled scans or a document type starts with that filter. Expanded search previews a document cover or the selected page hit and opens the matching page in the reader.
 - Prefix matching, accent/case folding, exact quoted phrases, typo-tolerant names, correction suggestions, and filters for Everywhere / Names / Text in pages and document type
 - Open extracted text in **Text** view or **On page** view; copy, share, edit recognized text, or inspect text regions over the scan
 - Page indexing runs in the background after capture, import, retake, or edits; search indicates when pages are still being indexed
@@ -40,7 +44,7 @@ Complete inventory of Scanly features as of **v1.0.22**.
 ## Document scanning (camera session)
 
 - **Camera permission** — asked with context in onboarding, otherwise on first Scan/QR; the permission screen shows an empty viewfinder with Pip, an in-app retry if denied, and spells out the trip to **Settings** only after a permanent block
-- **Camera layout** — rounded 3:4 preview, Pip's coaching line at the bottom of the preview (with the auto-capture countdown), captures on the left, a labelled **AUTO** pill, quieter flash/grid buttons, and a fully tappable shutter ring
+- **Camera layout** — rounded 3:4 preview, Pip's coaching line at the bottom of the preview (with the auto-capture countdown), captures on the left, a labelled **AUTO** pill, quieter flash and grid buttons (in ID card mode, **Card direction** replaces the grid), and a fully tappable shutter ring
 - **Done** — once a page is captured, a teal **Done** button opens the document
 - **CameraX**-based manual capture with live preview
 - **Physical-document semantic gate** — rejects digital screens and non-documents before corner inference (optional; Settings toggle)
@@ -58,6 +62,14 @@ Complete inventory of Scanly features as of **v1.0.22**.
 - Portrait and landscape layouts with theme-aligned controls (v1.0.9)
 - Live camera keeps a clean overlay (no permanent model/latency HUD); use **Model benchmark** for measurements
 
+### Scan modes
+
+- **Document, ID card and Book** — switch above the shutter (beside the preview in landscape). Each document remembers its mode; a retake uses the page's own mode
+- **ID card orientation** — the guide starts in landscape and turns by itself for an upright card. **Card direction** sets Automatic, Landscape or Portrait. The back starts the way the front was
+- **ID card sizes** — cards from about 1.25 to 1.9 times as long as they are wide are detected and cropped along their own edges, not forced into the bank-card shape
+- **ID card** — a card-shaped guide, front then back linked as one card, **Front only** to skip the back, and a glare warning that holds auto-capture
+- **Book** — one page per capture inside a dashed guide, with the facing page trimmed off. After each capture the camera waits for the page to turn, for hands-free scanning
+
 ## Gallery import
 
 - Import up to **50 images** per pick from the system image picker (`ImageImportSupport`, `ACTION_GET_CONTENT`): gallery apps such as Gallery and Google Photos appear alongside Files, Downloads and Drive
@@ -66,9 +78,10 @@ Complete inventory of Scanly features as of **v1.0.22**.
 
 ## Tools hub
 
-Fourth bottom-nav tab, grouped into **Scan**, **PDF**, and **Utilities**:
+Fourth bottom-nav tab, grouped into **Scan**, **PDF**, and **Utilities**. Press and hold any tool to open its section in [Help & FAQ](#help--faq), also in a document's PDF tools:
 
 - **Scan a document** — create a document and open the camera session
+- **Scan ID card** and **Scan book** — open the camera in that mode
 - **Images to PDF** — gallery import (max 50 images) into a new document
 - **QR & barcode** — opens straight into scanning; Create is a tab on the same screen
 - **Image to text** — pick photos (max 50) or a Scanly scan; photos become a new document, then the [Extracted text](#search-inside-scans) screen reads them on-device
@@ -104,6 +117,7 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 
 - Scanly appears as **Open in Scanly** for PDFs opened (`ACTION_VIEW`) or shared (`ACTION_SEND`) from Files, mail, chat, and cloud apps
 - The PDF is copied into the app cache (`cache/incoming_pdf/`, newest few kept) and opens in the Reader; the original is never touched
+- Images shared from Photos, Files, chat and other apps (one or several, up to 50) open a sheet: **New document**, or pick a document to add them to as pages. They go through the same import as the in-app photo picker
 - Waits for onboarding to finish, like widget and shortcut launches
 
 ## Sign documents
@@ -123,22 +137,27 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 - **Delete** individual pages from review
 - **Rename** document (does not affect first-page thumbnail — v1.0.9 fix)
 - **Split into documents** (⋮): tap the gaps between pages to cut; each part becomes a new document in the same folder with copies of its page images, text and signature layers. **Keep the original** (on by default) or send it to Recently deleted
-- **PDF tools** (⋮): Compress, Merge with other PDFs, Split into PDFs, Password protect, Add watermark, Save pages as images — each opens with this document already picked
+- **PDF tools** (⋮ › PDF tools sheet) offers Compress, Merge with other PDFs, Split into PDFs, Password protect, Add watermark, and Save pages as images. Compact rows pair short descriptions with the same 2.5D illustrations as the Tools tab. Each tool opens with this document already picked.
+- **Tags** (⋮ › Edit tags, or the tag row once any tag exists): pick or create tags in a sheet
 - **Assign to group** or remove from group (with inline new-folder creation)
 - Add more pages via scan session or gallery import
 - Open page preview for full-screen review
+- The expanded document workspace keeps the page strip, review canvas, and Details together when space allows. **Pages** and **Text** share the current page. Find in the text reader searches the document, with controls for the previous and next match. Medium layouts open Details from the document toolbar.
 - **NEEDS_REVIEW** indicator when corner detection fails
 - **Export and share:**
-  - PDF with optional open password, footer page numbers, auto/portrait/landscape orientation, print-size or auto-fit pages, and margins
-  - Image archive (ZIP of JPEGs)
-  - **Save** writes directly to the configured export folder (no per-export file creator)
+  - **Export PDF** previews the scan and lets you set searchable text (on by default), an open password, footer page numbers, orientation, page size, and margins
+  - **ID cards** can be exported as **Large copy** (front and back enlarged on one sheet, the default), **ID copy** (real card size: a sheet cut to the card with Auto fit, or several cards from the top of a paper size) or **Separate pages**. The preview shows the finished sheet
+  - **Book pages** can go **Two side by side** (the default), **Two stacked**, or on separate pages
+  - **Continue** opens **Save or share**. **Save PDF** writes to the folder shown on the tile. **Share PDF** opens the Android share sheet
+  - **Save images ZIP** exports JPEGs in an archive, and **Share pages** sends the images directly
 
 ## Page preview
 
 - Swipeable full-page review within a document — only the image moves; chrome stays fixed
+- While the top bar and action dock show, the page fits between them so they never cover it; tap the page to hide them and see it full screen
 - Page title follows the selected page
-- Pinch/double-tap zoom; double-tap or fit-to-screen icon resets to fitted scale; zoom level hidden at 1.0×
-- **Overflow menu:** Share page, Edit page, Retake, Delete (with confirmation)
+- Pinch or double-tap to zoom into the tapped spot; double-tap again or the fit-to-screen icon returns to the fitted page. Swiping past the edge of a zoomed page goes to the next one. Zoom level hidden at 1.0×
+- **Actions:** Share (this page as an image, or the whole document as a PDF), Edit, Sign, Retake, Delete (with confirmation)
 - Navigate to page editor from any page
 
 ## Page editor
@@ -168,7 +187,21 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 - **Group export:**
   - Single merged PDF (all pages across all group documents)
   - Zipped PDF set (one PDF per document)
-  - Uses the same password, page number, orientation, page size, and margin controls as a single-document PDF
+  - Choose either format, set the PDF options, then save to the configured export folder or share through Android
+
+## Tags
+
+- Any number of tags per document, alongside its folder; names are unique ignoring case
+- Search › Filters › Tags (match any or all of the chosen tags, or find untagged documents); queries match tag names, and `-word` exclusions apply to tags
+- **Settings › Tags** (`settings/tags`): create, rename, delete with live document counts; deleting a tag keeps its documents
+- Tags survive Recently deleted, are copied by Split into documents, and are cleared by Clear all data
+
+## Naming templates
+
+- **Settings › Naming templates** (`settings/naming`): saved patterns with placeholders `{date}`, `{time}`, `{datetime}`, `{iso}`, `{year}`, `{month}`, `{day}`, `{weekday}`, `{n}` (counts up to keep names unique), live preview and validation
+- One template can be the default for new documents and the Scan shortcut; otherwise the built-in "Scan <date time>" is used
+- **Suggest name** cycles the default, then the built-in formats, then the other templates
+- Kept by Clear all data
 
 ## Settings
 
@@ -181,11 +214,18 @@ Main **Settings** hub keeps a short list; details open as sub-screens:
 | Language | `settings/language` | Choose one of 25 app languages or System default, then tap Apply to save and switch |
 | Storage | `settings/storage` | Usage, export path, clear temporary exports, clean empty items, clear all |
 | Document detection | `settings/detection` | Automatic or manual models, document gate, model benchmark |
-| Widgets | `settings/widgets` | Pin Actions / Scan / QR |
-| Help & FAQ | `settings/faq` | Searchable, category-filtered FAQ with 46 answers |
+| Widgets | `settings/widgets` | Preview and add each of the six widgets |
+| Help & FAQ | `settings/faq` | 27 topics with 55 answers; search, category filter, links to the tools |
 | About | `settings/about` | Version, updates, support links, privacy/terms/licenses |
 
 - **Rate Scanly** — a dismissible Settings card and permanent row open the same Google Play rating; a Home reminder may appear after a completed export, share, or PDF tool and is limited to once every 30 days
+
+### Help & FAQ
+
+- A section for every tool, plus topics such as editing pages, search, export, privacy and troubleshooting; translated into all 25 languages
+- Search matches titles, questions and answers in the app's language, ignoring case and Latin accents
+- Tool sections have a button that opens the tool; **Send feedback** is at the end of the list
+- Opens at a tool's section when you hold that tool
 
 ### Storage (`settings/storage`)
 
@@ -217,14 +257,16 @@ Library backup and restore were removed in v1.0.18.
 
 ## Home-screen widgets and quick actions
 
-- **Actions widget (4×1)** — capsule bar with Scan, Import, QR, and Library icon wells
-- **Scan widget (1×1)** — brand circle only (no card background); starts a new camera scan
-- **QR widget (1×1)** — brand circle only (no card background); opens the QR tool
+- **Actions (4×1, resizable)** — Scan, Import, QR and Library; changes between a bar, columns and a grid as it is resized
+- **Favourite tools (4×1, resizable)** — the same three tools as Home, plus **All tools**
+- **Recent documents (4×3, resizable)** — the latest documents with first page, name, page count and date; shows one to six rows depending on its height. Tap a row to open the document. It shows names and first pages on the home screen, and stays off the lock screen on Android 16 and later
+- **Scan (1×1)**, **ID card (1×1)** and **QR (1×1)** — a brand circle that opens the camera, the camera in ID card mode, or the QR tool
 - **Device theming** — pill/glyph colors follow system light/dark mode
 - **Reliable first paint** — layouts avoid RemoteViews layer-list icons so content is visible immediately after placement
-- **Add from Settings → Widgets** — pin Actions / Scan / QR when the launcher supports `requestPinAppWidget`
+- **Language** — widget text follows Scanly's language
+- **Add from Settings → Widgets** — a preview and an **Add** button per widget, when the launcher supports `requestPinAppWidget`
 - **Launcher quick actions** — long-press the app icon for Scan, QR, Import, and Library
-- All entry points use explicit `MainActivity` launch actions (`in.c1ph3rj.scanly.action.*`) and are held until onboarding completes
+- All entry points use explicit `MainActivity` launch actions (`in.c1ph3rj.scanly.action.*`) and are held until onboarding completes. Tools open on top of the current screen, so Back returns to it
 
 ## Pip, the helper
 

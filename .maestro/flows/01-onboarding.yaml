@@ -1,0 +1,55 @@
+# First start: welcome screen, language search, onboarding pages, camera declined, Home.
+appId: in.c1ph3rj.scanly
+name: "01 Onboarding"
+tags: [smoke]
+---
+- runFlow: ../subflows/first-launch.yaml
+- assertVisible:
+    id: "welcome_phone_language"
+
+# A search without a match says so; clearing it brings the list back.
+- tapOn:
+    id: "welcome_search"
+- inputText: "zzzz"
+- assertVisible:
+    id: "welcome_no_match"
+- tapOn:
+    id: "welcome_search_clear"
+- assertNotVisible:
+    id: "welcome_no_match"
+- hideKeyboard
+- tapOn:
+    id: "welcome_continue"
+
+# Page by page, with Back.
+- assertVisible:
+    id: "onboarding_screen"
+- tapOn:
+    id: "onboarding_continue"
+- tapOn:
+    id: "onboarding_back"
+- tapOn:
+    id: "onboarding_continue"
+- tapOn:
+    id: "onboarding_continue"
+- tapOn:
+    id: "onboarding_get_started"
+- assertVisible:
+    id: "onboarding_permission_sheet"
+- tapOn:
+    id: "onboarding_camera_later"
+- extendedWaitUntil:
+    visible:
+      id: "home_screen"
+    timeout: 15000
+- assertVisible: "No documents yet"
+
+# Onboarding is shown once.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "home_screen"
+    timeout: 30000
+- assertNotVisible:
+    id: "welcome_screen"

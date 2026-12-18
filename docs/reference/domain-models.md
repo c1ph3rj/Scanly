@@ -39,7 +39,7 @@ Legacy storage values are read through `PageFilterPreset.fromStorage` and remapp
 
 | Model | File | Purpose |
 | --- | --- | --- |
-| `PdfExportOptions` | `PdfExportOptions.kt` | Password, page numbers, page size, orientation, margins |
+| `PdfExportOptions` | `PdfExportOptions.kt` | Searchable text, password, page numbers, page size, orientation, margins, ID card and book layouts |
 | `ExportArtifact` | `ExportArtifact.kt` | Export result with file path and metadata |
 | `ShareArtifact` | `ShareArtifact.kt` | Share-ready artifact with URI info |
 | `SavedExport` | `SavedExport.kt` | Final shared-storage name, destination label, and URI |
@@ -63,8 +63,8 @@ Legacy storage values are read through `PageFilterPreset.fromStorage` and remapp
 | --- | --- | --- |
 | `ThemeMode` | `ThemeMode.kt` | `SYSTEM`, `LIGHT`, `DARK` |
 | `DocumentCornerModel` | `DocumentCornerModel.kt` | `LITE`, `STANDARD`, `HIGH`, `ACCURATE` with storage values and display names |
-| `SettingsContent` | `SettingsContent.kt` | Aggregated FAQs and licenses for Settings |
-| `SettingsFaq` | `SettingsFaq.kt` | Single FAQ entry |
+| `SettingsContent` | `SettingsContent.kt` | Licenses, website and version label for Settings |
+| `ToolUsage` / `FavoriteToolsState` | `domain/tools/FavoriteToolsPolicy.kt` | Opens and score per tool, and the three tools shown |
 | `LicenseInfo` | `LicenseInfo.kt` | Third-party license entry |
 | `AppStorageUsage` | `AppStorageUsage.kt` | Byte counts for library files, temporary export cache, and the database/search index |
 

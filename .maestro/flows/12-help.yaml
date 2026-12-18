@@ -1,0 +1,34 @@
+# Holding a tool opens Help & FAQ at that tool, and Help can be searched.
+appId: in.c1ph3rj.scanly
+name: "12 Help"
+tags: [settings]
+---
+- runFlow: ../subflows/start-clean.yaml
+- scrollUntilVisible:
+    element:
+      id: "home_tool_PdfMerge"
+    centerElement: true
+- longPressOn:
+    id: "home_tool_PdfMerge"
+- assertVisible:
+    id: "help_screen"
+- assertVisible:
+    id: "help_topic_pdf_merge"
+- tapOn: "Back"
+- assertVisible:
+    id: "home_screen"
+
+- tapOn:
+    id: "scanly_nav_settings"
+- scrollUntilVisible:
+    element: "Help & FAQ"
+    centerElement: true
+- tapOn: "Help & FAQ"
+- tapOn: "Search help"
+- inputText: "watermark"
+- extendedWaitUntil:
+    visible:
+      id: "help_topic_pdf_watermark"
+    timeout: 10000
+- assertNotVisible:
+    id: "help_topic_qr"

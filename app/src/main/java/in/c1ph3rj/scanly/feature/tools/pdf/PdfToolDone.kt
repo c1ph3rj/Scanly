@@ -2,7 +2,6 @@ package `in`.c1ph3rj.scanly.feature.tools.pdf
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -30,7 +29,6 @@ import `in`.c1ph3rj.scanly.feature.tools.ToolSplitPanes
 import `in`.c1ph3rj.scanly.feature.tools.ToolSplitMaxWidth
 import `in`.c1ph3rj.scanly.feature.tools.ToolColumnMaxWidth
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -99,9 +97,9 @@ fun PdfToolDoneScreen(
                     loading = preview == null,
                     elevation = 10.dp,
                     contentDescription = stringResource(R.string.pdf_tool_done_open_the_finished_pdf),
-                    modifier = Modifier
-                        .width(if (split) 200.dp else 128.dp)
-                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.pdf_tool_done_open_pdf), onClick = onOpenPreview),
+                    modifier = Modifier.width(if (split) 200.dp else 128.dp),
+                    onClick = onOpenPreview,
+                    onClickLabel = stringResource(R.string.pdf_tool_done_open_pdf),
                     overlay = previewOverlay,
                 )
                 previewBadge?.invoke(this)

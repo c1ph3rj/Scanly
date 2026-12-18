@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Xem mọi công cụ</string>
+    <string name="launch_document_gone">Tài liệu này không còn trong thư viện của bạn.</string>
+    <string name="widget_tools_label">Công cụ Scanly</string>
+    <string name="widget_tools_description">Ba công cụ bạn dùng nhiều nhất và lối vào mọi công cụ khác.</string>
+    <string name="widget_all_tools">Tất cả</string>
+    <string name="widget_recent_label">Tài liệu gần đây Scanly</string>
+    <string name="widget_recent_description">Mở tài liệu mới nhất chỉ với một lần nhấn. Tên và trang đầu của tài liệu sẽ hiện trên màn hình chính.</string>
+    <string name="widget_recent_empty">Bản quét của bạn sẽ hiện ở đây.</string>
+    <string name="widget_recent_unavailable">Mở Scanly để xem tài liệu của bạn.</string>
+    <string name="widget_recent_sample_1">Hợp đồng thuê nhà</string>
+    <string name="widget_recent_sample_1_meta">4 trang</string>
+    <string name="widget_recent_sample_2">Hóa đơn tiền điện</string>
+    <string name="widget_recent_sample_2_meta">1 trang</string>
+    <string name="widget_id_card_label">Thẻ căn cước Scanly</string>
+    <string name="widget_id_card_description">Quét mặt trước và mặt sau của thẻ căn cước.</string>
+    <string name="settings_widgets_tools">Công cụ yêu thích</string>
+    <string name="settings_widgets_id_card">Tiện ích Thẻ căn cước</string>
+    <string name="settings_widgets_add">Thêm</string>
+    <string name="settings_widgets_add_named">Thêm %1$s vào màn hình chính</string>
+    <string name="settings_widgets_resize_hint">Bạn có thể đổi kích thước các tiện ích này sau khi thêm.</string>
+</resources>

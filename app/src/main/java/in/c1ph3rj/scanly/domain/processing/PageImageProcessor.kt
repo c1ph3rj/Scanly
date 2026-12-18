@@ -1,9 +1,11 @@
 package `in`.c1ph3rj.scanly.domain.processing
 
+import `in`.c1ph3rj.scanly.core.ml.CardOrientation
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 
 interface PageImageProcessor {
     suspend fun processCapture(
@@ -12,6 +14,10 @@ interface PageImageProcessor {
         thumbnailPath: String,
         filterPreset: PageFilterPreset = PageFilterPreset.AUTO,
         filterAdjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
+        /** Tunes still-image detection (Book keeps its gutter trim, ID skips it). */
+        scanMode: ScanMode = ScanMode.DOCUMENT,
+        /** Which way round the ID card guide was when the photo was taken, if it was. */
+        cardOrientation: CardOrientation? = null,
     ): ProcessedPageArtifacts
 
     suspend fun reprocessPage(
@@ -23,6 +29,7 @@ interface PageImageProcessor {
         filterPreset: PageFilterPreset,
         filterAdjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
         detectDocumentWhenCropQuadMissing: Boolean = true,
+        scanMode: ScanMode = ScanMode.DOCUMENT,
     ): ProcessedPageArtifacts
 
     /**
@@ -32,6 +39,7 @@ interface PageImageProcessor {
     suspend fun detectDocumentCorners(
         rawImagePath: String,
         rotationDegrees: Int,
+        scanMode: ScanMode = ScanMode.DOCUMENT,
     ): DocumentCornerQuad?
 }
 

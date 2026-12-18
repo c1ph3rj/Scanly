@@ -1,0 +1,22 @@
+# Stamps both pages with a preset text.
+appId: in.c1ph3rj.scanly
+name: "17 Watermark PDF"
+tags: [tools]
+---
+- runFlow:
+    file: ../subflows/tool-on-import.yaml
+    env:
+      TOOL: "Watermark"
+- extendedWaitUntil:
+    visible: "Preview of page 1 with the watermark"
+    timeout: 30000
+- tapOn: "DRAFT"
+- tapOn: "Apply to 2 pages"
+- extendedWaitUntil:
+    visible: "Watermark added"
+    timeout: 60000
+- assertVisible: "DRAFT"
+- tapOn: "Open the finished PDF"
+- extendedWaitUntil:
+    visible: "1 / 2"
+    timeout: 30000

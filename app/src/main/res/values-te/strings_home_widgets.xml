@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">అన్ని టూల్స్ చూడండి</string>
+    <string name="launch_document_gone">ఈ డాక్యుమెంట్ ఇప్పుడు మీ లైబ్రరీలో లేదు.</string>
+    <string name="widget_tools_label">Scanly టూల్స్</string>
+    <string name="widget_tools_description">మీరు ఎక్కువగా వాడే మూడు టూల్స్, మిగతా అన్ని టూల్స్‌కు వెళ్లే బటన్.</string>
+    <string name="widget_all_tools">అన్ని టూల్స్</string>
+    <string name="widget_recent_label">Scanly ఇటీవలి డాక్యుమెంట్‌లు</string>
+    <string name="widget_recent_description">మీ ఇటీవలి డాక్యుమెంట్‌లను ఒక్క ట్యాప్‌తో తెరవండి. వాటి పేర్లు, మొదటి పేజీలు మీ హోమ్ స్క్రీన్‌పై కనిపిస్తాయి.</string>
+    <string name="widget_recent_empty">మీ స్కాన్‌లు ఇక్కడ కనిపిస్తాయి.</string>
+    <string name="widget_recent_unavailable">మీ డాక్యుమెంట్‌లను చూడటానికి Scanlyని తెరవండి.</string>
+    <string name="widget_recent_sample_1">అద్దె ఒప్పందం</string>
+    <string name="widget_recent_sample_1_meta">4 పేజీలు</string>
+    <string name="widget_recent_sample_2">కరెంట్ బిల్లు</string>
+    <string name="widget_recent_sample_2_meta">1 పేజీ</string>
+    <string name="widget_id_card_label">Scanly ID కార్డ్</string>
+    <string name="widget_id_card_description">ID కార్డ్ ముందు, వెనుక భాగాలను స్కాన్ చేయండి.</string>
+    <string name="settings_widgets_tools">ఇష్టమైన టూల్స్</string>
+    <string name="settings_widgets_id_card">ID కార్డ్ విడ్జెట్</string>
+    <string name="settings_widgets_add">జోడించండి</string>
+    <string name="settings_widgets_add_named">హోమ్ స్క్రీన్‌కు %1$s జోడించండి</string>
+    <string name="settings_widgets_resize_hint">విడ్జెట్‌లను జోడించిన తర్వాత వాటి సైజ్‌ను మార్చవచ్చు.</string>
+</resources>

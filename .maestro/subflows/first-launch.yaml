@@ -1,0 +1,25 @@
+# Starts Scanly as a new install without camera access and waits for the welcome screen.
+appId: in.c1ph3rj.scanly
+---
+- clearState
+- launchApp:
+    permissions:
+      camera: deny
+- extendedWaitUntil:
+    visible:
+      id: "welcome_continue"
+    timeout: 20000
+    optional: true
+# After clearing its data, Android sometimes removes the old task late and closes the new start with it.
+- runFlow:
+    when:
+      notVisible:
+        id: "welcome_continue"
+    commands:
+      - launchApp:
+          permissions:
+            camera: deny
+- extendedWaitUntil:
+    visible:
+      id: "welcome_continue"
+    timeout: 30000

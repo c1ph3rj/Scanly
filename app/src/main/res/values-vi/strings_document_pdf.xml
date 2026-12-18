@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_menu_pdf_tools">"Công cụ PDF"</string>
+    <string name="document_pdf_tools_sheet_subtitle">"Mỗi công cụ tạo một PDF mới từ “%1$s”. Bản quét của bạn vẫn giữ nguyên."</string>
+    <string name="document_pdf_tools_password_caption">"Khóa bằng mật khẩu"</string>
+    <string name="document_pdf_tools_images_caption">"Mỗi trang một tệp ảnh"</string>
+    <string name="pdf_export_title">Xuất PDF</string>
+    <string name="pdf_export_page_layout">Bố cục trang</string>
+    <string name="pdf_export_text_and_security">Văn bản và bảo mật</string>
+    <string name="pdf_export_save_or_share">Lưu hoặc chia sẻ</string>
+    <string name="pdf_export_choose_an_app">Chọn một ứng dụng</string>
+</resources>

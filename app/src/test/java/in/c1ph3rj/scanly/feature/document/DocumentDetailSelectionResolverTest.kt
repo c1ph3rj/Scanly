@@ -50,6 +50,30 @@ class DocumentDetailSelectionResolverTest {
     }
 
     @Test
+    fun filmstripReorderFollowsTheReadingDirection() {
+        // Three 100 px tiles in a row; the last page is dragged past the first one's centre.
+        val ids = listOf("page-1", "page-2", "page-3")
+        fun target(reversed: Boolean, dragX: Float): Int? {
+            val order = if (reversed) ids.reversed() else ids
+            val bounds = order.withIndex().associate { (slot, id) -> id to Rect(slot * 100f, 0f, slot * 100f + 90f, 120f) }
+            return resolvePageReorderTargetIndex(
+                pageIds = ids,
+                pageBounds = bounds,
+                draggedPageId = "page-3",
+                dragCenter = Offset(dragX, 60f),
+                visibleBounds = Rect(0f, 0f, 300f, 120f),
+                horizontal = true,
+                reversed = reversed,
+            )
+        }
+
+        assertEquals(0, target(reversed = false, dragX = 10f))
+        assertEquals(0, target(reversed = true, dragX = 290f))
+        assertEquals(2, target(reversed = false, dragX = 290f))
+        assertEquals(2, target(reversed = true, dragX = 10f))
+    }
+
+    @Test
     fun reorderTargetInsertsBeforeFirstRemainingPage() {
         assertEquals(
             0,

@@ -48,7 +48,6 @@ class InMemorySettingsRepository : SettingsRepository {
     override suspend fun loadSettingsContent(): ScanlyResult<SettingsContent> =
         runLibraryResult("Could not load settings content.") {
             SettingsContent(
-                faqs = emptyList(),
                 licenses = emptyList(),
                 developerWebsite = "https://scanly.app",
                 appVersionLabel = "1.0.16",

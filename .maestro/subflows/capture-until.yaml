@@ -1,0 +1,21 @@
+# In the camera: presses Capture until ${RESULT} shows. It can take more than one press, because
+# until the camera has started, Capture only answers "Camera is not ready yet".
+appId: in.c1ph3rj.scanly
+---
+# Auto-capture could take a page of its own in between.
+- runFlow:
+    when:
+      visible: "Turn auto-capture off"
+    commands:
+      - tapOn: "Turn auto-capture off"
+- repeat:
+    times: 4
+    while:
+      notVisible: ${RESULT}
+    commands:
+      - tapOn: "Capture"
+      - extendedWaitUntil:
+          visible: ${RESULT}
+          timeout: 10000
+          optional: true
+- assertVisible: ${RESULT}

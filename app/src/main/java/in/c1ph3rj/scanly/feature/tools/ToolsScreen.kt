@@ -3,7 +3,6 @@ package `in`.c1ph3rj.scanly.feature.tools
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
@@ -40,11 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -53,8 +52,8 @@ import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.core.ui.ScanlyTestTags
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
-import `in`.c1ph3rj.scanly.domain.model.DocumentTitleFormat
-import `in`.c1ph3rj.scanly.feature.components.DocumentTitleDialog
+import `in`.c1ph3rj.scanly.domain.model.TitleSuggestionOption
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.feature.components.ScanlyImportProgressOverlay
 import kotlinx.coroutines.flow.collectLatest
 import `in`.c1ph3rj.scanly.R
@@ -65,9 +64,11 @@ fun ToolsRoute(
     onOpenDocument: (String) -> Unit,
     onOpenScanSession: (String) -> Unit,
     onOpenTool: (String) -> Unit,
+    onOpenToolHelp: (ToolActionId) -> Unit = {},
 ) {
     val viewModel: ToolsViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val titleSuggestionOptions by viewModel.titleSuggestionOptions.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val importImagesLauncher = rememberLauncherForActivityResult(
@@ -96,7 +97,9 @@ fun ToolsRoute(
             importImagesLauncher.launch(ImageImportSupport.createPickRequest())
         },
         onOpenTool = onOpenTool,
+        onOpenToolHelp = onOpenToolHelp,
         onSuggestTitle = viewModel::suggestDocumentTitle,
+        titleSuggestionOptions = titleSuggestionOptions,
     )
 }
 
@@ -104,21 +107,28 @@ fun ToolsRoute(
 fun ToolsScreen(
     uiState: ToolsUiState,
     snackbarHostState: SnackbarHostState,
-    onScan: (String) -> Unit,
+    onScan: (String, ScanMode) -> Unit,
     onImport: () -> Unit,
     onOpenTool: (String) -> Unit,
-    onSuggestTitle: suspend (DocumentTitleFormat) -> String,
+    onSuggestTitle: suspend (TitleSuggestionOption) -> String,
+    titleSuggestionOptions: List<TitleSuggestionOption> = emptyList(),
+    /** Holding a tile opens Help & FAQ at that tool, also while the tile is disabled. */
+    onOpenToolHelp: (ToolActionId) -> Unit = {},
 ) {
-    // Survive rotation: do not re-open the title dialog after a config change.
-    var createDialogVisible by rememberSaveable { mutableStateOf(false) }
+    // The mode of the scan whose title dialog is open; null when closed. Survives rotation.
+    var pendingScanMode by rememberSaveable { mutableStateOf<ScanMode?>(null) }
     val windowSizeInfo = rememberWindowSizeInfo()
     val isCompactWidth = windowSizeInfo.widthClass == WindowWidthClass.Compact
     // Illustrated cards (picture over title and caption) wherever there is room; short windows
     // keep the compact row tiles so everything stays above the fold.
     val richCards = !windowSizeInfo.isHeightConstrained
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val scrollState = rememberScrollState()
+    val gridCellWidth = if (richCards) 150.dp * fontScale else 100.dp + 64.dp * fontScale
     val onTool: (ToolItem) -> Unit = { tool ->
-        onHubTool(tool, onScan = { createDialogVisible = true }, onImport = onImport, onOpenTool = onOpenTool)
+        onHubTool(tool, onScan = { mode -> pendingScanMode = mode }, onImport = onImport, onOpenTool = onOpenTool)
     }
+    val onToolHelp: (ToolItem) -> Unit = { tool -> onOpenToolHelp(tool.id) }
     val pdfEnabled: (ToolItem) -> Boolean = { tool -> tool.id != ToolActionId.Import || !uiState.isImporting }
 
     BackHandler(enabled = uiState.isImporting) { /* block back while processing */ }
@@ -137,23 +147,23 @@ fun ToolsScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             val horizontalPadding = windowSizeInfo.horizontalPadding
-            if (windowSizeInfo.useTwoPaneLayout) {
+            val wideWidth = if (isCompactWidth) maxWidth else minOf(maxWidth, windowSizeInfo.wideContentMaxWidth)
+            val rowWidth = wideWidth - horizontalPadding * 2
+            val startPaneWidth = (rowWidth * 0.32f).coerceIn(240.dp, 380.dp)
+            val gridWidth = rowWidth - startPaneWidth - ToolsPaneSpacing
+            if (windowSizeInfo.useTwoPaneLayout && gridWidth >= gridCellWidth * 2) {
                 // Wide: Scan and Utilities on the start side, the PDF toolkit grid beside them.
-                val contentWidth = minOf(maxWidth, windowSizeInfo.wideContentMaxWidth)
-                val rowWidth = contentWidth - horizontalPadding * 2
-                val startPaneWidth = (rowWidth * 0.32f).coerceIn(240.dp, 380.dp)
-                val gridWidth = rowWidth - startPaneWidth - ToolsPaneSpacing
                 val pdfColumns = adaptiveColumnCount(
                     availableWidth = gridWidth,
-                    minCellWidth = if (richCards) 150.dp else 190.dp,
+                    minCellWidth = gridCellWidth,
                     minColumns = 2,
                     maxColumns = 3,
                 )
                 Column(
                     modifier = Modifier
-                        .width(contentWidth)
+                        .width(wideWidth)
                         .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scrollState)
                         .padding(horizontal = horizontalPadding)
                         .padding(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -167,12 +177,22 @@ fun ToolsScreen(
                             ToolsSection(label = stringResource(R.string.home_scan)) {
                                 ToolsScanHero(
                                     tool = scanTools.first(),
-                                    tall = richCards,
+                                    // A narrow start pane (phone landscape) can't fit art, title and arrow
+                                    // in one row: "Scan a docu…". Stack them there too.
+                                    tall = richCards || startPaneWidth < ToolsHeroRowMinWidth,
                                     onClick = { onTool(scanTools.first()) },
+                                    onLongClick = { onToolHelp(scanTools.first()) },
+                                )
+                                ToolsTileGrid(
+                                    tools = scanModeTools,
+                                    columns = 1,
+                                    enabled = { true },
+                                    onClick = onTool,
+                                    onLongClick = onToolHelp,
                                 )
                             }
                             ToolsSection(label = stringResource(R.string.tools_utilities)) {
-                                ToolsTileGrid(tools = utilityTools, columns = 1, enabled = { true }, onClick = onTool)
+                                ToolsTileGrid(tools = utilityTools, columns = 1, enabled = { true }, onClick = onTool, onLongClick = onToolHelp)
                             }
                         }
                         Column(modifier = Modifier.weight(1f)) {
@@ -182,6 +202,7 @@ fun ToolsScreen(
                                     columns = pdfColumns,
                                     enabled = pdfEnabled,
                                     onClick = onTool,
+                                    onLongClick = onToolHelp,
                                     rich = richCards,
                                 )
                             }
@@ -191,7 +212,18 @@ fun ToolsScreen(
             } else {
                 // Phones: two columns of row tiles. Tablet and foldable portrait: three columns of
                 // taller cards under a prominent Scan card, filling the column.
-                val gridColumns = if (isCompactWidth) 2 else 3
+                val contentWidth = if (isCompactWidth) maxWidth else minOf(maxWidth, windowSizeInfo.contentMaxWidth)
+                val availableWidth = contentWidth - horizontalPadding * 2
+                val gridColumns = adaptiveColumnCount(
+                    availableWidth = availableWidth,
+                    minCellWidth = gridCellWidth,
+                    maxColumns = if (isCompactWidth) 2 else 3,
+                )
+                val scanModeColumns = adaptiveColumnCount(
+                    availableWidth = availableWidth,
+                    minCellWidth = if (richCards) 144.dp * fontScale else gridCellWidth,
+                    maxColumns = 2,
+                )
                 Column(
                     modifier = Modifier
                         .then(
@@ -202,7 +234,7 @@ fun ToolsScreen(
                             },
                         )
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scrollState)
                         .padding(horizontal = horizontalPadding)
                         .padding(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -210,14 +242,23 @@ fun ToolsScreen(
                     ToolsHeader()
                     ToolsSection(label = stringResource(R.string.home_scan)) {
                         if (!richCards) {
-                            ToolsTileGrid(tools = scanTools, columns = 1, enabled = { true }, onClick = onTool)
+                            ToolsTileGrid(tools = scanTools, columns = 1, enabled = { true }, onClick = onTool, onLongClick = onToolHelp)
                         } else {
                             ToolsScanHero(
                                 tool = scanTools.first(),
                                 tall = false,
                                 onClick = { onTool(scanTools.first()) },
+                                onLongClick = { onToolHelp(scanTools.first()) },
                             )
                         }
+                        ToolsTileGrid(
+                            tools = scanModeTools,
+                            columns = scanModeColumns,
+                            enabled = { true },
+                            onClick = onTool,
+                            onLongClick = onToolHelp,
+                            rich = richCards && scanModeColumns == 2,
+                        )
                     }
                     ToolsSection(label = "PDF") {
                         ToolsTileGrid(
@@ -225,6 +266,7 @@ fun ToolsScreen(
                             columns = gridColumns,
                             enabled = pdfEnabled,
                             onClick = onTool,
+                            onLongClick = onToolHelp,
                             rich = richCards,
                         )
                     }
@@ -234,6 +276,7 @@ fun ToolsScreen(
                             columns = gridColumns,
                             enabled = { true },
                             onClick = onTool,
+                            onLongClick = onToolHelp,
                             rich = richCards,
                         )
                     }
@@ -250,31 +293,32 @@ fun ToolsScreen(
         }
     }
 
-    if (createDialogVisible && !uiState.isImporting) {
-        DocumentTitleDialog(
-            title = stringResource(R.string.home_new_scan),
-            initialValue = "",
-            confirmLabel = stringResource(R.string.home_scan),
-            onDismiss = { createDialogVisible = false },
+    val dialogScanMode = pendingScanMode
+    if (dialogScanMode != null && !uiState.isImporting) {
+        ScanTitleDialog(
+            scanMode = dialogScanMode,
+            onDismiss = { pendingScanMode = null },
             onConfirm = { value ->
-                createDialogVisible = false
-                onScan(value)
+                pendingScanMode = null
+                onScan(value, dialogScanMode)
             },
             onSuggestTitle = onSuggestTitle,
-            autoFillSuggestedName = true,
+            suggestionOptions = titleSuggestionOptions,
         )
     }
 }
 
-/** Routes a tapped hub tile: Scan opens the title dialog, Import the gallery, others a route. */
-private fun onHubTool(
+/** Routes a tapped tool, here or on Home: Scan opens the title dialog, Import the gallery, others a route. */
+internal fun onHubTool(
     tool: ToolItem,
-    onScan: () -> Unit,
+    onScan: (ScanMode) -> Unit,
     onImport: () -> Unit,
     onOpenTool: (String) -> Unit,
 ) {
     when (tool.id) {
-        ToolActionId.Scan -> onScan()
+        ToolActionId.Scan -> onScan(ScanMode.DOCUMENT)
+        ToolActionId.ScanIdCard -> onScan(ScanMode.ID_CARD)
+        ToolActionId.ScanBook -> onScan(ScanMode.BOOK)
         ToolActionId.Import -> onImport()
         else -> tool.route?.let(onOpenTool)
     }
@@ -306,6 +350,14 @@ private fun ToolsHeader() {
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // Short windows keep the space for the tiles.
+        if (!compact) {
+            Text(
+                text = stringResource(R.string.help_hold_hint),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -330,7 +382,8 @@ private fun ToolsTileGrid(
     columns: Int,
     enabled: (ToolItem) -> Boolean,
     onClick: (ToolItem) -> Unit,
-    /** Stacked icon, title and caption cards for tablets instead of 64 dp row tiles. */
+    onLongClick: (ToolItem) -> Unit,
+    /** Stacked art, title and caption cards instead of compact row tiles. */
     rich: Boolean = false,
 ) {
     val gap = if (rich) 12.dp else 10.dp
@@ -343,6 +396,7 @@ private fun ToolsTileGrid(
                             tool = tool,
                             enabled = enabled(tool),
                             onClick = { onClick(tool) },
+                            onLongClick = { onLongClick(tool) },
                             modifier = Modifier.weight(1f),
                         )
                     } else {
@@ -350,6 +404,7 @@ private fun ToolsTileGrid(
                             tool = tool,
                             enabled = enabled(tool),
                             onClick = { onClick(tool) },
+                            onLongClick = { onLongClick(tool) },
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -366,6 +421,7 @@ private fun ToolsHubTile(
     tool: ToolItem,
     enabled: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ToolCard(
@@ -374,6 +430,7 @@ private fun ToolsHubTile(
             .fillMaxHeight()
             .alpha(if (enabled) 1f else 0.5f),
         onClick = if (enabled) onClick else null,
+        onLongClick = onLongClick,
     ) {
         Row(
             modifier = Modifier
@@ -397,8 +454,6 @@ private fun ToolsHubTile(
                     text = tool.caption,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 18.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -416,6 +471,7 @@ private fun ToolsFeatureCard(
     tool: ToolItem,
     enabled: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ToolCard(
@@ -423,6 +479,7 @@ private fun ToolsFeatureCard(
             .fillMaxHeight()
             .alpha(if (enabled) 1f else 0.5f),
         onClick = if (enabled) onClick else null,
+        onLongClick = onLongClick,
     ) {
         Column(
             modifier = Modifier
@@ -449,13 +506,14 @@ private fun ToolsFeatureCard(
                     text = tool.caption,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
 }
+
+/** Narrowest pane where the hero's art, two-line title and arrow still fit side by side. */
+private val ToolsHeroRowMinWidth = 300.dp
 
 /**
  * The camera action as a highlighted card on tablets: it is the tool people come here for most.
@@ -466,6 +524,7 @@ private fun ToolsScanHero(
     tool: ToolItem,
     tall: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
     val title: @Composable () -> Unit = {
         Text(
@@ -473,8 +532,6 @@ private fun ToolsScanHero(
             style = MaterialTheme.typography.titleLarge.copy(fontSize = if (tall) 20.sp else 17.sp, lineHeight = 22.sp),
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
         )
     }
     val caption: @Composable () -> Unit = {
@@ -482,8 +539,6 @@ private fun ToolsScanHero(
             text = tool.caption,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
     val arrow: @Composable () -> Unit = {
@@ -496,12 +551,13 @@ private fun ToolsScanHero(
     ToolCard(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (tall) 184.dp else 104.dp),
+            .heightIn(min = if (tall) 184.dp else 104.dp),
         onClick = onClick,
+        onLongClick = onLongClick,
         color = MaterialTheme.colorScheme.surface,
     ) {
         if (tall) {
-            Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     ToolArtStage(
                         id = tool.id,
@@ -510,7 +566,7 @@ private fun ToolsScanHero(
                     Spacer(Modifier.weight(1f))
                     arrow()
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.height(12.dp))
                 title()
                 caption()
             }
@@ -518,7 +574,7 @@ private fun ToolsScanHero(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {

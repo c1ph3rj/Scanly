@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ID card mark; white like the other glyphs, tinted by the layout. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,5H20C21.1,5 22,5.9 22,7V17C22,18.1 21.1,19 20,19H4C2.9,19 2,18.1 2,17V7C2,5.9 2.9,5 4,5Z M4,7V17H20V7Z"
+        android:fillType="evenOdd" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.5,8.5A1.9,1.9 0 1,1 8.5,12.3A1.9,1.9 0 1,1 8.5,8.5Z M5,15.5C5,13.8 6.8,13 8.5,13C10.2,13 12,13.8 12,15.5Z M14,9.5H18.5V11H14Z M14,13H18.5V14.5H14Z" />
+</vector>

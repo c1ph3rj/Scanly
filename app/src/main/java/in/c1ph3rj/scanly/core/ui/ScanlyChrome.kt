@@ -2,12 +2,12 @@ package `in`.c1ph3rj.scanly.core.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,6 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -39,18 +42,17 @@ fun ChromeIconButton(
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.58f)
     }
+    // Surface(onClick), not an IconButton inside: its round ripple missed the button's corners.
     Surface(
-        // 48dp so the IconButton's minimum touch size is not capped by the parent.
-        modifier = modifier.size(48.dp),
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.size(48.dp).semantics { role = Role.Button },
         color = resolvedContainerColor,
         shape = MaterialTheme.shapes.large,
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
     ) {
-        IconButton(
-            onClick = onClick,
-            enabled = enabled,
-        ) {
+        Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,

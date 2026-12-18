@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Vedi tutti gli strumenti</string>
+    <string name="launch_document_gone">Questo documento non è più nella tua libreria.</string>
+    <string name="widget_tools_label">Strumenti Scanly</string>
+    <string name="widget_tools_description">I tre strumenti che usi di più e l’accesso a tutti gli altri.</string>
+    <string name="widget_all_tools">Vedi tutti</string>
+    <string name="widget_recent_label">Documenti recenti Scanly</string>
+    <string name="widget_recent_description">I tuoi ultimi documenti a portata di tocco. I nomi e le prime pagine sono visibili nella schermata Home.</string>
+    <string name="widget_recent_empty">Le tue scansioni appariranno qui.</string>
+    <string name="widget_recent_unavailable">Apri Scanly per vedere i tuoi documenti.</string>
+    <string name="widget_recent_sample_1">Contratto di affitto</string>
+    <string name="widget_recent_sample_1_meta">4 pagine</string>
+    <string name="widget_recent_sample_2">Bolletta della luce</string>
+    <string name="widget_recent_sample_2_meta">1 pagina</string>
+    <string name="widget_id_card_label">Carta d’identità Scanly</string>
+    <string name="widget_id_card_description">Scansiona il fronte e il retro di una carta d’identità.</string>
+    <string name="settings_widgets_tools">Strumenti preferiti</string>
+    <string name="settings_widgets_id_card">Widget Carta d’identità</string>
+    <string name="settings_widgets_add">Aggiungi</string>
+    <string name="settings_widgets_add_named">Aggiungi %1$s alla schermata Home</string>
+    <string name="settings_widgets_resize_hint">Puoi ridimensionare questi widget dopo averli aggiunti.</string>
+</resources>

@@ -236,6 +236,8 @@
     <string name="export_share_off">オフ</string>
     <string name="export_share_a_password_will_be_required">PDF を開くときにパスワードが必要になります。</string>
     <string name="export_share_password_protection">パスワード保護</string>
+    <string name="export_share_searchable_text">検索可能なテキスト</string>
+    <string name="export_share_searchable_text_description">どの PDF アプリでも文字を検索、選択、コピーできます。まだ読み取っていないページは、先にこのスマートフォンで読み取ります。</string>
     <string name="export_share_cancel">キャンセル</string>
     <string name="export_share_add_white_space_around_the">スキャンしたページの周りに余白を追加します。</string>
     <string name="export_share_margins">余白</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">ライト</string>
     <string name="settings_system">システム</string>
     <string name="settings_tap_to_check">"タップして %1$s を確認"</string>
-    <string name="settings_you_are_on_latest_is">現在のバージョンは %1$s です。最新は %2$s です。</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s が %2$s で入手できます。"</string>
     <string name="settings_checking">%1$s を確認しています...</string>
     <string name="settings_check_for_updates">アップデートを確認</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">オープンソース</string>
     <string name="settings_detail_screens_try_a_different_word_or">別の語句で検索するか、カテゴリから探してください。</string>
     <string name="settings_detail_screens_no_answers_for">「%1$s」に関する回答はありません。</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">このカテゴリに回答はありません。</string>
     <string name="settings_detail_screens_all">すべて</string>
     <string name="settings_detail_screens_search_help">ヘルプを検索</string>
     <string name="settings_detail_screens_help_faq">ヘルプとよくある質問</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">バージョン、アップデート、法的情報</string>
     <string name="settings_leave_a_rating_on_google">Google Play で評価する</string>
     <string name="settings_more">その他</string>
-    <string name="settings_actions_scan_and_qr">アクション、スキャン、QR</string>
     <string name="settings_text_recognition">文字認識</string>
     <string name="settings_intelligence">インテリジェンス</string>
     <string name="settings_pages_kept_documents_and_folders">"ページは %1$s、ドキュメントとフォルダは %2$s 保管"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">どちらのエンジンもデバイス上で動作します。読み取りのためにページがアップロードされることはありません。</string>
     <string name="settings_text_recognition_stays_on_your_phone">スマートフォンの外に出ません</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">デフォルトは ML Kit です。高速で、英語、スペイン語、フランス語、ドイツ語などのラテン文字の言語を高い精度で読み取れます。\n\nそれ以外の言語には Indra OCR を使います。ヒンディー語、タミル語、ベンガル語、アラビア語、ウルドゥー語、中国語、日本語、韓国語、タイ語など 100 以上の言語を読み取り、複数の言語が混在するページにも対応します。試験運用版で処理が遅いため、ページが検索できるようになるまで時間がかかります。</string>
+    <string name="settings_text_recognition_indra_is_the_default">"デフォルトは Indra OCR です。ヒンディー語、タミル語、ベンガル語、アラビア語、ウルドゥー語、中国語、日本語、韓国語、タイ語など 100 以上の言語を読み取れ、複数の言語が混在するページにも対応します。\n\nML Kit は予備のエンジンです。Indra OCR がページを読み取れない、時間がかかりすぎる、または停止した場合は、代わりに ML Kit が読み取ります。高速で、英語、スペイン語、フランス語、ドイツ語などのラテン文字の言語を高い精度で読み取れるので、すべての書類がこれらの言語なら ML Kit を選ぶこともできます。"</string>
+    <string name="settings_text_recognition_fallback">"予備"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100 以上の言語"</string>
     <string name="settings_text_recognition_choosing_an_engine">エンジンの選び方</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">スキャンすると、Scanly が各ページの文字を読み取ります。このテキストによって、ページの内容でライブラリを検索したり、スキャンからテキストをコピー・共有したり、エクスポートしたりできます。</string>
     <string name="settings_text_recognition_what_it_does">できること</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">枠で囲まれた部分をタップすると、その部分だけコピーできます。</string>
     <string name="page_text_regions_are_hidden_because_this">テキストを読み取った後にページが変更されたため、範囲は表示されません。</string>
     <string name="page_text_page_image_with_text_regions">"%1$s 個のテキスト範囲があるページ画像"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Indra OCR（試験運用版）で読み取り</string>
+    <string name="page_text_read_with_indra_ocr">"Indra OCR で読み取り"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit で読み取り（Indra OCR では読み取れませんでした）</string>
     <string name="page_text_edited">編集済み</string>
     <string name="page_text_read_again">再読み取り</string>
@@ -1867,6 +1869,9 @@
     <string name="settings_language_note">"ドキュメント名、読み取ったテキスト、開いた PDF の言語は変わりません。"</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"Scanlyで開く"</string>
+    <string name="share_images_title">"共有された画像を追加"</string>
+    <string name="share_images_new_document_description">"これらの画像で新しいドキュメントを作成"</string>
+    <string name="share_images_add_pages_to">"ページを追加するドキュメント"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">"過去7日間"</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2065,4 +2070,48 @@
     <string name="welcome_greeting">ようこそ</string>
     <string name="welcome_tagline">紙の書類を、きれいで検索できるPDFに。</string>
     <string name="welcome_no_language_match">「%1$s」に一致する言語はありません</string>
+    <string name="scan_mode_document">ドキュメント</string>
+    <string name="scan_mode_id_card">身分証</string>
+    <string name="scan_mode_book">本</string>
+    <string name="scan_mode_selector_description">スキャンモード</string>
+    <string name="error_could_not_save_scan_mode">スキャンモードを保存できませんでした。</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">カードに光が反射しています。少し傾けるか、光源から離れてください。</string>
+    <string name="scan_mode_id_scan_the_front">カードの表面を枠の中に合わせてください</string>
+    <string name="scan_mode_id_scan_the_back">カードの裏面を枠の中に合わせてください</string>
+    <string name="scan_mode_id_flip_the_card">表面を保存しました。カードを裏返して裏面をスキャンしてください。</string>
+    <string name="scan_mode_id_card_saved_next">カードを保存しました。次のカードをスキャンするか、[完了] をタップしてください。</string>
+    <string name="scan_mode_id_front_of_card">カードの表面</string>
+    <string name="scan_mode_id_back_of_card">カードの裏面</string>
+    <string name="scan_mode_id_skip_back">表面のみ</string>
+    <string name="scan_mode_book_frame_one_page">開いた本の 1 ページを枠に収めてください</string>
+    <string name="scan_mode_book_turn_the_page">ページを保存しました。ページをめくってください。</string>
+    <string name="tools_catalog_scan_id_card">身分証をスキャン</string>
+    <string name="tools_catalog_front_and_back">表面と裏面</string>
+    <string name="tools_catalog_scan_book">本をスキャン</string>
+    <string name="tools_catalog_page_by_page">1 ページずつ、手を使わずに</string>
+    <string name="id_card_export_title">身分証</string>
+    <string name="id_card_export_separate_pages">別々のページ</string>
+    <string name="id_card_export_separate_pages_description">カードの各面を別々のページにします。</string>
+    <string name="id_card_export_id_copy">身分証コピー</string>
+    <string name="document_page_label_id_front">%1$s · 表面</string>
+    <string name="document_page_label_id_back">%1$s · 裏面</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">まぶしすぎるよ！カードを少し傾けてね。</string>
+    <string name="library_wide_all_documents">すべての書類</string>
+    <string name="library_wide_column_name">名前</string>
+    <string name="library_wide_column_modified">更新日</string>
+    <string name="library_wide_open">開く</string>
+    <string name="library_wide_no_selection_title">書類を選択</string>
+    <string name="document_find_text">文書内を検索</string>
+    <string name="document_find_previous">前の一致</string>
+    <string name="document_find_next">次の一致</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">ライブラリのサイドバー</string>
+    <string name="library_resize_sidebar">ライブラリのサイドバーの幅を変更</string>
+    <string name="page_editor_tool_rotate">回転</string>
+    <string name="id_large_copy">拡大コピー</string>
+    <string name="id_large_copy_detail">表と裏を拡大して1枚に配置します。</string>
+    <string name="book_side_by_side">左右に2ページ</string>
+    <string name="book_stacked">上下に2ページ</string>
+    <string name="share_sheet_this_page">このページ</string>
+    <string name="share_sheet_whole_document">書類全体</string>
 </resources>

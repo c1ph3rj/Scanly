@@ -24,8 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Share
@@ -118,7 +118,7 @@ fun QrCreateScreen(
             )
             QrPillButton(
                 label = stringResource(R.string.home_scan),
-                icon = Icons.Outlined.CameraAlt,
+                icon = Icons.Outlined.QrCodeScanner,
                 onClick = onSelectScan,
                 dark = false,
             )

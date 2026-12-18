@@ -181,7 +181,7 @@ class LibraryRedesignTest {
                         onBack = { search = false },
                         onOpenDocument = { openedDocument = it },
                         onOpenGroup = {},
-                        onOpenPageText = { _, _, _ -> },
+                        onOpenPageText = { _, _, _, _ -> },
                         onQueryChange = { searchQuery = it },
                         onClear = { searchQuery = "" },
                         onScopeChange = {},

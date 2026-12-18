@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">自動</string>
+    <string name="id_card_orientation_title">カードの向き</string>
+    <string name="id_card_orientation_auto">自動</string>
+    <string name="id_card_orientation_landscape">横向き</string>
+    <string name="id_card_orientation_portrait">縦向き</string>
+    <string name="id_card_orientation_current">カードの向き: %1$s</string>
+    <string name="id_card_copy_real_size_detail">カードを実寸で配置し、そのまま印刷できます。用紙サイズを選ぶと、1 枚に複数のカードが入ります。</string>
+    <string name="id_card_copy_auto_fit_detail">ページを各カードの大きさに合わせます</string>
+</resources>

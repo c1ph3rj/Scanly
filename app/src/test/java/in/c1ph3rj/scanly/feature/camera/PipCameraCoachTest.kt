@@ -5,8 +5,22 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
+import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 
 class PipCameraCoachTest {
+    @Test
+    fun sideAndModeDriveSearchAndCooldown() {
+        for (side in IdCardSide.entries) {
+            val card = ScanMode.ID_CARD
+            assertEquals(idSearchMessage(side), pipCoachFor(AutoCapturePhase.SEARCHING, null, null, false, card, side).line)
+            assertEquals(nextSubjectMessage(card, side), pipCoachFor(AutoCapturePhase.COOLDOWN, null, null, true, card, side).line)
+        }
+        val warning = pipCoachFor(AutoCapturePhase.SEARCHING, null, null, false, ScanMode.BOOK, warningLine = "two pages")
+        assertTrue(warning.warning)
+        assertEquals("two pages", warning.line)
+    }
+
 
     @Test
     fun sceneIssuesWinOverPhaseAndWarn() {

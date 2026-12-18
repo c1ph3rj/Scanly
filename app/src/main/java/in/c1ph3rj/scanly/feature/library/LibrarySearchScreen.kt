@@ -1,31 +1,43 @@
 package `in`.c1ph3rj.scanly.feature.library
 
-import androidx.compose.animation.AnimatedVisibility
+import `in`.c1ph3rj.scanly.domain.model.ScanPage
+import `in`.c1ph3rj.scanly.feature.components.PagePreview
+import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
+import `in`.c1ph3rj.scanly.feature.components.accentFilterChipColors
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material3.ripple
+import androidx.compose.ui.platform.LocalDensity
+import `in`.c1ph3rj.scanly.domain.search.SearchQuery
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AssistChip
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.ShortText
+import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.AltRoute
+import androidx.compose.material.icons.automirrored.outlined.AltRoute
 import androidx.compose.material.icons.outlined.RequestQuote
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.draw.clip
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -60,11 +72,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -111,6 +123,7 @@ import `in`.c1ph3rj.scanly.core.ui.ScanlyTestTags
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
 import `in`.c1ph3rj.scanly.domain.model.DocumentKind
+import `in`.c1ph3rj.scanly.domain.model.DocumentTag
 import `in`.c1ph3rj.scanly.domain.model.DocumentSearchResult
 import `in`.c1ph3rj.scanly.domain.model.FolderSearchResult
 import `in`.c1ph3rj.scanly.domain.model.MatchTier
@@ -169,7 +182,7 @@ fun LibrarySearchBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Filled.Search,
+                imageVector = Icons.Outlined.Search,
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -219,7 +232,7 @@ fun LibrarySearchRoute(
     onBack: () -> Unit,
     onOpenDocument: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
-    onOpenPageText: (documentId: String, pageIndex: Int, query: String) -> Unit,
+    onOpenPageText: (documentId: String, pageIndex: Int, query: String, pageId: String) -> Unit,
     viewModel: LibrarySearchViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -241,6 +254,10 @@ fun LibrarySearchRoute(
         onQuerySubmitted = viewModel::rememberCurrentQuery,
         onRemoveRecent = viewModel::removeRecentSearch,
         onClearRecent = viewModel::clearRecentSearches,
+        previewPage = { pageId ->
+            remember(viewModel, pageId) { viewModel.observePreviewPage(pageId) }
+                .collectAsStateWithLifecycle(initialValue = null).value
+        },
     )
 }
 
@@ -253,7 +270,7 @@ fun LibrarySearchScreen(
     completions: List<Completion> = emptyList(),
     onOpenDocument: (String) -> Unit,
     onOpenGroup: (String) -> Unit,
-    onOpenPageText: (documentId: String, pageIndex: Int, query: String) -> Unit,
+    onOpenPageText: (documentId: String, pageIndex: Int, query: String, pageId: String) -> Unit,
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
     onScopeChange: (SearchScope) -> Unit,
@@ -262,6 +279,7 @@ fun LibrarySearchScreen(
     onQuerySubmitted: () -> Unit = {},
     onRemoveRecent: (String) -> Unit = {},
     onClearRecent: () -> Unit = {},
+    previewPage: @Composable (String) -> ScanPage? = { null },
 ) {
     val window = rememberWindowSizeInfo()
     val focusRequester = remember { FocusRequester() }
@@ -274,6 +292,16 @@ fun LibrarySearchScreen(
         initialFocusDone = true
     }
     val results = uiState.results
+    val listState = rememberLazyListState()
+    var focusedDocumentId by rememberSaveable { mutableStateOf<String?>(null) }
+    var focusedPageId by rememberSaveable { mutableStateOf<String?>(null) }
+    var focusedQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    val focusedDocument = remember(results, focusedDocumentId, focusedQuery, query) {
+        if (focusedQuery != query || results.query != uiState.query) null else
+            sequenceOf(results.textMatches, results.nameMatches, results.closeMatches)
+                .flatten().firstOrNull { it.document.id == focusedDocumentId }
+    }
+    val focusedHit = focusedDocument?.pageHits?.firstOrNull { it.pageId == focusedPageId }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var fieldFocused by remember { mutableStateOf(false) }
     val openDocument: (String) -> Unit = { focusManager.clearFocus(); onQuerySubmitted(); onOpenDocument(it) }
@@ -287,7 +315,7 @@ fun LibrarySearchScreen(
             MatchTier.OCR_VARIANT -> (listOf(uiState.query) + hit.snippet.highlightedParts).distinct().joinToString(" ")
             else -> uiState.query
         }
-        onOpenPageText(hit.documentId, hit.pageIndex, pageQuery)
+        onOpenPageText(hit.documentId, hit.pageIndex, pageQuery, hit.pageId)
     }
 
     if (showFilters) {
@@ -296,10 +324,13 @@ fun LibrarySearchScreen(
             availableKinds = uiState.availableKinds,
             kindCounts = uiState.kindCounts,
             folders = uiState.folders,
-            resultCount = results.documentCount,
+            resultCount = results.documentCount + results.folders.size,
+            hasQuery = !SearchQuery.parse(uiState.query).isBlank,
+            searching = !results.isTextSearchComplete,
             showsResults = uiState.isSearchActive,
             onFiltersChange = onFiltersChange,
             onDismiss = { showFilters = false },
+            tags = uiState.tags,
         )
     }
 
@@ -352,6 +383,7 @@ fun LibrarySearchScreen(
                         scope = uiState.scope,
                         filters = uiState.filters,
                         folders = uiState.folders,
+                        tags = uiState.tags,
                         onScopeChange = onScopeChange,
                         onOpenFilters = { focusManager.clearFocus(); showFilters = true },
                         onFiltersChange = onFiltersChange,
@@ -371,126 +403,247 @@ fun LibrarySearchScreen(
             }
         },
     ) { padding ->
-        Box(
+        BoxWithConstraints(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentAlignment = Alignment.TopCenter,
         ) {
-            LazyColumn(
-                // Cap before filling: fillMaxSize first would pin the width and ignore the cap.
-                modifier = Modifier
-                    .widthIn(max = window.contentMaxWidth)
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = window.horizontalPadding,
-                    end = window.horizontalPadding,
-                    top = 16.dp,
-                    bottom = 32.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                when {
-                    uiState.isLoading -> Unit
-                    !uiState.isSearchActive -> item(key = "landing") {
-                        SearchLanding(
-                            uiState = uiState,
-                            onRecent = { recent -> onQueryChange(recent); focusManager.clearFocus() },
-                            onRemoveRecent = onRemoveRecent,
-                            onClearRecent = onClearRecent,
-                            onBrowseKind = { kind -> focusManager.clearFocus(); onKindChange(kind) },
-                        )
-                    }
-                    results.isEmpty && results.isTextSearchComplete -> item(key = "empty") {
-                        NoResultsCard(
-                            query = uiState.query,
-                            stillReading = uiState.isIndexing && uiState.scope != SearchScope.NAMES,
-                            suggestion = uiState.suggestion,
-                            onApplySuggestion = onQueryChange,
-                        )
-                    }
-                    else -> {
-                        item(key = "summary") {
-                            ResultSummary(uiState, Modifier.animateItem())
+            val split = window.widthClass == WindowWidthClass.Expanded && !window.isHeightConstrained &&
+                maxWidth >= 720.dp && LocalDensity.current.fontScale < 1.6f && uiState.isSearchActive
+            val selectDocument: (String) -> Unit = { id ->
+                if (split) {
+                    focusManager.clearFocus()
+                    focusedDocumentId = id
+                    focusedPageId = null
+                    focusedQuery = query
+                } else openDocument(id)
+            }
+            val selectHit: (PageTextHit) -> Unit = { hit ->
+                if (split) {
+                    focusManager.clearFocus()
+                    focusedDocumentId = hit.documentId
+                    focusedPageId = hit.pageId
+                    focusedQuery = query
+                } else openPage(hit)
+            }
+            val previewWidth = if (maxWidth >= 1020.dp) 356.dp else 292.dp
+            Row(Modifier.widthIn(max = if (split) 1240.dp else window.contentMaxWidth).fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentPadding = PaddingValues(
+                        start = window.horizontalPadding,
+                        end = window.horizontalPadding,
+                        top = 16.dp,
+                        bottom = 32.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    when {
+                        uiState.isLoading -> Unit
+                        !uiState.isSearchActive -> item(key = "landing") {
+                            SearchLanding(
+                                uiState = uiState,
+                                onRecent = { recent -> onQueryChange(recent); focusManager.clearFocus() },
+                                onRemoveRecent = onRemoveRecent,
+                                onClearRecent = onClearRecent,
+                                onBrowseKind = { kind -> focusManager.clearFocus(); onKindChange(kind) },
+                            )
                         }
-                        if (uiState.isIndexing && uiState.scope != SearchScope.NAMES) {
-                            item(key = "indexing") {
-                                IndexingNotice(uiState.indexProgress?.pendingPages ?: 0, Modifier.animateItem())
-                            }
+                        results.isEmpty && results.isTextSearchComplete -> item(key = "empty") {
+                            NoResultsCard(
+                                query = uiState.query,
+                                onResetFilters = if (uiState.filters.narrows) ({ onFiltersChange(SearchFilters()) }) else null,
+                                stillReading = uiState.isIndexing && uiState.scope != SearchScope.NAMES,
+                                suggestion = uiState.suggestion,
+                                onApplySuggestion = onQueryChange,
+                            )
                         }
-                        if (results.textMatches.isNotEmpty() && results.nameMatches.isNotEmpty()) {
-                            item(key = "text_heading") {
-                                ResultSectionTitle(stringResource(R.string.library_search_found_in_pages), Modifier.animateItem())
+                        else -> {
+                            item(key = "summary") {
+                                ResultSummary(uiState, Modifier.animateItem())
                             }
-                        }
-                        results.textMatches.forEach { result ->
-                            // Same key as in the names section, so a document that turns out to
-                            // match inside its pages visibly slides up rather than popping in.
-                            item(key = "doc_${result.document.id}") {
-                                TextResultCard(
-                                    result = result,
-                                    onOpenDocument = { openDocument(result.document.id) },
-                                    onOpenPage = openPage,
-                                    modifier = Modifier.animateItem(),
-                                )
-                            }
-                        }
-                        if (results.nameMatches.isNotEmpty()) {
-                            item(key = "name_heading") {
-                                ResultSectionTitle(
-                                    when {
-                                        uiState.isBrowsing -> browseTitle(uiState.filters)
-                                        results.textMatches.isEmpty() -> stringResource(R.string.library_documents)
-                                        else -> stringResource(R.string.library_search_matching_names)
-                                    },
-                                    Modifier.animateItem().padding(top = if (results.textMatches.isEmpty()) 0.dp else 8.dp),
-                                )
-                            }
-                            itemsIndexed(results.nameMatches, key = { _, result -> "doc_${result.document.id}" }) { index, result ->
-                                LibraryListItem(
-                                    first = index == 0,
-                                    last = index == results.nameMatches.lastIndex,
-                                    modifier = Modifier.animateItem(),
-                                ) {
-                                    NameResultRow(result, onOpen = { openDocument(result.document.id) })
+                            if (uiState.isIndexing && uiState.scope != SearchScope.NAMES) {
+                                item(key = "indexing") {
+                                    IndexingNotice(uiState.indexProgress?.pendingPages ?: 0, Modifier.animateItem())
                                 }
                             }
-                        }
-                        if (results.closeMatches.isNotEmpty()) {
-                            val hasExactResults = results.textMatches.isNotEmpty() || results.nameMatches.isNotEmpty()
-                            item(key = "close_heading") {
-                                CloseMatchesHeading(
-                                    closeTerms = results.closeTerms,
-                                    modifier = Modifier.animateItem().padding(top = if (hasExactResults) 8.dp else 0.dp),
-                                )
+                            if (results.textMatches.isNotEmpty() && results.nameMatches.isNotEmpty()) {
+                                item(key = "text_heading") {
+                                    ResultSectionTitle(stringResource(R.string.library_search_found_in_pages), Modifier.animateItem())
+                                }
                             }
-                            results.closeMatches.forEach { result ->
+                            results.textMatches.forEach { result ->
+                                // Same key as in the names section, so a document that turns out to
+                                // match inside its pages visibly slides up rather than popping in.
                                 item(key = "doc_${result.document.id}") {
                                     TextResultCard(
                                         result = result,
-                                        onOpenDocument = { openDocument(result.document.id) },
-                                        onOpenPage = openPage,
+                                        onOpenDocument = { selectDocument(result.document.id) },
+                                        onOpenPage = selectHit,
                                         modifier = Modifier.animateItem(),
                                     )
                                 }
                             }
-                        }
-                        if (results.folders.isNotEmpty()) {
-                            item(key = "folder_heading") {
-                                ResultSectionTitle(stringResource(R.string.library_folders), Modifier.animateItem().padding(top = 8.dp))
-                            }
-                            itemsIndexed(results.folders, key = { _, folder -> "folder_${folder.group.id}" }) { index, folder ->
-                                LibraryListItem(
-                                    first = index == 0,
-                                    last = index == results.folders.lastIndex,
-                                    modifier = Modifier.animateItem(),
-                                ) {
-                                    FolderResultRow(folder, onOpen = { focusManager.clearFocus(); onOpenGroup(folder.group.id) })
+                            if (results.nameMatches.isNotEmpty()) {
+                                item(key = "name_heading") {
+                                    ResultSectionTitle(
+                                        when {
+                                            uiState.isBrowsing -> browseTitle(uiState.filters)
+                                            results.textMatches.isEmpty() -> stringResource(R.string.library_documents)
+                                            else -> stringResource(R.string.library_search_matching_names)
+                                        },
+                                        Modifier.animateItem().padding(top = if (results.textMatches.isEmpty()) 0.dp else 8.dp),
+                                    )
+                                }
+                                itemsIndexed(results.nameMatches, key = { _, result -> "doc_${result.document.id}" }) { index, result ->
+                                    LibraryListItem(
+                                        first = index == 0,
+                                        last = index == results.nameMatches.lastIndex,
+                                        modifier = Modifier.animateItem(),
+                                    ) {
+                                        NameResultRow(result, onOpen = { selectDocument(result.document.id) })
+                                    }
                                 }
                             }
-                        }
-                        item(key = "privacy") {
-                            PrivacyFootnote(Modifier.animateItem())
+                            if (results.closeMatches.isNotEmpty()) {
+                                val hasExactResults = results.textMatches.isNotEmpty() || results.nameMatches.isNotEmpty()
+                                item(key = "close_heading") {
+                                    CloseMatchesHeading(
+                                        closeTerms = results.closeTerms,
+                                        modifier = Modifier.animateItem().padding(top = if (hasExactResults) 8.dp else 0.dp),
+                                    )
+                                }
+                                results.closeMatches.forEach { result ->
+                                    item(key = "doc_${result.document.id}") {
+                                        TextResultCard(
+                                            result = result,
+                                            onOpenDocument = { selectDocument(result.document.id) },
+                                            onOpenPage = selectHit,
+                                            modifier = Modifier.animateItem(),
+                                        )
+                                    }
+                                }
+                            }
+                            if (results.folders.isNotEmpty()) {
+                                item(key = "folder_heading") {
+                                    ResultSectionTitle(stringResource(R.string.library_folders), Modifier.animateItem().padding(top = 8.dp))
+                                }
+                                itemsIndexed(results.folders, key = { _, folder -> "folder_${folder.group.id}" }) { index, folder ->
+                                    LibraryListItem(
+                                        first = index == 0,
+                                        last = index == results.folders.lastIndex,
+                                        modifier = Modifier.animateItem(),
+                                    ) {
+                                        FolderResultRow(folder, onOpen = { focusManager.clearFocus(); onOpenGroup(folder.group.id) })
+                                    }
+                                }
+                            }
+                            item(key = "privacy") {
+                                PrivacyFootnote(Modifier.animateItem())
+                            }
                         }
                     }
+                }
+                if (split) {
+                    VerticalDivider()
+                    SearchResultPreview(
+                        result = focusedDocument?.takeIf { focusedPageId == null || focusedHit != null },
+                        hit = focusedHit,
+                        page = focusedHit?.let { previewPage(it.pageId) },
+                        onSelectHit = selectHit,
+                        onOpen = {
+                            if (focusedHit != null) openPage(focusedHit)
+                            else focusedDocument?.let { openDocument(it.document.id) }
+                        },
+                        modifier = Modifier.width(previewWidth).fillMaxHeight(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchResultPreview(
+    result: DocumentSearchResult?,
+    hit: PageTextHit?,
+    page: ScanPage?,
+    onSelectHit: (PageTextHit) -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier,
+) {
+    Surface(modifier, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        if (result == null) {
+            Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.library_wide_no_selection_title), textAlign = TextAlign.Center)
+            }
+        } else {
+            val document = result.document
+            val index = result.pageHits.indexOf(hit)
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    document.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (hit != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { result.pageHits.getOrNull(index - 1)?.let(onSelectHit) },
+                            enabled = index > 0,
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.onboarding_previous_page))
+                        }
+                        Text(
+                            stringResource(R.string.document_detail_page_of, hit.pageIndex + 1, document.pageCount),
+                            modifier = Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
+                        )
+                        IconButton(
+                            onClick = { result.pageHits.getOrNull(index + 1)?.let(onSelectHit) },
+                            enabled = index < result.pageHits.lastIndex,
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.sign_editor_next_page))
+                        }
+                    }
+                }
+                val previewModifier = Modifier.weight(1f).fillMaxWidth()
+                val highlightStyle = matchHighlightStyle()
+                if (hit == null) {
+                    DocumentThumbnail(
+                        thumbnailPath = document.coverThumbnailPath,
+                        title = document.title,
+                        contentRevision = document.updatedAtMillis,
+                        displaySize = PreviewDisplaySize.DETAIL,
+                        modifier = previewModifier,
+                        minHeight = 0.dp,
+                        aspectRatio = null,
+                    )
+                } else if (page != null) {
+                    PagePreview(page, PreviewDisplaySize.DETAIL, previewModifier, minHeight = 0.dp)
+                } else {
+                    Box(previewModifier, contentAlignment = Alignment.Center) {
+                        Text(hit.snippet.toAnnotatedString(highlightStyle), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                if (hit != null && page != null) Text(
+                    hit.snippet.toAnnotatedString(highlightStyle),
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Button(
+                    onClick = onOpen,
+                    enabled = hit == null || page != null,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(
+                        if (hit == null) R.string.library_search_open_document else R.string.library_wide_open,
+                    ))
                 }
             }
         }
@@ -502,49 +655,71 @@ private fun SearchFilterRow(
     scope: SearchScope,
     filters: SearchFilters,
     folders: List<DocumentGroup>,
+    tags: List<DocumentTag>,
     onScopeChange: (SearchScope) -> Unit,
     onOpenFilters: () -> Unit,
     onFiltersChange: (SearchFilters) -> Unit,
     horizontalPadding: androidx.compose.ui.unit.Dp,
 ) {
-    val scrollState = rememberScrollState()
-    // Filter chips sit at the end of the row; bring a newly added one into view.
-    LaunchedEffect(filters.activeCount) {
-        if (filters.activeCount > 0) scrollState.animateScrollTo(scrollState.maxValue)
-    }
+    val active = filters.activeCount
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(scrollState)
-            .padding(horizontal = horizontalPadding, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = horizontalPadding, end = horizontalPadding, top = 6.dp,
+            bottom = if (active == 0) 6.dp else 0.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SearchScope.entries.forEach { option ->
-            val selected = option == scope
-            FilterChip(
-                selected = selected,
-                onClick = { onScopeChange(option) },
-                label = { Text(option.label) },
-                shape = CircleShape,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.inverseSurface,
-                    selectedLabelColor = MaterialTheme.colorScheme.inverseOnSurface,
-                ),
-            )
+        Row(
+            Modifier.weight(1f).horizontalScroll(rememberScrollState()).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            SearchScope.entries.forEach { option ->
+                val selected = option == scope
+                val colors = MaterialTheme.colorScheme
+                val interactionSource = remember { MutableInteractionSource() }
+                // 48 dp hit area, but the ripple is drawn only on the visible pill.
+                Box(
+                    Modifier.heightIn(min = 48.dp).selectable(
+                        selected = selected,
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = Role.RadioButton,
+                        onClick = { onScopeChange(option) },
+                    ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        option.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(if (selected) colors.primaryContainer else Color.Transparent)
+                            .indication(interactionSource, ripple())
+                            .padding(horizontal = 9.dp, vertical = 7.dp),
+                    )
+                }
+            }
         }
-        val active = filters.activeCount
         FilterChip(
             selected = active > 0,
             onClick = onOpenFilters,
             label = { Text(if (active > 0) stringResource(R.string.library_search_filters, active) else stringResource(R.string.filter_picker_filters)) },
             leadingIcon = { Icon(Icons.Outlined.Tune, contentDescription = null, Modifier.size(18.dp)) },
             shape = CircleShape,
+            colors = accentFilterChipColors(),
             modifier = Modifier.semantics {
                 contentDescription = if (active > 0) appString(R.string.library_search_filters_on, active) else appString(R.string.filter_picker_filters)
             },
         )
-        ActiveFilterChips(filters = filters, folders = folders, onFiltersChange = onFiltersChange)
+    }
+    if (active > 0) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = horizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ActiveFilterChips(filters = filters, folders = folders, onFiltersChange = onFiltersChange, tags = tags)
+        }
     }
 }
 
@@ -588,7 +763,7 @@ private fun CompletionRow(
 /** Heading for browsing without a query: the type's plural when only a type is chosen. */
 private fun browseTitle(filters: SearchFilters): String {
     val onlyKind = filters.kind != null && !filters.copy(kind = null).narrows
-    return if (onlyKind) filters.kind!!.pluralLabel() else appString(R.string.library_documents)
+    return if (onlyKind) filters.kind.pluralLabel() else appString(R.string.library_documents)
 }
 
 @Composable
@@ -704,7 +879,7 @@ private fun TextResultCard(
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-            Column(Modifier.padding(vertical = 6.dp)) {
+            Column {
                 visibleHits.forEach { hit ->
                     SnippetRow(hit, onClick = { onOpenPage(hit) })
                 }
@@ -737,7 +912,7 @@ private fun SnippetRow(hit: PageTextHit, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.library_search_show_page_text), onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
@@ -904,7 +1079,7 @@ private fun SearchLanding(
         if (uiState.recentSearches.isNotEmpty()) {
             LandingSection(
                 title = stringResource(R.string.library_search_recent),
-                action = { TextButton(onClick = onClearRecent) { Text(stringResource(R.string.group_detail_clear)) } },
+                action = { TextButton(onClick = onClearRecent) { Text(stringResource(R.string.document_split_clear)) } },
             ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -948,11 +1123,11 @@ private fun SearchLanding(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     Column(Modifier.padding(vertical = 6.dp)) {
-                        SearchTip(Icons.Outlined.ShortText, stringResource(R.string.library_search_type_part_of_a_word), stringResource(R.string.library_search_lea_finds_lease_and_leasing))
+                        SearchTip(Icons.AutoMirrored.Outlined.ShortText, stringResource(R.string.library_search_type_part_of_a_word), stringResource(R.string.library_search_lea_finds_lease_and_leasing))
                         SearchTip(Icons.Outlined.FormatQuote, stringResource(R.string.library_search_use_quotes_for_a_phrase), stringResource(R.string.library_search_security_deposit_in_that_order))
                         SearchTip(Icons.Outlined.Spellcheck, stringResource(R.string.library_search_small_typos_are_fine), stringResource(R.string.library_search_you_ll_get_the_closest))
                         SearchTip(Icons.Outlined.Block, stringResource(R.string.library_search_leave_a_word_out), stringResource(R.string.library_search_lease_draft_skips_anything_that))
-                        SearchTip(Icons.Outlined.AltRoute, stringResource(R.string.library_search_either_word), stringResource(R.string.library_search_rent_or_lease_finds_pages))
+                        SearchTip(Icons.AutoMirrored.Outlined.AltRoute, stringResource(R.string.library_search_either_word), stringResource(R.string.library_search_rent_or_lease_finds_pages))
                     }
                 }
             }
@@ -1003,21 +1178,22 @@ private fun SearchTip(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
 
 private fun DocumentKind.pluralLabel(): String = "${label}s"
 
-private fun DocumentKind.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
+internal fun DocumentKind.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
     DocumentKind.INVOICE -> Icons.Outlined.RequestQuote
-    DocumentKind.RECEIPT -> Icons.Outlined.ReceiptLong
+    DocumentKind.RECEIPT -> Icons.AutoMirrored.Outlined.ReceiptLong
     DocumentKind.CONTRACT -> Icons.Outlined.Gavel
     DocumentKind.STATEMENT -> Icons.Outlined.AccountBalance
     DocumentKind.LETTER -> Icons.Outlined.MailOutline
     DocumentKind.CERTIFICATE -> Icons.Outlined.WorkspacePremium
     DocumentKind.ID_DOCUMENT -> Icons.Outlined.Badge
-    DocumentKind.FORM -> Icons.Outlined.Assignment
+    DocumentKind.FORM -> Icons.AutoMirrored.Outlined.Assignment
     DocumentKind.RESUME -> Icons.Outlined.Person
 }
 
 @Composable
 fun NoResultsCard(
     query: String,
+    onResetFilters: (() -> Unit)? = null,
     stillReading: Boolean = false,
     suggestion: String? = null,
     onApplySuggestion: (String) -> Unit = {},
@@ -1032,7 +1208,7 @@ fun NoResultsCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (`in`.c1ph3rj.scanly.feature.pip.LocalPipPreferences.current.enabled) {
+            if (onResetFilters == null && `in`.c1ph3rj.scanly.feature.pip.LocalPipPreferences.current.enabled) {
                 `in`.c1ph3rj.scanly.feature.pip.PipSays(
                     line = if (stillReading) {
                         `in`.c1ph3rj.scanly.feature.pip.PipLines.SEARCH_STILL_READING
@@ -1049,7 +1225,7 @@ fun NoResultsCard(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Filled.Search,
+                    imageVector = Icons.Outlined.Search,
                     contentDescription = null,
                     modifier = Modifier.size(48.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1060,7 +1236,9 @@ fun NoResultsCard(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(
+            if (onResetFilters != null) {
+                FilledTonalButton(onClick = onResetFilters) { Text(stringResource(R.string.search_clear_filters)) }
+            } else Text(
                 text = stringResource(R.string.library_search_nothing_matches_try_fewer_words, query.trim()),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1109,6 +1287,9 @@ private fun PrivacyFootnote(modifier: Modifier = Modifier) {
 }
 
 private fun resultMeta(result: DocumentSearchResult): String = listOfNotNull(
+    // Say why a document matched when it was through a tag, not its name.
+    result.matchedTags.takeIf { it.isNotEmpty() }
+        ?.let { appString(R.string.tags_search_filter_chip, it.joinToString(", ")) },
     result.kind?.label,
     result.folderTitle,
     when {
@@ -1142,7 +1323,7 @@ private fun RecentSearchPill(
             Row(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp))
+                    .clip(CircleShape)
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.library_search_search_again), onClick = onSearch)
                     .padding(start = 14.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,

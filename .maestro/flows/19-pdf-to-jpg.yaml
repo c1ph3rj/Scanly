@@ -1,0 +1,19 @@
+# Saves the pages of a PDF as images in the gallery.
+appId: in.c1ph3rj.scanly
+name: "19 PDF to JPG"
+tags: [tools]
+---
+- runFlow:
+    file: ../subflows/tool-on-import.yaml
+    env:
+      TOOL: "PDF to JPG"
+- assertVisible: "All 2 pages"
+- tapOn: "PNG"
+- tapOn: "Export 2 images.*"
+- extendedWaitUntil:
+    visible: "2 images saved"
+    timeout: 60000
+- assertVisible: "In Pictures/Scanly · PNG.*"
+- tapOn: "Close"
+- assertVisible:
+    id: "tools_screen"

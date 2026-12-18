@@ -24,12 +24,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -40,6 +40,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -351,7 +352,14 @@ private fun SavedMarkCard(
             .clip(shape)
             .background(Color.White)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(role = Role.Button, onClickLabel = kind.openOptionsLabel, onClick = onOpen),
+            .clickable(
+                interactionSource = null,
+                // The card is white in every theme; the dark theme's light ripple would not show.
+                indication = ripple(color = Color.Black),
+                role = Role.Button,
+                onClickLabel = kind.openOptionsLabel,
+                onClick = onOpen,
+            ),
     ) {
         SavedSignatureImage(
             imagePath = signature.imagePath,
@@ -518,7 +526,7 @@ private fun SavedMarkSheet(
                     onClick = { onSaveToPhone(ink) },
                     modifier = Modifier.weight(1f),
                     enabled = !busy,
-                    icon = Icons.Outlined.Download,
+                    icon = Icons.Outlined.FileDownload,
                 )
             }
             Text(
@@ -528,7 +536,7 @@ private fun SavedMarkSheet(
             )
             if (!isFirst) {
                 ExportActionRow(
-                    icon = Icons.Outlined.VerticalAlignTop,
+                    icon = Icons.Outlined.PushPin,
                     title = stringResource(R.string.signature_manage_use_first_when_signing),
                     enabled = true,
                     onClick = onMoveToFront,
