@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"Un archivo de imagen por página"</string>
     <string name="pdf_export_title">Exportar PDF</string>
     <string name="pdf_export_page_layout">Diseño de página</string>
+    <string name="pdf_export_paper_size">Tamaño del papel</string>
     <string name="pdf_export_text_and_security">Texto y seguridad</string>
     <string name="pdf_export_save_or_share">Guardar o compartir</string>
     <string name="pdf_export_choose_an_app">Elegir una aplicación</string>

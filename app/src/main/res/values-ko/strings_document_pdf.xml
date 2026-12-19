@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"페이지마다 이미지 파일 하나"</string>
     <string name="pdf_export_title">PDF 내보내기</string>
     <string name="pdf_export_page_layout">페이지 레이아웃</string>
+    <string name="pdf_export_paper_size">용지 크기</string>
     <string name="pdf_export_text_and_security">텍스트 및 보안</string>
     <string name="pdf_export_save_or_share">저장 또는 공유</string>
     <string name="pdf_export_choose_an_app">앱 선택</string>

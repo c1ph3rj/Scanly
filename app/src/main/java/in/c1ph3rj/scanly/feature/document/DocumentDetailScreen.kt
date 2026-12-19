@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Share
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
+import `in`.c1ph3rj.scanly.domain.model.pageArrangements
 import `in`.c1ph3rj.scanly.domain.model.sheetCount
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import `in`.c1ph3rj.scanly.feature.library.TrashCopy
@@ -600,6 +601,7 @@ fun DocumentDetailScreen(
             sheets = sheets,
             showIdCardLayout = hasIdCardPages,
             showBookLayout = hasBookPages,
+            pageArrangements = pageArrangements(uiState.pages),
             onOptionsChanged = { pdfOptions = it },
             onDismiss = closePdfExport,
             onSave = {

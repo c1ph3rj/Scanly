@@ -7,6 +7,7 @@ import `in`.c1ph3rj.scanly.domain.model.PdfPageMargin
 import `in`.c1ph3rj.scanly.domain.model.PdfPageNumber
 import `in`.c1ph3rj.scanly.domain.model.PdfPageOrientation
 import `in`.c1ph3rj.scanly.domain.model.PdfPageSize
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,6 +59,24 @@ class IdCardCopyLayoutTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun ordinaryPagesCanBeArrangedAsOneCardOrABook() {
+        val two = listOf(doc("a"), doc("b"))
+        val three = two + doc("c")
+        val separate = three.map { listOf(it.imagePath) }
+        for (layout in listOf(IdCardExportLayout.LARGE_COPY, IdCardExportLayout.ID_COPY)) {
+            val card = PdfExportOptions(idCardLayout = layout, arrangePagesAs = ScanMode.ID_CARD)
+            assertEquals(listOf(listOf("a", "b")), plan(two, card))
+            // A card has two sides; and scanned cards keep following their own pairs.
+            assertEquals(separate, plan(three, card))
+            assertEquals(listOf(listOf("f"), listOf("a")), plan(listOf(front("f", "x"), doc("a")), card))
+        }
+        val book = PdfExportOptions(bookLayout = BookExportLayout.STACKED, arrangePagesAs = ScanMode.BOOK)
+        assertEquals(listOf(listOf("a", "b"), listOf("c")), plan(three, book))
+        // The layouts alone change nothing for ordinary pages.
+        assertEquals(separate, plan(three, book.copy(arrangePagesAs = ScanMode.DOCUMENT)))
     }
 
     // ── Sheet planning ──────────────────────────────────────────────────────────

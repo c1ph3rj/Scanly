@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"Eén afbeeldingsbestand per pagina"</string>
     <string name="pdf_export_title">Pdf exporteren</string>
     <string name="pdf_export_page_layout">Pagina-indeling</string>
+    <string name="pdf_export_paper_size">Papierformaat</string>
     <string name="pdf_export_text_and_security">Tekst en beveiliging</string>
     <string name="pdf_export_save_or_share">Opslaan of delen</string>
     <string name="pdf_export_choose_an_app">Kies een app</string>

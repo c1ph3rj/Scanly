@@ -6,6 +6,7 @@ import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
+import `in`.c1ph3rj.scanly.domain.model.pageArrangements
 
 /** One page image to export, with what the PDF layout needs to know about ID card sides. */
 internal data class ExportPageSource(
@@ -48,10 +49,11 @@ internal sealed interface PdfSheet {
 internal object PdfSheetPlanner {
     /** @param imageSize width x height in pixels of an image; only asked for combined sheets. */
     fun plan(
-        pages: List<ExportPageSource>,
+        sources: List<ExportPageSource>,
         options: PdfExportOptions,
         imageSize: (path: String) -> Pair<Int, Int>,
     ): List<PdfSheet> {
+        val pages = sources.arrangedAs(options.arrangePagesAs)
         val byPair = pages.filter { it.idCardPairId != null }.groupBy { checkNotNull(it.idCardPairId) }
         val placedPairs = mutableSetOf<String>()
         val sheets = mutableListOf<PdfSheet>()
@@ -100,4 +102,22 @@ internal object PdfSheetPlanner {
         flushCards()
         return sheets
     }
+
+    /** Ordinary pages marked as one card or one book; unchanged when [mode] does not suit them. */
+    private fun List<ExportPageSource>.arrangedAs(mode: ScanMode): List<ExportPageSource> {
+        val ordinary = all { it.idCardPairId == null && it.bookDocumentId == null }
+        if (!ordinary || mode !in pageArrangements(size)) return this
+        return mapIndexed { index, page ->
+            if (mode == ScanMode.ID_CARD) {
+                page.copy(
+                    idCardPairId = ARRANGED_PAGES_ID,
+                    idCardSide = if (index == 0) IdCardSide.FRONT else IdCardSide.BACK,
+                )
+            } else {
+                page.copy(bookDocumentId = ARRANGED_PAGES_ID)
+            }
+        }
+    }
+
+    private const val ARRANGED_PAGES_ID = "arranged-pages"
 }

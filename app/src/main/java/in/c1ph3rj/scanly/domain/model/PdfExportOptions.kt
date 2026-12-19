@@ -100,7 +100,26 @@ data class PdfExportOptions(
      */
     val searchableText: Boolean = true,
     val bookLayout: BookExportLayout = BookExportLayout.SEPARATE_PAGES,
+    /**
+     * Lets a document scanned in the ordinary mode use [idCardLayout] or [bookLayout], as if its
+     * pages were the sides of one card or the pages of a book. See [pageArrangements].
+     */
+    val arrangePagesAs: ScanMode = ScanMode.DOCUMENT,
 )
+
+/**
+ * What [PdfExportOptions.arrangePagesAs] can be for these pages besides [ScanMode.DOCUMENT]: an ID
+ * card takes exactly two pages, a book two or more. Empty when any page was scanned as a card or
+ * book, because those pages already follow their own layout option.
+ */
+internal fun pageArrangements(pages: List<ScanPage>): List<ScanMode> =
+    if (pages.any { it.scanMode != ScanMode.DOCUMENT }) emptyList() else pageArrangements(pages.size)
+
+internal fun pageArrangements(ordinaryPageCount: Int): List<ScanMode> = when {
+    ordinaryPageCount < 2 -> emptyList()
+    ordinaryPageCount == 2 -> listOf(ScanMode.ID_CARD, ScanMode.BOOK)
+    else -> listOf(ScanMode.BOOK)
+}
 
 fun PdfExportOptions.validationError(): String? = when {
     password == null -> null
@@ -130,6 +149,14 @@ const val MaximumPdfPasswordLength = 64
  * cards per sheet, which depends on the cards' shapes: this is then the most it can take.
  */
 internal fun PdfExportOptions.sheetCount(pages: List<ScanPage>): Int {
+    if (arrangePagesAs in pageArrangements(pages)) {
+        val combined = if (arrangePagesAs == ScanMode.ID_CARD) {
+            idCardLayout != IdCardExportLayout.SEPARATE_PAGES
+        } else {
+            bookLayout != BookExportLayout.SEPARATE_PAGES
+        }
+        return if (combined) (pages.size + 1) / 2 else pages.size
+    }
     val cards = mutableSetOf<String>()
     var pendingBook = false
     return pages.count { page ->

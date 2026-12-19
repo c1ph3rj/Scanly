@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"દરેક પાના માટે એક છબી ફાઇલ"</string>
     <string name="pdf_export_title">PDF નિકાસ કરો</string>
     <string name="pdf_export_page_layout">પાનું ગોઠવણી</string>
+    <string name="pdf_export_paper_size">કાગળનું કદ</string>
     <string name="pdf_export_text_and_security">ટેક્સ્ટ અને સુરક્ષા</string>
     <string name="pdf_export_save_or_share">સાચવો અથવા શેર કરો</string>
     <string name="pdf_export_choose_an_app">એક ઍપ પસંદ કરો</string>

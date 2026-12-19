@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"ప్రతి పేజీకి ఒక చిత్ర ఫైల్"</string>
     <string name="pdf_export_title">PDF ఎగుమతి చేయండి</string>
     <string name="pdf_export_page_layout">పేజీ లేఅవుట్</string>
+    <string name="pdf_export_paper_size">కాగితం పరిమాణం</string>
     <string name="pdf_export_text_and_security">టెక్స్ట్ మరియు భద్రత</string>
     <string name="pdf_export_save_or_share">సేవ్ చేయండి లేదా షేర్ చేయండి</string>
     <string name="pdf_export_choose_an_app">యాప్‌ను ఎంచుకోండి</string>

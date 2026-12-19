@@ -165,6 +165,7 @@ Before saving or sharing a PDF, choose:
 - no, small, or large margins
 - for ID cards: **Large copy** (front and back enlarged on one sheet), **ID copy** (real card size), or **Separate pages**. With **Auto fit**, ID copy cuts the page to the card; on a paper size such as A4, cards start at the top and several share a sheet
 - for book pages: **Two side by side**, **Two stacked**, or separate pages
+- for other documents, the same layouts are under **Page size**: ID card layouts when there are exactly two pages, book layouts when there are two or more
 
 When password protection is enabled, send the password to the recipient separately from the PDF.
 

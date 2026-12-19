@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"ไฟล์รูปภาพหนึ่งไฟล์ต่อหน้า"</string>
     <string name="pdf_export_title">ส่งออก PDF</string>
     <string name="pdf_export_page_layout">เค้าโครงหน้า</string>
+    <string name="pdf_export_paper_size">ขนาดกระดาษ</string>
     <string name="pdf_export_text_and_security">ข้อความและความปลอดภัย</string>
     <string name="pdf_export_save_or_share">บันทึกหรือแชร์</string>
     <string name="pdf_export_choose_an_app">เลือกแอป</string>
