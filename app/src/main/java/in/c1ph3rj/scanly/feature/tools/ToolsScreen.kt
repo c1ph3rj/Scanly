@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.tools
 
+import `in`.c1ph3rj.scanly.navigation.LocalTabBarSpace
+import `in`.c1ph3rj.scanly.core.ui.rowCount
+import `in`.c1ph3rj.scanly.core.ui.visibleRow
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +24,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -133,12 +138,13 @@ fun ToolsScreen(
 
     BackHandler(enabled = uiState.isImporting) { /* block back while processing */ }
 
+    val tabBarSpace = LocalTabBarSpace.current
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .testTag(ScanlyTestTags.TOOLS_SCREEN),
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = tabBarSpace)) },
     ) { innerPadding ->
         BoxWithConstraints(
             modifier = Modifier
@@ -165,7 +171,7 @@ fun ToolsScreen(
                         .fillMaxHeight()
                         .verticalScroll(scrollState)
                         .padding(horizontal = horizontalPadding)
-                        .padding(bottom = 24.dp),
+                        .padding(bottom = 24.dp + tabBarSpace),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     ToolsHeader()
@@ -224,62 +230,66 @@ fun ToolsScreen(
                     minCellWidth = if (richCards) 144.dp * fontScale else gridCellWidth,
                     maxColumns = 2,
                 )
-                Column(
-                    modifier = Modifier
-                        .then(
-                            if (isCompactWidth) {
-                                Modifier
-                            } else {
-                                Modifier.widthIn(max = windowSizeInfo.contentMaxWidth)
-                            },
-                        )
-                        .fillMaxWidth()
-                        .verticalScroll(scrollState)
-                        .padding(horizontal = horizontalPadding)
-                        .padding(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                LazyColumn(
+                    modifier = Modifier.width(contentWidth).fillMaxHeight(),
+                    contentPadding = PaddingValues(start = horizontalPadding, end = horizontalPadding, bottom = 24.dp + tabBarSpace),
                 ) {
-                    ToolsHeader()
-                    ToolsSection(label = stringResource(R.string.home_scan)) {
-                        if (!richCards) {
-                            ToolsTileGrid(tools = scanTools, columns = 1, enabled = { true }, onClick = onTool, onLongClick = onToolHelp)
-                        } else {
-                            ToolsScanHero(
-                                tool = scanTools.first(),
-                                tall = false,
-                                onClick = { onTool(scanTools.first()) },
-                                onLongClick = { onToolHelp(scanTools.first()) },
+                    item(key = "header") { ToolsHeader() }
+                    item(key = "scan") {
+                        Spacer(Modifier.height(20.dp))
+                        ToolsSection(label = stringResource(R.string.home_scan)) {
+                            if (!richCards) {
+                                ToolsTileGrid(tools = scanTools, columns = 1, enabled = { true }, onClick = onTool, onLongClick = onToolHelp)
+                            } else {
+                                ToolsScanHero(
+                                    tool = scanTools.first(),
+                                    tall = false,
+                                    onClick = { onTool(scanTools.first()) },
+                                    onLongClick = { onToolHelp(scanTools.first()) },
+                                )
+                            }
+                            ToolsTileGrid(
+                                tools = scanModeTools,
+                                columns = scanModeColumns,
+                                enabled = { true },
+                                onClick = onTool,
+                                onLongClick = onToolHelp,
+                                rich = richCards && scanModeColumns == 2,
                             )
                         }
-                        ToolsTileGrid(
-                            tools = scanModeTools,
-                            columns = scanModeColumns,
-                            enabled = { true },
-                            onClick = onTool,
-                            onLongClick = onToolHelp,
-                            rich = richCards && scanModeColumns == 2,
-                        )
                     }
-                    ToolsSection(label = "PDF") {
-                        ToolsTileGrid(
-                            tools = pdfTools,
-                            columns = gridColumns,
-                            enabled = pdfEnabled,
-                            onClick = onTool,
-                            onLongClick = onToolHelp,
-                            rich = richCards,
-                        )
+                    // Keep off-screen illustrations and text out of the tab's first frame.
+                    fun LazyListScope.tileRows(
+                        section: String,
+                        tools: List<ToolItem>,
+                        enabled: (ToolItem) -> Boolean,
+                    ) {
+                        items(
+                            count = rowCount(tools.size, gridColumns),
+                            key = { index -> "${section}_$index" },
+                            contentType = { "tool_row" },
+                        ) { index ->
+                            Spacer(Modifier.height(if (index == 0 || !richCards) 10.dp else 12.dp))
+                            ToolsTileGrid(
+                                tools = tools.visibleRow(index, gridColumns),
+                                columns = gridColumns,
+                                enabled = enabled,
+                                onClick = onTool,
+                                onLongClick = onToolHelp,
+                                rich = richCards,
+                            )
+                        }
                     }
-                    ToolsSection(label = stringResource(R.string.tools_utilities)) {
-                        ToolsTileGrid(
-                            tools = utilityTools,
-                            columns = gridColumns,
-                            enabled = { true },
-                            onClick = onTool,
-                            onLongClick = onToolHelp,
-                            rich = richCards,
-                        )
+                    item(key = "pdf", contentType = "heading") {
+                        Spacer(Modifier.height(20.dp))
+                        ToolSectionLabel(text = "PDF", modifier = Modifier.semantics { heading() })
                     }
+                    tileRows("pdf", pdfTools, pdfEnabled)
+                    item(key = "utilities", contentType = "heading") {
+                        Spacer(Modifier.height(20.dp))
+                        ToolSectionLabel(text = stringResource(R.string.tools_utilities), modifier = Modifier.semantics { heading() })
+                    }
+                    tileRows("utilities", utilityTools) { true }
                 }
             }
 

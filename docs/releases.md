@@ -6,14 +6,14 @@ Version policy and release history for Scanly.
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.25` |
-| Version code | `25` |
+| Version name | `1.0.26` |
+| Version code | `26` |
 | Application ID | `in.c1ph3rj.scanly` |
 | Room schema | `14` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
-| Released | 2026-12-18 |
-| Status | **Stable public release.** Replaces 1.0.22 and includes 1.0.23 and 1.0.24, which stayed in internal testing |
+| Released | 2026-12-19 |
+| Status | **Stable public release.** Replaces 1.0.25 |
 
 Canonical source: `versionCode` and `versionName` in `app/build.gradle.kts`.
 
@@ -21,14 +21,22 @@ The version shown in Settings reads `versionName` via `DefaultSettingsRepository
 
 ### Release highlights
 
-Version **1.0.25** is the stable public release (relative to `1.0.22`, the previous public release). 1.0.23 and 1.0.24 were internal testing builds, so 1.0.25 is where their work reaches everyone:
+Version **1.0.26** is the stable public release (relative to `1.0.25`):
+
+- **Page size** on the PDF export screen is a full sheet, with paper sizes drawn to scale and common sizes first
+- Documents scanned in the ordinary mode can use the ID card layouts (**Large copy**, **ID copy**) when they have exactly two pages, and the book layouts (**Two side by side**, **Two stacked**) when they have two or more
+- No database change
+
+See the [v1.0.26 release notes](release-notes/v1.0.26.md), which the in-app update dialog shows.
+
+Version **1.0.25** (relative to `1.0.22`, the public release before it). 1.0.23 and 1.0.24 were internal testing builds, so 1.0.25 is where their work reaches everyone:
 
 - **New in 1.0.25:** the tools on Home are the same size as the Scan, Import and Folder cards, with larger pictures; **See all** in the Library opens the folder grid with a smooth animation (each folder moves into place), without the "No documents" flash on the way back; folder tiles cost less to draw
 - **From 1.0.24:** upright and unusually shaped ID cards, ID copy at real card size, smooth zoom in the PDF reader, three favourite tools on Home, Help & FAQ per tool in 25 languages, new Favourite tools, Recent documents and ID card widgets, faster first opens
 - **From 1.0.23:** ID card and Book scan modes with print-ready PDF layouts, searchable PDFs, Indra OCR by default with ML Kit as the fallback, tags and naming templates, sharing images into Scanly, sharing one page or the whole document, tablet and large-screen layouts
 - Room schema 12 → 14; the migrations run automatically on first start
 
-See the [v1.0.25 release notes](release-notes/v1.0.25.md), which the in-app update dialog shows.
+See the [v1.0.25 release notes](release-notes/v1.0.25.md).
 
 Version **1.0.24** (relative to `1.0.23`; internal testing only, released publicly in 1.0.25):
 
@@ -149,7 +157,13 @@ The compact GitHub release description used by the in-app update dialog is avail
 
 ## Recent releases
 
-### 1.0.25 (code 25) — 2026-12-18 (stable public release)
+### 1.0.26 (code 26) — 2026-12-19 (stable public release)
+
+- Roomier **Page size** sheet with paper sizes drawn to scale
+- ID card and book layouts for documents scanned in the ordinary mode
+- Room schema 14, unchanged
+
+### 1.0.25 (code 25) — 2026-12-18 (public release)
 
 - The public release of everything in 1.0.23 and 1.0.24
 - Larger tools on Home, matching the quick actions
@@ -293,6 +307,10 @@ Major feature release:
 Full details: [CHANGELOG.md](../CHANGELOG.md)
 
 ## Upgrade notes
+
+### From 1.0.25 to 1.0.26 (schema 14)
+
+- No database changes and no manual migration steps.
 
 ### From 1.0.24 to 1.0.25 (schema 14)
 

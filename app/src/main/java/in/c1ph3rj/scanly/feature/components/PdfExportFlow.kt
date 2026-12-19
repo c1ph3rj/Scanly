@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -86,6 +87,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.c1ph3rj.scanly.R
@@ -96,6 +98,7 @@ import `in`.c1ph3rj.scanly.domain.model.PdfPageMargin
 import `in`.c1ph3rj.scanly.domain.model.PdfPageNumber
 import `in`.c1ph3rj.scanly.domain.model.PdfPageOrientation
 import `in`.c1ph3rj.scanly.domain.model.PdfPageSize
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.model.validationError
 
 private val LayoutWidth = 560.dp
@@ -106,7 +109,7 @@ private val PdfOptionsSaver = listSaver(
         listOf(
             options.orientation.name, options.pageSize.name, options.margin.name,
             options.pageNumber.name, options.idCardLayout.name, options.searchableText,
-            options.password != null, options.bookLayout.name,
+            options.password != null, options.bookLayout.name, options.arrangePagesAs.name,
         )
     },
     restore = { values ->
@@ -119,6 +122,7 @@ private val PdfOptionsSaver = listSaver(
             searchableText = values[5] as Boolean,
             bookLayout = (values.getOrNull(7) as? String)?.let(BookExportLayout::valueOf)
                 ?: BookExportLayout.SEPARATE_PAGES,
+            arrangePagesAs = (values.getOrNull(8) as? String)?.let(ScanMode::valueOf) ?: ScanMode.DOCUMENT,
             // Ask for the password again after recreation without disabling protection.
             password = if (values[6] as Boolean) "" else null,
         )
@@ -167,6 +171,8 @@ internal fun PdfExportFlow(
     onShare: (PdfExportOptions) -> Unit,
     showIdCardLayout: Boolean = false,
     showBookLayout: Boolean = false,
+    /** Card and book layouts offered with the page size, for documents without their own row. */
+    pageArrangements: List<ScanMode> = emptyList(),
     isArchive: Boolean = false,
     sheets: PdfSheetsPreview? = null,
 ) {
@@ -275,7 +281,14 @@ internal fun PdfExportFlow(
                 )
                 PdfLayoutRow(
                     title = stringResource(R.string.export_share_page_size),
-                    value = stringResource(options.pageSize.labelRes),
+                    value = listOfNotNull(
+                        stringResource(options.pageSize.labelRes),
+                        when (options.arrangePagesAs.takeIf { it in pageArrangements }) {
+                            ScanMode.ID_CARD -> stringResource(options.idCardLayout.labelRes)
+                            ScanMode.BOOK -> stringResource(options.bookLayout.labelRes)
+                            else -> null
+                        },
+                    ).joinToString(" · "),
                     icon = { ExportLayoutIcon(R.drawable.ic_export_page_size) },
                     onClick = { picker = PdfLayoutPicker.PAGE_SIZE },
                 )
@@ -334,18 +347,12 @@ internal fun PdfExportFlow(
             onDismiss = closePicker,
             onSelect = { onOptionsChanged(options.copy(orientation = it)) },
         )
-        PdfLayoutPicker.PAGE_SIZE -> PdfExportChoiceDialog(
-            title = stringResource(R.string.export_share_page_size),
-            choices = PdfPageSize.entries,
-            current = options.pageSize,
-            label = { stringResource(it.labelRes) },
-            description = {
-                val cutToCard = it == PdfPageSize.FIT && showIdCardLayout && options.idCardLayout == IdCardExportLayout.ID_COPY
-                stringResource(if (cutToCard) R.string.id_card_copy_auto_fit_detail else it.dimensionsLabelRes)
-            },
-            icon = { ExportLayoutIcon(R.drawable.ic_export_page_size) },
+        PdfLayoutPicker.PAGE_SIZE -> PdfPageSizeSheet(
+            options = options,
+            pageArrangements = pageArrangements,
+            hasIdCardPages = showIdCardLayout,
+            onOptionsChanged = onOptionsChanged,
             onDismiss = closePicker,
-            onSelect = { onOptionsChanged(options.copy(pageSize = it)) },
         )
         PdfLayoutPicker.MARGINS -> PdfExportChoiceDialog(
             title = stringResource(R.string.export_share_margins),
@@ -491,6 +498,26 @@ private fun PageNumberTile(
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    ExportChoiceTile(selected, onClick, modifier) {
+        PageNumberIcon(number, if (selected) colors.primary else colors.onSurfaceVariant)
+        Text(
+            stringResource(number.labelRes),
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+        )
+    }
+}
+
+/** A radio choice drawn as a card: picture on top, text below, a check when selected. */
+@Composable
+internal fun ExportChoiceTile(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier,
         color = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
@@ -503,15 +530,8 @@ private fun PageNumberTile(
                 Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                PageNumberIcon(number, if (selected) colors.primary else colors.onSurfaceVariant)
-                Text(
-                    stringResource(number.labelRes),
-                    style = MaterialTheme.typography.labelLarge,
-                    textAlign = TextAlign.Center,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                )
-            }
+                content = content,
+            )
             if (selected) {
                 Icon(
                     Icons.Filled.CheckCircle,
@@ -774,10 +794,10 @@ internal fun ExportFileIcon(isArchive: Boolean, modifier: Modifier = Modifier, t
 }
 
 @Composable
-private fun BookLayoutIcon(layout: BookExportLayout) {
+internal fun BookLayoutIcon(layout: BookExportLayout, iconSize: Dp = 24.dp) {
     when (layout) {
-        BookExportLayout.SIDE_BY_SIDE -> CombinedSheetIcon(horizontal = true)
-        BookExportLayout.STACKED -> CombinedSheetIcon(horizontal = false)
-        BookExportLayout.SEPARATE_PAGES -> IdCardLayoutIcon(IdCardExportLayout.SEPARATE_PAGES)
+        BookExportLayout.SIDE_BY_SIDE -> CombinedSheetIcon(horizontal = true, iconSize)
+        BookExportLayout.STACKED -> CombinedSheetIcon(horizontal = false, iconSize)
+        BookExportLayout.SEPARATE_PAGES -> IdCardLayoutIcon(IdCardExportLayout.SEPARATE_PAGES, iconSize = iconSize)
     }
 }

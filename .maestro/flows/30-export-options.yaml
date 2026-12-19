@@ -14,7 +14,13 @@ tags: [documents, export]
 - tapOn: "Export PDF"
 - tapOn: "Center"
 - tapOn: "Page size"
-- tapOn: "A4.*"
+- assertVisible: "Large copy.*"
+- tapOn: "Two side by side.*"
+- scrollUntilVisible:
+    element: "21.0 × 29.7 cm"
+- tapOn: "21.0 × 29.7 cm"
+- tapOn: "Done"
+- assertVisible: "A4 · Two side by side"
 - scrollUntilVisible:
     element: "Password protection"
     centerElement: true

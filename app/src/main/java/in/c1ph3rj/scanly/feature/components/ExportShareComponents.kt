@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.domain.model.IdCardExportLayout
@@ -105,20 +106,24 @@ internal fun ExportActionRow(
 }
 
 @Composable
-internal fun IdCardLayoutIcon(layout: IdCardExportLayout, pageSize: PdfPageSize = PdfPageSize.FIT) {
+internal fun IdCardLayoutIcon(
+    layout: IdCardExportLayout,
+    pageSize: PdfPageSize = PdfPageSize.FIT,
+    iconSize: Dp = 24.dp,
+) {
     when (layout) {
         IdCardExportLayout.SEPARATE_PAGES ->
-            Icon(Icons.Outlined.ContentCopy, null, tint = MaterialTheme.colorScheme.primary)
-        IdCardExportLayout.LARGE_COPY -> CombinedSheetIcon(horizontal = false)
-        IdCardExportLayout.ID_COPY -> IdCopyIcon(onPaper = pageSize != PdfPageSize.FIT)
+            Icon(Icons.Outlined.ContentCopy, null, Modifier.size(iconSize), tint = MaterialTheme.colorScheme.primary)
+        IdCardExportLayout.LARGE_COPY -> CombinedSheetIcon(horizontal = false, iconSize)
+        IdCardExportLayout.ID_COPY -> IdCopyIcon(onPaper = pageSize != PdfPageSize.FIT, iconSize)
     }
 }
 
 /** Two small cards: next to each other at the top of a sheet of paper, or on a sheet cut to them. */
 @Composable
-private fun IdCopyIcon(onPaper: Boolean) {
+private fun IdCopyIcon(onPaper: Boolean, iconSize: Dp) {
     val tint = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.size(24.dp)) {
+    Canvas(Modifier.size(iconSize)) {
         val sheet = if (onPaper) Size(size.width * .72f, size.height * .94f) else Size(size.width * .60f, size.height * .74f)
         val origin = Offset((size.width - sheet.width) / 2, (size.height - sheet.height) / 2)
         drawRect(tint, origin, sheet, style = Stroke(1.5.dp.toPx()))
@@ -130,9 +135,9 @@ private fun IdCopyIcon(onPaper: Boolean) {
 }
 
 @Composable
-internal fun CombinedSheetIcon(horizontal: Boolean) {
+internal fun CombinedSheetIcon(horizontal: Boolean, iconSize: Dp = 24.dp) {
     val tint = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.size(24.dp)) {
+    Canvas(Modifier.size(iconSize)) {
         val width = if (horizontal) size.width * .94f else size.width * .72f
         val height = if (horizontal) size.height * .72f else size.height * .94f
         val origin = Offset((size.width - width) / 2, (size.height - height) / 2)

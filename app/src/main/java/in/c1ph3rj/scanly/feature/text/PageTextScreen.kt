@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
+import `in`.c1ph3rj.scanly.feature.components.ScanlyDropdownMenu
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import android.content.ClipData
 import android.content.Context
@@ -73,7 +74,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -106,6 +106,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -365,7 +366,7 @@ internal fun PageTextScreen(
                         IconButton(onClick = { menuOpen = true }, enabled = editingPageId == null) {
                             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.shared_more_options))
                         }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        ScanlyDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.page_text_copy_all_pages)) },
                                 leadingIcon = { Icon(Icons.Outlined.ContentCopy, null) },
@@ -1166,6 +1167,7 @@ private fun ReadingPlaceholder() {
         animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse),
         label = "reading-alpha",
     )
+    val lineColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val widths = listOf(1f, 0.94f, 0.98f, 0.62f, 0f, 1f, 0.9f, 0.96f, 0.4f)
     Column(
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = appString(R.string.page_text_reading_text) },
@@ -1180,7 +1182,7 @@ private fun ReadingPlaceholder() {
                         .fillMaxWidth(fraction)
                         .height(14.dp)
                         .clip(RoundedCornerShape(7.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = alpha)),
+                        .drawBehind { drawRect(lineColor, alpha = alpha) },
                 )
             }
         }

@@ -25,6 +25,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlin.math.floor
 import kotlin.random.Random
@@ -59,30 +62,36 @@ fun Pip(
     onPoke: (() -> Unit)? = null,
 ) {
     val motion = pipMotionEnabled()
+    // Every loop below pauses while Pip is out of sight: behind another tab or in the background.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     var blink by remember { mutableStateOf(false) }
     var mouthOpen by remember { mutableStateOf(false) }
     var beat by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(mood, motion) {
+    LaunchedEffect(mood, motion, lifecycle) {
         blink = false
         if (!motion || mood != PipMood.IDLE) return@LaunchedEffect
         // An irregular rhythm feels alive; a fixed loop reads as a machine.
-        while (true) {
-            delay(Random.nextLong(2_200L, 4_800L))
-            blink = true
-            delay(140L)
-            blink = false
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(Random.nextLong(2_200L, 4_800L))
+                blink = true
+                delay(140L)
+                blink = false
+            }
         }
     }
-    LaunchedEffect(mood, motion) {
+    LaunchedEffect(mood, motion, lifecycle) {
         mouthOpen = mood == PipMood.TALK
         if (!motion || mood != PipMood.TALK) return@LaunchedEffect
-        while (true) {
-            delay(150L)
-            mouthOpen = !mouthOpen
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(150L)
+                mouthOpen = !mouthOpen
+            }
         }
     }
-    LaunchedEffect(mood, motion) {
+    LaunchedEffect(mood, motion, lifecycle) {
         beat = 0
         if (!motion || mood == PipMood.IDLE) return@LaunchedEffect
         val period = when (mood) {
@@ -90,9 +99,11 @@ fun Pip(
             PipMood.SLEEP -> 700L
             else -> 300L
         }
-        while (true) {
-            delay(period)
-            beat++
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(period)
+                beat++
+            }
         }
     }
 

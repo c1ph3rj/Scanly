@@ -1,6 +1,6 @@
 ﻿# Features
 
-Complete inventory of Scanly features as of **v1.0.25**.
+Complete inventory of Scanly features as of **v1.0.26**.
 
 ## Home dashboard
 
@@ -148,6 +148,7 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
   - **Export PDF** previews the scan and lets you set searchable text (on by default), an open password, footer page numbers, orientation, page size, and margins
   - **ID cards** can be exported as **Large copy** (front and back enlarged on one sheet, the default), **ID copy** (real card size: a sheet cut to the card with Auto fit, or several cards from the top of a paper size) or **Separate pages**. The preview shows the finished sheet
   - **Book pages** can go **Two side by side** (the default), **Two stacked**, or on separate pages
+  - **Other documents** get the same layouts under **Page size**: the ID card ones with exactly two pages, the book ones with two or more. The sheet draws each paper size to scale, common sizes first
   - **Continue** opens **Save or share**. **Save PDF** writes to the folder shown on the tile. **Share PDF** opens the Android share sheet
   - **Save images ZIP** exports JPEGs in an archive, and **Share pages** sends the images directly
 

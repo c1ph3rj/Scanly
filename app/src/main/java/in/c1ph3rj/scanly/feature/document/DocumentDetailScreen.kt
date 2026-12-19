@@ -1,6 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.document
 
 import `in`.c1ph3rj.scanly.domain.model.defaultPdfExportOptions
+import `in`.c1ph3rj.scanly.feature.components.ScanlyDropdownMenu
 import `in`.c1ph3rj.scanly.feature.components.SharePageSheet
 import androidx.compose.foundation.layout.absoluteOffset
 import `in`.c1ph3rj.scanly.feature.editor.EditorToolLabel
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Share
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
+import `in`.c1ph3rj.scanly.domain.model.pageArrangements
 import `in`.c1ph3rj.scanly.domain.model.sheetCount
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import `in`.c1ph3rj.scanly.feature.library.TrashCopy
@@ -86,12 +88,12 @@ import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -600,6 +602,7 @@ fun DocumentDetailScreen(
             sheets = sheets,
             showIdCardLayout = hasIdCardPages,
             showBookLayout = hasBookPages,
+            pageArrangements = pageArrangements(uiState.pages),
             onOptionsChanged = { pdfOptions = it },
             onDismiss = closePdfExport,
             onSave = {
@@ -629,8 +632,6 @@ fun DocumentDetailScreen(
                 onEditTags = { tagSheetVisible = true },
                 onDelete = { deleteDocumentDialogVisible = true },
                 exportEnabled = !uiState.isExporting && uiState.pages.isNotEmpty(),
-                pageReviewActive = !useMasterDetailLayout && isReviewingPage && selectedPage != null,
-                onSharePage = requestSharePage,
                 menuEnabled = document != null,
                 onOpenText = { openText(selectedPage?.pageIndex ?: 0) },
                 // Details docks beside the page where it fits and is a side sheet elsewhere; the
@@ -958,6 +959,7 @@ fun DocumentDetailScreen(
 
     if (previewPage != null) {
         ZoomableImageDialog(
+            contentRevision = previewPage.updatedAtMillis,
             imagePath = previewPage.processedImagePath ?: previewPage.rawImagePath ?: previewPage.thumbnailPath,
             title = stringResource(R.string.trash_use_cases_page, previewPage.pageIndex + 1),
             onDismiss = { previewPageId = null },
@@ -1113,8 +1115,6 @@ private fun ReviewTopBar(
     onEditTags: () -> Unit,
     onDelete: () -> Unit,
     exportEnabled: Boolean,
-    pageReviewActive: Boolean,
-    onSharePage: () -> Unit,
     menuEnabled: Boolean,
     onOpenText: () -> Unit,
     onOpenDetails: (() -> Unit)?,
@@ -1188,122 +1188,69 @@ private fun ReviewTopBar(
                             contentDescription = stringResource(R.string.document_detail_document_options),
                         )
                     }
-                    DropdownMenu(
+                    ScanlyDropdownMenu(
                         expanded = showMenu,
                         onDismissRequest = { showMenu = false },
                     ) {
-                        if (pageReviewActive) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.document_detail_share_page)) },
-                                leadingIcon = {
-                                    Icon(Icons.Outlined.Share, contentDescription = null)
-                                },
-                                onClick = {
-                                    showMenu = false
-                                    onSharePage()
-                                },
-                            )
+                        fun pick(action: () -> Unit): () -> Unit = {
+                            showMenu = false
+                            action()
                         }
-                        if (!showExport) DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_detail_export_share)) },
-                            leadingIcon = {
-                                Icon(ScanlyIcons.Export, contentDescription = null)
-                            },
-                            enabled = exportEnabled,
-                            onClick = {
-                                showMenu = false
-                                onOpenExportSheet()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_detail_sign_document)) },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.Draw, contentDescription = null)
-                            },
+                        // Share it, work on its pages, organize it, delete it: one group each.
+                        // Page actions such as Share page stay with the page, not in here.
+                        if (!showExport) {
+                            DocumentMenuItem(
+                                label = stringResource(R.string.document_detail_export_share),
+                                icon = ScanlyIcons.Export,
+                                enabled = exportEnabled,
+                                onClick = pick(onOpenExportSheet),
+                            )
+                            DocumentMenuDivider()
+                        }
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_detail_extract_text),
+                            icon = ScanlyIcons.RecognizeText,
                             enabled = textEnabled,
-                            onClick = {
-                                showMenu = false
-                                onOpenSign()
-                            },
+                            onClick = pick(onOpenText),
                         )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_detail_extract_text)) },
-                            leadingIcon = {
-                                Icon(ScanlyIcons.RecognizeText, contentDescription = null)
-                            },
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_detail_sign_document),
+                            icon = Icons.Outlined.Draw,
                             enabled = textEnabled,
-                            onClick = {
-                                showMenu = false
-                                onOpenText()
-                            },
+                            onClick = pick(onOpenSign),
                         )
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_split_title)) },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.ContentCut, contentDescription = null)
-                            },
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_split_title),
+                            icon = Icons.Outlined.ContentCut,
                             enabled = splitEnabled,
-                            onClick = {
-                                showMenu = false
-                                onSplitDocument()
-                            },
+                            onClick = pick(onSplitDocument),
                         )
                         // The PDF-only tools live in one sheet so the menu stays short.
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_menu_pdf_tools)) },
-                            leadingIcon = {
-                                Icon(ScanlyIcons.Tools, contentDescription = null)
-                            },
-                            trailingIcon = {
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                            },
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_menu_pdf_tools),
+                            icon = ScanlyIcons.Tools,
                             enabled = exportEnabled,
-                            onClick = {
-                                showMenu = false
-                                showPdfTools = true
-                            },
+                            onClick = pick { showPdfTools = true },
+                            opensSheet = true,
                             modifier = Modifier.testTag("document_menu_pdf_tools"),
                         )
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_detail_rename_document)) },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.Edit, contentDescription = null)
-                            },
-                            onClick = {
-                                showMenu = false
-                                onRename()
-                            },
+                        DocumentMenuDivider()
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_detail_rename_document),
+                            icon = Icons.Outlined.Edit,
+                            onClick = pick(onRename),
                         )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.tags_document_edit)) },
-                            leadingIcon = {
-                                Icon(ScanlyIcons.Tag, contentDescription = null)
-                            },
-                            onClick = {
-                                showMenu = false
-                                onEditTags()
-                            },
+                        DocumentMenuItem(
+                            label = stringResource(R.string.tags_document_edit),
+                            icon = ScanlyIcons.Tag,
+                            onClick = pick(onEditTags),
                         )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = stringResource(R.string.document_detail_delete_document),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Outlined.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                )
-                            },
-                            onClick = {
-                                showMenu = false
-                                onDelete()
-                            },
+                        DocumentMenuDivider()
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_detail_delete_document),
+                            icon = Icons.Outlined.Delete,
+                            onClick = pick(onDelete),
+                            destructive = true,
                         )
                     }
                 }
@@ -1328,6 +1275,41 @@ private fun ReviewTopBar(
             },
         )
     }
+}
+
+@Composable
+private fun DocumentMenuItem(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    opensSheet: Boolean = false,
+    destructive: Boolean = false,
+) {
+    val error = MaterialTheme.colorScheme.error
+    DropdownMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        trailingIcon = if (opensSheet) {
+            { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+        } else {
+            null
+        },
+        enabled = enabled,
+        colors = if (destructive) {
+            MenuDefaults.itemColors(textColor = error, leadingIconColor = error)
+        } else {
+            MenuDefaults.itemColors()
+        },
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun DocumentMenuDivider() {
+    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 }
 
 @Composable
@@ -1842,6 +1824,7 @@ private fun DocumentMasterDetailLayout(
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraLarge),
                     ) {
                         ZoomableImageViewer(
+                            contentRevision = selectedPage.updatedAtMillis,
                             imagePath = imagePath,
                             title = stringResource(R.string.document_detail_page_of, selectedPage.pageIndex + 1, uiState.pages.size),
                             onNavigateUp = null,

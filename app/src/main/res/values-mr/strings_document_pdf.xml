@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"प्रत्येक पानासाठी एक इमेज फाइल"</string>
     <string name="pdf_export_title">PDF एक्सपोर्ट करा</string>
     <string name="pdf_export_page_layout">पानाची मांडणी</string>
+    <string name="pdf_export_paper_size">कागदाचा आकार</string>
     <string name="pdf_export_text_and_security">मजकूर आणि सुरक्षा</string>
     <string name="pdf_export_save_or_share">सेव्ह करा किंवा शेअर करा</string>
     <string name="pdf_export_choose_an_app">ॲप निवडा</string>

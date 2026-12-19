@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"Один файл зображення на сторінку"</string>
     <string name="pdf_export_title">Експорт PDF</string>
     <string name="pdf_export_page_layout">Макет сторінки</string>
+    <string name="pdf_export_paper_size">Розмір паперу</string>
     <string name="pdf_export_text_and_security">Текст і безпека</string>
     <string name="pdf_export_save_or_share">Зберегти або поділитися</string>
     <string name="pdf_export_choose_an_app">Вибрати застосунок</string>

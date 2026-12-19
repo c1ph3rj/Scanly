@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.feature.components.ScanlyDropdownMenu
 import `in`.c1ph3rj.scanly.navigation.GroupDetailDestination
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import `in`.c1ph3rj.scanly.feature.components.accentFilterChipColors
@@ -79,7 +80,6 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -827,7 +827,7 @@ private fun LibraryWideListHeader(
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.shared_more_options))
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    ScanlyDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.group_detail_add_documents_2)) },
                             leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
@@ -1008,7 +1008,7 @@ private fun DocumentMoreMenu(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { onOpenChange(false) }) {
+        ScanlyDropdownMenu(expanded = open, onDismissRequest = { onOpenChange(false) }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.library_wide_open)) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null) },

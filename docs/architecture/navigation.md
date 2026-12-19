@@ -1,6 +1,6 @@
 ﻿# Navigation
 
-All routes and user flows in Scanly **v1.0.25**.
+All routes and user flows in Scanly **v1.0.26**.
 
 Navigation is implemented with **Navigation Compose** in `ScanlyNavHost.kt`. Route helpers follow the `*Destination` object pattern with `routePattern` and `route()` factory functions.
 
@@ -8,13 +8,13 @@ Navigation is implemented with **Navigation Compose** in `ScanlyNavHost.kt`. Rou
 
 | Form factor | Chrome |
 | --- | --- |
-| Phone | `Scaffold` + bottom `NavigationBar` |
+| Phone | Floating rounded tab bar (`FloatingTabBar`) with a centred Scan / Import button. Each tab animates its own icon highlight in place. Tabs scroll behind the bar and add `LocalTabBarSpace` to the end of their content and under their snackbars |
 | Tablet | Destination-owned 80 dp navigation rail, led by the Scan button (no app logo), on top-level screens and document, folder, Search, and text screens when height allows |
 
 - **Start destination:** `home`
-- **Tab switches:** no transition animation
+- **Tab switches:** a 150 ms fade. The `home` destination holds all four tabs and one bar (`TabPages`); an opened tab stays composed behind the others with its lifecycle held at `CREATED`, so anything that loops or waits inside a tab must follow the lifecycle. Back from another tab leads to Home
 - **Detail pushes:** short fade with a small forward offset; back navigation reverses the motion
-- **Library rail return:** on a detail destination, tapping Library pops to its existing back-stack entry when available, preserving the browsing state; tapping Home pops to Home. An unsaved text edit asks first (`LeaveGuard`)
+- **Library rail return:** on a detail destination, tapping a tab closes the detail and shows that tab as it was left. An unsaved text edit asks first (`LeaveGuard`)
 - **Top inset:** each screen applies status-bar padding once (not doubled by the activity shell)
 
 ## Top-level tabs

@@ -6,6 +6,7 @@
     <string name="document_pdf_tools_images_caption">"Sayfa başına bir görsel dosyası"</string>
     <string name="pdf_export_title">PDF olarak dışa aktar</string>
     <string name="pdf_export_page_layout">Sayfa düzeni</string>
+    <string name="pdf_export_paper_size">Kâğıt boyutu</string>
     <string name="pdf_export_text_and_security">Metin ve güvenlik</string>
     <string name="pdf_export_save_or_share">Kaydet veya paylaş</string>
     <string name="pdf_export_choose_an_app">Bir uygulama seç</string>

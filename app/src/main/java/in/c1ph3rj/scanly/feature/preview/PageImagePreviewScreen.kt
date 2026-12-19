@@ -3,10 +3,11 @@ package `in`.c1ph3rj.scanly.feature.preview
 import `in`.c1ph3rj.scanly.feature.document.ExportProgressOverlay
 import `in`.c1ph3rj.scanly.feature.components.SharePageSheet
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
@@ -49,6 +50,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -186,10 +189,8 @@ fun PageImagePreviewScreen(
         initialPage = initialPage,
         pageCount = { pages.size },
     )
-    val pageIds = pages.map { it.id }
-    val zoomStates = remember(pageIds) {
-        pageIds.associateWith { ZoomableImageState() }
-    }
+    // Only retain controllers for composed pages, including the pager's neighbours.
+    val zoomStates = remember { mutableStateMapOf<String, ZoomableImageState>() }
     val visiblePage = pages.getOrNull(pagerState.settledPage) ?: page
     val visibleZoomState = zoomStates[visiblePage.id]
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
@@ -229,33 +230,37 @@ fun PageImagePreviewScreen(
             var topChromeHeight by remember { mutableIntStateOf(0) }
             var dockHeight by remember { mutableIntStateOf(0) }
             var dockWidth by remember { mutableIntStateOf(0) }
-            val density = LocalDensity.current
-            val pageInsetTop by animateDpAsState(
-                targetValue = with(density) { if (chromeVisible && !sideDock) topChromeHeight.toDp() else 0.dp },
-                label = "preview_inset_top",
-            )
-            val pageInsetBottom by animateDpAsState(
-                targetValue = with(density) { if (chromeVisible && !sideDock) dockHeight.toDp() else 0.dp },
-                label = "preview_inset_bottom",
-            )
-            val pageInsetEnd by animateDpAsState(
-                targetValue = with(density) { if (chromeVisible && sideDock) dockWidth.toDp() else 0.dp },
-                label = "preview_inset_end",
-            )
+            val top = animateIntAsState(if (chromeVisible && !sideDock) topChromeHeight else 0, label = "preview_inset_top")
+            val bottom = animateIntAsState(if (chromeVisible && !sideDock) dockHeight else 0, label = "preview_inset_bottom")
+            val end = animateIntAsState(if (chromeVisible && sideDock) dockWidth else 0, label = "preview_inset_end")
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = pageInsetTop, bottom = pageInsetBottom, end = pageInsetEnd),
+                // Read the animated insets during measurement. The toolbar, actions and pager
+                // content do not need to recompose for every pixel of the animation.
+                modifier = Modifier.fillMaxSize().layout { measurable, constraints ->
+                    val y = top.value.coerceIn(0, constraints.maxHeight)
+                    val vertical = y + bottom.value.coerceIn(0, constraints.maxHeight - y)
+                    val horizontal = end.value.coerceIn(0, constraints.maxWidth)
+                    val child = measurable.measure(constraints.offset(-horizontal, -vertical))
+                    layout(child.width + horizontal, child.height + vertical) {
+                        child.placeRelative(0, y)
+                    }
+                },
                 key = { index -> pages[index].id },
             ) { pageIndex ->
                 val previewPage = pages[pageIndex]
+                val zoom = remember(previewPage.id) { ZoomableImageState() }
+                DisposableEffect(previewPage.id) {
+                    zoomStates[previewPage.id] = zoom
+                    onDispose { zoomStates.remove(previewPage.id) }
+                }
                 ZoomableImageViewer(
+                    contentRevision = previewPage.updatedAtMillis,
                     imagePath = previewPage.processedImagePath
                         ?: previewPage.rawImagePath
                         ?: previewPage.thumbnailPath,
                     title = "",
-                    state = checkNotNull(zoomStates[previewPage.id]),
+                    state = zoom,
                     allowParentHorizontalGestures = true,
                     showTopBar = false,
                     showZoomBadge = false,

@@ -27,6 +27,22 @@ class FacingPageTrimmerTest {
     }
 
     @Test
+    fun followsLeaningSpineOnEitherPage() {
+        for (lean in listOf(-52f, 52f)) {
+            val left = book(paper = 40..479) { gutterShadow(x = 384f, lean = lean) }
+            val right = book(paper = 0..440) { gutterShadow(x = 96f, lean = -lean) }
+            val expectedLeft = outline(left = 40f, right = 384f - lean / 2).copy(
+                bottomRight = NormalizedPoint((384f + lean / 2) / WIDTH, PAGE_BOTTOM / HEIGHT),
+            )
+            assertOutline(expectedLeft, FacingPageTrimmer.trim(left, outline(40f, 480f)))
+            assertOutline(
+                outline(96f + lean / 2, 440f, bottomLeft = 96f - lean / 2),
+                FacingPageTrimmer.trim(right, outline(0f, 440f)),
+            )
+        }
+    }
+
+    @Test
     fun slightlyTiltedGutterIsFollowed() {
         val photo = book(paper = 0..440) { gutterShadow(x = 96f, lean = 18f) }
 

@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.navigation.LocalTabBarSpace
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.ui.res.pluralStringResource
 import `in`.c1ph3rj.scanly.feature.library.retentionLabel
@@ -337,12 +338,13 @@ fun SettingsScreen(
         }
     }
 
+    val tabBarSpace = LocalTabBarSpace.current
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .testTag(ScanlyTestTags.SETTINGS_SCREEN),
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = tabBarSpace)) },
     ) { innerPadding ->
         if (uiState.isLoading && content == null) {
             Box(
@@ -375,7 +377,7 @@ fun SettingsScreen(
                         start = windowSizeInfo.horizontalPadding,
                         top = 0.dp,
                         end = windowSizeInfo.horizontalPadding,
-                        bottom = 28.dp,
+                        bottom = 28.dp + tabBarSpace,
                     ),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {

@@ -1795,6 +1795,20 @@ private fun LibraryCardOverflowButton(
 }
 
 @Composable
+internal fun ScanlyDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        shape = MaterialTheme.shapes.large,
+        content = content,
+    )
+}
+
+@Composable
 private fun LibraryCardOverflowMenu(
     actions: List<LibraryCardSecondaryAction>,
     expanded: Boolean,
@@ -1802,7 +1816,7 @@ private fun LibraryCardOverflowMenu(
     onAction: (LibraryCardSecondaryAction) -> Unit,
     deleteContentDescription: String = stringResource(R.string.library_card_presentation_delete),
 ) {
-    DropdownMenu(
+    ScanlyDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
     ) {

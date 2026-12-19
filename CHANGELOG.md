@@ -13,6 +13,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - **AI looks in Filters** — **AI No shadow** removes shadows and uneven light and keeps the colours, **AI Clean** also turns the paper white and the ink dark, and **AI B&W** gives black text on white even under strong shadows. If the models can't run, the page gets the closest classic look instead.
   - **AI sharpen** — a switch in **Adjust** that fixes blurry or out-of-focus text. A sharp page is left unchanged, because sharpening it would only make it worse.
 
+### Changed
+
+- The screen stays awake while the scan camera is visible, including between pages.
+- **Tidier document menu** — the ⋮ menu on a document is grouped into sharing, page tools, and name and tags, with **Delete document** on its own at the end. **Share page** is no longer repeated there; it stays with the page's own buttons.
+- **Smoother tabs** — switching between Home, Library, Tools and Settings no longer rebuilds the screen each time. Each tab stays as you left it and fades in straight away.
+- **New bottom bar** — larger labels and a soft highlight behind the active icon make tabs easier to read. The central Scan / Import button stays in place as pages scroll behind the floating bar.
+
+### Fixed
+
+- **Pip's tip on Home in landscape** — after rotating the phone, the tip appeared below the Scan, Import and Folder cards and pointed at one of them. It now stays next to Pip.
+
 ### Technical
 
 - Room schema **15**: `scan_pages.filterAiSharpen` (`MIGRATION_14_15`, default off). `PageFilterPreset` adds `ai_shadow_free`, `ai_clean` and `ai_black_and_white`; older versions read them as Original.
@@ -21,6 +32,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Scanly's looks against the AI looks, rendered by the app on 146 real phone photos and read with OCR (two halves): AI No shadow alone +3.0% / -1.4% against Auto, Flatten + Auto +3.5% / +0.9%, Flatten + AI No shadow +6.2% / +3.5%; AI B&W against Scanly's B&W +35.8% / +35.9%. `PageRestoration.enabled` mirrors the setting so saving, previews and thumbnails choose the same look.
 - `BookPageFlattening` straightens the page with 3% of its surroundings kept before flattening; the model then crops to the page. On 120 real photos this read +7.8% / +11.8% more text than the plain crop (two halves), against +2.3% / +9.6% for the tight crop.
 - The models come from the separate docres-mobile project. Measured there against DocRes on real phone photos (readable text): Flatten +8%, B&W +62%, Sharpen +16% on blurry photos, Shadow and Clean level. On a Snapdragon 865: looks about 0.3 s, Flatten 1.5 s and Sharpen 5 s for a 1280 px page.
+
+## [1.0.26] - 2026-12-19
+
+**Stable public release.** Replaces 1.0.25.
+
+### Added
+
+- **ID card and book layouts for any document** — when you export an ordinary document with two pages, **Page size** now also offers the ID card layouts (**Large copy** and **ID copy**). With two or more pages it offers the book layouts (**Two side by side** and **Two stacked**). Documents scanned in ID card or Book mode keep their own row on the export screen.
+
+### Changed
+
+- **Roomier Page size** — the small list is now a full sheet with paper sizes drawn to scale, and everyday sizes such as A4 and Letter come first.
+
+### Technical
+
+- Version `1.0.26` (version code `26`). Room schema stays at **14**.
+- `PdfPageSizeSheet.kt` replaces the page size dialog. `PdfExportOptions.arrangePagesAs` makes `PdfSheetPlanner` treat ordinary pages as one card or one book; `pageArrangements` decides what is offered. Folder exports don't offer it.
 
 ## [1.0.25] - 2026-12-18
 

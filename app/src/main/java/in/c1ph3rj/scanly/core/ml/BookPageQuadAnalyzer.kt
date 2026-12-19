@@ -58,14 +58,16 @@ object BookPageQuadAnalyzer {
             val bottom = quad.bottomLeft.interpolate(quad.bottomRight, fraction)
             fraction to lineSupport(grid, top, bottom)
         }
-        val strongest = interior[plateauCentre(interior.map { it.second.mean })]
+        val centre = plateauCentre(interior.map { it.second.mean })
+        val first = interior[centre.first]
+        val last = interior[centre.last]
         val sortedSupports = interior.map { it.second.mean }.sorted()
         val evidence = BookPageVisualEvidence(
             boundarySupport = boundarySupport,
-            strongestInteriorFraction = strongest.first,
-            strongestInteriorSupport = strongest.second.mean,
+            strongestInteriorFraction = (first.first + last.first) * 0.5f,
+            strongestInteriorSupport = (first.second.mean + last.second.mean) * 0.5f,
             medianInteriorSupport = sortedSupports[sortedSupports.size / 2],
-            strongestInteriorContinuity = strongest.second.continuity,
+            strongestInteriorContinuity = (first.second.continuity + last.second.continuity) * 0.5f,
         )
         return refinementForEvidence(quad, evidence, frameAspectRatio, singlePage)
     }
@@ -147,18 +149,19 @@ object BookPageQuadAnalyzer {
     }
 
     /**
-     * Index of the strongest line, centred on the run of neighbours that score almost as high.
+     * Middle one or two samples of the run of neighbours that score almost as high.
      * Overlapping windows see the same gutter from several lines; the first of them sits up to
      * a window off the seam, the middle of the run sits on it.
      */
-    private fun plateauCentre(supports: List<Float>): Int {
+    private fun plateauCentre(supports: List<Float>): IntRange {
         val peak = supports.indices.maxBy { supports[it] }
         val floor = supports[peak] * PLATEAU_SHARE
         var first = peak
         while (first > 0 && supports[first - 1] >= floor) first--
         var last = peak
         while (last < supports.lastIndex && supports[last + 1] >= floor) last++
-        return (first + last) / 2
+        // Rounding an even run down always cuts into the left page.
+        return (first + last) / 2..(first + last + 1) / 2
     }
 
     private fun lineSupport(grid: LumaGrid, start: NormalizedPoint, end: NormalizedPoint): LineSupport {

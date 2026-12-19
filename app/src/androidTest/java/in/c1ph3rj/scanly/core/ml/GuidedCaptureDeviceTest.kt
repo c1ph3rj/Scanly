@@ -14,6 +14,42 @@ import org.junit.Test
 
 class GuidedCaptureDeviceTest {
     @Test
+    fun tiltedBookSpineInPreviewAndSavedPhoto() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val resolver = BookAwareCornerResolver(LiteRtDocumentCornerDetector(context, DefaultScanlyDispatchers()))
+        for (leftPage in listOf(true, false)) {
+            val bitmap = Bitmap.createBitmap(600, 800, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val paint = Paint()
+            canvas.drawColor(Color.DKGRAY)
+            paint.color = Color.WHITE
+            canvas.drawRect(if (leftPage) 72f else 0f, 96f, if (leftPage) 600f else 528f, 704f, paint)
+            paint.color = Color.BLACK
+            paint.textSize = 19f
+            for (line in 1..16) canvas.drawText("Scanly sample text 12345", 165f, 100f + line * 32, paint)
+            fun spine(y: Int): Float {
+                val x = 450f + (y - 96) * 64f / 608f
+                return if (leftPage) x else 600f - x
+            }
+            for (y in 96 until 704) {
+                for (dx in -36..36) {
+                    val shade = 255 - (82 * kotlin.math.exp(-dx * dx / 288.0)).toInt()
+                    bitmap.setPixel(spine(y).toInt() + dx, y, Color.rgb(shade, shade, shade))
+                }
+            }
+            for (readiness in QuadReadiness.entries) {
+                val result = resolver.detect(bitmap, DocumentCornerModel.HIGH, readiness, BookAnalysis.ALWAYS)
+                val quad = checkNotNull(result.result.quad) { "left=$leftPage $readiness $result" }
+                val top = if (leftPage) quad.topRight else quad.topLeft
+                val bottom = if (leftPage) quad.bottomRight else quad.bottomLeft
+                assertTrue("left=$leftPage $readiness $quad",
+                    kotlin.math.abs(top.x * 600 - spine(96)) < 15 && kotlin.math.abs(bottom.x * 600 - spine(704)) < 15)
+            }
+            bitmap.recycle()
+        }
+    }
+
+    @Test
     fun centeredSubjectOnLargerSheet() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val resolver = BookAwareCornerResolver(LiteRtDocumentCornerDetector(context, DefaultScanlyDispatchers()))
