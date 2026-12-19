@@ -40,7 +40,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
 import android.widget.Toast
 import `in`.c1ph3rj.scanly.feature.rating.launchRating
@@ -67,11 +70,15 @@ fun HomeRatingPromptHost(viewModel: HomeViewModel) {
     val promptEligible by viewModel.showRatingPrompt.collectAsStateWithLifecycle()
     var sheetVisible by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(promptEligible) {
+    // Home stays composed behind the other tabs; the wait only counts while it is the one shown.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(promptEligible, lifecycle) {
         if (promptEligible) {
-            delay(RATING_PROMPT_DELAY_MILLIS)
-            viewModel.onRatingPromptPresented()
-            sheetVisible = true
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                delay(RATING_PROMPT_DELAY_MILLIS)
+                viewModel.onRatingPromptPresented()
+                sheetVisible = true
+            }
         }
     }
 

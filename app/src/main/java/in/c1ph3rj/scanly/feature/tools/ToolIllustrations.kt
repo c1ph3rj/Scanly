@@ -2,7 +2,6 @@ package `in`.c1ph3rj.scanly.feature.tools
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -12,15 +11,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import android.content.res.Resources
 import android.graphics.ImageDecoder
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalResources
@@ -55,26 +57,34 @@ fun ToolArtStage(
     ) {
         val resources = LocalResources.current
         val artwork = id.artwork()
-        // Known after the first layout; until then any size that is already decoded will do.
-        var widthPx by remember { mutableIntStateOf(0) }
-        val bitmap by produceState(initialValue = ToolArtCache.get(artwork), artwork, widthPx) {
-            if (widthPx > 0) value = ToolArtCache.load(resources, artwork, widthPx) ?: value
-        }
-        val artModifier = Modifier
-            .fillMaxHeight(artHeightFraction)
-            .aspectRatio(4f / 3f)
-            .onSizeChanged { widthPx = it.width }
-        val loaded = bitmap
-        if (loaded != null) {
-            Image(
-                bitmap = loaded,
-                contentDescription = null,
-                modifier = artModifier,
-                contentScale = ContentScale.Fit,
+        // Measurement and decode completion should not recompose every tile. Keep the
+        // same 4:3 slot while loading, and observe the bitmap only in the draw cache.
+        key(artwork, resources) {
+            val bitmap = remember { mutableStateOf(ToolArtCache.get(artwork)) }
+            val scope = rememberCoroutineScope()
+            Box(
+                Modifier
+                    .fillMaxHeight(artHeightFraction)
+                    .aspectRatio(4f / 3f)
+                    .onSizeChanged { size ->
+                        val target = toolArtDecodeWidth(size.width, ToolArtWidthPx)
+                        if (size.width > 0 && (bitmap.value?.width ?: 0) < target) {
+                            scope.launch {
+                                ToolArtCache.load(resources, artwork, size.width)?.let { bitmap.value = it }
+                            }
+                        }
+                    }
+                    .drawWithCache {
+                        val image = bitmap.value ?: return@drawWithCache onDrawBehind {}
+                        val scale = minOf(size.width / image.width, size.height / image.height)
+                        val target = IntSize((image.width * scale).roundToInt(), (image.height * scale).roundToInt())
+                        val offset = IntOffset(
+                            ((size.width - target.width) / 2).roundToInt(),
+                            ((size.height - target.height) / 2).roundToInt(),
+                        )
+                        onDrawBehind { drawImage(image, dstOffset = offset, dstSize = target) }
+                    },
             )
-        } else {
-            // Same footprint while the picture decodes, so the card does not resize.
-            Box(artModifier)
         }
     }
 }

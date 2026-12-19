@@ -2,6 +2,7 @@ package `in`.c1ph3rj.scanly.feature.camera
 
 import androidx.compose.material.icons.outlined.Description
 import android.Manifest
+import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.os.Handler
@@ -88,6 +89,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
@@ -1314,6 +1316,12 @@ private fun CameraPreview(
         }
     }
 
+    val window = CameraPermissionSupport.findActivity(context)?.window
+    LifecycleResumeEffect(window) {
+        window?.addFlags(FLAG_KEEP_SCREEN_ON)
+        onPauseOrDispose { window?.clearFlags(FLAG_KEEP_SCREEN_ON) }
+    }
+
     DisposableEffect(analysisExecutor) {
         onDispose {
             analysisExecutor.shutdown()
@@ -1360,13 +1368,16 @@ private fun CameraPreview(
                     .build()
                     .apply {
                         targetRotation = rotation
+                        // ScanSessionViewModel invokes the provider only after claiming its
+                        // single in-flight slot, and releases it after the last byte read.
+                        val frameBuffer = AnalysisFrameBuffer()
                         var lastAcceptedFrameNanos = 0L
                         setAnalyzer(analysisExecutor) { imageProxy ->
                             try {
                                 val nowNanos = System.nanoTime()
                                 if (nowNanos - lastAcceptedFrameNanos >= AnalysisIntervalNanos) {
                                     val accepted = onPreviewFrame {
-                                        imageProxy.toDetectionFrame()
+                                        imageProxy.toDetectionFrame(frameBuffer)
                                     }
                                     if (accepted) {
                                         lastAcceptedFrameNanos = nowNanos
@@ -1754,38 +1765,10 @@ internal fun constrainedCameraPreviewSize(
     }
 }
 
-private fun ImageProxy.toDetectionFrame(): DetectionFrame? {
-    val rgbaPlane = planes.firstOrNull() ?: return null
-    if (rgbaPlane.pixelStride < 4) {
-        return null
-    }
-
-    val packedBytes = ByteArray(width * height * RgbaPixelStride)
-    val buffer = rgbaPlane.buffer.duplicate().apply { rewind() }
-    val packedRowBytes = width * RgbaPixelStride
-    val sourceRowBytes = (width - 1) * rgbaPlane.pixelStride + RgbaPixelStride
-    if (rgbaPlane.rowStride < sourceRowBytes ||
-        (height - 1L) * rgbaPlane.rowStride + sourceRowBytes > buffer.limit()
-    ) return null
-
-    if (rgbaPlane.pixelStride == RgbaPixelStride) {
-        if (rgbaPlane.rowStride == packedRowBytes) {
-            buffer.get(packedBytes)
-        } else {
-            for (row in 0 until height) {
-                buffer.position(row * rgbaPlane.rowStride)
-                buffer.get(packedBytes, row * packedRowBytes, packedRowBytes)
-            }
-        }
-    } else {
-        for (row in 0 until height) {
-            for (column in 0 until width) {
-                buffer.position(row * rgbaPlane.rowStride + column * rgbaPlane.pixelStride)
-                buffer.get(packedBytes, row * packedRowBytes + column * RgbaPixelStride, RgbaPixelStride)
-            }
-        }
-    }
-
+private fun ImageProxy.toDetectionFrame(storage: AnalysisFrameBuffer): DetectionFrame? {
+    val plane = planes.firstOrNull() ?: return null
+    val packedBytes = storage.pack(plane.buffer, width, height, plane.rowStride, plane.pixelStride)
+        ?: return null
     val crop = cropRect
     return DetectionFrame(
         width = width,
@@ -1810,7 +1793,6 @@ private const val CardGuideTurnMillis = 320
 /** Capture dock (144dp) plus the scan mode chips above it. */
 private val CameraSnackbarPortraitLift = 204.dp
 private val OverlayWarning = Color(0xFFFFC857)
-private const val RgbaPixelStride = 4
 private const val CameraPreviewTag = "ScanCameraPreview"
 private const val MaxCameraBindAttempts = 10
 private const val CameraBindRetryDelayMillis = 100L

@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +64,7 @@ import `in`.c1ph3rj.scanly.domain.model.NormRect
 import `in`.c1ph3rj.scanly.domain.model.SignInk
 import `in`.c1ph3rj.scanly.domain.model.SignMark
 import `in`.c1ph3rj.scanly.domain.model.SignMarkStyle
+import `in`.c1ph3rj.scanly.feature.components.ScanlyDropdownMenu
 import `in`.c1ph3rj.scanly.feature.sign.manage.SavedSignatureImage
 import kotlin.math.max
 import kotlin.math.min
@@ -403,7 +403,7 @@ private fun SelectedMarkToolbar(
                 IconButton(onClick = { inkMenuOpen = true }, modifier = Modifier.size(48.dp)) {
                     InkDot(color = Color(mark.ink.argb))
                 }
-                DropdownMenu(
+                ScanlyDropdownMenu(
                     expanded = inkMenuOpen,
                     onDismissRequest = { inkMenuOpen = false },
                 ) {

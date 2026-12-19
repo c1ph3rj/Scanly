@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.feature.components.ScanlyDropdownMenu
 import `in`.c1ph3rj.scanly.navigation.GroupDetailDestination
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -49,7 +50,6 @@ import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -258,7 +258,7 @@ private fun GroupDetailScreen(
                         IconButton(onClick = { showMenu = true }) {
                             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.shared_more_options))
                         }
-                        DropdownMenu(
+                        ScanlyDropdownMenu(
                             expanded = showMenu,
                             onDismissRequest = { showMenu = false },
                         ) {

@@ -26,9 +26,9 @@ private const val WAIT_MILLIS = 10_000L
 internal fun MacrobenchmarkScope.startOnHome() {
     pressHome()
     startActivityAndWait()
-    // Onboarding: Skip jumps to the last page, its button opens the camera sheet, "later" on
+    // Continue with the default language. Skip jumps to the last page, its button opens the camera sheet, "later" on
     // that sheet ends on Home. Each step is only taken if its control is on screen.
-    val onboardingSteps = listOf("onboarding_camera_later", "onboarding_get_started", "onboarding_skip")
+    val onboardingSteps = listOf("onboarding_camera_later", "onboarding_get_started", "onboarding_skip", "welcome_continue")
     repeat(8) {
         if (device.hasObject(By.res(HOME_SCREEN))) return
         val control = onboardingSteps.firstNotNullOfOrNull { device.findObject(By.res(it)) }

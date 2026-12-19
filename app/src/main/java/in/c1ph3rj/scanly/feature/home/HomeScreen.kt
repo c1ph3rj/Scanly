@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.home
 
+import `in`.c1ph3rj.scanly.navigation.LocalTabBarSpace
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
@@ -34,7 +35,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
+import androidx.compose.runtime.derivedStateOf
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.adaptiveColumnCount
@@ -81,7 +86,9 @@ fun HomeRoute(
     val latestTools by viewModel.tools.collectAsStateWithLifecycle()
     // Opening a tool can change the favourites. Keep the ones on screen until Home is shown again,
     // so a tile never swaps under the user's finger or while the tool slides in.
-    val tools = remember(latestTools == null) { latestTools }
+    val lifecycleState = LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val shown by remember(lifecycleState) { derivedStateOf { lifecycleState.value.isAtLeast(Lifecycle.State.STARTED) } }
+    val tools = remember(latestTools == null, shown) { latestTools }
     val snackbarHostState = remember { SnackbarHostState() }
     var createForScan by rememberSaveable { mutableStateOf(false) }
 
@@ -169,7 +176,7 @@ fun HomeScreen(
     var createFolderDialogVisible by rememberSaveable { mutableStateOf(false) }
     val windowSizeInfo = rememberWindowSizeInfo()
     val pipPreferences = LocalPipPreferences.current
-    val todayEpochDay = remember { java.time.LocalDate.now().toEpochDay() }
+    val todayEpochDay = java.time.LocalDate.now().toEpochDay()
     val hasContent = uiState.recentDocuments.isNotEmpty() || uiState.recentGroups.isNotEmpty()
     var pokeCount by remember { mutableIntStateOf(0) }
     var pokeLine by remember { mutableStateOf<String?>(null) }
@@ -187,12 +194,13 @@ fun HomeScreen(
         !uiState.isLoading &&
         pipPreferences.tipDismissedEpochDay != todayEpochDay
     val showPipNote = pipPreferences.enabled && (pokeLine != null || showTip)
-    val pipNote: @Composable (Modifier) -> Unit = { noteModifier ->
+    val pipNote: @Composable (Modifier, Boolean) -> Unit = { noteModifier, besidePip ->
         HomePipNote(
             line = pokeLine ?: PipLines.homeTipFor(todayEpochDay),
             isTip = pokeLine == null,
             onDismissTip = onDismissPipTip,
             modifier = noteModifier,
+            besidePip = besidePip,
         )
     }
     val headerPip: (@Composable () -> Unit)? = if (pipPreferences.enabled && hasContent) {
@@ -209,12 +217,13 @@ fun HomeScreen(
     }
     val folderTileWidth = if (windowSizeInfo.widthClass == WindowWidthClass.Compact) 104.dp else 132.dp
 
+    val tabBarSpace = LocalTabBarSpace.current
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .testTag(ScanlyTestTags.HOME_SCREEN),
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = tabBarSpace)) },
     ) { innerPadding ->
         BoxWithConstraints(
             modifier = Modifier
@@ -269,7 +278,7 @@ fun HomeScreen(
                             .width(launchPaneWidth + horizontalPadding)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState())
-                            .padding(start = horizontalPadding, bottom = 24.dp),
+                            .padding(start = horizontalPadding, bottom = 24.dp + tabBarSpace),
                     ) {
                         HomeHeader(
                             groupCount = uiState.recentGroups.size,
@@ -278,8 +287,9 @@ fun HomeScreen(
                             modifier = Modifier.padding(bottom = 12.dp),
                             pip = headerPip,
                         )
-                        if (showPipNote && !compactHeight) {
-                            pipNote(Modifier.padding(bottom = 16.dp))
+                        // Directly under Pip: the bubble's tail points up at it.
+                        if (showPipNote) {
+                            pipNote(Modifier.padding(bottom = 16.dp), false)
                         }
                         SearchPillButton(
                             label = stringResource(R.string.home_search_names_and_text_in),
@@ -294,9 +304,6 @@ fun HomeScreen(
                             horizontalPadding = 0.dp,
                         )
                         toolsSection(Modifier.padding(top = 8.dp))
-                        if (showPipNote && compactHeight) {
-                            pipNote(Modifier.padding(top = 16.dp))
-                        }
                     }
                     Spacer(Modifier.width(32.dp))
                     BoxWithConstraints(
@@ -312,7 +319,7 @@ fun HomeScreen(
                         )
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 120.dp),
+                            contentPadding = PaddingValues(bottom = 24.dp + tabBarSpace),
                         ) {
                             item(key = "recents_top_inset", contentType = "inset") {
                                 Spacer(
@@ -338,18 +345,13 @@ fun HomeScreen(
                     minColumns = 1,
                     maxColumns = 2,
                 )
-                val pipNoteItem: LazyListScope.() -> Unit = {
-                    item(key = "home_pip_note", contentType = "pip_note") {
-                        pipNote(
-                            Modifier.padding(horizontal = horizontalPadding)
-                                .padding(bottom = 16.dp)
-                                .animateItem(),
-                        )
-                    }
-                }
+                val noteBesidePip = placesNoteBesidePip(
+                    compactHeight = compactHeight,
+                    headerWidth = listWidth - horizontalPadding * 2,
+                )
                 LazyColumn(
                     modifier = listModifier,
-                    contentPadding = PaddingValues(bottom = 120.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp + tabBarSpace),
                 ) {
                     item(key = "home_header", contentType = "header") {
                         HomeHeader(
@@ -360,10 +362,25 @@ fun HomeScreen(
                                 .padding(horizontal = horizontalPadding)
                                 .padding(bottom = 12.dp),
                             pip = headerPip,
+                            pipNote = if (showPipNote && noteBesidePip) {
+                                { noteModifier -> pipNote(noteModifier, true) }
+                            } else {
+                                null
+                            },
                         )
                     }
 
-                    if (showPipNote && !compactHeight) pipNoteItem()
+                    // Directly under Pip: the bubble's tail points up at it.
+                    if (showPipNote && !noteBesidePip) {
+                        item(key = "home_pip_note", contentType = "pip_note") {
+                            pipNote(
+                                Modifier.padding(horizontal = horizontalPadding)
+                                    .padding(bottom = 16.dp)
+                                    .animateItem(),
+                                false,
+                            )
+                        }
+                    }
 
                     item(key = "home_search", contentType = "search") {
                         SearchPillButton(
@@ -387,7 +404,6 @@ fun HomeScreen(
                         )
                     }
 
-                    if (showPipNote && compactHeight) pipNoteItem()
                     recents(horizontalPadding, horizontalPadding, columns)
 
                     // Last, so folders and documents stay in view. Waits for them, or it would jump down.
@@ -600,6 +616,8 @@ fun HomeHeader(
     /** Short window: smaller headline so the search and actions stay above the fold. */
     compact: Boolean = false,
     pip: (@Composable () -> Unit)? = null,
+    /** What Pip says, between the greeting and Pip; only for headers wide enough for all three. */
+    pipNote: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     val greeting = greetingForHour(hour)
@@ -612,7 +630,8 @@ fun HomeHeader(
         verticalAlignment = Alignment.Bottom,
     ) {
     Column(
-        modifier = Modifier.weight(1f),
+        // Beside a note the greeting takes only what it needs, so the bubble gets the rest.
+        modifier = if (pipNote != null) Modifier.widthIn(max = 340.dp) else Modifier.weight(1f),
         verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
     ) {
         Text(
@@ -638,8 +657,12 @@ fun HomeHeader(
             color = MaterialTheme.colorScheme.onBackground,
         )
     }
+    if (pipNote != null) {
+        Spacer(Modifier.width(16.dp))
+        pipNote(Modifier.weight(1f))
+    }
     if (pip != null) {
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(if (pipNote != null) 12.dp else 8.dp))
         pip()
     }
     }

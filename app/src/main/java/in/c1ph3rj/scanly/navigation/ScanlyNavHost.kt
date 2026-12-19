@@ -1,8 +1,12 @@
 package `in`.c1ph3rj.scanly.navigation
 
 import androidx.compose.ui.unit.sp
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
+import androidx.compose.ui.text.AnnotatedString
 import `in`.c1ph3rj.scanly.feature.library.LibraryWideScope
 import `in`.c1ph3rj.scanly.core.ui.LocalLeaveGuard
 import `in`.c1ph3rj.scanly.core.ui.LeaveGuard
@@ -90,9 +94,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,7 +116,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
@@ -155,7 +156,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -165,12 +165,6 @@ import androidx.navigation.navArgument
 import `in`.c1ph3rj.scanly.R
 import androidx.compose.ui.res.stringResource
 import `in`.c1ph3rj.scanly.core.common.appString
-
-private data class BottomNavItem(
-    val route: String,
-    val label: String,
-    val icon: ImageVector,
-)
 
 private val bottomNavItems get() = listOf(
     BottomNavItem(
@@ -235,11 +229,11 @@ private fun ScanlyNavHostLayout(
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomNav = currentRoute in topLevelRoutes
 
-    // The bottom bar is drawn by each tab (TopLevelDestinationShell), so this container keeps
-    // one size through every navigation and the bar animates with its tab. Only the undo
+    // The bar belongs to the tabs (TopLevelDestinationShell), so this container keeps one size
+    // through every navigation. Only the undo
     // snackbar needs to know where the bar is.
     val snackbarModifier = if (showBottomNav && !windowSizeInfo.useNavigationRail) {
-        Modifier.padding(bottom = compactNavBarHeight())
+        Modifier.padding(bottom = floatingTabBarSpace())
     } else {
         Modifier.navigationBarsPadding()
     }
@@ -265,19 +259,22 @@ private fun ScanlyNavHostLayout(
 }
 
 /** A single long word (some languages' "Settings") shrinks to one line instead of breaking inside. */
-private fun navLabelMaxLines(label: String): Int = if (' ' in label) 2 else 1
+internal fun navLabelMaxLines(label: String): Int = if (' ' in label) 2 else 1
 
-private fun navLabelAutoSize(maxFontSize: TextUnit) =
-    TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = maxFontSize, stepSize = 0.5.sp)
-
-/** Height of the bottom bar's body, without the strip the capture button rises into. */
-@Composable
-private fun compactNavBarHeight(): Dp {
-    val labelLineHeight = MaterialTheme.typography.labelSmall.lineHeight
-    return maxOf(
-        CompactNavBarHeight,
-        with(LocalDensity.current) { labelLineHeight.toDp() * 2 } + 36.dp,
-    )
+// Most labels already fit. Try their actual style once before searching smaller sizes
+// for long translations, narrow windows or large accessibility fonts.
+internal data class NavLabelAutoSize(val maxFontSize: TextUnit) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints,
+        text: AnnotatedString,
+    ): TextUnit {
+        val normal = performLayout(constraints, text, maxFontSize)
+        if (!normal.didOverflowWidth && !normal.didOverflowHeight) return maxFontSize
+        val scope = this
+        return with(TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = maxFontSize, stepSize = 0.5.sp)) {
+            scope.getFontSize(constraints, text)
+        }
+    }
 }
 
 @Composable
@@ -285,142 +282,15 @@ private fun ScanlyNavigationBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
 ) {
-    val navHeight = compactNavBarHeight()
     var chooserVisible by rememberSaveable { mutableStateOf(false) }
-    val barColor = MaterialTheme.colorScheme.surfaceContainer
-    val dividerColor = MaterialTheme.colorScheme.outlineVariant
-    // The rise strip keeps the overlapping capture button inside this Box, so all of it is touchable.
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = CaptureButtonRise)
-                .drawBehind {
-                    // Hairline top edge so the bar separates from same-tone content scrolling under it.
-                    val stroke = 1.dp.toPx()
-                    drawRect(color = dividerColor, size = Size(size.width, stroke))
-                },
-            color = barColor,
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .height(navHeight)
-                    .selectableGroup(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                bottomNavItems.forEachIndexed { index, item ->
-                    if (index == bottomNavItems.size / 2) {
-                        // Same stack as CompactNavItem (30dp icon slot + 2dp gap + label), so the
-                        // label lines up with its neighbours instead of being pinned to the bottom.
-                        Column(
-                            modifier = Modifier.weight(1f).height(navHeight),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Spacer(Modifier.height(32.dp))
-                            Text(
-                                text = stringResource(R.string.home_scan),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.clearAndSetSemantics {},
-                            )
-                        }
-                    }
-                    val selected = currentRoute == item.route
-                    CompactNavItem(
-                        item = item,
-                        height = navHeight,
-                        selected = selected,
-                        onClick = { if (!selected) onNavigate(item.route) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-        CaptureButton(
-            onClick = { chooserVisible = true },
-            // Page-colour ring, as in the design: the button reads as sitting in a notch.
-            ringColor = MaterialTheme.colorScheme.background,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
-    }
+    FloatingTabBar(
+        items = bottomNavItems,
+        currentRoute = currentRoute,
+        onNavigate = onNavigate,
+        onCapture = { chooserVisible = true },
+    )
     if (chooserVisible) {
         CaptureChooserSheet(onDismiss = { chooserVisible = false })
-    }
-}
-
-@Composable
-private fun CompactNavItem(
-    item: BottomNavItem,
-    height: Dp,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    Column(
-        modifier = modifier
-            .height(height)
-            .selectable(
-                selected = selected,
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Tab,
-                onClick = onClick,
-            )
-            .testTag(ScanlyTestTags.navTag(item.route)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        // Ripple and selection pill share the icon's 56 x 30 shape.
-        Box(
-            modifier = Modifier
-                .size(width = 56.dp, height = 30.dp)
-                .clip(RoundedCornerShape(15.dp))
-                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                .indication(interactionSource, ripple()),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-        }
-        Spacer(Modifier.height(2.dp))
-        Text(
-            item.label,
-            style = MaterialTheme.typography.labelSmall,
-            color = tint,
-            maxLines = navLabelMaxLines(item.label),
-            autoSize = navLabelAutoSize(MaterialTheme.typography.labelSmall.fontSize),
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun CaptureButton(
-    onClick: () -> Unit,
-    ringColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier
-            .size(CaptureButtonSize)
-            .testTag(ScanlyTestTags.NAV_SCAN)
-            .semantics { contentDescription = appString(R.string.document_detail_scan_or_import) },
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        border = BorderStroke(4.dp, ringColor),
-        shadowElevation = 3.dp,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(ScanlyIcons.Scan, contentDescription = null, modifier = Modifier.size(24.dp))
-        }
     }
 }
 
@@ -507,10 +377,6 @@ private fun CaptureChoiceRow(
         }
     }
 }
-
-private val CompactNavBarHeight = 64.dp
-private val CaptureButtonSize = 52.dp
-private val CaptureButtonRise = 16.dp
 
 @Composable
 private fun ScanlyNavigationRail(
@@ -643,7 +509,7 @@ private fun RailNavItem(
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = tint,
             maxLines = navLabelMaxLines(item.label),
-            autoSize = navLabelAutoSize(MaterialTheme.typography.labelMedium.fontSize),
+            autoSize = NavLabelAutoSize(MaterialTheme.typography.labelMedium.fontSize),
             textAlign = TextAlign.Center,
         )
     }
@@ -683,7 +549,7 @@ private fun TopLevelDestinationShell(
 )
 
 /**
- * Places [content] beside the rail, above the bottom bar, or on its own. There is one call to
+ * Places [content] beside the rail, behind the floating bar, or on its own. There is one call to
  * [content] whatever the chrome: saved state is keyed by call position, so a second call site
  * would reset the screen whenever rotating or resizing the window swaps the chrome.
  */
@@ -696,10 +562,9 @@ private fun DestinationShell(
     isDetailScreen: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    // The bar's measured height includes the transparent strip the capture button rises
-    // into. Content runs under that strip (padding by the full height left an opaque band
-    // of background cutting through the button), so only the button overlaps it.
-    val risePx = with(LocalDensity.current) { CaptureButtonRise.roundToPx() }
+    // With the keyboard up (e.g. naming a new scan) the bar would ride up on top of it.
+    val floatingBar = chrome == ShellChrome.BOTTOM_BAR && !WindowInsets.isImeVisible
+    val barSpace = if (floatingBar) floatingTabBarSpace() else 0.dp
     Layout(
         content = {
             // Detail screens have their own top bars and full-screen overlays; only tabs scroll
@@ -707,16 +572,17 @@ private fun DestinationShell(
             Box(
                 propagateMinConstraints = true,
                 modifier = if (isDetailScreen) Modifier else Modifier.statusBarScrim(),
-            ) { content() }
+            ) {
+                CompositionLocalProvider(LocalTabBarSpace provides barSpace, content = content)
+            }
             when {
                 chrome == ShellChrome.RAIL -> ScanlyNavigationRail(
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
                     isDetailScreen = isDetailScreen,
                 )
-                // With the keyboard up (e.g. naming a new scan) the bar would ride up on top of it.
-                chrome == ShellChrome.NONE || WindowInsets.isImeVisible -> Spacer(Modifier)
-                else -> ScanlyNavigationBar(currentRoute = currentRoute, onNavigate = onNavigate)
+                floatingBar -> ScanlyNavigationBar(currentRoute = currentRoute, onNavigate = onNavigate)
+                else -> Spacer(Modifier)
             }
         },
         modifier = Modifier
@@ -726,10 +592,8 @@ private fun DestinationShell(
         val bar = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
         val rail = chrome == ShellChrome.RAIL
         val contentWidth = if (rail) (constraints.maxWidth - bar.width).coerceAtLeast(0) else constraints.maxWidth
-        val contentHeight = if (rail) constraints.maxHeight else {
-            (constraints.maxHeight - (bar.height - risePx).coerceAtLeast(0)).coerceAtLeast(0)
-        }
-        val body = measurables[0].measure(Constraints.fixed(contentWidth, contentHeight))
+        // The floating bar lies over the content, which leaves room for it with LocalTabBarSpace.
+        val body = measurables[0].measure(Constraints.fixed(contentWidth, constraints.maxHeight))
         layout(constraints.maxWidth, constraints.maxHeight) {
             body.placeRelative(if (rail) bar.width else 0, 0)
             bar.placeRelative(0, if (rail) 0 else constraints.maxHeight - bar.height)
@@ -761,20 +625,7 @@ private fun LibraryDetailShell(
 
 /** A rail tap on a detail screen: closes it and shows the tab. */
 private fun leaveDetailScreen(navController: NavHostController, route: String) {
-    // A second tap while the screen is already leaving must not rebuild the tab underneath.
-    if (navController.currentDestination?.route == route) return
-    when (route) {
-        // Home is the start destination: saving and restoring its stack, as a tab switch does,
-        // would bring this very screen straight back.
-        ScanlyDestination.Home.route -> navController.popBackStack(route, inclusive = false)
-        ScanlyDestination.Library.route -> if (!navController.popBackStack(route, inclusive = false)) {
-            navController.navigate(route) {
-                popUpTo(navController.graph.findStartDestination().id)
-                launchSingleTop = true
-            }
-        }
-        else -> navigateToTopLevel(navController, route)
-    }
+    navigateToTopLevel(navController, route)
 }
 
 /** Pushes [route] unless it is already on top, so a fast double-tap can't stack duplicate screens. */
@@ -782,15 +633,36 @@ private fun NavHostController.navigateSingleTop(route: String) {
     navigate(route) { launchSingleTop = true }
 }
 
-fun navigateScanlyTopLevel(navController: NavHostController, route: String) {
-    navController.navigate(route) {
-        popUpTo(navController.graph.findStartDestination().id) {
-            saveState = true
-        }
-        launchSingleTop = true
-        restoreState = true
+/**
+ * Pushes [route] on behalf of [tab], but only while that tab is showing: a tab kept behind another
+ * one may finish an import, and must not open the document over what the user is doing now.
+ */
+private fun NavHostController.openFromTab(tab: String, route: String) {
+    val entry = currentBackStackEntry ?: return
+    val shown = if (entry.destination.route == ScanlyDestination.Home.route) {
+        entry.savedStateHandle[SELECTED_TAB_KEY] ?: ScanlyDestination.Home.route
+    } else {
+        entry.destination.route
     }
+    if (shown == tab) navigateSingleTop(route)
 }
+
+/** Shows a tab, closing whatever is open above the tabs. */
+fun navigateScanlyTopLevel(navController: NavHostController, route: String) {
+    navController.getBackStackEntry(ScanlyDestination.Home.route).savedStateHandle[SELECTED_TAB_KEY] = route
+    navController.popBackStack(ScanlyDestination.Home.route, inclusive = false)
+}
+
+/** The screen that owns the Settings view model: the tabs, or Settings opened over another screen. */
+private fun NavHostController.settingsEntry(): NavBackStackEntry =
+    runCatching { getBackStackEntry(ScanlyDestination.Settings.route) }
+        .getOrElse { getBackStackEntry(ScanlyDestination.Home.route) }
+
+/** Saved with Home's entry: which of the tabs it shows. */
+private const val SELECTED_TAB_KEY = "selected_tab"
+
+// Not Settings: opening it can start the model benchmark, which would compete with Home.
+private val WarmUpTabs = listOf(ScanlyDestination.Library.route, ScanlyDestination.Tools.route)
 
 private fun navigateToTopLevel(navController: NavHostController, route: String) {
     navigateScanlyTopLevel(navController, route)
@@ -808,6 +680,94 @@ private fun ScanlyNavHostContent(
     val keepRailOnDetails = window.useNavigationRail && !window.isHeightConstrained
     // One-shot request from Home's "See all" actions for how the Library should open.
     var libraryTabRequest by remember { mutableStateOf<LibraryTab?>(null) }
+    val tabPage: @Composable (String) -> Unit = { tab ->
+        when (tab) {
+            ScanlyDestination.Library.route -> LibraryRoute(
+                tabRequest = libraryTabRequest,
+                onTabRequestHandled = { libraryTabRequest = null },
+                onOpenTrash = { navController.openFromTab(tab, LibraryTrashDestination.route) },
+                onOpenSearch = { scopeKey ->
+                    navController.openFromTab(tab, LibrarySearchDestination.route(scopeKey))
+                },
+                onOpenFolder = { groupId, action ->
+                    navController.openFromTab(tab, GroupDetailDestination.route(groupId, action))
+                },
+                onMergeDocuments = { ids ->
+                    navController.openFromTab(
+                        tab,
+                        ToolsPdfMergeDestination.route + "?documents=" + Uri.encode(ids.joinToString(",")),
+                    )
+                },
+                onOpenDocument = { documentId ->
+                    navController.openFromTab(tab, DocumentDestination.route(documentId))
+                },
+                onOpenScanSession = { documentId ->
+                    navController.openFromTab(tab, ScanSessionDestination.route(documentId))
+                },
+                onOpenGroup = { groupId ->
+                    navController.openFromTab(tab, GroupDetailDestination.route(groupId))
+                },
+            )
+            ScanlyDestination.Tools.route -> ToolsRoute(
+                onOpenDocument = { documentId ->
+                    navController.openFromTab(tab, DocumentDestination.route(documentId))
+                },
+                onOpenScanSession = { documentId ->
+                    navController.openFromTab(tab, ScanSessionDestination.route(documentId))
+                },
+                onOpenTool = { route ->
+                    navController.openFromTab(tab, route)
+                },
+                onOpenToolHelp = { tool ->
+                    navController.openFromTab(tab, SettingsFaqDestination.createRoute(tool.name))
+                },
+            )
+            ScanlyDestination.Settings.route -> SettingsRoute(
+                onOpenFaqs = { navController.openFromTab(tab, SettingsFaqDestination.createRoute()) },
+                onOpenStorage = { navController.openFromTab(tab, SettingsStorageDestination.route) },
+                onOpenRecentlyDeleted = { navController.openFromTab(tab, LibraryTrashDestination.route) },
+                onOpenAppearance = { navController.openFromTab(tab, SettingsAppearanceDestination.route) },
+                onOpenLanguage = { navController.openFromTab(tab, SettingsLanguageDestination.route) },
+                onOpenDetection = { navController.openFromTab(tab, SettingsDetectionDestination.route) },
+                onOpenTextRecognition = {
+                    navController.openFromTab(tab, SettingsTextRecognitionDestination.route)
+                },
+                onOpenWidgets = { navController.openFromTab(tab, SettingsWidgetsDestination.route) },
+                onOpenAbout = { navController.openFromTab(tab, SettingsAboutDestination.route) },
+                onOpenFeedback = { navController.openFromTab(tab, SettingsFeedbackDestination.route) },
+                onOpenPip = { navController.openFromTab(tab, SettingsPipDestination.route) },
+                onOpenTags = { navController.openFromTab(tab, SettingsTagsDestination.route) },
+                onOpenNamingTemplates = {
+                    navController.openFromTab(tab, SettingsNamingTemplatesDestination.route)
+                },
+            )
+            else -> HomeRoute(
+                onOpenSearch = { navController.openFromTab(tab, LibrarySearchDestination.route) },
+                onOpenDocument = { documentId ->
+                    navController.openFromTab(tab, DocumentDestination.route(documentId))
+                },
+                onOpenScanSession = { documentId ->
+                    navController.openFromTab(tab, ScanSessionDestination.route(documentId))
+                },
+                onOpenGroup = { groupId ->
+                    navController.openFromTab(tab, GroupDetailDestination.route(groupId))
+                },
+                onNavigateToLibrary = {
+                    libraryTabRequest = LibraryTab.All
+                    navigateToTopLevel(navController, ScanlyDestination.Library.route)
+                },
+                onSeeAllFolders = {
+                    libraryTabRequest = LibraryTab.Folders
+                    navigateToTopLevel(navController, ScanlyDestination.Library.route)
+                },
+                onOpenTool = { route -> navController.openFromTab(tab, route) },
+                onViewAllTools = { navigateToTopLevel(navController, ScanlyDestination.Tools.route) },
+                onOpenToolHelp = { tool ->
+                    navController.openFromTab(tab, SettingsFaqDestination.createRoute(tool.name))
+                },
+            )
+        }
+    }
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -826,39 +786,24 @@ private fun ScanlyNavHostContent(
         ) {
         composable(
             route = ScanlyDestination.Home.route,
-        ) {
+        ) { entry ->
+            val selected by entry.savedStateHandle
+                .getStateFlow(SELECTED_TAB_KEY, ScanlyDestination.Home.route)
+                .collectAsStateWithLifecycle()
+            // Like any other tab bar, Back leads to the first tab before it leaves the app.
+            // Before the pages, so that their own Back handlers come first.
+            BackHandler(enabled = selected != ScanlyDestination.Home.route) {
+                navigateToTopLevel(navController, ScanlyDestination.Home.route)
+            }
             TopLevelDestinationShell(
                 useTabletNavigationRail = useTabletNavigationRail,
-                currentRoute = ScanlyDestination.Home.route,
+                currentRoute = selected,
                 onNavigate = { route -> navigateToTopLevel(navController, route) },
             ) {
-                HomeRoute(
-                    onOpenSearch = { navController.navigateSingleTop(LibrarySearchDestination.route) },
-                    onOpenDocument = { documentId ->
-                        navController.navigateSingleTop(DocumentDestination.route(documentId))
-                    },
-                    onOpenScanSession = { documentId ->
-                        navController.navigateSingleTop(ScanSessionDestination.route(documentId))
-                    },
-                    onOpenGroup = { groupId ->
-                        navController.navigateSingleTop(GroupDetailDestination.route(groupId))
-                    },
-                    onNavigateToLibrary = {
-                        libraryTabRequest = LibraryTab.All
-                        navigateToTopLevel(navController, ScanlyDestination.Library.route)
-                    },
-                    onSeeAllFolders = {
-                        libraryTabRequest = LibraryTab.Folders
-                        navigateToTopLevel(navController, ScanlyDestination.Library.route)
-                    },
-                    onOpenTool = { route -> navController.navigateSingleTop(route) },
-                    onViewAllTools = { navigateToTopLevel(navController, ScanlyDestination.Tools.route) },
-                    onOpenToolHelp = { tool ->
-                        navController.navigateSingleTop(SettingsFaqDestination.createRoute(tool.name))
-                    },
-                )
+                TabPages(selected = selected, warmUp = WarmUpTabs) { route -> tabPage(route) }
             }
         }
+        // Tabs live in Home's destination. These open one over another screen (openTabFromOutside).
         composable(
             route = ScanlyDestination.Library.route,
         ) {
@@ -867,31 +812,7 @@ private fun ScanlyNavHostContent(
                 currentRoute = ScanlyDestination.Library.route,
                 onNavigate = { route -> navigateToTopLevel(navController, route) },
             ) {
-                LibraryRoute(
-                    tabRequest = libraryTabRequest,
-                    onTabRequestHandled = { libraryTabRequest = null },
-                    onOpenTrash = { navController.navigateSingleTop(LibraryTrashDestination.route) },
-                    onOpenSearch = { scopeKey ->
-                        navController.navigateSingleTop(LibrarySearchDestination.route(scopeKey))
-                    },
-                    onOpenFolder = { groupId, action ->
-                        navController.navigateSingleTop(GroupDetailDestination.route(groupId, action))
-                    },
-                    onMergeDocuments = { ids ->
-                        navController.navigateSingleTop(
-                            ToolsPdfMergeDestination.route + "?documents=" + Uri.encode(ids.joinToString(",")),
-                        )
-                    },
-                    onOpenDocument = { documentId ->
-                        navController.navigateSingleTop(DocumentDestination.route(documentId))
-                    },
-                    onOpenScanSession = { documentId ->
-                        navController.navigateSingleTop(ScanSessionDestination.route(documentId))
-                    },
-                    onOpenGroup = { groupId ->
-                        navController.navigateSingleTop(GroupDetailDestination.route(groupId))
-                    },
-                )
+                tabPage(ScanlyDestination.Library.route)
             }
         }
         composable(
@@ -947,20 +868,7 @@ private fun ScanlyNavHostContent(
                 currentRoute = ScanlyDestination.Tools.route,
                 onNavigate = { route -> navigateToTopLevel(navController, route) },
             ) {
-                ToolsRoute(
-                    onOpenDocument = { documentId ->
-                        navController.navigateSingleTop(DocumentDestination.route(documentId))
-                    },
-                    onOpenScanSession = { documentId ->
-                        navController.navigateSingleTop(ScanSessionDestination.route(documentId))
-                    },
-                    onOpenTool = { route ->
-                        navController.navigateSingleTop(route)
-                    },
-                    onOpenToolHelp = { tool ->
-                        navController.navigateSingleTop(SettingsFaqDestination.createRoute(tool.name))
-                    },
-                )
+                tabPage(ScanlyDestination.Tools.route)
             }
         }
         composable(
@@ -1213,32 +1121,14 @@ private fun ScanlyNavHostContent(
                 currentRoute = ScanlyDestination.Settings.route,
                 onNavigate = { route -> navigateToTopLevel(navController, route) },
             ) {
-                SettingsRoute(
-                    onOpenFaqs = { navController.navigateSingleTop(SettingsFaqDestination.createRoute()) },
-                    onOpenStorage = { navController.navigateSingleTop(SettingsStorageDestination.route) },
-                    onOpenRecentlyDeleted = { navController.navigateSingleTop(LibraryTrashDestination.route) },
-                    onOpenAppearance = { navController.navigateSingleTop(SettingsAppearanceDestination.route) },
-                    onOpenLanguage = { navController.navigateSingleTop(SettingsLanguageDestination.route) },
-                    onOpenDetection = { navController.navigateSingleTop(SettingsDetectionDestination.route) },
-                    onOpenTextRecognition = {
-                        navController.navigateSingleTop(SettingsTextRecognitionDestination.route)
-                    },
-                    onOpenWidgets = { navController.navigateSingleTop(SettingsWidgetsDestination.route) },
-                    onOpenAbout = { navController.navigateSingleTop(SettingsAboutDestination.route) },
-                    onOpenFeedback = { navController.navigateSingleTop(SettingsFeedbackDestination.route) },
-                    onOpenPip = { navController.navigateSingleTop(SettingsPipDestination.route) },
-                    onOpenTags = { navController.navigateSingleTop(SettingsTagsDestination.route) },
-                    onOpenNamingTemplates = {
-                        navController.navigateSingleTop(SettingsNamingTemplatesDestination.route)
-                    },
-                )
+                tabPage(ScanlyDestination.Settings.route)
             }
         }
         composable(
             route = SettingsAppearanceDestination.route,
         ) {
             val parentEntry = remember(it) {
-                navController.getBackStackEntry(ScanlyDestination.Settings.route)
+                navController.settingsEntry()
             }
             SettingsAppearanceRoute(
                 onNavigateUp = navController::navigateUp,
@@ -1269,7 +1159,7 @@ private fun ScanlyNavHostContent(
             route = SettingsDetectionDestination.route,
         ) {
             val parentEntry = remember(it) {
-                navController.getBackStackEntry(ScanlyDestination.Settings.route)
+                navController.settingsEntry()
             }
             SettingsDetectionRoute(
                 onNavigateUp = navController::navigateUp,
@@ -1283,7 +1173,7 @@ private fun ScanlyNavHostContent(
             route = SettingsTextRecognitionDestination.route,
         ) {
             val parentEntry = remember(it) {
-                navController.getBackStackEntry(ScanlyDestination.Settings.route)
+                navController.settingsEntry()
             }
             SettingsTextRecognitionRoute(
                 onNavigateUp = navController::navigateUp,
@@ -1294,7 +1184,7 @@ private fun ScanlyNavHostContent(
             route = SettingsWidgetsDestination.route,
         ) {
             val parentEntry = remember(it) {
-                navController.getBackStackEntry(ScanlyDestination.Settings.route)
+                navController.settingsEntry()
             }
             SettingsWidgetsRoute(
                 onNavigateUp = navController::navigateUp,
@@ -1310,7 +1200,7 @@ private fun ScanlyNavHostContent(
             route = SettingsAboutDestination.route,
         ) {
             val parentEntry = remember(it) {
-                navController.getBackStackEntry(ScanlyDestination.Settings.route)
+                navController.settingsEntry()
             }
             SettingsAboutRoute(
                 onNavigateUp = navController::navigateUp,
@@ -1357,7 +1247,7 @@ private fun ScanlyNavHostContent(
             route = SettingsLicensesDestination.route,
         ) {
             val parentEntry = remember(it) {
-                navController.getBackStackEntry(ScanlyDestination.Settings.route)
+                navController.settingsEntry()
             }
             SettingsLicensesRoute(
                 onNavigateUp = navController::navigateUp,
@@ -1368,7 +1258,7 @@ private fun ScanlyNavHostContent(
             route = SettingsStorageDestination.route,
         ) {
             val parentEntry = remember(it) {
-                navController.getBackStackEntry(ScanlyDestination.Settings.route)
+                navController.settingsEntry()
             }
             SettingsStorageRoute(
                 onNavigateUp = navController::navigateUp,
@@ -1636,9 +1526,6 @@ private val NavSlideSpec = spring(
 /** How far the covered screen drifts: container size divided by this. */
 private const val NavParallaxDivisor = 4
 
-private const val TabFadeDuration = 150
-private const val CoveredTabFadeDuration = 60
-
 private val NavBackStackEntry.isTopLevel: Boolean
     get() = destination.route in topLevelRoutes
 
@@ -1662,14 +1549,9 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.scanlyEnter(): Ent
 }
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.scanlyExit(): ExitTransition = when {
-    // Stays opaque under the tab fading in on top, then goes over the last few frames.
-    isTabSwitch -> fadeOut(
-        animationSpec = tween(
-            durationMillis = CoveredTabFadeDuration,
-            delayMillis = TabFadeDuration - CoveredTabFadeDuration,
-        ),
-    )
-    targetState.risesFromBottom -> ExitTransition.KeepUntilTransitionsFinished
+    // The incoming tab already fades over an opaque screen. A second full-screen
+    // alpha layer for the outgoing tab would blend the background in as well.
+    isTabSwitch || targetState.risesFromBottom -> ExitTransition.KeepUntilTransitionsFinished
     else -> slideOutOfContainer(
         towards = AnimatedContentTransitionScope.SlideDirection.Start,
         animationSpec = NavSlideSpec,

@@ -78,6 +78,8 @@ class ThumbnailCache @Inject constructor() {
         val key = cacheKey(path, targetPx, contentRevision)
         cache.get(key)?.let { return@withContext it }
         val sampled = decodeSampled(path, targetPx) ?: return@withContext null
+        // Queue the texture upload before this bitmap reaches its first visible frame.
+        sampled.prepareToDraw()
         cache.put(key, sampled)
         if (contentRevision > 0L) lastTargetPx.put(revisionKey(path, contentRevision), targetPx)
         sampled

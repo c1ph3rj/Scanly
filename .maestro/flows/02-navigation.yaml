@@ -42,3 +42,15 @@ tags: [smoke]
     id: "scanly_nav_home"
 - assertVisible:
     id: "home_screen"
+- assertNotVisible:
+    id: "settings_screen"
+
+# A tab keeps its place, and Back from any tab leads to Home.
+- tapOn:
+    id: "scanly_nav_tools"
+- assertVisible: "My signatures"
+- pressKey: Back
+- assertVisible:
+    id: "home_screen"
+- assertNotVisible:
+    id: "tools_screen"

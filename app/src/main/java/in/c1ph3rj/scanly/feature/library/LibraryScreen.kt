@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.navigation.LocalTabBarSpace
+import `in`.c1ph3rj.scanly.core.ui.rowCount
+import `in`.c1ph3rj.scanly.core.ui.visibleRow
 import `in`.c1ph3rj.scanly.domain.model.DocumentKind
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material.icons.outlined.Folder
@@ -248,12 +251,13 @@ fun LibraryScreen(
 
     BackHandler(enabled = showingFolders) { onTabSelected(LibraryTab.All) }
 
+    val tabBarSpace = LocalTabBarSpace.current
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .testTag(ScanlyTestTags.LIBRARY_SCREEN),
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = tabBarSpace)) },
     ) { innerPadding ->
         BoxWithConstraints(
             modifier = Modifier
@@ -322,7 +326,7 @@ fun LibraryScreen(
                     } else {
                         Modifier.widthIn(max = windowSizeInfo.wideContentMaxWidth).fillMaxHeight()
                     },
-                    contentPadding = PaddingValues(bottom = 24.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp + tabBarSpace),
                 ) {
                     item(key = "header") {
                         LibraryHeader(
@@ -425,11 +429,13 @@ fun LibraryScreen(
                                     }
                                 }
                                 if (gridLayout) {
+                                    val documents = section.documents
                                     items(
-                                        items = section.documents.chunked(documentColumns),
-                                        key = { rowItems -> "document_row_${rowItems.first().id}" },
+                                        count = rowCount(documents.size, documentColumns),
+                                        key = { index -> "document_row_${documents[index * documentColumns].id}" },
                                         contentType = { "document_row" },
-                                    ) { rowItems ->
+                                    ) { index ->
+                                        val rowItems = documents.visibleRow(index, documentColumns)
                                         Row(
                                             modifier = Modifier
                                                 .padding(horizontal = gridRowInset)
@@ -457,15 +463,17 @@ fun LibraryScreen(
                                 } else if (listColumns > 1) {
                                     // Wide windows: rounded rows side by side, so a row never stretches
                                     // a short title across a 1000 dp tablet.
-                                    val rows = section.documents.chunked(listColumns)
-                                    itemsIndexed(
-                                        items = rows,
-                                        key = { _, rowItems -> "document_list_row_${rowItems.first().id}" },
-                                        contentType = { _, _ -> "document_list_row" },
-                                    ) { index, rowItems ->
+                                    val documents = section.documents
+                                    val count = rowCount(documents.size, listColumns)
+                                    items(
+                                        count = count,
+                                        key = { index -> "document_list_row_${documents[index * listColumns].id}" },
+                                        contentType = { "document_list_row" },
+                                    ) { index ->
+                                        val rowItems = documents.visibleRow(index, listColumns)
                                         Row(
                                             modifier = inset
-                                                .padding(bottom = if (index == rows.lastIndex) 20.dp else 8.dp)
+                                                .padding(bottom = if (index == count - 1) 20.dp else 8.dp)
                                                 .animateItem(fadeOutSpec = DocumentFadeOut),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {

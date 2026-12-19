@@ -17,7 +17,8 @@ private val tabRoutes = setOf(
 internal fun NavHostController.openTabFromOutside(route: String) {
     val current = currentDestination?.route
     when {
-        current == route -> Unit
+        // Already open over another screen. Home holds all the tabs, so it still has to select one.
+        current == route && route != ScanlyDestination.Home.route -> Unit
         current == null || current in tabRoutes -> navigateScanlyTopLevel(this, route)
         else -> navigate(route) { launchSingleTop = true }
     }

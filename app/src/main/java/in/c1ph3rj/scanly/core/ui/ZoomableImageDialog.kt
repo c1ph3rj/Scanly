@@ -76,7 +76,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import `in`.c1ph3rj.scanly.R
 import androidx.compose.ui.res.stringResource
 
@@ -85,6 +84,7 @@ fun ZoomableImageDialog(
     imagePath: String?,
     title: String,
     onDismiss: () -> Unit,
+    contentRevision: Long = 0L,
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -111,6 +111,7 @@ fun ZoomableImageDialog(
 
         ZoomableImageViewer(
             imagePath = imagePath,
+            contentRevision = contentRevision,
             title = title,
             onNavigateUp = onDismiss,
             modifier = Modifier.background(MaterialTheme.colorScheme.background)
@@ -124,6 +125,7 @@ fun ZoomableImageDialog(
 fun ZoomableImageViewer(
     imagePath: String?,
     title: String,
+    contentRevision: Long,
     onNavigateUp: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     state: ZoomableImageState = rememberZoomableImageState(imagePath),
@@ -172,7 +174,7 @@ fun ZoomableImageViewer(
         Box(
             modifier = Modifier.fillMaxSize(),
         ) {
-            val imageLoad by rememberZoomableImageBitmap(imagePath)
+            val imageLoad by rememberZoomableImageBitmap(imagePath, contentRevision)
             val imageBitmap = imageLoad.bitmap
             when {
                 imageBitmap == null && imageLoad.isLoading -> {
@@ -476,15 +478,15 @@ private data class ZoomableImageLoad(
 )
 
 @Composable
-private fun rememberZoomableImageBitmap(imagePath: String?) = produceState(
+private fun rememberZoomableImageBitmap(imagePath: String?, contentRevision: Long) = produceState(
     initialValue = ZoomableImageLoad(bitmap = null, isLoading = imagePath != null),
     key1 = imagePath,
-    key2 = imagePath?.let { path -> File(path).takeIf { it.exists() }?.lastModified() },
+    key2 = contentRevision,
 ) {
     // Drop the previous page's bitmap so it doesn't flash while the new one decodes.
     value = ZoomableImageLoad(bitmap = null, isLoading = imagePath != null)
     val decoded = withContext(Dispatchers.IO) {
-        imagePath?.let { path -> runCatching { decodeZoomableBitmap(path) }.getOrNull() }?.asImageBitmap()
+        imagePath?.let { path -> runCatching { decodeZoomableBitmap(path)?.apply { prepareToDraw() } }.getOrNull() }?.asImageBitmap()
     }
     value = ZoomableImageLoad(bitmap = decoded, isLoading = false)
 }

@@ -33,6 +33,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -353,16 +354,18 @@ private fun QrViewfinder(
     found: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val transition = rememberInfiniteTransition(label = "qr-scanline")
-    val sweep by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "qr-sweep",
-    )
+    val sweep = if (found) null else {
+        val transition = rememberInfiniteTransition(label = "qr-scanline")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1600),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "qr-sweep",
+        )
+    }
     val cornerColor = if (found) ScanTeal else Color.White
     Box(
         modifier = modifier
@@ -372,7 +375,7 @@ private fun QrViewfinder(
                 shape = RoundedCornerShape(18.dp),
             ),
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Spacer(Modifier.fillMaxSize().drawWithCache {
             val stroke = 4.dp.toPx()
             val inset = stroke / 2f
             val length = 34.dp.toPx()
@@ -383,8 +386,9 @@ private fun QrViewfinder(
 
             // Each bracket is drawn in full: nothing clips the Canvas, so the tips at the edge survive.
             // dx and dy are the directions the horizontal and vertical arms run from the corner.
+            val brackets = Path()
             fun corner(x: Float, y: Float, dx: Float, dy: Float) {
-                val path = Path().apply {
+                brackets.apply {
                     moveTo(x, y + dy * length)
                     lineTo(x, y + dy * radius)
                     arcTo(
@@ -395,24 +399,22 @@ private fun QrViewfinder(
                     )
                     lineTo(x + dx * length, y)
                 }
-                drawPath(path = path, color = cornerColor, style = cornerStroke)
             }
             corner(inset, inset, dx = 1f, dy = 1f)
             corner(right, inset, dx = -1f, dy = 1f)
             corner(right, bottom, dx = -1f, dy = -1f)
             corner(inset, bottom, dx = 1f, dy = -1f)
 
-            if (!found) {
-                val y = this.size.height * (0.08f + 0.80f * sweep)
-                drawLine(
-                    color = ScanTeal,
-                    start = Offset(12.dp.toPx(), y),
-                    end = Offset(this.size.width - 12.dp.toPx(), y),
-                    strokeWidth = 2.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
+            val margin = 12.dp.toPx()
+            val lineWidth = 2.dp.toPx()
+            onDrawBehind {
+                drawPath(brackets, color = cornerColor, style = cornerStroke)
+                if (sweep != null) {
+                    val y = size.height * (0.08f + 0.80f * sweep.value)
+                    drawLine(ScanTeal, Offset(margin, y), Offset(size.width - margin, y), lineWidth, StrokeCap.Round)
+                }
             }
-        }
+        })
     }
 }
 

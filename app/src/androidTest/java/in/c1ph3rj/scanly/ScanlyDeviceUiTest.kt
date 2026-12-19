@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.isDisplayed
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -69,8 +68,8 @@ class ScanlyDeviceUiTest {
     fun toolsDestinationShowsIdentifyingUi() {
         composeRule.openDestination(ScanlyTestTags.NAV_TOOLS, ScanlyTestTags.TOOLS_SCREEN)
         composeRule.onNodeWithText("PDF").assertIsDisplayed()
-        composeRule.onNodeWithText("Read PDF").assertIsDisplayed()
-        composeRule.onNodeWithText("QR & barcode").performScrollTo().assertIsDisplayed()
+        composeRule.onTool("Read PDF").assertIsDisplayed()
+        composeRule.onTool("QR & barcode").assertIsDisplayed()
     }
 
     @Test

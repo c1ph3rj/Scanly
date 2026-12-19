@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.feature.pip.Pip
 import `in`.c1ph3rj.scanly.feature.pip.PipBubble
@@ -44,9 +45,20 @@ internal fun HomeHeaderPip(onPoke: () -> Unit) {
     )
 }
 
+/** Header width from which Pip's note fits between the greeting and Pip. */
+private val NoteBesidePipMinHeaderWidth = 600.dp
+
 /**
- * Pip's note under the greeting, its tail pointing up at Pip: today's tip (closable until
- * tomorrow) or, right after a poke, what Pip had to say.
+ * Whether Pip's note goes beside Pip instead of under the header. Only in short windows (a phone
+ * in landscape), where a row of its own would push the search and actions down.
+ */
+internal fun placesNoteBesidePip(compactHeight: Boolean, headerWidth: Dp): Boolean =
+    compactHeight && headerWidth >= NoteBesidePipMinHeaderWidth
+
+/**
+ * Pip's note: today's tip (closable until tomorrow) or, right after a poke, what Pip had to say.
+ * The tail always points at Pip, so it belongs directly under the header, or with [besidePip]
+ * inside the header just before Pip. Never put anything between the two.
  */
 @Composable
 internal fun HomePipNote(
@@ -54,15 +66,16 @@ internal fun HomePipNote(
     isTip: Boolean,
     onDismissTip: () -> Unit,
     modifier: Modifier = Modifier,
+    besidePip: Boolean = false,
 ) {
     Box(
         modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.TopEnd,
+        contentAlignment = if (besidePip) Alignment.BottomEnd else Alignment.TopEnd,
     ) {
         PipBubble(
             text = line,
-            tail = PipBubbleTail.TOP,
-            tailPosition = 0.9f,
+            tail = if (besidePip) PipBubbleTail.END else PipBubbleTail.TOP,
+            tailPosition = if (besidePip) 0.6f else 0.9f,
             onDismiss = if (isTip) onDismissTip else null,
             dismissLabel = stringResource(R.string.home_pip_hide_today_s_tip),
             modifier = Modifier.widthIn(max = 340.dp),

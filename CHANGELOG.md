@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The screen stays awake while the scan camera is visible, including between pages.
+- **Tidier document menu** — the ⋮ menu on a document is grouped into sharing, page tools, and name and tags, with **Delete document** on its own at the end. **Share page** is no longer repeated there; it stays with the page's own buttons.
+- **Smoother tabs** — switching between Home, Library, Tools and Settings no longer rebuilds the screen each time. Each tab stays as you left it and fades in straight away.
+- **New bottom bar** — larger labels and a soft highlight behind the active icon make tabs easier to read. The central Scan / Import button stays in place as pages scroll behind the floating bar.
+
+### Fixed
+
+- **Pip's tip on Home in landscape** — after rotating the phone, the tip appeared below the Scan, Import and Folder cards and pointed at one of them. It now stays next to Pip.
+
 ## [1.0.26] - 2026-12-19
 
 **Stable public release.** Replaces 1.0.25.

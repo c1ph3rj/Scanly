@@ -33,7 +33,8 @@ internal object FacingPageTrimmer {
     private const val MIN_EDGE_PAPER = 0.68f
     private const val MIN_EDGE_BANDS = 0.5f
     private const val MAX_OUTWARD_MOVE = 0.01f
-    private const val MAX_TILT_COLUMNS = 14
+    /** Allow the spine to shift up to 15% of the sampled width from top to bottom. */
+    private const val MAX_TILT_COLUMNS = 36
     private const val MIN_BAND_DEPTH = 9f
     private const val MIN_BAND_SHARE = 0.80f
     /** Grey levels, at [MIN_HALF_WIDTH] columns from the darkest one; narrow gutters reach 19. */
@@ -74,7 +75,8 @@ internal object FacingPageTrimmer {
                 var deepBands = 0
                 var total = 0f
                 for (band in 0 until BANDS) {
-                    val value = depth[band][(start + tilt * band / (BANDS - 1f)).roundToInt()]
+                    // The first and last samples are half a band inside the outline.
+                    val value = depth[band][(start + tilt * (band + 0.5f) / BANDS).roundToInt()]
                     if (value >= MIN_BAND_DEPTH) deepBands++
                     total += value
                 }

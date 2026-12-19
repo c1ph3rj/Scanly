@@ -11,7 +11,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.ml.CardOrientation
+import `in`.c1ph3rj.scanly.feature.components.ScanlyDropdownMenu
 
 /**
  * Sets which way round the ID card guide is: a button showing the current guide, with a menu to
@@ -77,7 +77,7 @@ internal fun CardOrientationButton(
                 CardIcon(guide.orientation, tint)
             }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        ScanlyDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Text(
                 stringResource(R.string.id_card_orientation_title),
                 modifier = Modifier
