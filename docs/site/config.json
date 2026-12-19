@@ -1,10 +1,10 @@
 ﻿{
   "schemaVersion": 1,
-  "lastUpdated": "2026-12-18",
+  "lastUpdated": "2026-12-19",
   "release": {
-    "stableVersion": "v1.0.25",
+    "stableVersion": "v1.0.26",
     "developmentLabel": "What's new",
-    "developmentUrl": "https://github.com/c1ph3rj/Scanly/blob/master/docs/release-notes/v1.0.25.md",
+    "developmentUrl": "https://github.com/c1ph3rj/Scanly/blob/master/docs/release-notes/v1.0.26.md",
     "releasesUrl": "https://play.google.com/store/apps/details?id=in.c1ph3rj.scanly"
   },
   "screenshots": {
@@ -108,7 +108,7 @@
     ]
   },
   "development": {
-    "eyebrow": "What's new in v1.0.25",
+    "eyebrow": "What's new in v1.0.26",
     "title": "ID cards, books, and PDFs you can search.",
     "description": "Scan both sides of a card or a whole book, find the words in your exported PDFs, and reach your tools from Home — all on your device.",
     "items": [
@@ -125,8 +125,8 @@
         "body": "The three tools you use most, as big as Scan and Import, plus a way to all the others."
       },
       {
-        "title": "Help where you need it",
-        "body": "Hold any tool to see how it works, in all 25 languages."
+        "title": "Two pages, one sheet",
+        "body": "Use the ID card and book layouts when you export any document, and pick a paper size from sheets drawn to scale."
       },
       {
         "title": "New widgets",

@@ -6,14 +6,14 @@ See also [docs/releases.md](docs/releases.md) for release policy and history wit
 
 | Field | Value |
 | --- | --- |
-| Version name | `1.0.25` |
-| Version code | `25` |
+| Version name | `1.0.26` |
+| Version code | `26` |
 | Application ID | `in.c1ph3rj.scanly` |
 | Min SDK | 29 (Android 10) |
 | Target / compile SDK | compile 37 / target 36 |
 | Room schema version | `14` |
-| Release status | **Stable public release** (2026-12-18). Replaces `1.0.22`, the previous public release, and brings everything from `1.0.23` and `1.0.24`, which stayed in internal testing |
-| Branch | `feature/v1.0.25` |
+| Release status | **Stable public release** (2026-12-19). Replaces `1.0.25`, the previous public release |
+| Branch | `feature/v1.0.26` |
 
 The version shown in **Settings** is read from `versionName` in `app/build.gradle.kts`.
 
@@ -28,7 +28,11 @@ The version shown in **Settings** is read from `versionName` in `app/build.gradl
 
 ## Release History
 
-### 1.0.25 (version code 25) — stable public release, 2026-12-18
+### 1.0.26 (version code 26) — stable public release, 2026-12-19
+
+The **Page size** choices on the PDF export screen are now a full sheet, with paper sizes drawn to scale and common sizes first. Documents scanned in the ordinary mode can use the ID card layouts (with exactly two pages) and the book layouts (with two or more) from the same sheet. Room schema stays at 14. See [CHANGELOG.md](CHANGELOG.md) for details.
+
+### 1.0.25 (version code 25) — public release, 2026-12-18
 
 The stable release of the work in 1.0.23 and 1.0.24, which were in internal testing only: everyone updating from 1.0.22 gets all three versions' changes. New in 1.0.25 itself: the tools on Home are the same size as the Scan, Import and Folder cards above them, and **See all** in the Library opens the folder grid with a smooth animation, without the "No documents" flash on the way back. Room schema stays at 14 (from 12 in 1.0.22; migrations run automatically). See [CHANGELOG.md](CHANGELOG.md) for details.
 

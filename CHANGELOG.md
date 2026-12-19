@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.26] - 2026-12-19
+
+**Stable public release.** Replaces 1.0.25.
+
+### Added
+
+- **ID card and book layouts for any document** — when you export an ordinary document with two pages, **Page size** now also offers the ID card layouts (**Large copy** and **ID copy**). With two or more pages it offers the book layouts (**Two side by side** and **Two stacked**). Documents scanned in ID card or Book mode keep their own row on the export screen.
+
+### Changed
+
+- **Roomier Page size** — the small list is now a full sheet with paper sizes drawn to scale, and everyday sizes such as A4 and Letter come first.
+
+### Technical
+
+- Version `1.0.26` (version code `26`). Room schema stays at **14**.
+- `PdfPageSizeSheet.kt` replaces the page size dialog. `PdfExportOptions.arrangePagesAs` makes `PdfSheetPlanner` treat ordinary pages as one card or one book; `pageArrangements` decides what is offered. Folder exports don't offer it.
+
 ## [1.0.25] - 2026-12-18
 
 **Stable public release.** 1.0.23 and 1.0.24 stayed in internal testing, so this is the first public version since 1.0.22, and it includes everything listed under 1.0.24 and 1.0.23 below. The changes made in 1.0.25 itself:

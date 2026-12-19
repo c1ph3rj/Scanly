@@ -1,6 +1,6 @@
 ﻿# Tech Stack
 
-Dependencies and versions from `gradle/libs.versions.toml` as of **v1.0.25**.
+Dependencies and versions from `gradle/libs.versions.toml` as of **v1.0.26**.
 
 ## Build tooling
 

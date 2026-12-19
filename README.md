@@ -64,7 +64,7 @@ It is designed for a practical, local-only scanning workflow:
 - direct export saving to `Downloads/Scanly` or a user-selected folder
 - settings with look & feel (including pure black AMOLED), configurable document detection models, storage usage, clear-all-data, Help & FAQ, and license info
 
-**Current version:** `1.0.25` (version code `25`), the stable public release — see [VERSION.md](VERSION.md) and [CHANGELOG.md](CHANGELOG.md).
+**Current version:** `1.0.26` (version code `26`), the stable public release — see [VERSION.md](VERSION.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
