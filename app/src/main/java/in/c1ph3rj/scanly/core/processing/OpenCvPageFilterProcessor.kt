@@ -2,6 +2,7 @@ package `in`.c1ph3rj.scanly.core.processing
 
 import android.graphics.Bitmap
 import `in`.c1ph3rj.scanly.core.common.runCatchingCancellable
+import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
 import `in`.c1ph3rj.scanly.core.processing.filter.PageFilterEngine
 import `in`.c1ph3rj.scanly.core.processing.filter.PageImageAnalyzer
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
@@ -40,6 +41,19 @@ object OpenCvPageFilterProcessor {
         profile: PageImageProfile? = null,
         intensity: Float = 1f,
     ): AppliedFilter {
+        if (filterPreset == PageFilterPreset.AUTO && PageRestoration.active) {
+            // With AI page restoration on, Auto picks the AI look for document pages.
+            val resolvedProfile = profile ?: runCatchingCancellable { analyze(sourceBitmap) }.getOrNull()
+            val target = PageRestoration.autoLook(resolvePreset(PageFilterPreset.AUTO, resolvedProfile))
+            if (target.isAiRestoration) return applyWithResolvedPreset(sourceBitmap, target, resolvedProfile, intensity)
+        }
+        if (filterPreset.isAiRestoration) {
+            PageRestoration.renderLook(sourceBitmap, filterPreset, intensity)?.let { rendered ->
+                return AppliedFilter(bitmap = rendered, appliedPreset = filterPreset)
+            }
+            // Models missing or rendering failed: keep a processed page with the closest classic look.
+            return applyWithResolvedPreset(sourceBitmap, filterPreset.classicFallback, profile, intensity)
+        }
         ensureInitialized()
         if (filterPreset == PageFilterPreset.ORIGINAL) {
             return AppliedFilter(
@@ -109,20 +123,33 @@ object OpenCvPageFilterProcessor {
         profile: PageImageProfile? = null,
     ): Map<PageFilterPreset, Bitmap> {
         ensureInitialized()
+        val resolvedProfile = profile ?: runCatchingCancellable { analyze(sourceBitmap) }.getOrNull()
+        // Auto's thumbnail shows what saving will give, including the AI look when restoration is on.
+        val autoTarget = if (PageFilterPreset.AUTO in filterPresets && PageRestoration.active) {
+            PageRestoration.autoLook(resolvePreset(PageFilterPreset.AUTO, resolvedProfile))
+        } else {
+            null
+        }
+        // AI looks share one pass of the map model; any it cannot draw get their classic look.
+        val restored = PageRestoration.renderLooks(
+            sourceBitmap,
+            (filterPresets + listOfNotNull(autoTarget)).filter { it.isAiRestoration }.distinct(),
+        )
         val sourceRgba = sourceBitmap.toMat()
         return try {
-            val resolvedProfile = profile ?: runCatchingCancellable {
-                PageImageAnalyzer.analyze(
-                    sourceRgba = sourceRgba,
-                    sourceAspectRatio = aspectRatio(sourceBitmap.width, sourceBitmap.height),
-                )
-            }.getOrNull()
             val renderLongestEdge = maxOf(sourceBitmap.width, sourceBitmap.height)
             filterPresets.associateWith { filterPreset ->
-                if (filterPreset == PageFilterPreset.ORIGINAL) {
+                val restoredLook = if (filterPreset == PageFilterPreset.AUTO && autoTarget != null) {
+                    restored[autoTarget]?.let { it.copy(it.config ?: Bitmap.Config.ARGB_8888, false) }
+                } else {
+                    restored[filterPreset]
+                }
+                if (restoredLook != null) {
+                    restoredLook
+                } else if (filterPreset == PageFilterPreset.ORIGINAL) {
                     sourceRgba.toBitmap()
                 } else {
-                    val resolvedPreset = resolvePreset(filterPreset, resolvedProfile)
+                    val resolvedPreset = resolvePreset(filterPreset.classicFallback, resolvedProfile)
                     runCatchingCancellable {
                         PageFilterEngine.render(
                             sourceRgba = sourceRgba,

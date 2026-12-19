@@ -2216,4 +2216,14 @@
     <string name="book_stacked">Дві одна під одною</string>
     <string name="share_sheet_this_page">Ця сторінка</string>
     <string name="share_sheet_whole_document">Увесь документ</string>
+    <string name="filter_ai_shadow_free">ШІ Без тіней</string>
+    <string name="filter_ai_clean">ШІ Чистий</string>
+    <string name="filter_ai_black_and_white">ШІ Ч/Б</string>
+    <string name="settings_page_restoration_group">Відновлення сторінок ШІ</string>
+    <string name="settings_page_restoration_title">Відновлювати сторінки за допомогою ШІ (бета)</string>
+    <string name="settings_page_restoration_summary">Авто використовує стилі ШІ для документів, вигнуті сторінки вирівнюються, а до фільтрів додаються стилі ШІ. Працює на цьому пристрої; збереження триває трохи довше.</string>
+    <string name="settings_could_not_update_page_restoration">Не вдалося оновити відновлення сторінок ШІ.</string>
+    <string name="filter_ai_sharpen_title">Різкість ШІ</string>
+    <string name="filter_ai_sharpen_summary">Виправляє розмитий або нечіткий текст. Збереження триває на кілька секунд довше.</string>
+    <string name="filter_ai_sharpen_already_sharp">Ця сторінка вже різка, тому різкість ШІ її не змінює.</string>
 </resources>

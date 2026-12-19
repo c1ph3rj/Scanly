@@ -70,6 +70,7 @@ internal fun TabletEditorBody(
     cropQuad: DocumentCornerQuad,
     rotationDegrees: Int,
     selectedFilter: PageFilterPreset,
+    pageRestorationEnabled: Boolean,
     filterAdjustments: PageFilterAdjustments,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
@@ -93,8 +94,11 @@ internal fun TabletEditorBody(
         fallbackImagePath = page.processedImagePath,
         rotationDegrees = rotationDegrees,
         cropQuad = cropQuad,
+        flattenPage = page.flattensWhenSaved(pageRestorationEnabled, cropQuad),
+        aiSharpen = filterAdjustments.aiSharpen,
     )
-    val filterPreviews by rememberFilterPreviewBitmaps(source)
+    val presets = visibleFilterPresets(pageRestorationEnabled, selectedFilter)
+    val filterPreviews by rememberFilterPreviewBitmaps(source, presets)
     val enabled = !isSaving
     val adjusted = !filterAdjustments.isDefault
     var comparing by remember { mutableStateOf(false) }
@@ -138,6 +142,7 @@ internal fun TabletEditorBody(
             when (activeTool) {
                 TabletEditorTool.Filters -> {
                     FilterSelector(
+                        presets = presets,
                         selectedFilter = selectedFilter,
                         previewState = filterPreviews,
                         onSelectFilter = onSelectFilter,
@@ -152,6 +157,7 @@ internal fun TabletEditorBody(
                 }
                 TabletEditorTool.Adjust -> {
                     FilterAdjustmentSliders(
+                        aiSharpen = aiSharpenControl(pageRestorationEnabled, filterAdjustments, source?.pageIsBlurry),
                         selectedFilter = selectedFilter,
                         filterAdjustments = filterAdjustments,
                         onAdjustmentsChange = onFilterAdjustmentsChange,

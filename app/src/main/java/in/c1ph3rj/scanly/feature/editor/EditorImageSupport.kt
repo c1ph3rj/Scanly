@@ -17,11 +17,16 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.exifinterface.media.ExifInterface
 import `in`.c1ph3rj.scanly.core.common.runCatchingCancellable
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
+import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
+import `in`.c1ph3rj.scanly.core.ml.restore.PageSharpness
+import `in`.c1ph3rj.scanly.core.processing.BookPageFlattening
 import `in`.c1ph3rj.scanly.core.processing.OpenCvPageFilterProcessor
 import `in`.c1ph3rj.scanly.core.processing.PageFilterAdjustmentsApplier
 import `in`.c1ph3rj.scanly.core.processing.PerspectiveBitmapTransform
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
+import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
@@ -39,8 +44,11 @@ internal fun rememberEditorPreview(
     selectedFilter: PageFilterPreset,
     cropQuad: DocumentCornerQuad? = null,
     filterAdjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
+    flattenPage: Boolean = false,
 ): EditorPreview {
-    val source by rememberEditorPreviewSource(rawImagePath, fallbackImagePath, rotationDegrees, cropQuad)
+    val source by rememberEditorPreviewSource(
+        rawImagePath, fallbackImagePath, rotationDegrees, cropQuad, flattenPage, filterAdjustments.aiSharpen,
+    )
     val filtered = rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity)
     return rememberEditorAdjustedPreview(source, selectedFilter, filtered, filterAdjustments)
 }
@@ -51,7 +59,12 @@ internal sealed interface EditorPreview {
     data class Ready(val image: ImageBitmap) : EditorPreview
 }
 
-internal class EditorPreviewSource(val bitmap: Bitmap?, val isProcessedFallback: Boolean) {
+internal class EditorPreviewSource(
+    val bitmap: Bitmap?,
+    val isProcessedFallback: Boolean,
+    /** Whether the page (before any AI sharpen) is blurry enough for AI sharpen to help; null if unknown. */
+    val pageIsBlurry: Boolean? = null,
+) {
     val profile by lazy {
         bitmap?.let { runCatchingCancellable { OpenCvPageFilterProcessor.analyze(it) }.getOrNull() }
     }
@@ -63,16 +76,30 @@ internal fun rememberEditorPreviewSource(
     fallbackImagePath: String?,
     rotationDegrees: Int,
     cropQuad: DocumentCornerQuad?,
-): State<EditorPreviewSource?> = key(rawImagePath, fallbackImagePath, rotationDegrees, cropQuad) {
+    flattenPage: Boolean = false,
+    aiSharpen: Boolean = false,
+): State<EditorPreviewSource?> = key(rawImagePath, fallbackImagePath, rotationDegrees, cropQuad, flattenPage, aiSharpen) {
     produceState<EditorPreviewSource?>(initialValue = null) {
         value = withContext(Dispatchers.Default) {
-            val bitmap = buildCroppedUnfilteredPreview(
+            val page = buildCroppedUnfilteredPreview(
                 rawImagePath = rawImagePath,
                 fallbackImagePath = fallbackImagePath,
                 rotationDegrees = rotationDegrees,
                 cropQuad = cropQuad,
+                flattenPage = flattenPage,
             )
-            EditorPreviewSource(bitmap, isProcessedFallback = rawImagePath == null)
+            val pageIsBlurry = if (page != null && rawImagePath != null && PageRestoration.isAvailable) {
+                runCatchingCancellable { PageSharpness.isBlurry(page) }.getOrNull()
+            } else {
+                null
+            }
+            // Same order as saving: crop, flatten, AI sharpen (blurry pages only), then the look.
+            val bitmap = if (page != null && aiSharpen && pageIsBlurry == true) {
+                PageRestoration.sharpenIfBlurry(page)?.also { page.recycle() } ?: page
+            } else {
+                page
+            }
+            EditorPreviewSource(bitmap, isProcessedFallback = rawImagePath == null, pageIsBlurry = pageIsBlurry)
         }
     }
 }
@@ -206,7 +233,8 @@ internal data class FilterPreviewState(
 @Composable
 internal fun rememberFilterPreviewBitmaps(
     source: EditorPreviewSource?,
-): State<FilterPreviewState> = key(source) {
+    presets: List<PageFilterPreset> = PageFilterPreset.entries,
+): State<FilterPreviewState> = key(source, presets) {
     produceState(initialValue = FilterPreviewState(isLoading = true, previews = emptyMap())) {
         if (source == null) return@produceState
         val bitmap = source.bitmap
@@ -217,7 +245,7 @@ internal fun rememberFilterPreviewBitmaps(
         val previews = withContext(Dispatchers.Default) {
             val previewBitmap = createFilterPreviewSource(bitmap)
             try {
-                runCatchingCancellable { OpenCvPageFilterProcessor.applyAll(previewBitmap, profile = source.profile) }
+                runCatchingCancellable { OpenCvPageFilterProcessor.applyAll(previewBitmap, presets, profile = source.profile) }
                     .getOrDefault(emptyMap())
                     .mapValues { (_, image) -> image.asImageBitmap() }
             } finally {
@@ -231,14 +259,25 @@ internal fun rememberFilterPreviewBitmaps(
 /**
  * Decodes raw (or processed fallback), applies user rotation and optional perspective crop.
  * Processed-only fallback is returned without re-cropping (pixels are already warped).
+ * [flattenPage] flattens the cropped page the way saving does for book pages with AI page
+ * restoration on, so the preview matches the saved page.
  */
 private fun buildCroppedUnfilteredPreview(
     rawImagePath: String?,
     fallbackImagePath: String?,
     rotationDegrees: Int,
     cropQuad: DocumentCornerQuad?,
+    flattenPage: Boolean = false,
     maxDimension: Int = 1_600,
 ): Bitmap? {
+    if (flattenPage && rawImagePath != null && cropQuad != null) {
+        val rotated = decodeEditorBitmap(rawImagePath, rotationDegrees, maxDimension) ?: return null
+        BookPageFlattening.flatten(rotated, cropQuad)?.let { flattened ->
+            rotated.recycle()
+            return flattened
+        }
+        rotated.recycle()
+    }
     if (rawImagePath != null) {
         val rotatedBitmap = decodeEditorBitmap(
             path = rawImagePath,
@@ -329,4 +368,17 @@ private fun rotateBitmap(
     if (normalizedRotation == 0) return bitmap
     val matrix = Matrix().apply { postRotate(normalizedRotation.toFloat()) }
     return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+}
+
+/** Saving flattens Book and Document pages when AI page restoration is on; previews do the same. */
+internal fun ScanPage.flattensWhenSaved(pageRestorationEnabled: Boolean, cropQuad: DocumentCornerQuad?): Boolean =
+    pageRestorationEnabled && BookPageFlattening.appliesTo(scanMode, cropQuad)
+
+/** Looks the filter pickers offer: AI looks only with AI page restoration on, plus the page's current look. */
+internal fun visibleFilterPresets(
+    pageRestorationEnabled: Boolean,
+    selectedFilter: PageFilterPreset,
+): List<PageFilterPreset> = PageFilterPreset.entries.filter { preset ->
+    !preset.isAiRestoration || preset == selectedFilter ||
+        (pageRestorationEnabled && PageRestoration.isAvailable)
 }

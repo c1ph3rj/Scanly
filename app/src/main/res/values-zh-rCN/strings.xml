@@ -2114,4 +2114,14 @@
     <string name="book_stacked">上下两页</string>
     <string name="share_sheet_this_page">此页</string>
     <string name="share_sheet_whole_document">整个文档</string>
+    <string name="filter_ai_shadow_free">AI 去阴影</string>
+    <string name="filter_ai_clean">AI 清晰</string>
+    <string name="filter_ai_black_and_white">AI 黑白</string>
+    <string name="settings_page_restoration_group">AI 页面修复</string>
+    <string name="settings_page_restoration_title">使用 AI 修复页面（测试版）</string>
+    <string name="settings_page_restoration_summary">自动模式会对文档使用 AI 效果，展平弯曲的页面，并在滤镜中添加 AI 效果。在本设备上运行；保存会稍慢一些。</string>
+    <string name="settings_could_not_update_page_restoration">无法更新 AI 页面修复。</string>
+    <string name="filter_ai_sharpen_title">AI 锐化</string>
+    <string name="filter_ai_sharpen_summary">修复模糊或失焦的文字。保存会多花几秒钟。</string>
+    <string name="filter_ai_sharpen_already_sharp">此页面已经很清晰，AI 锐化不会更改它。</string>
 </resources>

@@ -38,7 +38,7 @@ import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
         DocumentTagEntity::class,
         NamingTemplateEntity::class,
     ],
-    version = 14,
+    version = 15,
     exportSchema = false,
 )
 abstract class ScanlyDatabase : RoomDatabase() {
@@ -342,6 +342,13 @@ abstract class ScanlyDatabase : RoomDatabase() {
                         "`isDefault` INTEGER NOT NULL, `createdAtMillis` INTEGER NOT NULL, " +
                         "`updatedAtMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
                 )
+            }
+        }
+
+        /** v15: per-page AI sharpen (page restoration). Existing pages keep it off. */
+        val MIGRATION_14_15: Migration = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `scan_pages` ADD COLUMN `filterAiSharpen` INTEGER NOT NULL DEFAULT 0")
             }
         }
 

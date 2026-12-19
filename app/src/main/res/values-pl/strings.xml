@@ -2216,4 +2216,14 @@
     <string name="book_stacked">Dwie jedna pod drugą</string>
     <string name="share_sheet_this_page">Ta strona</string>
     <string name="share_sheet_whole_document">Cały dokument</string>
+    <string name="filter_ai_shadow_free">AI Bez cienia</string>
+    <string name="filter_ai_clean">AI Czysty</string>
+    <string name="filter_ai_black_and_white">AI Cz-B</string>
+    <string name="settings_page_restoration_group">Przywracanie stron AI</string>
+    <string name="settings_page_restoration_title">Przywracaj strony za pomocą AI (beta)</string>
+    <string name="settings_page_restoration_summary">Auto używa stylów AI w dokumentach, zakrzywione strony są prostowane, a do filtrów dochodzą style AI. Działa na tym urządzeniu; zapisywanie trwa nieco dłużej.</string>
+    <string name="settings_could_not_update_page_restoration">Nie udało się zaktualizować przywracania stron AI.</string>
+    <string name="filter_ai_sharpen_title">Wyostrzanie AI</string>
+    <string name="filter_ai_sharpen_summary">Poprawia rozmyty lub nieostry tekst. Zapisywanie trwa kilka sekund dłużej.</string>
+    <string name="filter_ai_sharpen_already_sharp">Ta strona jest już ostra, więc wyostrzanie AI jej nie zmienia.</string>
 </resources>

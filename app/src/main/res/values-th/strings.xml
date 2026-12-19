@@ -2114,4 +2114,14 @@
     <string name="book_stacked">สองหน้าบนล่าง</string>
     <string name="share_sheet_this_page">หน้านี้</string>
     <string name="share_sheet_whole_document">ทั้งเอกสาร</string>
+    <string name="filter_ai_shadow_free">AI ไร้เงา</string>
+    <string name="filter_ai_clean">AI สะอาด</string>
+    <string name="filter_ai_black_and_white">AI ขาวดำ</string>
+    <string name="settings_page_restoration_group">การฟื้นฟูหน้าด้วย AI</string>
+    <string name="settings_page_restoration_title">ฟื้นฟูหน้าด้วย AI (เบต้า)</string>
+    <string name="settings_page_restoration_summary">อัตโนมัติจะใช้ลุค AI กับเอกสาร ทำให้หน้าที่โค้งเรียบ และเพิ่มลุค AI ในฟิลเตอร์ ทำงานบนอุปกรณ์นี้ การบันทึกจะใช้เวลานานขึ้นเล็กน้อย</string>
+    <string name="settings_could_not_update_page_restoration">อัปเดตการฟื้นฟูหน้าด้วย AI ไม่ได้</string>
+    <string name="filter_ai_sharpen_title">AI เพิ่มความคมชัด</string>
+    <string name="filter_ai_sharpen_summary">แก้ไขข้อความที่เบลอหรือไม่โฟกัส การบันทึกจะใช้เวลานานขึ้นไม่กี่วินาที</string>
+    <string name="filter_ai_sharpen_already_sharp">หน้านี้คมชัดอยู่แล้ว AI เพิ่มความคมชัดจึงไม่เปลี่ยนแปลงหน้านี้</string>
 </resources>

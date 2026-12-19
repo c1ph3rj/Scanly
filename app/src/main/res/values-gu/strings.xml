@@ -2148,4 +2148,14 @@
     <string name="book_stacked">બે ઉપર નીચે</string>
     <string name="share_sheet_this_page">આ પાનું</string>
     <string name="share_sheet_whole_document">આખો દસ્તાવેજ</string>
+    <string name="filter_ai_shadow_free">AI પડછાયા વગર</string>
+    <string name="filter_ai_clean">AI સ્વચ્છ</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI પેજ પુનઃસ્થાપન</string>
+    <string name="settings_page_restoration_title">AI વડે પેજ સુધારો (બીટા)</string>
+    <string name="settings_page_restoration_summary">ઑટો દસ્તાવેજો પર AI લુક વાપરે છે, વળેલા પેજ સપાટ થાય છે અને ફિલ્ટર્સમાં AI લુક ઉમેરાય છે. આ ડિવાઇસ પર જ ચાલે છે; સેવ થવામાં થોડો વધુ સમય લાગે છે.</string>
+    <string name="settings_could_not_update_page_restoration">AI પેજ પુનઃસ્થાપન અપડેટ કરી શકાયું નહીં.</string>
+    <string name="filter_ai_sharpen_title">AI શાર્પ</string>
+    <string name="filter_ai_sharpen_summary">ઝાંખું અથવા ફોકસ બહારનું લખાણ સુધારે છે. સેવ થવામાં થોડી સેકન્ડ વધુ લાગે છે.</string>
+    <string name="filter_ai_sharpen_already_sharp">આ પેજ પહેલેથી સ્પષ્ટ છે, તેથી AI શાર્પ તેને બદલતું નથી.</string>
 </resources>

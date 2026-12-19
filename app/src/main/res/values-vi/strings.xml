@@ -2114,4 +2114,14 @@
     <string name="book_stacked">Hai trang trên dưới</string>
     <string name="share_sheet_this_page">Trang này</string>
     <string name="share_sheet_whole_document">Toàn bộ tài liệu</string>
+    <string name="filter_ai_shadow_free">AI Không bóng</string>
+    <string name="filter_ai_clean">AI Sạch</string>
+    <string name="filter_ai_black_and_white">AI Đen trắng</string>
+    <string name="settings_page_restoration_group">Khôi phục trang bằng AI</string>
+    <string name="settings_page_restoration_title">Khôi phục trang bằng AI (beta)</string>
+    <string name="settings_page_restoration_summary">Tự động dùng kiểu AI cho tài liệu, làm phẳng trang bị cong và thêm các kiểu AI vào Bộ lọc. Chạy trên thiết bị này; lưu sẽ lâu hơn một chút.</string>
+    <string name="settings_could_not_update_page_restoration">Không thể cập nhật tính năng khôi phục trang bằng AI.</string>
+    <string name="filter_ai_sharpen_title">Làm nét bằng AI</string>
+    <string name="filter_ai_sharpen_summary">Sửa chữ bị mờ hoặc lệch nét. Lưu sẽ lâu hơn vài giây.</string>
+    <string name="filter_ai_sharpen_already_sharp">Trang này đã nét nên Làm nét bằng AI không thay đổi trang.</string>
 </resources>

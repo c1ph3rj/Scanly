@@ -2339,4 +2339,14 @@
     <string name="book_stacked">Two stacked</string>
     <string name="share_sheet_this_page">This page</string>
     <string name="share_sheet_whole_document">Whole document</string>
+    <string name="filter_ai_shadow_free">AI No shadow</string>
+    <string name="filter_ai_clean">AI Clean</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI page restoration</string>
+    <string name="settings_page_restoration_title">Restore pages with AI (beta)</string>
+    <string name="settings_page_restoration_summary">Auto uses AI looks on documents, curved pages are flattened, and AI looks are added to Filters. Runs on this device; saving takes a little longer.</string>
+    <string name="settings_could_not_update_page_restoration">Could not update AI page restoration.</string>
+    <string name="filter_ai_sharpen_title">AI sharpen</string>
+    <string name="filter_ai_sharpen_summary">Fixes blurry or out-of-focus text. Saving takes a few seconds longer.</string>
+    <string name="filter_ai_sharpen_already_sharp">This page is already sharp, so AI sharpen leaves it unchanged.</string>
 </resources>

@@ -90,6 +90,15 @@ class DefaultSettingsRepository @Inject constructor(
     override suspend fun getDocumentGateEnabled(): Boolean =
         safeData.first()[documentGateEnabledKey] ?: true
 
+    override fun observePageRestorationEnabled(): Flow<Boolean> =
+        safeData.map { preferences -> preferences[pageRestorationEnabledKey] ?: false }
+
+    override suspend fun setPageRestorationEnabled(enabled: Boolean): ScanlyResult<Unit> =
+        updateBooleanPreference(pageRestorationEnabledKey, enabled)
+
+    override suspend fun getPageRestorationEnabled(): Boolean =
+        safeData.first()[pageRestorationEnabledKey] ?: false
+
     override fun observeOcrEngine(): Flow<OcrEngine> =
         safeData.map { preferences -> ocrEngineFromStorage(preferences[ocrEngineKey]) }
 
@@ -320,6 +329,7 @@ class DefaultSettingsRepository @Inject constructor(
         val postProcessingModelKey = stringPreferencesKey("post_processing_model")
         val automaticModelSelectionKey = booleanPreferencesKey("automatic_document_model_selection")
         val documentGateEnabledKey = booleanPreferencesKey("document_gate_enabled")
+        val pageRestorationEnabledKey = booleanPreferencesKey("page_restoration_enabled")
         val ocrEngineKey = stringPreferencesKey("ocr_engine")
         const val licensesAssetPath = "settings/licenses.json"
         const val developerWebsite = ""

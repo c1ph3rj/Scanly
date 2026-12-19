@@ -2114,4 +2114,14 @@
     <string name="book_stacked">上下に2ページ</string>
     <string name="share_sheet_this_page">このページ</string>
     <string name="share_sheet_whole_document">書類全体</string>
+    <string name="filter_ai_shadow_free">AI 影なし</string>
+    <string name="filter_ai_clean">AI クリーン</string>
+    <string name="filter_ai_black_and_white">AI 白黒</string>
+    <string name="settings_page_restoration_group">AI ページ補正</string>
+    <string name="settings_page_restoration_title">AI でページを補正（ベータ版）</string>
+    <string name="settings_page_restoration_summary">自動では文書に AI の仕上がりを使い、湾曲したページを平らにし、フィルタに AI の仕上がりを追加します。この端末上で動作します。保存に少し時間がかかります。</string>
+    <string name="settings_could_not_update_page_restoration">AI ページ補正を更新できませんでした。</string>
+    <string name="filter_ai_sharpen_title">AI シャープ</string>
+    <string name="filter_ai_sharpen_summary">ぼやけた文字やピンボケの文字を補正します。保存に数秒長くかかります。</string>
+    <string name="filter_ai_sharpen_already_sharp">このページはすでに鮮明なため、AI シャープでは変更されません。</string>
 </resources>

@@ -2148,4 +2148,14 @@
     <string name="book_stacked">Twee onder elkaar</string>
     <string name="share_sheet_this_page">Deze pagina</string>
     <string name="share_sheet_whole_document">Hele document</string>
+    <string name="filter_ai_shadow_free">AI Zonder schaduw</string>
+    <string name="filter_ai_clean">AI Schoon</string>
+    <string name="filter_ai_black_and_white">AI Z/W</string>
+    <string name="settings_page_restoration_group">AI-paginaherstel</string>
+    <string name="settings_page_restoration_title">Pagina’s herstellen met AI (bèta)</string>
+    <string name="settings_page_restoration_summary">Auto gebruikt AI-stijlen voor documenten, gebogen pagina’s worden vlak gemaakt en Filters krijgen AI-stijlen. Werkt op dit apparaat; opslaan duurt iets langer.</string>
+    <string name="settings_could_not_update_page_restoration">Kan AI-paginaherstel niet bijwerken.</string>
+    <string name="filter_ai_sharpen_title">AI-verscherpen</string>
+    <string name="filter_ai_sharpen_summary">Herstelt wazige of onscherpe tekst. Opslaan duurt een paar seconden langer.</string>
+    <string name="filter_ai_sharpen_already_sharp">Deze pagina is al scherp, dus AI-verscherpen verandert er niets aan.</string>
 </resources>

@@ -2148,4 +2148,14 @@
     <string name="book_stacked">दोन वरखाली</string>
     <string name="share_sheet_this_page">हे पेज</string>
     <string name="share_sheet_whole_document">संपूर्ण दस्तऐवज</string>
+    <string name="filter_ai_shadow_free">AI सावलीशिवाय</string>
+    <string name="filter_ai_clean">AI स्वच्छ</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI पेज पुनर्संचयन</string>
+    <string name="settings_page_restoration_title">AI ने पेज दुरुस्त करा (बीटा)</string>
+    <string name="settings_page_restoration_summary">ऑटो दस्तऐवजांवर AI लूक वापरते, वाकलेली पेज सपाट होतात आणि फिल्टरमध्ये AI लूक जोडले जातात. याच डिव्हाइसवर चालते; सेव्ह होण्यास थोडा जास्त वेळ लागतो.</string>
+    <string name="settings_could_not_update_page_restoration">AI पेज पुनर्संचयन अपडेट करता आले नाही.</string>
+    <string name="filter_ai_sharpen_title">AI शार्प</string>
+    <string name="filter_ai_sharpen_summary">अस्पष्ट किंवा फोकसबाहेरचा मजकूर दुरुस्त करते. सेव्ह होण्यास काही सेकंद जास्त लागतात.</string>
+    <string name="filter_ai_sharpen_already_sharp">हे पेज आधीच स्पष्ट आहे, त्यामुळे AI शार्प त्यात बदल करत नाही.</string>
 </resources>

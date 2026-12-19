@@ -131,6 +131,7 @@ fun SettingsDetectionRoute(
         onPostProcessingModelSelected = viewModel::setPostProcessingModel,
         onAutomaticModelSelectionChanged = viewModel::setAutomaticModelSelection,
         onDocumentGateEnabledChanged = viewModel::setDocumentGateEnabled,
+        onPageRestorationEnabledChanged = viewModel::setPageRestorationEnabled,
         onOpenModelBenchmark = onOpenModelBenchmark,
     )
 }
@@ -144,6 +145,7 @@ fun SettingsDetectionScreen(
     onPostProcessingModelSelected: (DocumentCornerModel) -> Unit,
     onAutomaticModelSelectionChanged: (Boolean) -> Unit,
     onDocumentGateEnabledChanged: (Boolean) -> Unit,
+    onPageRestorationEnabledChanged: (Boolean) -> Unit,
     onOpenModelBenchmark: () -> Unit,
 ) {
     val window = rememberWindowSizeInfo()
@@ -211,6 +213,18 @@ fun SettingsDetectionScreen(
                         checked = uiState.documentGateEnabled,
                         onCheckedChange = onDocumentGateEnabledChanged,
                     )
+                }
+            }
+            if (uiState.pageRestorationAvailable) {
+                item("restoration") {
+                    SettingsGroup(title = stringResource(R.string.settings_page_restoration_group)) {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.settings_page_restoration_title),
+                            subtitle = stringResource(R.string.settings_page_restoration_summary),
+                            checked = uiState.pageRestorationEnabled,
+                            onCheckedChange = onPageRestorationEnabledChanged,
+                        )
+                    }
                 }
             }
             item("tools") {

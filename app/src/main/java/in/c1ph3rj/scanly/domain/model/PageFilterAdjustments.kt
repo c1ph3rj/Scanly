@@ -13,13 +13,16 @@ data class PageFilterAdjustments(
     val saturation: Float = 0f,
     val sharpness: Float = 0f,
     val intensity: Float = 1f,
+    /** AI sharpen (page restoration): deblurs the page before its look, when the page is blurry. */
+    val aiSharpen: Boolean = false,
 ) {
     val isDefault: Boolean
         get() = brightness == 0f &&
             contrast == 0f &&
             saturation == 0f &&
             sharpness == 0f &&
-            intensity == 1f
+            intensity == 1f &&
+            !aiSharpen
 
     fun sanitized(): PageFilterAdjustments = copy(
         brightness = brightness.coerceIn(MIN_DELTA, MAX_DELTA),

@@ -2148,4 +2148,14 @@
     <string name="book_stacked">Alt alta iki sayfa</string>
     <string name="share_sheet_this_page">Bu sayfa</string>
     <string name="share_sheet_whole_document">Belgenin tamamı</string>
+    <string name="filter_ai_shadow_free">YZ Gölgesiz</string>
+    <string name="filter_ai_clean">YZ Temiz</string>
+    <string name="filter_ai_black_and_white">YZ S/B</string>
+    <string name="settings_page_restoration_group">YZ ile sayfa onarma</string>
+    <string name="settings_page_restoration_title">Sayfaları YZ ile onar (beta)</string>
+    <string name="settings_page_restoration_summary">Otomatik, belgelerde YZ görünümlerini kullanır, kıvrık sayfaları düzleştirir ve filtrelere YZ görünümleri ekler. Bu cihazda çalışır; kaydetme biraz daha uzun sürer.</string>
+    <string name="settings_could_not_update_page_restoration">YZ ile sayfa onarma güncellenemedi.</string>
+    <string name="filter_ai_sharpen_title">YZ ile keskinleştir</string>
+    <string name="filter_ai_sharpen_summary">Bulanık veya odak dışı metni düzeltir. Kaydetme birkaç saniye daha uzun sürer.</string>
+    <string name="filter_ai_sharpen_already_sharp">Bu sayfa zaten net, bu nedenle YZ ile keskinleştirme onu değiştirmez.</string>
 </resources>

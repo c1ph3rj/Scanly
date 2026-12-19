@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **AI page restoration (beta)** — a new switch in **Settings › Document detection**, off by default. It runs three small AI models on the phone (about 9 MB, nothing leaves the device):
+  - **Auto uses AI** — with the switch on, Auto gives document pages the **AI No shadow** look (photos and screens keep their own looks), and pages scanned or imported in Document or Book mode are flattened. A page that already fills the image, such as a PDF page or a screenshot, is left as it is.
+  - **AI looks in Filters** — **AI No shadow** removes shadows and uneven light and keeps the colours, **AI Clean** also turns the paper white and the ink dark, and **AI B&W** gives black text on white even under strong shadows. If the models can't run, the page gets the closest classic look instead.
+  - **AI sharpen** — a switch in **Adjust** that fixes blurry or out-of-focus text. A sharp page is left unchanged, because sharpening it would only make it worse.
+
+### Technical
+
+- Room schema **15**: `scan_pages.filterAiSharpen` (`MIGRATION_14_15`, default off). `PageFilterPreset` adds `ai_shadow_free`, `ai_clean` and `ai_black_and_white`; older versions read them as Original.
+- `core/ml/restore/`: `PageRestorer` (LiteRT, CPU, 4 threads) with models in `assets/models/restore/` (`doc_map`, `doc_warp`, `doc_sharp`); `PageRestoration` serializes access, falls back when the models are missing or fail, and frees them in `onTrimMemory`. `PageSharpness` measures blur without the models.
+- Order when saving and in editor previews: crop, flatten (Book mode, setting on), AI sharpen (blurry pages only), look, adjustments. Same inputs give the same page, so nothing extra is stored for Flatten.
+- Scanly's looks against the AI looks, rendered by the app on 146 real phone photos and read with OCR (two halves): AI No shadow alone +3.0% / -1.4% against Auto, Flatten + Auto +3.5% / +0.9%, Flatten + AI No shadow +6.2% / +3.5%; AI B&W against Scanly's B&W +35.8% / +35.9%. `PageRestoration.enabled` mirrors the setting so saving, previews and thumbnails choose the same look.
+- `BookPageFlattening` straightens the page with 3% of its surroundings kept before flattening; the model then crops to the page. On 120 real photos this read +7.8% / +11.8% more text than the plain crop (two halves), against +2.3% / +9.6% for the tight crop.
+- The models come from the separate docres-mobile project. Measured there against DocRes on real phone photos (readable text): Flatten +8%, B&W +62%, Sharpen +16% on blurry photos, Shadow and Clean level. On a Snapdragon 865: looks about 0.3 s, Flatten 1.5 s and Sharpen 5 s for a 1280 px page.
+
 ## [1.0.25] - 2026-12-18
 
 **Stable public release.** 1.0.23 and 1.0.24 stayed in internal testing, so this is the first public version since 1.0.22, and it includes everything listed under 1.0.24 and 1.0.23 below. The changes made in 1.0.25 itself:

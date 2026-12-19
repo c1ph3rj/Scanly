@@ -38,6 +38,14 @@ class SetDocumentGateEnabledUseCase @Inject constructor(private val repository: 
     suspend operator fun invoke(enabled: Boolean) = repository.setDocumentGateEnabled(enabled)
 }
 
+class ObservePageRestorationEnabledUseCase @Inject constructor(private val repository: SettingsRepository) {
+    operator fun invoke() = repository.observePageRestorationEnabled()
+}
+
+class SetPageRestorationEnabledUseCase @Inject constructor(private val repository: SettingsRepository) {
+    suspend operator fun invoke(enabled: Boolean) = repository.setPageRestorationEnabled(enabled)
+}
+
 class ObserveOcrEngineUseCase @Inject constructor(private val repository: SettingsRepository) {
     operator fun invoke() = repository.observeOcrEngine()
 }

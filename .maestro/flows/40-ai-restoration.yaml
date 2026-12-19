@@ -1,0 +1,71 @@
+# AI page restoration: turned on in Settings, an imported page is saved with the AI look by Auto,
+# the AI looks appear in Filters, the look is still selected when the page is opened again, and
+# AI sharpen shows in Adjust.
+appId: in.c1ph3rj.scanly
+name: "40 AI page restoration"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- tapOn:
+    id: "scanly_nav_settings"
+- scrollUntilVisible:
+    element: "Document detection"
+    centerElement: true
+- tapOn: "Document detection"
+- scrollUntilVisible:
+    element: "Restore pages with AI \\(beta\\)"
+    centerElement: true
+- tapOn: "Restore pages with AI \\(beta\\)"
+- tapOn: "Back"
+- tapOn:
+    id: "scanly_nav_home"
+
+- runFlow: ../subflows/import-one-page.yaml
+- tapOn: "Page 1"
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+
+- tapOn: "Filters"
+# With AI page restoration on, Auto already saved the imported page with the AI look.
+- extendedWaitUntil:
+    visible: "AI No shadow filter preview"
+    timeout: 20000
+- assertVisible: "AI Clean"
+- tapOn: "Done"
+
+- tapOn: "Adjust"
+- assertVisible: "Customize filter"
+# Scroll the sliders from a label, so no slider moves.
+- repeat:
+    while:
+      notVisible: "AI sharpen"
+    times: 6
+    commands:
+      - swipe:
+          from: "Contrast|Saturation|Sharpness"
+          direction: UP
+- assertVisible: "AI sharpen"
+- takeScreenshot: ai-sharpen-switch
+- tapOn: "Back"
+
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Page 1 of 1"
+    timeout: 60000
+
+# Opened again, the page still has the AI look.
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+- tapOn: "Filters"
+- extendedWaitUntil:
+    visible: "AI No shadow filter preview"
+    timeout: 20000
+# Thumbnails render after the large preview; give them time before the picture.
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: ai-no-shadow-saved
+- tapOn: "Back"

@@ -2182,4 +2182,14 @@
     <string name="book_stacked">Due in verticale</string>
     <string name="share_sheet_this_page">Questa pagina</string>
     <string name="share_sheet_whole_document">Documento intero</string>
+    <string name="filter_ai_shadow_free">IA Senza ombre</string>
+    <string name="filter_ai_clean">IA Pulito</string>
+    <string name="filter_ai_black_and_white">IA B/N</string>
+    <string name="settings_page_restoration_group">Ripristino pagine con IA</string>
+    <string name="settings_page_restoration_title">Ripristina le pagine con l’IA (beta)</string>
+    <string name="settings_page_restoration_summary">Auto usa gli stili IA sui documenti, le pagine curve vengono appiattite e gli stili IA si aggiungono ai Filtri. Funziona su questo dispositivo; il salvataggio richiede un po’ più di tempo.</string>
+    <string name="settings_could_not_update_page_restoration">Impossibile aggiornare il ripristino pagine con IA.</string>
+    <string name="filter_ai_sharpen_title">Nitidezza IA</string>
+    <string name="filter_ai_sharpen_summary">Corregge il testo sfocato o fuori fuoco. Il salvataggio richiede qualche secondo in più.</string>
+    <string name="filter_ai_sharpen_already_sharp">Questa pagina è già nitida, quindi la nitidezza IA non la modifica.</string>
 </resources>

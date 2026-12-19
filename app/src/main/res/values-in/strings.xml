@@ -2114,4 +2114,14 @@
     <string name="book_stacked">Dua atas bawah</string>
     <string name="share_sheet_this_page">Halaman ini</string>
     <string name="share_sheet_whole_document">Seluruh dokumen</string>
+    <string name="filter_ai_shadow_free">AI Tanpa bayangan</string>
+    <string name="filter_ai_clean">AI Bersih</string>
+    <string name="filter_ai_black_and_white">AI H&amp;P</string>
+    <string name="settings_page_restoration_group">Pemulihan halaman AI</string>
+    <string name="settings_page_restoration_title">Pulihkan halaman dengan AI (beta)</string>
+    <string name="settings_page_restoration_summary">Otomatis memakai tampilan AI pada dokumen, halaman melengkung diratakan, dan tampilan AI ditambahkan ke Filter. Berjalan di perangkat ini; penyimpanan sedikit lebih lama.</string>
+    <string name="settings_could_not_update_page_restoration">Tidak dapat memperbarui pemulihan halaman AI.</string>
+    <string name="filter_ai_sharpen_title">Pertajam AI</string>
+    <string name="filter_ai_sharpen_summary">Memperbaiki teks yang buram atau tidak fokus. Penyimpanan beberapa detik lebih lama.</string>
+    <string name="filter_ai_sharpen_already_sharp">Halaman ini sudah tajam, jadi Pertajam AI tidak mengubahnya.</string>
 </resources>

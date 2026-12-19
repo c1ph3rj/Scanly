@@ -12,6 +12,8 @@ import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.usecase.MovePageToTrashUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObservePageUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObservePageRestorationEnabledUseCase
+import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
 import `in`.c1ph3rj.scanly.domain.usecase.UpdatePageEditsUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +38,8 @@ data class PageEditorUiState(
     val isSaving: Boolean = false,
     val hasUnsavedChanges: Boolean = false,
     val missingPage: Boolean = false,
+    /** AI page restoration (beta) setting: AI looks in Filters, book pages flattened. */
+    val pageRestorationEnabled: Boolean = false,
 )
 
 sealed interface PageEditorEvent {
@@ -57,6 +61,7 @@ class PageEditorViewModel @Inject constructor(
     private val observePageUseCase: ObservePageUseCase,
     private val updatePageEditsUseCase: UpdatePageEditsUseCase,
     private val movePageToTrashUseCase: MovePageToTrashUseCase,
+    observePageRestorationEnabledUseCase: ObservePageRestorationEnabledUseCase,
 ) : ViewModel() {
     private val pageId: String = checkNotNull(savedStateHandle[PageEditorDestination.pageIdArgument])
 
@@ -68,6 +73,12 @@ class PageEditorViewModel @Inject constructor(
     val events: Flow<PageEditorEvent> = _events.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            observePageRestorationEnabledUseCase().collectLatest { enabled ->
+                PageRestoration.enabled = enabled
+                _uiState.update { it.copy(pageRestorationEnabled = enabled) }
+            }
+        }
         viewModelScope.launch {
             observePageUseCase(pageId).collectLatest { page ->
                 _uiState.update { current ->

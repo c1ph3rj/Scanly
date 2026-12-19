@@ -609,6 +609,7 @@ class DefaultPageRepository @Inject constructor(
             saturation = filterSaturation,
             sharpness = filterSharpness,
             intensity = filterIntensity,
+            aiSharpen = filterAiSharpen,
         ).sanitized(),
         processingState = PageProcessingState.fromStorage(processingState),
         createdAtMillis = createdAtMillis,
@@ -681,6 +682,7 @@ class DefaultPageRepository @Inject constructor(
             filterSaturation = sanitizedAdjustments.saturation,
             filterSharpness = sanitizedAdjustments.sharpness,
             filterIntensity = sanitizedAdjustments.intensity,
+            filterAiSharpen = sanitizedAdjustments.aiSharpen,
             processingState = processedArtifacts.processingState,
             updatedAtMillis = updatedAtMillis,
         )

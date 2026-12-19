@@ -2148,4 +2148,14 @@
     <string name="book_stacked">இரண்டு மேலும் கீழும்</string>
     <string name="share_sheet_this_page">இந்தப் பக்கம்</string>
     <string name="share_sheet_whole_document">முழு ஆவணம்</string>
+    <string name="filter_ai_shadow_free">AI நிழலின்றி</string>
+    <string name="filter_ai_clean">AI சுத்தம்</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI பக்க மீட்டமைப்பு</string>
+    <string name="settings_page_restoration_title">AI மூலம் பக்கங்களைச் சரிசெய் (பீட்டா)</string>
+    <string name="settings_page_restoration_summary">தானியங்கு ஆவணங்களுக்கு AI தோற்றத்தைப் பயன்படுத்தும், வளைந்த பக்கங்களைச் சமமாக்கும், வடிப்பான்களில் AI தோற்றங்களைச் சேர்க்கும். இந்தச் சாதனத்திலேயே இயங்கும்; சேமிக்கச் சற்று அதிக நேரமாகும்.</string>
+    <string name="settings_could_not_update_page_restoration">AI பக்க மீட்டமைப்பைப் புதுப்பிக்க முடியவில்லை.</string>
+    <string name="filter_ai_sharpen_title">AI கூர்மை</string>
+    <string name="filter_ai_sharpen_summary">மங்கலான அல்லது கவனம் தவறிய எழுத்துகளைச் சரிசெய்யும். சேமிக்கச் சில வினாடிகள் அதிகமாகும்.</string>
+    <string name="filter_ai_sharpen_already_sharp">இந்தப் பக்கம் ஏற்கெனவே தெளிவாக உள்ளது, எனவே AI கூர்மை இதை மாற்றாது.</string>
 </resources>

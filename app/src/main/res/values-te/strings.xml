@@ -2148,4 +2148,14 @@
     <string name="book_stacked">రెండు పైన కింద</string>
     <string name="share_sheet_this_page">ఈ పేజీ</string>
     <string name="share_sheet_whole_document">మొత్తం పత్రం</string>
+    <string name="filter_ai_shadow_free">AI నీడ లేకుండా</string>
+    <string name="filter_ai_clean">AI శుభ్రం</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI పేజీ పునరుద్ధరణ</string>
+    <string name="settings_page_restoration_title">AIతో పేజీలను సరిచేయండి (బీటా)</string>
+    <string name="settings_page_restoration_summary">ఆటో పత్రాలకు AI లుక్‌ను ఉపయోగిస్తుంది, వంగిన పేజీలను చదునుగా చేస్తుంది, ఫిల్టర్‌లకు AI లుక్‌లను జోడిస్తుంది. ఈ పరికరంలోనే పని చేస్తుంది; సేవ్ చేయడానికి కొంచెం ఎక్కువ సమయం పడుతుంది.</string>
+    <string name="settings_could_not_update_page_restoration">AI పేజీ పునరుద్ధరణను అప్‌డేట్ చేయడం సాధ్యపడలేదు.</string>
+    <string name="filter_ai_sharpen_title">AI షార్ప్</string>
+    <string name="filter_ai_sharpen_summary">మసకబారిన లేదా ఫోకస్ తప్పిన వచనాన్ని సరిచేస్తుంది. సేవ్ చేయడానికి కొన్ని సెకన్లు ఎక్కువ పడుతుంది.</string>
+    <string name="filter_ai_sharpen_already_sharp">ఈ పేజీ ఇప్పటికే స్పష్టంగా ఉంది, కాబట్టి AI షార్ప్ దీన్ని మార్చదు.</string>
 </resources>

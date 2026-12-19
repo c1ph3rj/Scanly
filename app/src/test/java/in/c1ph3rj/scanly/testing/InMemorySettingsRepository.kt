@@ -22,6 +22,7 @@ class InMemorySettingsRepository : SettingsRepository {
     private val postProcessingModel = MutableStateFlow(DocumentCornerModel.fromStorage(null))
     private val automaticModelSelection = MutableStateFlow(true)
     private val documentGateEnabled = MutableStateFlow(true)
+    private val pageRestorationEnabled = MutableStateFlow(false)
     private val ocrEngine = MutableStateFlow(OcrEngine.ML_KIT)
 
     override fun observeThemeMode(): Flow<ThemeMode> = themeMode.asStateFlow()
@@ -104,6 +105,15 @@ class InMemorySettingsRepository : SettingsRepository {
         }
 
     override suspend fun getDocumentGateEnabled(): Boolean = documentGateEnabled.value
+
+    override fun observePageRestorationEnabled(): Flow<Boolean> = pageRestorationEnabled.asStateFlow()
+
+    override suspend fun setPageRestorationEnabled(enabled: Boolean): ScanlyResult<Unit> =
+        runLibraryResult("Could not set page restoration.") {
+            pageRestorationEnabled.value = enabled
+        }
+
+    override suspend fun getPageRestorationEnabled(): Boolean = pageRestorationEnabled.value
 
     override fun observeOcrEngine(): Flow<OcrEngine> = ocrEngine.asStateFlow()
 

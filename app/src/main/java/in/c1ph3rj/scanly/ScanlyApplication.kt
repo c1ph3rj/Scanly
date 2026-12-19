@@ -7,10 +7,12 @@ import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import `in`.c1ph3rj.scanly.core.common.AppLocales
 import `in`.c1ph3rj.scanly.core.common.AppStrings
+import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
 import `in`.c1ph3rj.scanly.core.ui.ThumbnailCache
 import `in`.c1ph3rj.scanly.data.text.IcuRomanizer
 import `in`.c1ph3rj.scanly.data.text.TextIndexScheduler
 import `in`.c1ph3rj.scanly.domain.search.SearchTextDeriver
+import `in`.c1ph3rj.scanly.domain.repository.SettingsRepository
 import `in`.c1ph3rj.scanly.domain.usecase.PurgeExpiredTrashUseCase
 import `in`.c1ph3rj.scanly.feature.tools.ToolArtCache
 import `in`.c1ph3rj.scanly.feature.widget.ScanlyWidgetUpdater
@@ -28,12 +30,19 @@ class ScanlyApplication : Application(), Configuration.Provider {
     @Inject lateinit var purgeExpiredTrash: Lazy<PurgeExpiredTrashUseCase>
     @Inject lateinit var thumbnailCache: Lazy<ThumbnailCache>
     @Inject lateinit var widgetUpdater: Lazy<ScanlyWidgetUpdater>
+    @Inject lateinit var settingsRepository: Lazy<SettingsRepository>
 
     override fun onCreate() {
         super.onCreate()
         // First, so repositories, workers and widgets can resolve localized text.
         AppLocales.applyDefaultLocale(this)
         AppStrings.init(this)
+        // Only records the context; the page restoration models load when a page first needs them.
+        PageRestoration.install(this)
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            // Auto's look and previews follow the AI page restoration setting as it changes.
+            settingsRepository.get().observePageRestorationEnabled().collect { PageRestoration.enabled = it }
+        }
         // Before the indexer runs, so derived text gets English-spelling keys from the start.
         SearchTextDeriver.romanizer = IcuRomanizer()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -53,7 +62,11 @@ class ScanlyApplication : Application(), Configuration.Provider {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         // The UI is no longer visible: let go of decoded tool pictures; they reload on demand.
-        if (level >= TRIM_MEMORY_UI_HIDDEN) ToolArtCache.clear()
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            ToolArtCache.clear()
+            // Frees the restoration models' working memory unless a page is being restored right now.
+            PageRestoration.releaseIfIdle()
+        }
         // The thumbnail cache may hold up to 1/8 of the heap; return it before the system
         // has to reclaim the whole process.
         thumbnailCache.get().onTrimMemory(level)

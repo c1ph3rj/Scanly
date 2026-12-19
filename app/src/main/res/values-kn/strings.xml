@@ -2148,4 +2148,14 @@
     <string name="book_stacked">ಮೇಲೆ ಕೆಳಗೆ ಎರಡು</string>
     <string name="share_sheet_this_page">ಈ ಪುಟ</string>
     <string name="share_sheet_whole_document">ಸಂಪೂರ್ಣ ಡಾಕ್ಯುಮೆಂಟ್</string>
+    <string name="filter_ai_shadow_free">AI ನೆರಳಿಲ್ಲದ</string>
+    <string name="filter_ai_clean">AI ಸ್ವಚ್ಛ</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI ಪುಟ ಮರುಸ್ಥಾಪನೆ</string>
+    <string name="settings_page_restoration_title">AI ಮೂಲಕ ಪುಟಗಳನ್ನು ಸರಿಪಡಿಸಿ (ಬೀಟಾ)</string>
+    <string name="settings_page_restoration_summary">ಆಟೋ ದಾಖಲೆಗಳಿಗೆ AI ಲುಕ್ ಬಳಸುತ್ತದೆ, ಬಾಗಿದ ಪುಟಗಳನ್ನು ಸಮತಟ್ಟಾಗಿಸುತ್ತದೆ ಮತ್ತು ಫಿಲ್ಟರ್‌ಗಳಿಗೆ AI ಲುಕ್ ಸೇರಿಸುತ್ತದೆ. ಈ ಸಾಧನದಲ್ಲೇ ಚಲಿಸುತ್ತದೆ; ಉಳಿಸಲು ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಸಮಯ ಬೇಕು.</string>
+    <string name="settings_could_not_update_page_restoration">AI ಪುಟ ಮರುಸ್ಥಾಪನೆಯನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="filter_ai_sharpen_title">AI ಶಾರ್ಪ್</string>
+    <string name="filter_ai_sharpen_summary">ಮಸುಕಾದ ಅಥವಾ ಫೋಕಸ್ ತಪ್ಪಿದ ಪಠ್ಯವನ್ನು ಸರಿಪಡಿಸುತ್ತದೆ. ಉಳಿಸಲು ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಹೆಚ್ಚು ಬೇಕು.</string>
+    <string name="filter_ai_sharpen_already_sharp">ಈ ಪುಟ ಈಗಾಗಲೇ ಸ್ಪಷ್ಟವಾಗಿದೆ, ಆದ್ದರಿಂದ AI ಶಾರ್ಪ್ ಅದನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ.</string>
 </resources>

@@ -2182,4 +2182,14 @@
     <string name="book_stacked">Dos en vertical</string>
     <string name="share_sheet_this_page">Esta página</string>
     <string name="share_sheet_whole_document">Documento completo</string>
+    <string name="filter_ai_shadow_free">IA Sin sombras</string>
+    <string name="filter_ai_clean">IA Limpio</string>
+    <string name="filter_ai_black_and_white">IA B/N</string>
+    <string name="settings_page_restoration_group">Restauración de páginas con IA</string>
+    <string name="settings_page_restoration_title">Restaurar páginas con IA (beta)</string>
+    <string name="settings_page_restoration_summary">Auto usa estilos con IA en documentos, aplana las páginas curvadas y añade estilos con IA a Filtros. Se ejecuta en este dispositivo; guardar tarda un poco más.</string>
+    <string name="settings_could_not_update_page_restoration">No se pudo actualizar la restauración de páginas con IA.</string>
+    <string name="filter_ai_sharpen_title">Nitidez con IA</string>
+    <string name="filter_ai_sharpen_summary">Corrige texto borroso o desenfocado. Guardar tarda unos segundos más.</string>
+    <string name="filter_ai_sharpen_already_sharp">Esta página ya es nítida, así que la nitidez con IA no la cambia.</string>
 </resources>

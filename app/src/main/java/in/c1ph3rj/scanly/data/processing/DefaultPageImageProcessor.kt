@@ -22,6 +22,8 @@ import `in`.c1ph3rj.scanly.core.ml.DocumentQuadPolicy
 import `in`.c1ph3rj.scanly.core.ml.FlatPageQuadPolicy
 import `in`.c1ph3rj.scanly.core.ml.QuadReadiness
 import `in`.c1ph3rj.scanly.core.ml.toPixelGrid
+import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
+import `in`.c1ph3rj.scanly.core.processing.BookPageFlattening
 import `in`.c1ph3rj.scanly.core.processing.OpenCvPageFilterProcessor
 import `in`.c1ph3rj.scanly.core.processing.PageFilterAdjustmentsApplier
 import `in`.c1ph3rj.scanly.core.processing.PerspectiveBitmapTransform
@@ -105,6 +107,8 @@ class DefaultPageImageProcessor @Inject constructor(
         scanMode: ScanMode,
         cardOrientation: CardOrientation?,
     ): ProcessedPageArtifacts = withContext(dispatchers.default) {
+        // The saved setting decides, not whatever the editor last mirrored.
+        PageRestoration.enabled = settingsRepository.getPageRestorationEnabled()
         val exifRotationDegrees = ExifInterface(rawImagePath).rotationDegrees
         val userRotationDegrees = normalizeRotationDegrees(rotationDegrees)
         val decodedBitmap = decodeForProcessing(rawImagePath)
@@ -155,17 +159,29 @@ class DefaultPageImageProcessor @Inject constructor(
                     quad = quad,
                 )
             } ?: editorOrientedBitmap.copy(Bitmap.Config.ARGB_8888, false)
+            val flatBitmap = flattenBookPageIfEnabled(
+                correctedBitmap = correctedBitmap,
+                orientedBitmap = editorOrientedBitmap,
+                cropQuad = effectiveCropQuad,
+                scanMode = scanMode,
+            )
+            // AI sharpen is the page's own choice; it only changes pages that are actually blurry.
+            val pageBitmap = if (filterAdjustments.aiSharpen) {
+                PageRestoration.sharpenIfBlurry(flatBitmap)?.also { flatBitmap.recycle() } ?: flatBitmap
+            } else {
+                flatBitmap
+            }
             val profile = runCatchingCancellable {
-                OpenCvPageFilterProcessor.analyze(correctedBitmap)
+                OpenCvPageFilterProcessor.analyze(pageBitmap)
             }.getOrNull()?.copy(screenLikely = screenLikely)
             val filtered = OpenCvPageFilterProcessor.applyWithResolvedPreset(
-                sourceBitmap = correctedBitmap,
+                sourceBitmap = pageBitmap,
                 filterPreset = filterPreset,
                 profile = profile,
                 intensity = filterAdjustments.sanitized().intensity,
             )
-            if (correctedBitmap !== filtered.bitmap) {
-                correctedBitmap.recycle()
+            if (pageBitmap !== filtered.bitmap) {
+                pageBitmap.recycle()
             }
             val filteredBitmap = filtered.bitmap
             val appliedFilterPreset = filtered.appliedPreset
@@ -214,6 +230,26 @@ class DefaultPageImageProcessor @Inject constructor(
                 orientedBitmap.recycle()
             }
         }
+    }
+
+    /**
+     * Book pages curve toward the gutter and photographed sheets bend. With AI page restoration on,
+     * Book and Document pages are flattened before their look is applied (ID cards never are, and a
+     * page that already fills the frame, such as a PDF render or a screenshot, is left as it is). Same inputs give the same page, so a reprocess (new
+     * look, rotation or crop) flattens again without anything stored on the page. Falls back to
+     * the plain crop when the models are missing or fail.
+     */
+    private suspend fun flattenBookPageIfEnabled(
+        correctedBitmap: Bitmap,
+        orientedBitmap: Bitmap,
+        cropQuad: DocumentCornerQuad?,
+        scanMode: ScanMode,
+    ): Bitmap {
+        if (cropQuad == null || !BookPageFlattening.appliesTo(scanMode, cropQuad)) return correctedBitmap
+        if (!settingsRepository.getPageRestorationEnabled()) return correctedBitmap
+        val flattened = BookPageFlattening.flatten(orientedBitmap, cropQuad) ?: return correctedBitmap
+        correctedBitmap.recycle()
+        return flattened
     }
 
     override suspend fun detectDocumentCorners(

@@ -78,6 +78,7 @@ fun FilterPickerScreen(
     cropQuad: DocumentCornerQuad,
     rotationDegrees: Int,
     selectedFilter: PageFilterPreset,
+    pageRestorationEnabled: Boolean,
     filterAdjustments: PageFilterAdjustments,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
@@ -95,10 +96,13 @@ fun FilterPickerScreen(
         fallbackImagePath = page.processedImagePath,
         rotationDegrees = rotationDegrees,
         cropQuad = cropQuad,
+        flattenPage = page.flattensWhenSaved(pageRestorationEnabled, cropQuad),
+        aiSharpen = filterAdjustments.aiSharpen,
     )
     val filtered = rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity)
     val livePreview = rememberEditorAdjustedPreview(source, selectedFilter, filtered, filterAdjustments)
-    val previewState by rememberFilterPreviewBitmaps(source)
+    val presets = visibleFilterPresets(pageRestorationEnabled, selectedFilter)
+    val previewState by rememberFilterPreviewBitmaps(source, presets)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -124,6 +128,7 @@ fun FilterPickerScreen(
                     TwoPaneFilterPickerBody(
                         livePreview = livePreview,
                         previewState = previewState,
+                        presets = presets,
                         selectedFilter = selectedFilter,
                         applyFilterToAllPages = applyFilterToAllPages,
                         isSaving = isSaving,
@@ -137,6 +142,7 @@ fun FilterPickerScreen(
                     StackedFilterPickerBody(
                         livePreview = livePreview,
                         previewState = previewState,
+                        presets = presets,
                         selectedFilter = selectedFilter,
                         applyFilterToAllPages = applyFilterToAllPages,
                         isSaving = isSaving,
@@ -220,6 +226,7 @@ private fun rememberFilterPickerLayout(windowSizeInfo: WindowSizeInfo): FilterPi
 private fun TwoPaneFilterPickerBody(
     livePreview: EditorPreview,
     previewState: FilterPreviewState,
+    presets: List<PageFilterPreset>,
     selectedFilter: PageFilterPreset,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
@@ -252,6 +259,7 @@ private fun TwoPaneFilterPickerBody(
         ) {
             FilterControlsPane(
                 previewState = previewState,
+                presets = presets,
                 selectedFilter = selectedFilter,
                 applyFilterToAllPages = applyFilterToAllPages,
                 isSaving = isSaving,
@@ -271,6 +279,7 @@ private fun TwoPaneFilterPickerBody(
 private fun StackedFilterPickerBody(
     livePreview: EditorPreview,
     previewState: FilterPreviewState,
+    presets: List<PageFilterPreset>,
     selectedFilter: PageFilterPreset,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
@@ -307,6 +316,7 @@ private fun StackedFilterPickerBody(
 
         FilterControlsPane(
             previewState = previewState,
+            presets = presets,
             selectedFilter = selectedFilter,
             applyFilterToAllPages = applyFilterToAllPages,
             isSaving = isSaving,
@@ -394,6 +404,7 @@ private fun FilterLivePreviewPane(
 @Composable
 private fun FilterControlsPane(
     previewState: FilterPreviewState,
+    presets: List<PageFilterPreset>,
     selectedFilter: PageFilterPreset,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
@@ -451,6 +462,7 @@ private fun FilterControlsPane(
                 )
 
                 FilterSelector(
+                    presets = presets,
                     selectedFilter = selectedFilter,
                     previewState = previewState,
                     onSelectFilter = onSelectFilter,
@@ -538,6 +550,7 @@ internal fun FilterScopeOption(
 
 @Composable
 internal fun FilterSelector(
+    presets: List<PageFilterPreset>,
     selectedFilter: PageFilterPreset,
     previewState: FilterPreviewState,
     onSelectFilter: (PageFilterPreset) -> Unit,
@@ -548,8 +561,8 @@ internal fun FilterSelector(
     val gridState = rememberLazyGridState()
     val shimmer = if (previewState.isLoading) rememberShimmerProgress() else null
 
-    LaunchedEffect(selectedFilter, gridLayout) {
-        val targetIndex = PageFilterPreset.entries.indexOf(selectedFilter)
+    LaunchedEffect(selectedFilter, gridLayout, presets) {
+        val targetIndex = presets.indexOf(selectedFilter)
         if (targetIndex < 0) return@LaunchedEffect
         if (gridLayout) {
             val layout = snapshotFlow { gridState.layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
@@ -587,7 +600,7 @@ internal fun FilterSelector(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
-                items(PageFilterPreset.entries, key = { it.storageValue }) { filter ->
+                items(presets, key = { it.storageValue }) { filter ->
                     FilterItem(
                         filter = filter,
                         isSelected = selectedFilter == filter,
@@ -605,7 +618,7 @@ internal fun FilterSelector(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(horizontal = 2.dp),
             ) {
-                items(PageFilterPreset.entries, key = { it.storageValue }) { filter ->
+                items(presets, key = { it.storageValue }) { filter ->
                     FilterItem(
                         filter = filter,
                         isSelected = selectedFilter == filter,
@@ -717,6 +730,9 @@ private fun FilterItem(
 private fun PageFilterPreset.toDisplayLabel(): String = when (this) {
     PageFilterPreset.ORIGINAL -> appString(R.string.filter_customize_original)
     PageFilterPreset.AUTO -> appString(R.string.filter_customize_auto)
+    PageFilterPreset.AI_SHADOW_FREE -> appString(R.string.filter_ai_shadow_free)
+    PageFilterPreset.AI_CLEAN -> appString(R.string.filter_ai_clean)
+    PageFilterPreset.AI_BLACK_AND_WHITE -> appString(R.string.filter_ai_black_and_white)
     PageFilterPreset.MAGIC_COLOR -> appString(R.string.filter_customize_magic_color)
     PageFilterPreset.NATURAL_COLOR -> appString(R.string.filter_customize_natural)
     PageFilterPreset.VIVID_COLOR -> appString(R.string.filter_customize_vivid)
@@ -730,6 +746,9 @@ private fun PageFilterPreset.toDisplayLabel(): String = when (this) {
 private fun PageFilterPreset.shortLabel(): String = when (this) {
     PageFilterPreset.ORIGINAL -> "O"
     PageFilterPreset.AUTO -> "A"
+    PageFilterPreset.AI_SHADOW_FREE -> "AI"
+    PageFilterPreset.AI_CLEAN -> "AI"
+    PageFilterPreset.AI_BLACK_AND_WHITE -> "AI"
     PageFilterPreset.MAGIC_COLOR -> "M"
     PageFilterPreset.NATURAL_COLOR -> "N"
     PageFilterPreset.VIVID_COLOR -> "V"

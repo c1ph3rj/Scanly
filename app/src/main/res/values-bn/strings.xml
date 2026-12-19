@@ -2148,4 +2148,14 @@
     <string name="book_stacked">উপর নিচে দুটি</string>
     <string name="share_sheet_this_page">এই পৃষ্ঠা</string>
     <string name="share_sheet_whole_document">পুরো নথি</string>
+    <string name="filter_ai_shadow_free">AI ছায়াহীন</string>
+    <string name="filter_ai_clean">AI পরিষ্কার</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI পেজ পুনরুদ্ধার</string>
+    <string name="settings_page_restoration_title">AI দিয়ে পেজ ঠিক করুন (বিটা)</string>
+    <string name="settings_page_restoration_summary">অটো ডকুমেন্টে AI লুক ব্যবহার করে, বাঁকা পেজ সোজা হয় এবং ফিল্টারে AI লুক যোগ হয়। এই ডিভাইসেই চলে; সেভ করতে একটু বেশি সময় লাগে।</string>
+    <string name="settings_could_not_update_page_restoration">AI পেজ পুনরুদ্ধার আপডেট করা যায়নি।</string>
+    <string name="filter_ai_sharpen_title">AI শার্প</string>
+    <string name="filter_ai_sharpen_summary">ঝাপসা বা ফোকাসের বাইরে থাকা লেখা ঠিক করে। সেভ করতে কয়েক সেকেন্ড বেশি লাগে।</string>
+    <string name="filter_ai_sharpen_already_sharp">এই পেজটি আগে থেকেই স্পষ্ট, তাই AI শার্প কিছু বদলায় না।</string>
 </resources>

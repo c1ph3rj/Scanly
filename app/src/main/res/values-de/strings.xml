@@ -2148,4 +2148,14 @@
     <string name="book_stacked">Zwei übereinander</string>
     <string name="share_sheet_this_page">Diese Seite</string>
     <string name="share_sheet_whole_document">Ganzes Dokument</string>
+    <string name="filter_ai_shadow_free">KI Ohne Schatten</string>
+    <string name="filter_ai_clean">KI Sauber</string>
+    <string name="filter_ai_black_and_white">KI S/W</string>
+    <string name="settings_page_restoration_group">KI-Seitenrestaurierung</string>
+    <string name="settings_page_restoration_title">Seiten mit KI restaurieren (Beta)</string>
+    <string name="settings_page_restoration_summary">Auto verwendet bei Dokumenten KI-Looks, gewölbte Seiten werden geglättet und die Filter erhalten KI-Looks. Läuft auf diesem Gerät; das Speichern dauert etwas länger.</string>
+    <string name="settings_could_not_update_page_restoration">KI-Seitenrestaurierung konnte nicht aktualisiert werden.</string>
+    <string name="filter_ai_sharpen_title">KI-Schärfen</string>
+    <string name="filter_ai_sharpen_summary">Korrigiert unscharfen oder verschwommenen Text. Das Speichern dauert einige Sekunden länger.</string>
+    <string name="filter_ai_sharpen_already_sharp">Diese Seite ist bereits scharf, KI-Schärfen ändert sie daher nicht.</string>
 </resources>

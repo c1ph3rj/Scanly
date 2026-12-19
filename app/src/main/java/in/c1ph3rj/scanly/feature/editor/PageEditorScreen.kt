@@ -173,6 +173,7 @@ fun PageEditorScreen(
             cropQuad = uiState.cropQuad,
             rotationDegrees = uiState.rotationDegrees,
             selectedFilter = uiState.selectedFilter,
+            pageRestorationEnabled = uiState.pageRestorationEnabled,
             filterAdjustments = uiState.filterAdjustments,
             applyFilterToAllPages = uiState.applyFilterToAllPages,
             isSaving = uiState.isSaving,
@@ -190,6 +191,7 @@ fun PageEditorScreen(
             cropQuad = uiState.cropQuad,
             rotationDegrees = uiState.rotationDegrees,
             selectedFilter = uiState.selectedFilter,
+            pageRestorationEnabled = uiState.pageRestorationEnabled,
             filterAdjustments = uiState.filterAdjustments,
             onAdjustmentsChange = onFilterAdjustmentsChange,
             onReset = onResetFilterAdjustments,
@@ -235,6 +237,7 @@ fun PageEditorScreen(
                     cropQuad = uiState.cropQuad,
                     rotationDegrees = uiState.rotationDegrees,
                     selectedFilter = uiState.selectedFilter,
+                    pageRestorationEnabled = uiState.pageRestorationEnabled,
                     filterAdjustments = uiState.filterAdjustments,
                     applyFilterToAllPages = uiState.applyFilterToAllPages,
                     isSaving = uiState.isSaving,
@@ -260,6 +263,7 @@ fun PageEditorScreen(
                                 cropQuad = uiState.cropQuad,
                                 rotationDegrees = uiState.rotationDegrees,
                                 selectedFilter = uiState.selectedFilter,
+                                pageRestorationEnabled = uiState.pageRestorationEnabled,
                                 filterAdjustments = if (filterOnly) PageFilterAdjustments.Default else uiState.filterAdjustments,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -294,6 +298,7 @@ fun PageEditorScreen(
                                 cropQuad = uiState.cropQuad,
                                 rotationDegrees = uiState.rotationDegrees,
                                 selectedFilter = uiState.selectedFilter,
+                                pageRestorationEnabled = uiState.pageRestorationEnabled,
                                 filterAdjustments = uiState.filterAdjustments,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -372,6 +377,7 @@ fun PageEditorScreen(
                             cropQuad = uiState.cropQuad,
                             rotationDegrees = uiState.rotationDegrees,
                             selectedFilter = uiState.selectedFilter,
+                            pageRestorationEnabled = uiState.pageRestorationEnabled,
                             filterAdjustments = uiState.filterAdjustments,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -480,6 +486,7 @@ private fun PageEditorPreview(
     cropQuad: DocumentCornerQuad,
     rotationDegrees: Int,
     selectedFilter: PageFilterPreset,
+    pageRestorationEnabled: Boolean,
     filterAdjustments: PageFilterAdjustments,
     modifier: Modifier = Modifier,
 ) {
@@ -490,6 +497,7 @@ private fun PageEditorPreview(
         selectedFilter = selectedFilter,
         cropQuad = cropQuad,
         filterAdjustments = filterAdjustments,
+        flattenPage = page.flattensWhenSaved(pageRestorationEnabled, cropQuad),
     )
 
     Box(
@@ -698,6 +706,9 @@ internal fun EditorToolLabel(
 private fun PageFilterPreset.toEditorLabel(): String = when (this) {
     PageFilterPreset.ORIGINAL -> appString(R.string.filter_customize_original)
     PageFilterPreset.AUTO -> appString(R.string.filter_customize_auto)
+    PageFilterPreset.AI_SHADOW_FREE -> appString(R.string.filter_ai_shadow_free)
+    PageFilterPreset.AI_CLEAN -> appString(R.string.filter_ai_clean)
+    PageFilterPreset.AI_BLACK_AND_WHITE -> appString(R.string.filter_ai_black_and_white)
     PageFilterPreset.MAGIC_COLOR -> appString(R.string.filter_customize_magic_color)
     PageFilterPreset.NATURAL_COLOR -> appString(R.string.filter_customize_natural)
     PageFilterPreset.VIVID_COLOR -> appString(R.string.filter_customize_vivid)

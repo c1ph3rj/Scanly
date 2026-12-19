@@ -51,6 +51,13 @@ interface SettingsRepository {
 
     suspend fun getDocumentGateEnabled(): Boolean
 
+    /** AI page restoration (beta): AI looks in Filters and automatic flattening of book pages. Off by default. */
+    fun observePageRestorationEnabled(): Flow<Boolean>
+
+    suspend fun setPageRestorationEnabled(enabled: Boolean): ScanlyResult<Unit>
+
+    suspend fun getPageRestorationEnabled(): Boolean
+
     fun observeOcrEngine(): Flow<OcrEngine>
 
     suspend fun setOcrEngine(engine: OcrEngine): ScanlyResult<Unit>

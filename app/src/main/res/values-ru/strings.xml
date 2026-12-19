@@ -2216,4 +2216,14 @@
     <string name="book_stacked">Две по вертикали</string>
     <string name="share_sheet_this_page">Эта страница</string>
     <string name="share_sheet_whole_document">Весь документ</string>
+    <string name="filter_ai_shadow_free">ИИ Без теней</string>
+    <string name="filter_ai_clean">ИИ Чистый</string>
+    <string name="filter_ai_black_and_white">ИИ Ч/Б</string>
+    <string name="settings_page_restoration_group">Восстановление страниц ИИ</string>
+    <string name="settings_page_restoration_title">Восстанавливать страницы с ИИ (бета)</string>
+    <string name="settings_page_restoration_summary">Авто использует стили ИИ для документов, изогнутые страницы выпрямляются, а в фильтры добавляются стили ИИ. Работает на этом устройстве; сохранение занимает немного больше времени.</string>
+    <string name="settings_could_not_update_page_restoration">Не удалось обновить восстановление страниц ИИ.</string>
+    <string name="filter_ai_sharpen_title">Резкость ИИ</string>
+    <string name="filter_ai_sharpen_summary">Исправляет размытый или нерезкий текст. Сохранение занимает на несколько секунд больше.</string>
+    <string name="filter_ai_sharpen_already_sharp">Эта страница уже резкая, поэтому резкость ИИ её не меняет.</string>
 </resources>

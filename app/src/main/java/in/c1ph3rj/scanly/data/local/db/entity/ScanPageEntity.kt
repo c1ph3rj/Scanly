@@ -43,6 +43,9 @@ data class ScanPageEntity(
     val filterSaturation: Float = 0f,
     val filterSharpness: Float = 0f,
     val filterIntensity: Float = 1f,
+    /** [PageFilterAdjustments.aiSharpen]; added in schema 15. */
+    @ColumnInfo(defaultValue = "0")
+    val filterAiSharpen: Boolean = false,
     val processingState: String,
     val createdAtMillis: Long,
     val updatedAtMillis: Long,

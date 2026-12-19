@@ -18,6 +18,9 @@ import `in`.c1ph3rj.scanly.domain.usecase.ObserveAutomaticModelSelectionUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SetAutomaticModelSelectionUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentGateEnabledUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SetDocumentGateEnabledUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObservePageRestorationEnabledUseCase
+import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
+import `in`.c1ph3rj.scanly.domain.usecase.SetPageRestorationEnabledUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveOcrEngineUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SetOcrEngineUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveIndraSuspendedUseCase
@@ -75,6 +78,9 @@ data class SettingsUiState(
     val postProcessingModel: DocumentCornerModel = DocumentCornerModel.ACCURATE,
     val automaticModelSelectionEnabled: Boolean = true,
     val documentGateEnabled: Boolean = true,
+    val pageRestorationEnabled: Boolean = false,
+    /** False when this build has no restoration models; the setting is then hidden. */
+    val pageRestorationAvailable: Boolean = false,
     val ocrEngine: OcrEngine = OcrEngine.ML_KIT,
     /** Engine used until the user picks one: Indra when this build ships its models, else ML Kit. */
     val defaultOcrEngine: OcrEngine = OcrEngine.ML_KIT,
@@ -124,6 +130,8 @@ class SettingsViewModel @Inject constructor(
     private val setAutomaticModelSelectionUseCase: SetAutomaticModelSelectionUseCase,
     observeDocumentGateEnabledUseCase: ObserveDocumentGateEnabledUseCase,
     private val setDocumentGateEnabledUseCase: SetDocumentGateEnabledUseCase,
+    observePageRestorationEnabledUseCase: ObservePageRestorationEnabledUseCase,
+    private val setPageRestorationEnabledUseCase: SetPageRestorationEnabledUseCase,
     observeOcrEngineUseCase: ObserveOcrEngineUseCase,
     private val setOcrEngineUseCase: SetOcrEngineUseCase,
     observePagesNotReadWithUseCase: ObservePagesNotReadWithUseCase,
@@ -192,6 +200,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             observeDocumentGateEnabledUseCase().collectLatest { enabled ->
                 _uiState.update { it.copy(documentGateEnabled = enabled) }
+            }
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(pageRestorationAvailable = PageRestoration.isAvailable) }
+            observePageRestorationEnabledUseCase().collectLatest { enabled ->
+                _uiState.update { it.copy(pageRestorationEnabled = enabled) }
             }
         }
         _uiState.update { it.copy(defaultOcrEngine = getDefaultOcrEngineUseCase()) }
@@ -449,6 +463,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             if (setDocumentGateEnabledUseCase(enabled) is `in`.c1ph3rj.scanly.core.common.ScanlyResult.Failure) {
                 _events.emit(SettingsEvent.ShowMessage(appString(R.string.settings_could_not_update_the_physical)))
+            }
+        }
+    }
+
+    fun setPageRestorationEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            if (setPageRestorationEnabledUseCase(enabled) is `in`.c1ph3rj.scanly.core.common.ScanlyResult.Failure) {
+                _events.emit(SettingsEvent.ShowMessage(appString(R.string.settings_could_not_update_page_restoration)))
             }
         }
     }

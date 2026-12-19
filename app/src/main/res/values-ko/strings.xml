@@ -2114,4 +2114,14 @@
     <string name="book_stacked">상하 두 페이지</string>
     <string name="share_sheet_this_page">이 페이지</string>
     <string name="share_sheet_whole_document">전체 문서</string>
+    <string name="filter_ai_shadow_free">AI 그림자 제거</string>
+    <string name="filter_ai_clean">AI 깔끔하게</string>
+    <string name="filter_ai_black_and_white">AI 흑백</string>
+    <string name="settings_page_restoration_group">AI 페이지 복원</string>
+    <string name="settings_page_restoration_title">AI로 페이지 복원(베타)</string>
+    <string name="settings_page_restoration_summary">자동은 문서에 AI 스타일을 쓰고, 휘어진 페이지를 평평하게 펴고, 필터에 AI 스타일을 추가합니다. 이 기기에서 실행되며 저장이 조금 더 오래 걸립니다.</string>
+    <string name="settings_could_not_update_page_restoration">AI 페이지 복원을 업데이트할 수 없습니다.</string>
+    <string name="filter_ai_sharpen_title">AI 선명하게</string>
+    <string name="filter_ai_sharpen_summary">흐리거나 초점이 맞지 않은 글자를 바로잡습니다. 저장이 몇 초 더 걸립니다.</string>
+    <string name="filter_ai_sharpen_already_sharp">이 페이지는 이미 선명하므로 AI 선명하게가 변경하지 않습니다.</string>
 </resources>

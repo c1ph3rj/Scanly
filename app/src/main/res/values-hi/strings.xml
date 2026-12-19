@@ -2148,4 +2148,14 @@
     <string name="book_stacked">दो ऊपर-नीचे</string>
     <string name="share_sheet_this_page">यह पेज</string>
     <string name="share_sheet_whole_document">पूरा दस्तावेज़</string>
+    <string name="filter_ai_shadow_free">AI बिना छाया</string>
+    <string name="filter_ai_clean">AI साफ़</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI पेज रीस्टोरेशन</string>
+    <string name="settings_page_restoration_title">AI से पेज सुधारें (बीटा)</string>
+    <string name="settings_page_restoration_summary">ऑटो दस्तावेज़ों पर AI लुक इस्तेमाल करता है, मुड़े पेज सीधे होते हैं और फ़िल्टर में AI लुक जुड़ते हैं. इसी डिवाइस पर चलता है; सेव होने में थोड़ा ज़्यादा समय लगता है.</string>
+    <string name="settings_could_not_update_page_restoration">AI पेज रीस्टोरेशन अपडेट नहीं किया जा सका.</string>
+    <string name="filter_ai_sharpen_title">AI शार्प</string>
+    <string name="filter_ai_sharpen_summary">धुंधला या फ़ोकस से बाहर का टेक्स्ट ठीक करता है. सेव होने में कुछ सेकंड ज़्यादा लगते हैं.</string>
+    <string name="filter_ai_sharpen_already_sharp">यह पेज पहले से साफ़ है, इसलिए AI शार्प इसे नहीं बदलता.</string>
 </resources>

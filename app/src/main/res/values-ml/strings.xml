@@ -2148,4 +2148,14 @@
     <string name="book_stacked">രണ്ടെണ്ണം മുകളിലും താഴെയും</string>
     <string name="share_sheet_this_page">ഈ പേജ്</string>
     <string name="share_sheet_whole_document">മുഴുവൻ ഡോക്യുമെന്റും</string>
+    <string name="filter_ai_shadow_free">AI നിഴലില്ലാതെ</string>
+    <string name="filter_ai_clean">AI വൃത്തിയായി</string>
+    <string name="filter_ai_black_and_white">AI B&amp;W</string>
+    <string name="settings_page_restoration_group">AI പേജ് പുനഃസ്ഥാപനം</string>
+    <string name="settings_page_restoration_title">AI ഉപയോഗിച്ച് പേജുകൾ ശരിയാക്കുക (ബീറ്റ)</string>
+    <string name="settings_page_restoration_summary">ഓട്ടോ ഡോക്യുമെന്റുകളിൽ AI ലുക്ക് ഉപയോഗിക്കുന്നു, വളഞ്ഞ പേജുകൾ നിരപ്പാക്കുന്നു, ഫിൽട്ടറുകളിൽ AI ലുക്കുകൾ ചേർക്കുന്നു. ഈ ഉപകരണത്തിൽ തന്നെ പ്രവർത്തിക്കുന്നു; സേവ് ചെയ്യാൻ അൽപ്പം കൂടുതൽ സമയമെടുക്കും.</string>
+    <string name="settings_could_not_update_page_restoration">AI പേജ് പുനഃസ്ഥാപനം അപ്ഡേറ്റ് ചെയ്യാനായില്ല.</string>
+    <string name="filter_ai_sharpen_title">AI ഷാർപ്പ്</string>
+    <string name="filter_ai_sharpen_summary">മങ്ങിയതോ ഫോക്കസ് തെറ്റിയതോ ആയ ടെക്സ്റ്റ് ശരിയാക്കുന്നു. സേവ് ചെയ്യാൻ കുറച്ച് സെക്കൻഡ് കൂടുതലെടുക്കും.</string>
+    <string name="filter_ai_sharpen_already_sharp">ഈ പേജ് ഇതിനകം വ്യക്തമാണ്, അതിനാൽ AI ഷാർപ്പ് ഇതിൽ മാറ്റം വരുത്തില്ല.</string>
 </resources>

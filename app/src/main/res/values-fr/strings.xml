@@ -2182,4 +2182,14 @@
     <string name="book_stacked">Deux superposées</string>
     <string name="share_sheet_this_page">Cette page</string>
     <string name="share_sheet_whole_document">Document entier</string>
+    <string name="filter_ai_shadow_free">IA Sans ombre</string>
+    <string name="filter_ai_clean">IA Net</string>
+    <string name="filter_ai_black_and_white">IA N&amp;B</string>
+    <string name="settings_page_restoration_group">Restauration de pages par IA</string>
+    <string name="settings_page_restoration_title">Restaurer les pages avec l’IA (bêta)</string>
+    <string name="settings_page_restoration_summary">Auto utilise les rendus IA pour les documents, les pages courbées sont aplanies et des rendus IA s’ajoutent aux filtres. Fonctionne sur cet appareil ; l’enregistrement prend un peu plus de temps.</string>
+    <string name="settings_could_not_update_page_restoration">Impossible de mettre à jour la restauration de pages par IA.</string>
+    <string name="filter_ai_sharpen_title">Netteté IA</string>
+    <string name="filter_ai_sharpen_summary">Corrige le texte flou. L’enregistrement prend quelques secondes de plus.</string>
+    <string name="filter_ai_sharpen_already_sharp">Cette page est déjà nette : la netteté IA ne la modifie pas.</string>
 </resources>
