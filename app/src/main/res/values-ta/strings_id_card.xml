@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">அட்டையின் திசை</string>
+    <string name="id_card_orientation_auto">தானியங்கு</string>
+    <string name="id_card_orientation_landscape">கிடைமட்ட</string>
+    <string name="id_card_orientation_portrait">செங்குத்து</string>
+    <string name="id_card_orientation_current">அட்டையின் திசை: %1$s</string>
+    <string name="id_card_copy_real_size_detail">அட்டைகள் உண்மையான அளவில், அச்சிடத் தயார். தாள் அளவைத் தேர்ந்தெடுத்தால், ஒரே தாளில் பல அட்டைகள் இடம்பெறும்.</string>
+    <string name="id_card_copy_auto_fit_detail">ஒவ்வொரு தாளும் ஓர் அட்டையின் அளவில்</string>
+</resources>

@@ -236,6 +236,8 @@
     <string name="export_share_off">Kapalı</string>
     <string name="export_share_a_password_will_be_required">PDF\'yi açmak için şifre gerekecek.</string>
     <string name="export_share_password_protection">Şifre koruması</string>
+    <string name="export_share_searchable_text">Aranabilir metin</string>
+    <string name="export_share_searchable_text_description">Herhangi bir PDF uygulamasında kelimeleri arayın, seçin ve kopyalayın. Henüz okunmamış sayfalar önce bu telefonda okunur.</string>
     <string name="export_share_cancel">İptal</string>
     <string name="export_share_add_white_space_around_the">Taranan sayfanın çevresine boşluk ekler.</string>
     <string name="export_share_margins">Kenar boşlukları</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">Açık</string>
     <string name="settings_system">Sistem</string>
     <string name="settings_tap_to_check">"Kontrol etmek için dokunun: %1$s"</string>
-    <string name="settings_you_are_on_latest_is">Kullandığınız sürüm: %1$s. En son sürüm: %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s şurada kullanıma sunuldu: %2$s."</string>
     <string name="settings_checking">Kontrol ediliyor: %1$s...</string>
     <string name="settings_check_for_updates">Güncellemeleri kontrol et</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Açık kaynak</string>
     <string name="settings_detail_screens_try_a_different_word_or">Farklı bir kelime deneyin veya bir kategoriye göz atın.</string>
     <string name="settings_detail_screens_no_answers_for">“%1$s” için yanıt yok.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Bu kategoride yanıt yok.</string>
     <string name="settings_detail_screens_all">Tümü</string>
     <string name="settings_detail_screens_search_help">Yardımda ara</string>
     <string name="settings_detail_screens_help_faq">Yardım ve SSS</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Sürüm, güncellemeler ve yasal bilgiler</string>
     <string name="settings_leave_a_rating_on_google">Google Play\'de puan verin</string>
     <string name="settings_more">Diğer</string>
-    <string name="settings_actions_scan_and_qr">İşlemler, Tarama ve QR</string>
     <string name="settings_text_recognition">Metin tanıma</string>
     <string name="settings_intelligence">Akıllı özellikler</string>
     <string name="settings_pages_kept_documents_and_folders">"Sayfalar %1$s, belgeler ve klasörler %2$s saklanır"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">İki motor da cihazda çalışır. Sayfalar okunmak için asla yüklenmez.</string>
     <string name="settings_text_recognition_stays_on_your_phone">Telefonunuzda kalır</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">Varsayılan motor ML Kit\'tir. İngilizce, İspanyolca, Fransızca ve Almanca gibi Latin alfabeli dillerde hızlı ve çok doğrudur.\n\nIndra OCR ise geri kalan her şey içindir. Hintçe, Tamilce, Bengalce, Arapça, Urduca, Çince, Japonca, Korece ve Tayca dahil 100\'den fazla dili okur ve birden çok dil içeren sayfaları da işler. Deneysel ve daha yavaştır; bu nedenle sayfaların aranabilir hale gelmesi daha uzun sürer.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Varsayılan motor Indra OCR'dır. Hintçe, Tamilce, Bengalce, Arapça, Urduca, Çince, Japonca, Korece ve Tayca dahil 100'den fazla dili okur ve birden çok dil içeren sayfaları da işler.\n\nML Kit yedek motordur. Indra OCR bir sayfayı okuyamazsa, çok uzun sürerse veya durursa sayfayı ML Kit okur. İngilizce, İspanyolca, Fransızca ve Almanca gibi Latin alfabeli dillerde hızlı ve çok doğrudur; tüm belgeleriniz bu dillerdeyse onu da seçebilirsiniz."</string>
+    <string name="settings_text_recognition_fallback">"Yedek"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100+ dil"</string>
     <string name="settings_text_recognition_choosing_an_engine">Motor seçimi</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">Taramadan sonra Scanly her sayfadaki kelimeleri okur. Bu metin sayesinde kitaplığınızda sayfaların içeriğine göre arama yapabilir, taramadaki metni kopyalayabilir, paylaşabilir ve dışa aktarabilirsiniz.</string>
     <string name="settings_text_recognition_what_it_does">Ne işe yarar?</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">Yalnızca o kısmı kopyalamak için çerçeveli bir alana dokunun.</string>
     <string name="page_text_regions_are_hidden_because_this">Bu sayfa, metni okunduktan sonra değiştiği için bölgeler gizlendi.</string>
     <string name="page_text_page_image_with_text_regions">"%1$s metin bölgesi içeren sayfa görseli"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Indra OCR ile okundu (deneysel)</string>
+    <string name="page_text_read_with_indra_ocr">"Indra OCR ile okundu"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit ile okundu (Indra OCR bu sayfayı okuyamadı)</string>
     <string name="page_text_edited">Düzenlendi</string>
     <string name="page_text_read_again">Yeniden oku</string>
@@ -1884,6 +1886,9 @@
     <string name="settings_language_note">"Belge adları, tanınan sayfa metinleri ve açtığınız PDF dosyaları kendi dillerinde kalır."</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"Scanly'de açın"</string>
+    <string name="share_images_title">"Paylaşılan görselleri ekle"</string>
+    <string name="share_images_new_document_description">"Bu görsellerle yeni belge oluştur"</string>
+    <string name="share_images_add_pages_to">"Sayfaları şuraya ekle"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">"Önceki 7 gün"</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2099,4 +2104,48 @@
     <string name="welcome_greeting">"Hoş geldiniz"</string>
     <string name="welcome_tagline">"Kâğıtları temiz ve aranabilir PDF’lere dönüştürün."</string>
     <string name="welcome_no_language_match">“%1$s” ile eşleşen dil yok</string>
+    <string name="scan_mode_document">Belge</string>
+    <string name="scan_mode_id_card">Kimlik kartı</string>
+    <string name="scan_mode_book">Kitap</string>
+    <string name="scan_mode_selector_description">Tarama modu</string>
+    <string name="error_could_not_save_scan_mode">Tarama modu kaydedilemedi.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">Kartta parlama var. Kartı hafifçe eğin veya ışıktan uzaklaşın.</string>
+    <string name="scan_mode_id_scan_the_front">Kartın ön yüzünü çerçevenin içine yerleştirin</string>
+    <string name="scan_mode_id_scan_the_back">Kartın arka yüzünü çerçevenin içine yerleştirin</string>
+    <string name="scan_mode_id_flip_the_card">Ön yüz kaydedildi. Arka yüzü taramak için kartı çevirin.</string>
+    <string name="scan_mode_id_card_saved_next">Kart kaydedildi. Başka bir kart tarayın veya Bitti’ye dokunun.</string>
+    <string name="scan_mode_id_front_of_card">Kartın ön yüzü</string>
+    <string name="scan_mode_id_back_of_card">Kartın arka yüzü</string>
+    <string name="scan_mode_id_skip_back">Yalnızca ön yüz</string>
+    <string name="scan_mode_book_frame_one_page">Açık kitabın bir sayfasını çerçeveye alın</string>
+    <string name="scan_mode_book_turn_the_page">Sayfa kaydedildi. Sayfayı çevirin.</string>
+    <string name="tools_catalog_scan_id_card">Kimlik kartı tara</string>
+    <string name="tools_catalog_front_and_back">Ön ve arka yüz</string>
+    <string name="tools_catalog_scan_book">Kitap tara</string>
+    <string name="tools_catalog_page_by_page">Sayfa sayfa, eller serbest</string>
+    <string name="id_card_export_title">Kimlik kartları</string>
+    <string name="id_card_export_separate_pages">Ayrı sayfalar</string>
+    <string name="id_card_export_separate_pages_description">Kartın her yüzü kendi sayfasında olur.</string>
+    <string name="id_card_export_id_copy">Kimlik fotokopisi</string>
+    <string name="document_page_label_id_front">%1$s · Ön yüz</string>
+    <string name="document_page_label_id_back">%1$s · Arka yüz</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">Çok parlıyor! Kartı biraz eğ.</string>
+    <string name="library_wide_all_documents">Tüm belgeler</string>
+    <string name="library_wide_column_name">Ad</string>
+    <string name="library_wide_column_modified">Değiştirilme</string>
+    <string name="library_wide_open">Aç</string>
+    <string name="library_wide_no_selection_title">Bir belge seçin</string>
+    <string name="document_find_text">Belgede bul</string>
+    <string name="document_find_previous">Önceki eşleşme</string>
+    <string name="document_find_next">Sonraki eşleşme</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Kitaplık kenar çubuğu</string>
+    <string name="library_resize_sidebar">Kitaplık kenar çubuğunu yeniden boyutlandır</string>
+    <string name="page_editor_tool_rotate">Döndür</string>
+    <string name="id_large_copy">Büyük kopya</string>
+    <string name="id_large_copy_detail">Ön ve arka yüz tek sayfaya sığacak şekilde büyütülür.</string>
+    <string name="book_side_by_side">Yan yana iki sayfa</string>
+    <string name="book_stacked">Alt alta iki sayfa</string>
+    <string name="share_sheet_this_page">Bu sayfa</string>
+    <string name="share_sheet_whole_document">Belgenin tamamı</string>
 </resources>

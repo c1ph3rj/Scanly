@@ -1,7 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.editor
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -29,8 +28,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.outlined.Compare
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -46,9 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -88,25 +85,27 @@ fun FilterCustomizeScreen(
     val windowSizeInfo = rememberWindowSizeInfo()
     var comparing by remember { mutableStateOf(false) }
 
-    val adjustedPreview by rememberEditorPreviewBitmap(
+    val source by rememberEditorPreviewSource(
         rawImagePath = page.rawImagePath,
         fallbackImagePath = page.processedImagePath,
         rotationDegrees = rotationDegrees,
-        selectedFilter = selectedFilter,
         cropQuad = cropQuad,
-        filterAdjustments = filterAdjustments,
     )
-    val baseFilterPreview by rememberEditorPreviewBitmap(
-        rawImagePath = page.rawImagePath,
-        fallbackImagePath = page.processedImagePath,
-        rotationDegrees = rotationDegrees,
-        selectedFilter = selectedFilter,
-        cropQuad = cropQuad,
-        filterAdjustments = PageFilterAdjustments.Default,
+    val baseFilter = rememberEditorFilteredBitmap(source, selectedFilter, intensity = 1f)
+    val currentFilter = if (filterAdjustments.intensity == 1f) baseFilter else {
+        rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity)
+    }
+    val adjustedPreview = rememberEditorAdjustedPreview(
+        source,
+        selectedFilter,
+        currentFilter,
+        filterAdjustments,
     )
 
     val showCompare = comparing && !filterAdjustments.isDefault
-    val displayedPreview = if (showCompare) baseFilterPreview else adjustedPreview
+    val displayedPreview = if (showCompare) {
+        rememberEditorAdjustedPreview(source, selectedFilter, baseFilter, PageFilterAdjustments.Default)
+    } else adjustedPreview
     val layout = rememberCustomizeLayout(windowSizeInfo)
 
     Scaffold(
@@ -231,7 +230,7 @@ private fun rememberCustomizeLayout(windowSizeInfo: WindowSizeInfo): CustomizeLa
 
 @Composable
 private fun TwoPaneCustomizeBody(
-    previewBitmap: ImageBitmap?,
+    previewBitmap: EditorPreview,
     comparing: Boolean,
     selectedFilter: PageFilterPreset,
     filterAdjustments: PageFilterAdjustments,
@@ -279,7 +278,7 @@ private fun TwoPaneCustomizeBody(
 
 @Composable
 private fun StackedCustomizeBody(
-    previewBitmap: ImageBitmap?,
+    previewBitmap: EditorPreview,
     comparing: Boolean,
     selectedFilter: PageFilterPreset,
     filterAdjustments: PageFilterAdjustments,
@@ -377,7 +376,7 @@ private fun CustomizeTopBar(
                     onPressedChange = onComparePressedChange,
                 )
                 ChromeIconButton(
-                    icon = Icons.Filled.RestartAlt,
+                    icon = Icons.Outlined.RestartAlt,
                     contentDescription = stringResource(R.string.filter_customize_reset_adjustments),
                     onClick = onReset,
                     enabled = resetEnabled,
@@ -401,7 +400,7 @@ private fun CustomizeTopBar(
  * Releases back to the adjusted preview.
  */
 @Composable
-private fun CompareIconButton(
+internal fun CompareIconButton(
     enabled: Boolean,
     active: Boolean,
     onPressedChange: (Boolean) -> Unit,
@@ -446,7 +445,7 @@ private fun CompareIconButton(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Filled.Compare,
+                imageVector = Icons.Outlined.Compare,
                 contentDescription = stringResource(R.string.filter_customize_hold_to_compare_with_filter),
                 tint = contentColor,
             )
@@ -456,7 +455,7 @@ private fun CompareIconButton(
 
 @Composable
 private fun CustomizePreviewPane(
-    previewBitmap: ImageBitmap?,
+    previewBitmap: EditorPreview,
     comparing: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -472,30 +471,26 @@ private fun CustomizePreviewPane(
                 .background(Color.Black),
             contentAlignment = Alignment.Center,
         ) {
-            if (previewBitmap == null) {
-                Text(text = stringResource(R.string.filter_customize_loading_preview), color = Color.White)
-            } else {
-                Image(
-                    bitmap = previewBitmap,
-                    contentDescription = if (comparing) {
-                        stringResource(R.string.filter_customize_selected_filter_without_adjustments)
-                    } else {
-                        stringResource(R.string.filter_customize_filter_adjustment_preview)
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit,
-                )
-            }
+            EditorPreviewContent(
+                preview = previewBitmap,
+                description = if (comparing) {
+                    stringResource(R.string.filter_customize_selected_filter_without_adjustments)
+                } else {
+                    stringResource(R.string.filter_customize_filter_adjustment_preview)
+                },
+            )
 
             Surface(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(12.dp),
+                // Opaque enough to read over the black letterbox as well as over the page.
                 color = if (comparing) {
                     colorScheme.primary.copy(alpha = 0.92f)
                 } else {
-                    Color.Black.copy(alpha = 0.55f)
+                    Color(0xE6252A29)
                 },
+                border = if (comparing) null else BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                 shape = CircleShape,
             ) {
                 Text(
@@ -693,6 +688,58 @@ private fun CustomizeControlsPane(
                 )
             }
         }
+    }
+}
+
+/**
+ * The adjustment sliders on their own (strength, brightness, contrast, saturation, sharpness), for
+ * the tablet editor's tool panel where they sit beside the page instead of on a separate screen.
+ */
+@Composable
+internal fun FilterAdjustmentSliders(
+    selectedFilter: PageFilterPreset,
+    filterAdjustments: PageFilterAdjustments,
+    onAdjustmentsChange: (PageFilterAdjustments) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        IntensityAdjustmentSlider(
+            selectedFilter = selectedFilter,
+            filterAdjustments = filterAdjustments,
+            onAdjustmentsChange = onAdjustmentsChange,
+        )
+        AdjustmentSlider(
+            label = stringResource(R.string.filter_customize_brightness),
+            valuePercent = filterAdjustments.brightnessPercent(),
+            valueRange = -100f..100f,
+            onValueChange = { percent ->
+                onAdjustmentsChange(filterAdjustments.copy(brightness = percent / 100f).sanitized())
+            },
+        )
+        AdjustmentSlider(
+            label = stringResource(R.string.filter_customize_contrast),
+            valuePercent = filterAdjustments.contrastPercent(),
+            valueRange = -100f..100f,
+            onValueChange = { percent ->
+                onAdjustmentsChange(filterAdjustments.copy(contrast = percent / 100f).sanitized())
+            },
+        )
+        AdjustmentSlider(
+            label = stringResource(R.string.filter_customize_saturation),
+            valuePercent = filterAdjustments.saturationPercent(),
+            valueRange = -100f..100f,
+            onValueChange = { percent ->
+                onAdjustmentsChange(filterAdjustments.copy(saturation = percent / 100f).sanitized())
+            },
+        )
+        AdjustmentSlider(
+            label = stringResource(R.string.filter_customize_sharpness),
+            valuePercent = filterAdjustments.sharpnessPercent(),
+            valueRange = 0f..100f,
+            onValueChange = { percent ->
+                onAdjustmentsChange(filterAdjustments.copy(sharpness = percent / 100f).sanitized())
+            },
+        )
     }
 }
 

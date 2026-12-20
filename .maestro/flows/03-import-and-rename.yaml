@@ -1,0 +1,20 @@
+# A photo becomes a document, can be renamed, and is still there after a restart.
+appId: in.c1ph3rj.scanly
+name: "03 Import and rename"
+tags: [smoke, documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-one-page.yaml
+- runFlow:
+    file: ../subflows/rename-document.yaml
+    env:
+      TITLE: "Maestro invoice"
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Maestro invoice"
+    timeout: 30000
+- tapOn: "Maestro invoice"
+- assertVisible: "Page 1"
+- assertVisible: "1 page"

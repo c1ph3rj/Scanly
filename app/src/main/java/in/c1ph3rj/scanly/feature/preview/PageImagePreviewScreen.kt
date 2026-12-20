@@ -1,5 +1,18 @@
 package `in`.c1ph3rj.scanly.feature.preview
 
+import `in`.c1ph3rj.scanly.feature.document.ExportProgressOverlay
+import `in`.c1ph3rj.scanly.feature.components.SharePageSheet
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Share
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -30,18 +43,15 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Draw
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FitScreen
-import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +73,7 @@ import `in`.c1ph3rj.scanly.core.ui.ChromeIconButton
 import `in`.c1ph3rj.scanly.core.ui.MetricChip
 import `in`.c1ph3rj.scanly.core.ui.ZoomableImageState
 import `in`.c1ph3rj.scanly.core.ui.ZoomableImageViewer
+import `in`.c1ph3rj.scanly.core.ui.rememberZoomReset
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.model.ShareArtifact
@@ -121,6 +132,8 @@ fun PageImagePreviewRoute(
         onRetakePage = onRetakePage,
         onSignPage = onSignPage,
         onSharePage = viewModel::sharePage,
+        onShareDocument = viewModel::shareDocument,
+        onCancelShare = viewModel::cancelShare,
         onDeletePage = viewModel::deletePage,
         onSelectPage = viewModel::selectPage,
     )
@@ -135,6 +148,8 @@ fun PageImagePreviewScreen(
     onRetakePage: (documentId: String, pageId: String) -> Unit,
     onSignPage: (documentId: String, pageIndex: Int) -> Unit,
     onSharePage: (String) -> Unit,
+    onShareDocument: () -> Unit,
+    onCancelShare: () -> Unit,
     onDeletePage: (String) -> Unit,
     onSelectPage: (String) -> Unit,
 ) {
@@ -174,13 +189,12 @@ fun PageImagePreviewScreen(
         initialPage = initialPage,
         pageCount = { pages.size },
     )
-    val pageIds = pages.map { it.id }
-    val zoomStates = remember(pageIds) {
-        pageIds.associateWith { ZoomableImageState() }
-    }
+    // Only retain controllers for composed pages, including the pager's neighbours.
+    val zoomStates = remember { mutableStateMapOf<String, ZoomableImageState>() }
     val visiblePage = pages.getOrNull(pagerState.settledPage) ?: page
     val visibleZoomState = zoomStates[visiblePage.id]
     var chromeVisible by rememberSaveable { mutableStateOf(true) }
+    var shareSheetVisible by rememberSaveable { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<ScanPage?>(null) }
     val window = rememberWindowSizeInfo()
 
@@ -189,6 +203,8 @@ fun PageImagePreviewScreen(
             .map(pages::getOrNull)
             .distinctUntilChanged()
             .collectLatest { selectedPage ->
+                // A page left zoomed (by swiping past its edge) is back to fit on return.
+                zoomStates.forEach { (id, state) -> if (id != selectedPage?.id) state.reset() }
                 selectedPage?.let { onSelectPage(it.id) }
             }
     }
@@ -205,19 +221,46 @@ fun PageImagePreviewScreen(
         color = MaterialTheme.colorScheme.background,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            // Short landscape windows: dock the actions on the side, where the pillarboxed page
+            // leaves room, instead of covering the bottom quarter of the page.
+            val sideDock = window.isLandscape && window.isHeightConstrained
+            // While the controls show, fit the page between them so the top bar and the dock never
+            // sit on the page's text (on foldables and tablets it filled the whole height). Tapping
+            // the page hides them and gives it the full screen again.
+            var topChromeHeight by remember { mutableIntStateOf(0) }
+            var dockHeight by remember { mutableIntStateOf(0) }
+            var dockWidth by remember { mutableIntStateOf(0) }
+            val top = animateIntAsState(if (chromeVisible && !sideDock) topChromeHeight else 0, label = "preview_inset_top")
+            val bottom = animateIntAsState(if (chromeVisible && !sideDock) dockHeight else 0, label = "preview_inset_bottom")
+            val end = animateIntAsState(if (chromeVisible && sideDock) dockWidth else 0, label = "preview_inset_end")
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize(),
+                // Read the animated insets during measurement. The toolbar, actions and pager
+                // content do not need to recompose for every pixel of the animation.
+                modifier = Modifier.fillMaxSize().layout { measurable, constraints ->
+                    val y = top.value.coerceIn(0, constraints.maxHeight)
+                    val vertical = y + bottom.value.coerceIn(0, constraints.maxHeight - y)
+                    val horizontal = end.value.coerceIn(0, constraints.maxWidth)
+                    val child = measurable.measure(constraints.offset(-horizontal, -vertical))
+                    layout(child.width + horizontal, child.height + vertical) {
+                        child.placeRelative(0, y)
+                    }
+                },
                 key = { index -> pages[index].id },
-                userScrollEnabled = visibleZoomState?.isZoomActive != true,
             ) { pageIndex ->
                 val previewPage = pages[pageIndex]
+                val zoom = remember(previewPage.id) { ZoomableImageState() }
+                DisposableEffect(previewPage.id) {
+                    zoomStates[previewPage.id] = zoom
+                    onDispose { zoomStates.remove(previewPage.id) }
+                }
                 ZoomableImageViewer(
+                    contentRevision = previewPage.updatedAtMillis,
                     imagePath = previewPage.processedImagePath
                         ?: previewPage.rawImagePath
                         ?: previewPage.thumbnailPath,
                     title = "",
-                    state = checkNotNull(zoomStates[previewPage.id]),
+                    state = zoom,
                     allowParentHorizontalGestures = true,
                     showTopBar = false,
                     showZoomBadge = false,
@@ -234,6 +277,7 @@ fun PageImagePreviewScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onSizeChanged { topChromeHeight = it.height }
                         .statusBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -260,25 +304,28 @@ fun PageImagePreviewScreen(
                         PreviewActionButton(
                             icon = Icons.Filled.FitScreen,
                             contentDescription = stringResource(R.string.zoomable_image_reset_zoom),
-                            onClick = visibleZoomState::reset,
+                            onClick = rememberZoomReset(visibleZoomState),
                         )
                     }
                 }
             }
 
-            // Short landscape windows: dock the actions on the side, where the pillarboxed page
-            // leaves room, instead of covering the bottom quarter of the page.
-            val sideDock = window.isLandscape && window.isHeightConstrained
             AnimatedVisibility(
                 visible = chromeVisible,
-                modifier = Modifier.align(if (sideDock) Alignment.CenterEnd else Alignment.BottomCenter),
+                modifier = Modifier
+                    .align(if (sideDock) Alignment.CenterEnd else Alignment.BottomCenter)
+                    .onSizeChanged {
+                        dockHeight = it.height
+                        dockWidth = it.width
+                    },
                 enter = fadeIn() + if (sideDock) slideInHorizontally { it / 3 } else slideInVertically { it / 3 },
                 exit = fadeOut() + if (sideDock) slideOutHorizontally { it / 3 } else slideOutVertically { it / 3 },
             ) {
                 PreviewBottomActionBar(
                     enabled = !uiState.isDeleting,
                     vertical = sideDock,
-                    onShare = { onSharePage(visiblePage.id) },
+                    // With one page, the page and the document are the same: nothing to ask.
+                    onShare = { if (pages.size > 1) shareSheetVisible = true else onSharePage(visiblePage.id) },
                     onEdit = { onEditPage(visiblePage.id) },
                     onSign = { onSignPage(visiblePage.documentId, visiblePage.pageIndex) },
                     onRetake = { onRetakePage(visiblePage.documentId, visiblePage.id) },
@@ -286,6 +333,28 @@ fun PageImagePreviewScreen(
                 )
             }
         }
+    }
+
+    if (shareSheetVisible) {
+        SharePageSheet(
+            pageNumber = visiblePage.pageIndex + 1,
+            pageCount = pages.size,
+            onDismiss = { shareSheetVisible = false },
+            onSharePage = {
+                shareSheetVisible = false
+                onSharePage(visiblePage.id)
+            },
+            onShareDocument = {
+                shareSheetVisible = false
+                onShareDocument()
+            },
+        )
+    }
+
+    uiState.shareMessage?.let { message ->
+        // Back stops the part that can be stopped and otherwise waits, as in the document screen.
+        BackHandler(onBack = onCancelShare)
+        ExportProgressOverlay(message = message, onCancel = onCancelShare.takeIf { uiState.canCancelShare })
     }
 
     deleteTarget?.let { target ->
@@ -316,11 +385,11 @@ private fun PreviewBottomActionBar(
     onDelete: () -> Unit,
 ) {
     val actions: List<PreviewDockAction> = listOf(
-        PreviewDockAction(Icons.Filled.IosShare, stringResource(R.string.document_detail_share_2), onShare),
-        PreviewDockAction(Icons.Filled.Edit, stringResource(R.string.document_detail_edit), onEdit),
-        PreviewDockAction(Icons.Filled.Draw, stringResource(R.string.page_image_preview_sign), onSign),
-        PreviewDockAction(Icons.Filled.Refresh, stringResource(R.string.document_detail_retake), onRetake),
-        PreviewDockAction(Icons.Filled.DeleteOutline, stringResource(R.string.library_card_presentation_delete), onDelete, destructive = true),
+        PreviewDockAction(Icons.Outlined.Share, stringResource(R.string.document_detail_share_2), onShare),
+        PreviewDockAction(Icons.Outlined.Edit, stringResource(R.string.document_detail_edit), onEdit),
+        PreviewDockAction(Icons.Outlined.Draw, stringResource(R.string.page_image_preview_sign), onSign),
+        PreviewDockAction(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake), onRetake),
+        PreviewDockAction(Icons.Outlined.Delete, stringResource(R.string.library_card_presentation_delete), onDelete, destructive = true),
     )
     // A floating dock: phone-wide on phones, a compact centred bar on tablets rather than five
     // actions spread across the whole screen; a vertical dock on short landscape windows.

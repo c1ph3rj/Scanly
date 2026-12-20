@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.home
 
+import `in`.c1ph3rj.scanly.navigation.LocalTabBarSpace
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
@@ -16,9 +18,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,7 +35,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
+import androidx.compose.runtime.derivedStateOf
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.adaptiveColumnCount
@@ -43,16 +48,22 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.takeOrElse
-import `in`.c1ph3rj.scanly.domain.model.DocumentTitleFormat
+import `in`.c1ph3rj.scanly.domain.model.TitleSuggestionOption
 import `in`.c1ph3rj.scanly.domain.model.GroupTitleFormat
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.feature.components.*
 import `in`.c1ph3rj.scanly.feature.pip.LocalPipPreferences
 import `in`.c1ph3rj.scanly.feature.pip.PipLines
 import `in`.c1ph3rj.scanly.feature.pip.PipViewModel
+import `in`.c1ph3rj.scanly.feature.tools.ScanTitleDialog
+import `in`.c1ph3rj.scanly.feature.tools.ToolActionId
+import `in`.c1ph3rj.scanly.feature.tools.ToolItem
+import `in`.c1ph3rj.scanly.feature.tools.onHubTool
 import androidx.compose.ui.unit.Dp
 import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.flow.collectLatest
 import `in`.c1ph3rj.scanly.R
+import `in`.c1ph3rj.scanly.feature.components.SearchPillButton
 import `in`.c1ph3rj.scanly.core.common.appString
 import androidx.compose.ui.res.stringResource
 
@@ -64,10 +75,20 @@ fun HomeRoute(
     onNavigateToLibrary: () -> Unit,
     onSeeAllFolders: () -> Unit = onNavigateToLibrary,
     onOpenSearch: () -> Unit = {},
+    onOpenTool: (String) -> Unit = {},
+    onViewAllTools: () -> Unit = {},
+    onOpenToolHelp: (ToolActionId) -> Unit = {},
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val pipViewModel: PipViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val titleSuggestionOptions by viewModel.titleSuggestionOptions.collectAsStateWithLifecycle()
+    val latestTools by viewModel.tools.collectAsStateWithLifecycle()
+    // Opening a tool can change the favourites. Keep the ones on screen until Home is shown again,
+    // so a tile never swaps under the user's finger or while the tool slides in.
+    val lifecycleState = LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val shown by remember(lifecycleState) { derivedStateOf { lifecycleState.value.isAtLeast(Lifecycle.State.STARTED) } }
+    val tools = remember(latestTools == null, shown) { latestTools }
     val snackbarHostState = remember { SnackbarHostState() }
     var createForScan by rememberSaveable { mutableStateOf(false) }
 
@@ -100,9 +121,9 @@ fun HomeRoute(
     HomeScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
-        onCreateDocument = { title ->
+        onCreateDocument = { title, scanMode ->
             createForScan = true
-            viewModel.createDocument(title)
+            viewModel.createDocument(title, scanMode)
         },
         onImportImages = {
             importImagesLauncher.launch(ImageImportSupport.createPickRequest())
@@ -115,8 +136,13 @@ fun HomeRoute(
         onOpenSearch = onOpenSearch,
         onCreateGroup = viewModel::createGroup,
         onSuggestTitle = viewModel::suggestDocumentTitle,
+        titleSuggestionOptions = titleSuggestionOptions,
         onSuggestGroupTitle = viewModel::suggestGroupTitle,
         onDismissPipTip = pipViewModel::dismissTodaysTip,
+        tools = tools,
+        onOpenTool = onOpenTool,
+        onViewAllTools = onViewAllTools,
+        onOpenToolHelp = onOpenToolHelp,
     )
 
     HomeRatingPromptHost(viewModel = viewModel)
@@ -126,7 +152,7 @@ fun HomeRoute(
 fun HomeScreen(
     uiState: HomeUiState,
     snackbarHostState: SnackbarHostState,
-    onCreateDocument: (String) -> Unit,
+    onCreateDocument: (String, ScanMode) -> Unit,
     onImportImages: () -> Unit,
     onOpenDocument: (String) -> Unit,
     onOpenScanSession: (String) -> Unit,
@@ -135,15 +161,22 @@ fun HomeScreen(
     onSeeAllFolders: () -> Unit = onNavigateToLibrary,
     onOpenSearch: () -> Unit = {},
     onCreateGroup: (String) -> Unit,
-    onSuggestTitle: suspend (DocumentTitleFormat) -> String,
+    onSuggestTitle: suspend (TitleSuggestionOption) -> String,
+    titleSuggestionOptions: List<TitleSuggestionOption> = emptyList(),
     onSuggestGroupTitle: suspend (GroupTitleFormat) -> String,
     onDismissPipTip: () -> Unit = {},
+    /** The three tools to offer; null while they are read, which keeps their space free. */
+    tools: List<ToolActionId>? = null,
+    onOpenTool: (String) -> Unit = {},
+    onViewAllTools: () -> Unit = {},
+    onOpenToolHelp: (ToolActionId) -> Unit = {},
 ) {
-    var createDialogVisible by rememberSaveable { mutableStateOf(false) }
+    // The mode of the scan whose title dialog is open; null when closed. Survives rotation.
+    var pendingScanMode by rememberSaveable { mutableStateOf<ScanMode?>(null) }
     var createFolderDialogVisible by rememberSaveable { mutableStateOf(false) }
     val windowSizeInfo = rememberWindowSizeInfo()
     val pipPreferences = LocalPipPreferences.current
-    val todayEpochDay = remember { java.time.LocalDate.now().toEpochDay() }
+    val todayEpochDay = java.time.LocalDate.now().toEpochDay()
     val hasContent = uiState.recentDocuments.isNotEmpty() || uiState.recentGroups.isNotEmpty()
     var pokeCount by remember { mutableIntStateOf(0) }
     var pokeLine by remember { mutableStateOf<String?>(null) }
@@ -161,6 +194,15 @@ fun HomeScreen(
         !uiState.isLoading &&
         pipPreferences.tipDismissedEpochDay != todayEpochDay
     val showPipNote = pipPreferences.enabled && (pokeLine != null || showTip)
+    val pipNote: @Composable (Modifier, Boolean) -> Unit = { noteModifier, besidePip ->
+        HomePipNote(
+            line = pokeLine ?: PipLines.homeTipFor(todayEpochDay),
+            isTip = pokeLine == null,
+            onDismissTip = onDismissPipTip,
+            modifier = noteModifier,
+            besidePip = besidePip,
+        )
+    }
     val headerPip: (@Composable () -> Unit)? = if (pipPreferences.enabled && hasContent) {
         { HomeHeaderPip(onPoke = { pokeCount++ }) }
     } else {
@@ -175,12 +217,13 @@ fun HomeScreen(
     }
     val folderTileWidth = if (windowSizeInfo.widthClass == WindowWidthClass.Compact) 104.dp else 132.dp
 
+    val tabBarSpace = LocalTabBarSpace.current
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .testTag(ScanlyTestTags.HOME_SCREEN),
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = tabBarSpace)) },
     ) { innerPadding ->
         BoxWithConstraints(
             modifier = Modifier
@@ -201,7 +244,23 @@ fun HomeScreen(
                     onSeeAllFolders = onSeeAllFolders,
                     onNavigateToLibrary = onNavigateToLibrary,
                     onOpenDocument = onOpenDocument,
-                    onCreateDocument = { createDialogVisible = true },
+                    onCreateDocument = { pendingScanMode = ScanMode.DOCUMENT },
+                )
+            }
+            val toolsSection: @Composable (Modifier) -> Unit = { sectionModifier ->
+                HomeToolsSection(
+                    tools = tools,
+                    onOpenTool = { tool: ToolItem ->
+                        onHubTool(
+                            tool = tool,
+                            onScan = { mode -> pendingScanMode = mode },
+                            onImport = onImportImages,
+                            onOpenTool = onOpenTool,
+                        )
+                    },
+                    onOpenToolHelp = onOpenToolHelp,
+                    onViewAllTools = onViewAllTools,
+                    modifier = sectionModifier,
                 )
             }
 
@@ -219,7 +278,7 @@ fun HomeScreen(
                             .width(launchPaneWidth + horizontalPadding)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState())
-                            .padding(start = horizontalPadding, bottom = 24.dp),
+                            .padding(start = horizontalPadding, bottom = 24.dp + tabBarSpace),
                     ) {
                         HomeHeader(
                             groupCount = uiState.recentGroups.size,
@@ -228,25 +287,23 @@ fun HomeScreen(
                             modifier = Modifier.padding(bottom = 12.dp),
                             pip = headerPip,
                         )
+                        // Directly under Pip: the bubble's tail points up at it.
                         if (showPipNote) {
-                            HomePipNote(
-                                line = pokeLine ?: PipLines.homeTipFor(todayEpochDay),
-                                isTip = pokeLine == null,
-                                onDismissTip = onDismissPipTip,
-                                modifier = Modifier.padding(bottom = 16.dp),
-                            )
+                            pipNote(Modifier.padding(bottom = 16.dp), false)
                         }
-                        HomeSearchPill(
+                        SearchPillButton(
+                            label = stringResource(R.string.home_search_names_and_text_in),
                             onClick = onOpenSearch,
                             modifier = Modifier.padding(bottom = 16.dp),
                         )
                         QuickActionsRow(
-                            onScan = { createDialogVisible = true },
+                            onScan = { pendingScanMode = ScanMode.DOCUMENT },
                             onImport = onImportImages,
                             onNewFolder = { createFolderDialogVisible = true },
                             importEnabled = !uiState.isImporting,
                             horizontalPadding = 0.dp,
                         )
+                        toolsSection(Modifier.padding(top = 8.dp))
                     }
                     Spacer(Modifier.width(32.dp))
                     BoxWithConstraints(
@@ -262,7 +319,7 @@ fun HomeScreen(
                         )
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 120.dp),
+                            contentPadding = PaddingValues(bottom = 24.dp + tabBarSpace),
                         ) {
                             item(key = "recents_top_inset", contentType = "inset") {
                                 Spacer(
@@ -288,9 +345,13 @@ fun HomeScreen(
                     minColumns = 1,
                     maxColumns = 2,
                 )
+                val noteBesidePip = placesNoteBesidePip(
+                    compactHeight = compactHeight,
+                    headerWidth = listWidth - horizontalPadding * 2,
+                )
                 LazyColumn(
                     modifier = listModifier,
-                    contentPadding = PaddingValues(bottom = 120.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp + tabBarSpace),
                 ) {
                     item(key = "home_header", contentType = "header") {
                         HomeHeader(
@@ -301,25 +362,29 @@ fun HomeScreen(
                                 .padding(horizontal = horizontalPadding)
                                 .padding(bottom = 12.dp),
                             pip = headerPip,
+                            pipNote = if (showPipNote && noteBesidePip) {
+                                { noteModifier -> pipNote(noteModifier, true) }
+                            } else {
+                                null
+                            },
                         )
                     }
 
-                    if (showPipNote) {
+                    // Directly under Pip: the bubble's tail points up at it.
+                    if (showPipNote && !noteBesidePip) {
                         item(key = "home_pip_note", contentType = "pip_note") {
-                            HomePipNote(
-                                line = pokeLine ?: PipLines.homeTipFor(todayEpochDay),
-                                isTip = pokeLine == null,
-                                onDismissTip = onDismissPipTip,
-                                modifier = Modifier
-                                    .padding(horizontal = horizontalPadding)
+                            pipNote(
+                                Modifier.padding(horizontal = horizontalPadding)
                                     .padding(bottom = 16.dp)
                                     .animateItem(),
+                                false,
                             )
                         }
                     }
 
                     item(key = "home_search", contentType = "search") {
-                        HomeSearchPill(
+                        SearchPillButton(
+                            label = stringResource(R.string.home_search_names_and_text_in),
                             onClick = onOpenSearch,
                             modifier = Modifier
                                 .padding(horizontal = horizontalPadding)
@@ -329,17 +394,28 @@ fun HomeScreen(
 
                     item(key = "quick_actions", contentType = "quick_actions") {
                         QuickActionsRow(
-                            onScan = { createDialogVisible = true },
+                            onScan = { pendingScanMode = ScanMode.DOCUMENT },
                             onImport = onImportImages,
                             onNewFolder = { createFolderDialogVisible = true },
                             importEnabled = !uiState.isImporting,
                             wide = windowSizeInfo.widthClass != WindowWidthClass.Compact,
                             horizontalPadding = horizontalPadding,
-                            modifier = Modifier.padding(bottom = 24.dp),
+                            modifier = Modifier.padding(bottom = 8.dp),
                         )
                     }
 
                     recents(horizontalPadding, horizontalPadding, columns)
+
+                    // Last, so folders and documents stay in view. Waits for them, or it would jump down.
+                    if (!recentsState.isLoading) {
+                        item(key = "home_tools", contentType = "tools") {
+                            toolsSection(
+                                Modifier
+                                    .padding(horizontal = horizontalPadding)
+                                    .padding(top = 20.dp),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -353,18 +429,20 @@ fun HomeScreen(
         }
     }
 
-    if (createDialogVisible && !uiState.isImporting) {
-        DocumentTitleDialog(
-            title = stringResource(R.string.home_new_scan),
-            initialValue = "",
-            confirmLabel = stringResource(R.string.shared_create),
-            onDismiss = { createDialogVisible = false },
+    val dialogScanMode = pendingScanMode
+    if (dialogScanMode != null && !uiState.isImporting) {
+        ScanTitleDialog(
+            scanMode = dialogScanMode,
+            onDismiss = { pendingScanMode = null },
             onConfirm = { value ->
-                createDialogVisible = false
-                onCreateDocument(value)
+                pendingScanMode = null
+                onCreateDocument(value, dialogScanMode)
             },
             onSuggestTitle = onSuggestTitle,
-            autoFillSuggestedName = true,
+            suggestionOptions = titleSuggestionOptions,
+            confirmLabel = stringResource(
+                if (dialogScanMode == ScanMode.DOCUMENT) R.string.shared_create else R.string.home_scan,
+            ),
         )
     }
 
@@ -538,6 +616,8 @@ fun HomeHeader(
     /** Short window: smaller headline so the search and actions stay above the fold. */
     compact: Boolean = false,
     pip: (@Composable () -> Unit)? = null,
+    /** What Pip says, between the greeting and Pip; only for headers wide enough for all three. */
+    pipNote: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     val greeting = greetingForHour(hour)
@@ -550,7 +630,8 @@ fun HomeHeader(
         verticalAlignment = Alignment.Bottom,
     ) {
     Column(
-        modifier = Modifier.weight(1f),
+        // Beside a note the greeting takes only what it needs, so the bubble gets the rest.
+        modifier = if (pipNote != null) Modifier.widthIn(max = 340.dp) else Modifier.weight(1f),
         verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
     ) {
         Text(
@@ -576,8 +657,12 @@ fun HomeHeader(
             color = MaterialTheme.colorScheme.onBackground,
         )
     }
+    if (pipNote != null) {
+        Spacer(Modifier.width(16.dp))
+        pipNote(Modifier.weight(1f))
+    }
     if (pip != null) {
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(if (pipNote != null) 12.dp else 8.dp))
         pip()
     }
     }
@@ -632,7 +717,7 @@ fun QuickActionsRow(
     ) {
         QuickActionCard(
             title = stringResource(R.string.home_scan),
-            icon = Icons.Outlined.CameraAlt,
+            icon = ScanlyIcons.Scan,
             onClick = onScan,
             accentContainerColor = MaterialTheme.colorScheme.primaryContainer,
             accentContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -641,7 +726,7 @@ fun QuickActionsRow(
         )
         QuickActionCard(
             title = stringResource(R.string.home_import),
-            icon = Icons.Outlined.PhotoLibrary,
+            icon = Icons.Outlined.AddPhotoAlternate,
             onClick = onImport,
             enabled = importEnabled,
             accentContainerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -865,46 +950,7 @@ private fun EmptyHomeCard(
         description = stringResource(R.string.home_scan_your_first_page_and),
         actionLabel = stringResource(R.string.home_start_scanning),
         onAction = onCreateDocument,
-        actionIcon = Icons.Outlined.CameraAlt,
+        actionIcon = ScanlyIcons.Scan,
         modifier = modifier,
     )
-}
-
-/**
- * Entry point to library search, styled as a field but opening the dedicated search screen
- * so Home stays a launcher (no inline results pushing the quick actions around).
- */
-@Composable
-private fun HomeSearchPill(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    androidx.compose.material3.Surface(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .semantics { contentDescription = appString(R.string.home_search_names_and_text_in) },
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(
-                androidx.compose.material.icons.Icons.Outlined.Search,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(R.string.home_search_names_and_text_in),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
-    }
 }

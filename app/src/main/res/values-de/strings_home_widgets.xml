@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Alle Tools anzeigen</string>
+    <string name="launch_document_gone">Dieses Dokument ist nicht mehr in deiner Bibliothek.</string>
+    <string name="widget_tools_label">Scanly Tools</string>
+    <string name="widget_tools_description">Deine drei meistgenutzten Tools und der Weg zu allen anderen.</string>
+    <string name="widget_all_tools">Alle Tools</string>
+    <string name="widget_recent_label">Scanly Letzte Dokumente</string>
+    <string name="widget_recent_description">Deine neuesten Dokumente, nur einen Fingertipp entfernt. Namen und erste Seiten sind auf dem Startbildschirm zu sehen.</string>
+    <string name="widget_recent_empty">Deine Scans erscheinen hier.</string>
+    <string name="widget_recent_unavailable">Öffne Scanly, um deine Dokumente zu sehen.</string>
+    <string name="widget_recent_sample_1">Mietvertrag</string>
+    <string name="widget_recent_sample_1_meta">4 Seiten</string>
+    <string name="widget_recent_sample_2">Stromrechnung</string>
+    <string name="widget_recent_sample_2_meta">1 Seite</string>
+    <string name="widget_id_card_label">Scanly Ausweis</string>
+    <string name="widget_id_card_description">Vorder- und Rückseite eines Ausweises scannen.</string>
+    <string name="settings_widgets_tools">Lieblingstools</string>
+    <string name="settings_widgets_id_card">Ausweis-Widget</string>
+    <string name="settings_widgets_add">Hinzufügen</string>
+    <string name="settings_widgets_add_named">%1$s zum Startbildschirm hinzufügen</string>
+    <string name="settings_widgets_resize_hint">Du kannst die Größe dieser Widgets nach dem Hinzufügen ändern.</string>
+</resources>

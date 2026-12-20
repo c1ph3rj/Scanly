@@ -23,9 +23,9 @@ Evergreen marketing copy (hero story, privacy pillars, workflow steps, navigatio
 
 `imageUrl` may be either:
 
-1. **Repo-relative path** (preferred): `screenshots/mobile/image-1.jpeg`  
+1. **Repo-relative path** (preferred): `screenshots/store/phone/1-scans-paper.webp`  
    Resolved by the website to:  
-   `https://raw.githubusercontent.com/c1ph3rj/Scanly/<ref>/screenshots/mobile/image-1.jpeg`
+   `https://raw.githubusercontent.com/c1ph3rj/Scanly/<ref>/screenshots/store/phone/1-scans-paper.webp`
 2. **Absolute HTTPS URL** to a hosted image.
 
 Always set `fallbackAsset` to one of `home` | `scan` | `pages` | `export` so the site can fall back to bundled marketing images if the remote file fails.
@@ -44,7 +44,7 @@ The website defaults to branch `master` for app docs and this config (override w
 ## Checklist per release
 
 1. Bump `release.stableVersion` to the public tag.
-2. Update screenshot paths/titles if assets changed under `screenshots/`.
+2. Update screenshot paths/titles if assets changed under `screenshots/`. Don't rename or delete `screenshots/mobile/`: the config bundled with the website still points there.
 3. Adjust `features` only when user-facing capabilities change.
 4. Commit on the release branch; the website picks it up without a content redesign.
 

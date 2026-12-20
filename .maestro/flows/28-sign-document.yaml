@@ -1,0 +1,28 @@
+# Signs a page of a document, and the signature can be changed later.
+appId: in.c1ph3rj.scanly
+name: "28 Sign document"
+tags: [documents, sign]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-one-page.yaml
+- tapOn: "Document options"
+- tapOn: "Sign document"
+- extendedWaitUntil:
+    visible: "Your signatures"
+    timeout: 30000
+- runFlow: ../subflows/draw-signature.yaml
+- tapOn: "Date"
+- assertVisible: "Duplicate"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Document options"
+    timeout: 60000
+
+# Opened again, the marks are still separate and can be changed.
+- tapOn: "Document options"
+- tapOn: "Sign document"
+- extendedWaitUntil:
+    visible: "Your signatures"
+    timeout: 30000
+- tapOn: "Cancel"
+- assertVisible: "Document options"

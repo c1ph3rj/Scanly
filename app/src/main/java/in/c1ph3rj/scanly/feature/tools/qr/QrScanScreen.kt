@@ -33,6 +33,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,14 +51,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.FlashlightOff
+import androidx.compose.material.icons.outlined.FlashlightOn
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.FlashOff
-import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Share
@@ -330,7 +331,7 @@ private fun QrScanHeader(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (torchEnabled) Icons.Outlined.FlashOn else Icons.Outlined.FlashOff,
+                        imageVector = if (torchEnabled) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
                         contentDescription = stringResource(R.string.qr_scan_torch_on_off),
                         tint = if (torchEnabled) Color(0xFF042F2A) else Color.White,
                         modifier = Modifier.size(20.dp),
@@ -353,16 +354,18 @@ private fun QrViewfinder(
     found: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val transition = rememberInfiniteTransition(label = "qr-scanline")
-    val sweep by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "qr-sweep",
-    )
+    val sweep = if (found) null else {
+        val transition = rememberInfiniteTransition(label = "qr-scanline")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1600),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "qr-sweep",
+        )
+    }
     val cornerColor = if (found) ScanTeal else Color.White
     Box(
         modifier = modifier
@@ -372,7 +375,7 @@ private fun QrViewfinder(
                 shape = RoundedCornerShape(18.dp),
             ),
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Spacer(Modifier.fillMaxSize().drawWithCache {
             val stroke = 4.dp.toPx()
             val inset = stroke / 2f
             val length = 34.dp.toPx()
@@ -383,8 +386,9 @@ private fun QrViewfinder(
 
             // Each bracket is drawn in full: nothing clips the Canvas, so the tips at the edge survive.
             // dx and dy are the directions the horizontal and vertical arms run from the corner.
+            val brackets = Path()
             fun corner(x: Float, y: Float, dx: Float, dy: Float) {
-                val path = Path().apply {
+                brackets.apply {
                     moveTo(x, y + dy * length)
                     lineTo(x, y + dy * radius)
                     arcTo(
@@ -395,24 +399,22 @@ private fun QrViewfinder(
                     )
                     lineTo(x + dx * length, y)
                 }
-                drawPath(path = path, color = cornerColor, style = cornerStroke)
             }
             corner(inset, inset, dx = 1f, dy = 1f)
             corner(right, inset, dx = -1f, dy = 1f)
             corner(right, bottom, dx = -1f, dy = -1f)
             corner(inset, bottom, dx = 1f, dy = -1f)
 
-            if (!found) {
-                val y = this.size.height * (0.08f + 0.80f * sweep)
-                drawLine(
-                    color = ScanTeal,
-                    start = Offset(12.dp.toPx(), y),
-                    end = Offset(this.size.width - 12.dp.toPx(), y),
-                    strokeWidth = 2.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
+            val margin = 12.dp.toPx()
+            val lineWidth = 2.dp.toPx()
+            onDrawBehind {
+                drawPath(brackets, color = cornerColor, style = cornerStroke)
+                if (sweep != null) {
+                    val y = size.height * (0.08f + 0.80f * sweep.value)
+                    drawLine(ScanTeal, Offset(margin, y), Offset(size.width - margin, y), lineWidth, StrokeCap.Round)
+                }
             }
-        }
+        })
     }
 }
 
@@ -562,7 +564,7 @@ private fun QrFoundCard(
                 }
                 IconButton(onClick = onDetails, modifier = Modifier.size(48.dp)) {
                     Icon(
-                        imageVector = Icons.Outlined.ChevronRight,
+                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                         contentDescription = stringResource(R.string.qr_scan_details),
                     )
                 }
@@ -616,7 +618,7 @@ private fun QrScanBottomBar(
     ) {
         QrPillButton(
             label = stringResource(R.string.qr_scan_from_photo),
-            icon = Icons.Outlined.Image,
+            icon = Icons.Outlined.AddPhotoAlternate,
             onClick = onPickPhoto,
             dark = true,
         )
@@ -761,6 +763,10 @@ private fun QrCameraPreview(
                             )
                             .build()
                         analysisUseCase = analysis
+                        val sourceTransformFactory = ImageProxyTransformFactory().apply {
+                            isUsingRotationDegrees = true
+                        }
+                        val rawTransformFactory = ImageProxyTransformFactory()
                         analysis.setAnalyzer(ContextCompat.getMainExecutor(ctx)) { imageProxy ->
                             if (disposed.get() || !armed.get() || !currentDetecting || !currentActive) {
                                 imageProxy.close()
@@ -776,9 +782,6 @@ private fun QrCameraPreview(
                                 return@setAnalyzer
                             }
                             val frameGeneration = generation
-                            val sourceTransform = ImageProxyTransformFactory().apply {
-                                isUsingRotationDegrees = true
-                            }.getOutputTransform(imageProxy)
                             val image = InputImage.fromMediaImage(
                                 mediaImage,
                                 imageProxy.imageInfo.rotationDegrees,
@@ -793,17 +796,26 @@ private fun QrCameraPreview(
                                         !currentActive || frameGeneration != generation
                                     ) return@addOnSuccessListener
                                     val targetTransform = previewView.outputTransform
-                                    val targets = if (targetTransform == null) emptyList() else barcodes.mapNotNull { barcode ->
-                                        val value = barcode.rawValue?.takeIf(String::isNotBlank) ?: return@mapNotNull null
-                                        val points = barcode.cornerPoints?.takeIf { it.size == 4 } ?: return@mapNotNull null
-                                        val mapped = points.flatMap { listOf(it.x.toFloat(), it.y.toFloat()) }.toFloatArray()
-                                        CoordinateTransform(sourceTransform, targetTransform).mapPoints(mapped)
-                                        val positions = mapped.toList().chunked(2).map { Offset(it[0], it[1]) }
-                                        if (positions.any { !it.x.isFinite() || !it.y.isFinite() ||
-                                                it.x < 0 || it.y < 0 || it.x > previewView.width || it.y > previewView.height }) {
-                                            return@mapNotNull null
+                                    val targets = if (targetTransform == null || barcodes.isEmpty()) emptyList() else {
+                                        val transform = CoordinateTransform(
+                                            sourceTransformFactory.getOutputTransform(imageProxy), targetTransform,
+                                        )
+                                        barcodes.mapNotNull { barcode ->
+                                            val value = barcode.rawValue?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+                                            val points = barcode.cornerPoints?.takeIf { it.size == 4 } ?: return@mapNotNull null
+                                            val mapped = FloatArray(8)
+                                            points.forEachIndexed { index, point ->
+                                                mapped[2 * index] = point.x.toFloat()
+                                                mapped[2 * index + 1] = point.y.toFloat()
+                                            }
+                                            transform.mapPoints(mapped)
+                                            val positions = List(4) { Offset(mapped[2 * it], mapped[2 * it + 1]) }
+                                            if (positions.any { !it.x.isFinite() || !it.y.isFinite() ||
+                                                    it.x < 0 || it.y < 0 || it.x > previewView.width || it.y > previewView.height }) {
+                                                return@mapNotNull null
+                                            }
+                                            value to positions
                                         }
-                                        value to positions
                                     }
                                     val target = targets.minByOrNull { (_, points) ->
                                         val center = points.reduce { a, b -> a + b } / 4f
@@ -818,7 +830,7 @@ private fun QrCameraPreview(
                                             try {
                                                 val matrix = Matrix()
                                                 CoordinateTransform(
-                                                    ImageProxyTransformFactory().getOutputTransform(imageProxy),
+                                                    rawTransformFactory.getOutputTransform(imageProxy),
                                                     requireNotNull(targetTransform),
                                                 ).transform(matrix)
                                                 Bitmap.createBitmap(previewView.width, previewView.height, Bitmap.Config.ARGB_8888).also {

@@ -36,10 +36,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.CallSplit
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Visibility
@@ -351,7 +350,7 @@ private fun ColumnScope.RangesStep(
             text = splitButtonLabel(uiState, plan),
             onClick = viewModel::split,
             enabled = uiState.isReady && plan.isNotEmpty(),
-            icon = Icons.AutoMirrored.Outlined.CallSplit,
+            icon = PdfReaderTool.SPLIT.icon,
         )
     }
 }
@@ -1034,7 +1033,7 @@ private fun ColumnScope.DoneStep(
             ToolSecondaryButton(
                 text = stringResource(R.string.pdf_split_save_all),
                 onClick = onSaveAll,
-                icon = Icons.Outlined.Download,
+                icon = Icons.Outlined.FileDownload,
                 loading = uiState.isSaving,
                 modifier = Modifier.weight(1f),
             )
@@ -1115,7 +1114,7 @@ private fun OutputRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.clickable(onClick = onOpen).clearAndSetSemantics { }) {
+        Box(Modifier.clip(RoundedCornerShape(3.dp)).clickable(onClick = onOpen).clearAndSetSemantics { }) {
             MiniPage(bitmap = first?.let { thumbnails[it] }, color = splitPartColor(index), width = 38.dp)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

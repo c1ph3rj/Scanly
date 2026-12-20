@@ -236,6 +236,8 @@
     <string name="export_share_off">关闭</string>
     <string name="export_share_a_password_will_be_required">打开 PDF 时需要输入密码。</string>
     <string name="export_share_password_protection">密码保护</string>
+    <string name="export_share_searchable_text">可搜索文本</string>
+    <string name="export_share_searchable_text_description">可在任意 PDF 应用中搜索、选择和复制文字。尚未读取的页面会先在此手机上读取。</string>
     <string name="export_share_cancel">取消</string>
     <string name="export_share_add_white_space_around_the">在扫描页面四周添加留白。</string>
     <string name="export_share_margins">页边距</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">浅色</string>
     <string name="settings_system">跟随系统</string>
     <string name="settings_tap_to_check">"点按即可检查 %1$s"</string>
-    <string name="settings_you_are_on_latest_is">当前版本为 %1$s，最新版本为 %2$s。</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s 已在 %2$s 上推出。"</string>
     <string name="settings_checking">正在检查 %1$s...</string>
     <string name="settings_check_for_updates">检查更新</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">开源</string>
     <string name="settings_detail_screens_try_a_different_word_or">请换个关键词，或浏览分类。</string>
     <string name="settings_detail_screens_no_answers_for">没有与“%1$s”相关的解答。</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">此分类中没有解答。</string>
     <string name="settings_detail_screens_all">全部</string>
     <string name="settings_detail_screens_search_help">搜索帮助</string>
     <string name="settings_detail_screens_help_faq">帮助和常见问题</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">版本、更新和法律信息</string>
     <string name="settings_leave_a_rating_on_google">在 Google Play 上评分</string>
     <string name="settings_more">更多</string>
-    <string name="settings_actions_scan_and_qr">快捷操作、扫描和二维码</string>
     <string name="settings_text_recognition">文字识别</string>
     <string name="settings_intelligence">智能</string>
     <string name="settings_pages_kept_documents_and_folders">"页面保留 %1$s，文档和文件夹保留 %2$s"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">两种引擎都在设备上运行，识别时绝不会上传页面。</string>
     <string name="settings_text_recognition_stays_on_your_phone">数据留在你的手机上</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit 是默认引擎。它速度快，对英语、西班牙语、法语和德语等拉丁字母语言的识别非常准确。\n\nIndra OCR 适用于其他所有语言。它可识别 100 多种语言，包括印地语、泰米尔语、孟加拉语、阿拉伯语、乌尔都语、中文、日语、韩语和泰语，还能处理混合多种语言的页面。它目前处于实验阶段，速度较慢，因此页面需要更久才能被搜索到。</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR 是默认引擎。它可识别 100 多种语言，包括印地语、泰米尔语、孟加拉语、阿拉伯语、乌尔都语、中文、日语、韩语和泰语，还能处理混合多种语言的页面。\n\nML Kit 是备用引擎。如果 Indra OCR 无法读取某页、耗时过长或停止运行，将改由 ML Kit 读取。它速度快，对英语、西班牙语、法语和德语等拉丁字母语言的识别非常准确；如果你的文档都使用这些语言，也可以选择它。"</string>
+    <string name="settings_text_recognition_fallback">"备用"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100 多种语言"</string>
     <string name="settings_text_recognition_choosing_an_engine">如何选择引擎</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">扫描后，Scanly 会识别每一页上的文字。有了这些文字，你就可以按页面内容搜索文档库，复制或分享扫描件中的文字，还能将其导出。</string>
     <string name="settings_text_recognition_what_it_does">功能介绍</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">"点击轮廓区域以仅复制该部分。"</string>
     <string name="page_text_regions_are_hidden_because_this">"区域被隐藏，因为该页面在阅读其文本后发生了更改。"</string>
     <string name="page_text_page_image_with_text_regions">"带有 %1$s 文本区域的页面图像"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">"用Indra OCR读取（实验）"</string>
+    <string name="page_text_read_with_indra_ocr">"由 Indra OCR 识别"</string>
     <string name="page_text_read_with_ml_kit_indra">"用ML Kit读取（Indra OCR无法读取此页）"</string>
     <string name="page_text_edited">"编辑"</string>
     <string name="page_text_read_again">"再读一遍"</string>
@@ -1867,6 +1869,9 @@
     <string name="settings_language_note">"文档名称、识别出的文字和你打开的 PDF 会保留原来的语言。"</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"在Scanly中打开"</string>
+    <string name="share_images_title">"添加共享的图片"</string>
+    <string name="share_images_new_document_description">"用这些图片新建文档"</string>
+    <string name="share_images_add_pages_to">"添加页面到"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">"过去 7 天"</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2065,4 +2070,48 @@
     <string name="welcome_greeting">欢迎使用</string>
     <string name="welcome_tagline">把纸质文件变成清晰、可搜索的 PDF。</string>
     <string name="welcome_no_language_match">没有与“%1$s”匹配的语言</string>
+    <string name="scan_mode_document">文档</string>
+    <string name="scan_mode_id_card">身份证件</string>
+    <string name="scan_mode_book">书籍</string>
+    <string name="scan_mode_selector_description">扫描模式</string>
+    <string name="error_could_not_save_scan_mode">无法保存扫描模式。</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">卡片反光。请稍微倾斜卡片或远离光源。</string>
+    <string name="scan_mode_id_scan_the_front">请将卡片正面放入框内</string>
+    <string name="scan_mode_id_scan_the_back">请将卡片背面放入框内</string>
+    <string name="scan_mode_id_flip_the_card">正面已保存。请翻转卡片扫描背面。</string>
+    <string name="scan_mode_id_card_saved_next">卡片已保存。扫描下一张卡片或点按“完成”。</string>
+    <string name="scan_mode_id_front_of_card">卡片正面</string>
+    <string name="scan_mode_id_back_of_card">卡片背面</string>
+    <string name="scan_mode_id_skip_back">仅正面</string>
+    <string name="scan_mode_book_frame_one_page">将打开的书的一页放入框内</string>
+    <string name="scan_mode_book_turn_the_page">页面已保存。请翻页。</string>
+    <string name="tools_catalog_scan_id_card">扫描身份证件</string>
+    <string name="tools_catalog_front_and_back">正面和背面</string>
+    <string name="tools_catalog_scan_book">扫描书籍</string>
+    <string name="tools_catalog_page_by_page">逐页扫描，无需动手</string>
+    <string name="id_card_export_title">身份证件</string>
+    <string name="id_card_export_separate_pages">分页</string>
+    <string name="id_card_export_separate_pages_description">卡片每一面单独成页。</string>
+    <string name="id_card_export_id_copy">证件复印件</string>
+    <string name="document_page_label_id_front">%1$s · 正面</string>
+    <string name="document_page_label_id_back">%1$s · 背面</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">太反光啦！把卡片稍微倾斜一下吧。</string>
+    <string name="library_wide_all_documents">所有文档</string>
+    <string name="library_wide_column_name">名称</string>
+    <string name="library_wide_column_modified">修改时间</string>
+    <string name="library_wide_open">打开</string>
+    <string name="library_wide_no_selection_title">选择文档</string>
+    <string name="document_find_text">在文档中查找</string>
+    <string name="document_find_previous">上一处匹配</string>
+    <string name="document_find_next">下一处匹配</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">资料库侧栏</string>
+    <string name="library_resize_sidebar">调整资料库侧栏宽度</string>
+    <string name="page_editor_tool_rotate">旋转</string>
+    <string name="id_large_copy">放大复印</string>
+    <string name="id_large_copy_detail">将正反面放大到同一张纸上。</string>
+    <string name="book_side_by_side">左右两页</string>
+    <string name="book_stacked">上下两页</string>
+    <string name="share_sheet_this_page">此页</string>
+    <string name="share_sheet_whole_document">整个文档</string>
 </resources>

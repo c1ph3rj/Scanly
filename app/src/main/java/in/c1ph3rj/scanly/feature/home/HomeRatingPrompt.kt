@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -30,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -38,7 +40,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import `in`.c1ph3rj.scanly.feature.components.ScanlyModalBottomSheet
 import android.widget.Toast
 import `in`.c1ph3rj.scanly.feature.rating.launchRating
@@ -65,11 +70,15 @@ fun HomeRatingPromptHost(viewModel: HomeViewModel) {
     val promptEligible by viewModel.showRatingPrompt.collectAsStateWithLifecycle()
     var sheetVisible by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(promptEligible) {
+    // Home stays composed behind the other tabs; the wait only counts while it is the one shown.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(promptEligible, lifecycle) {
         if (promptEligible) {
-            delay(RATING_PROMPT_DELAY_MILLIS)
-            viewModel.onRatingPromptPresented()
-            sheetVisible = true
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                delay(RATING_PROMPT_DELAY_MILLIS)
+                viewModel.onRatingPromptPresented()
+                sheetVisible = true
+            }
         }
     }
 
@@ -161,6 +170,7 @@ private fun AnimatedRatingStars(onRate: () -> Unit) {
         // (padding applied after clickable was not tappable).
         modifier = Modifier
             .defaultMinSize(minHeight = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onRate)
             .semantics(mergeDescendants = true) {
                 contentDescription = appString(R.string.home_rating_prompt_rate_scanly_opens_google_play)

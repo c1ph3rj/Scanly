@@ -1,0 +1,27 @@
+# The same document and tabs work on foldable, tablet and landscape screens, changed while running.
+appId: in.c1ph3rj.scanly
+name: "38 Screen sizes"
+tags: [layout]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-two-pages.yaml
+- runFlow:
+    file: ../subflows/check-screen-size.yaml
+    env:
+      SCREEN: "screen-foldable"
+- runFlow:
+    file: ../subflows/check-screen-size.yaml
+    env:
+      SCREEN: "screen-tablet"
+- runFlow:
+    file: ../subflows/check-screen-size.yaml
+    env:
+      SCREEN: "screen-tablet-land"
+- runFlow:
+    file: ../subflows/check-screen-size.yaml
+    env:
+      SCREEN: "screen-phone-land"
+- runFlow:
+    file: ../subflows/check-screen-size.yaml
+    env:
+      SCREEN: "screen-phone"

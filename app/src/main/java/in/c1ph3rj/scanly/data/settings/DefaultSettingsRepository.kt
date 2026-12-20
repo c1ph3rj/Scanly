@@ -19,10 +19,10 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyError
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.domain.model.LicenseInfo
 import `in`.c1ph3rj.scanly.domain.model.SettingsContent
-import `in`.c1ph3rj.scanly.domain.model.SettingsFaq
 import `in`.c1ph3rj.scanly.domain.model.ThemeMode
 import `in`.c1ph3rj.scanly.domain.model.ExportDestination
 import `in`.c1ph3rj.scanly.domain.model.DocumentCornerModel
+import `in`.c1ph3rj.scanly.data.text.indra.IndraAvailability
 import `in`.c1ph3rj.scanly.domain.model.OcrEngine
 import `in`.c1ph3rj.scanly.domain.repository.SettingsRepository
 import java.io.IOException
@@ -44,6 +44,7 @@ private val Context.settingsDataStore by preferencesDataStore(
 class DefaultSettingsRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val dispatchers: ScanlyDispatchers,
+    private val indraAvailability: IndraAvailability = IndraAvailability(context),
 ) : SettingsRepository {
 
     /** Reads fall back to defaults when the preferences file cannot be read, instead of crashing. */
@@ -109,9 +110,13 @@ class DefaultSettingsRepository @Inject constructor(
     override suspend fun getOcrEngine(): OcrEngine =
         ocrEngineFromStorage(safeData.first()[ocrEngineKey])
 
-    /** Unknown or missing values fall back to ML Kit, the default engine. */
+    /**
+     * The engine the user picked; until they pick one (or for an unknown value), the default:
+     * Indra OCR when this build ships its models, ML Kit otherwise. ML Kit stays the fallback for
+     * every page Indra can't read, so making Indra the default never leaves a page unread.
+     */
     private fun ocrEngineFromStorage(value: String?): OcrEngine =
-        OcrEngine.entries.firstOrNull { it.name == value } ?: OcrEngine.ML_KIT
+        OcrEngine.entries.firstOrNull { it.name == value } ?: indraAvailability.defaultEngine
 
     override fun observeExportDestination(): Flow<ExportDestination> =
         safeData.map { preferences ->
@@ -191,7 +196,6 @@ class DefaultSettingsRepository @Inject constructor(
         withContext(dispatchers.io) {
             runCatching {
                 SettingsContent(
-                    faqs = readFaqs(),
                     licenses = readLicenses(),
                     developerWebsite = developerWebsite,
                     appVersionLabel = packageVersionLabel(),
@@ -208,23 +212,6 @@ class DefaultSettingsRepository @Inject constructor(
                 },
             )
         }
-
-    private fun readFaqs(): List<SettingsFaq> {
-        val jsonArray = JSONArray(readAsset(faqsAssetPath))
-        return buildList {
-            for (index in 0 until jsonArray.length()) {
-                val item = jsonArray.getJSONObject(index)
-                add(
-                    SettingsFaq(
-                        id = item.getString("id"),
-                        question = item.getString("question"),
-                        answer = item.getString("answer"),
-                        category = item.optString("category").ifBlank { "General" },
-                    ),
-                )
-            }
-        }
-    }
 
     private fun readLicenses(): List<LicenseInfo> {
         val jsonArray = JSONArray(readAsset(licensesAssetPath))
@@ -334,7 +321,6 @@ class DefaultSettingsRepository @Inject constructor(
         val automaticModelSelectionKey = booleanPreferencesKey("automatic_document_model_selection")
         val documentGateEnabledKey = booleanPreferencesKey("document_gate_enabled")
         val ocrEngineKey = stringPreferencesKey("ocr_engine")
-        const val faqsAssetPath = "settings/faqs.json"
         const val licensesAssetPath = "settings/licenses.json"
         const val developerWebsite = ""
     }

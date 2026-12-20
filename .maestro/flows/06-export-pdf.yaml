@@ -1,0 +1,33 @@
+# A two-page document is saved as a PDF, and that file opens again with two pages.
+appId: in.c1ph3rj.scanly
+name: "06 Export PDF"
+tags: [smoke, documents, export]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-two-pages.yaml
+- runFlow:
+    file: ../subflows/rename-document.yaml
+    env:
+      TITLE: "maestro export ${RUN_ID}"
+- tapOn: "Document options"
+- tapOn: "Export & share"
+- tapOn: "Export PDF"
+- assertVisible: "Searchable text"
+- tapOn: "Continue"
+- assertVisible: "Downloads/Scanly"
+- tapOn: "Save PDF"
+- extendedWaitUntil:
+    visible: "Saved maestro_export_${RUN_ID}.pdf to Downloads/Scanly"
+    timeout: 120000
+- tapOn: "Back"
+
+- tapOn:
+    id: "scanly_nav_tools"
+- tapOn: "Read PDF"
+- runFlow:
+    file: ../subflows/pick-pdf-from-phone.yaml
+    env:
+      FILE: "maestro_export_${RUN_ID}.pdf"
+- extendedWaitUntil:
+    visible: "1 / 2"
+    timeout: 30000

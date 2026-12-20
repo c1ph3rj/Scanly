@@ -110,6 +110,29 @@ Ambiguous live (and post-processing) results may be **conditionally verified wit
 - Strong **off-centre** gutter → trim the smaller adjacent-page sliver and keep the dominant page
 - **Centred** gutter with two plausible pages → suppress outline / ask user to move closer
 
+### Scan modes (`CaptureModeStrategy`)
+
+Each `ScanMode` has its own gate policy, gutter analysis, quad limits, hold time and message after a capture. Document mode keeps the values described above.
+
+| Mode | What changes |
+| --- | --- |
+| ID card | Looks inside a card-shaped guide (`ScanGuide.card`), accepts smaller subjects near the centre, skips gutter analysis, holds for a shorter time, and waits while glare covers the card |
+| Book | Looks inside a page guide, trims the facing page on the saved photo too, only lets screens block the gate, and waits for the page to turn |
+
+**Card shape.** Cards are accepted from 1.14 to 2.10 (long side / short side), which covers formats from about 1.25 to 1.9 with room for a tilted camera. `CardEdgeFinder` follows the card's own edges. The ID-1 shape (85.60 × 53.98 mm) only decides between outlines that are otherwise equally good.
+
+**Card direction.** The guide starts in landscape. `CardOrientationTracker` turns it after 4 detections of a card the other way round over at least 500 ms; one detection that agrees with the guide starts the count again. It never turns during a capture. **Card direction** (`CardOrientationControl`) fixes it or hands it back to detection. The direction travels with the photo in `PageCaptureDraft.cardOrientation`, so the saved photo is searched the same way, and the back of a card starts the way its front was. It is not stored in the database.
+
+Measured with `IdCardDetectionDeviceTest` (224 generated photos per run, worst corner within 4 % of the card's diagonal):
+
+| | Accurate | Standard |
+| --- | --- | --- |
+| Live, landscape guide | 217 | 214 |
+| Live, matching guide | 218 | 214 |
+| Saved photos, matching guide | 216 | 212 |
+
+Cards on lined paper are the weakest case (20 to 24 of 28).
+
 ### Quality feedback (`CaptureFrameQualityAnalyzer`)
 
 Analyzes preview frames and surfaces hints for:
@@ -135,7 +158,7 @@ Capture fires when gate (if enabled), geometry policy, stability, and quality th
 ### Camera controls
 
 - **Torch/flash** toggle
-- **Alignment grid** overlay toggle
+- **Alignment grid** overlay toggle (Document and Book modes); **Card direction** takes its place in ID card mode
 - **Tap-to-focus** on preview
 - **Auto-capture** enable/disable
 

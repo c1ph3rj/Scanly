@@ -1,5 +1,10 @@
 package `in`.c1ph3rj.scanly.feature.preview
 
+import `in`.c1ph3rj.scanly.domain.usecase.RecordPositiveMomentUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ReadTextForSearchablePdfUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.PrepareDocumentPdfShareUseCase
+import `in`.c1ph3rj.scanly.domain.model.defaultPdfExportOptions
+import kotlinx.coroutines.Job
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,6 +35,10 @@ data class PageImagePreviewUiState(
     val isLoading: Boolean = true,
     val missingPage: Boolean = false,
     val isDeleting: Boolean = false,
+    /** Progress text while the whole document is being made into a PDF to share; null when idle. */
+    val shareMessage: String? = null,
+    /** Only the text-reading step before the PDF can be stopped. */
+    val canCancelShare: Boolean = false,
 ) {
     val page: ScanPage?
         get() = pages.firstOrNull { it.id == selectedPageId }
@@ -54,7 +63,12 @@ class PageImagePreviewViewModel @Inject constructor(
     observePageUseCase: ObservePageUseCase,
     observeDocumentPagesUseCase: ObserveDocumentPagesUseCase,
     private val movePageToTrashUseCase: MovePageToTrashUseCase,
+    private val prepareDocumentPdfShareUseCase: PrepareDocumentPdfShareUseCase,
+    private val readTextForSearchablePdfUseCase: ReadTextForSearchablePdfUseCase,
+    private val recordPositiveMomentUseCase: RecordPositiveMomentUseCase,
 ) : ViewModel() {
+    private var shareJob: Job? = null
+
     private val pageId: String = checkNotNull(savedStateHandle[PageImagePreviewDestination.pageIdArgument])
 
     private val _uiState = MutableStateFlow(PageImagePreviewUiState())
@@ -85,12 +99,11 @@ class PageImagePreviewViewModel @Inject constructor(
                         openedPageId = pageId,
                         pages = orderedPages,
                     )
-                    PageImagePreviewUiState(
+                    currentState.copy(
                         pages = orderedPages,
                         selectedPageId = selectedPageId,
                         isLoading = false,
                         missingPage = selectedPageId == null,
-                        isDeleting = currentState.isDeleting,
                     )
                 }
             }
@@ -127,6 +140,45 @@ class PageImagePreviewViewModel @Inject constructor(
                 ),
             )
         }
+    }
+
+    /** Shares every page as one PDF, laid out as the export screen would by default. */
+    fun shareDocument() {
+        val pages = _uiState.value.pages
+        val documentId = pages.firstOrNull()?.documentId ?: return
+        if (shareJob?.isActive == true) return
+        val options = defaultPdfExportOptions(pages)
+        val preparing = appString(R.string.document_detail_preparing_pdf)
+        shareJob = viewModelScope.launch {
+            _uiState.update { it.copy(shareMessage = preparing) }
+            try {
+                readTextForSearchablePdfUseCase.forDocument(documentId, options) { done, total ->
+                    if (done < total) {
+                        _uiState.update {
+                            it.copy(
+                                shareMessage = appString(R.string.page_text_reading_page_of, done + 1, total),
+                                canCancelShare = true,
+                            )
+                        }
+                    }
+                }
+                _uiState.update { it.copy(shareMessage = preparing, canCancelShare = false) }
+                when (val result = prepareDocumentPdfShareUseCase(documentId, options)) {
+                    is ScanlyResult.Success -> {
+                        recordPositiveMomentUseCase()
+                        _events.send(PageImagePreviewEvent.ShareFiles(result.value))
+                    }
+                    is ScanlyResult.Failure -> _events.send(PageImagePreviewEvent.ShowMessage(result.error.message))
+                }
+            } finally {
+                // Also after Cancel, which ends the job without a result.
+                _uiState.update { it.copy(shareMessage = null, canCancelShare = false) }
+            }
+        }
+    }
+
+    fun cancelShare() {
+        if (_uiState.value.canCancelShare) shareJob?.cancel()
     }
 
     fun deletePage(pageId: String) {

@@ -27,13 +27,23 @@ Home quick actions are **Scan**, **Import**, and **Folder**. Only **Scan** opens
 
 **Import** opens the gallery picker (up to 50 images; see below). **Folder** opens folder creation with a suggested name.
 
-Home shows **New folder**, up to three recent folders (plus **View all** when there are more), and the four most recently updated documents. Tap a row to open it, or **See all** to browse the full Library. Recent files and folders use the same presentation as Library. A closable Pip tip may appear under the greeting once a day.
+Home shows **New folder**, up to three recent folders (plus **View all** when there are more), and the four most recently updated documents. Tap a row to open it, or **See all** to browse the full Library. Below them are three **Tools**, in tiles as large as the Scan, Import and Folder cards, that change to the ones you use most; **View all tools** opens the Tools tab, and holding a tool opens its help. Recent files and folders use the same presentation as Library. A closable Pip tip may appear under the greeting once a day.
+
+### ID cards and books
+
+Use the switcher above the shutter (beside the preview in landscape), or **Scan ID card** / **Scan book** in **Tools**.
+
+- **ID card**: place the front of the card inside the frame, then flip it for the back. Tap **Front only** if you don't need the back. If a lamp reflects on the card, tilt it slightly.
+- **Upright cards**: the frame starts in landscape and turns by itself when it sees an upright card. Use the **Card direction** button at the top to choose **Landscape** or **Portrait** yourself, or **Automatic** to let Scanly decide. Cards that are squarer or longer than a bank card work too.
+- **Book**: frame one page of the open book. When it is saved, turn the page and Scanly captures the next one.
+
+The document remembers its mode, so pages you add later start in the same one.
 
 ### From Library
 
 Same scan flow — create a new document from the Library FAB menu.
 
-Library opens in a document grid. Use the grid/list controls beside **Last modified** to change layout, and tap the sort label for other ordering options. **All** includes documents in folders; a folder chip filters to its members. **Folders** opens folder management. Tap the magnifying glass for a separate search screen that always includes both documents and folders. Search matches names, including documents inside folders; returning to Library keeps its filters independent of the search query.
+Library opens in a document grid. Use the grid/list controls beside **Last modified** to change layout, and tap the sort label for other ordering options. **All** includes documents in folders; a folder chip filters to its members. **Folders** opens folder management. On a phone, your folders sit on a shelf above the documents: **See all** turns the shelf into a grid of every folder right there, each folder sliding into place, and Back returns to the shelf. Tap the magnifying glass for a separate search screen that always includes both documents and folders. Search matches names, including documents inside folders; returning to Library keeps its filters independent of the search query.
 
 The list layout joins compact rows on one shared card background with internal dividers, full-page thumbnails, filenames, page counts, and relative dates such as **Today**. Grid items do not display document tags. The overflow action stays within each card, and tapping a grid tile highlights only that tile's rounded bounds.
 
@@ -58,9 +68,10 @@ The list layout joins compact rows on one shared card background with internal d
 
 1. From **document detail**, tap a page tile (portrait paper preview with a page number).
 2. **Page preview** opens — swipe between pages.
-3. Pinch or double-tap to zoom. Double-tap again, or use the fit-to-screen action, to reset the image.
+3. Pinch or double-tap to zoom in on that spot. Double-tap again, or use the fit-to-screen action, to reset the image. Swipe past the edge of a zoomed page to go to the next one.
 4. The zoom level appears only while the page is enlarged.
 5. Tap edit to open the **page editor**.
+6. Tap **Share** to send **This page** as an image or the **Whole document** as a PDF. Documents with one page share straight away.
 
 ### Page editor
 
@@ -108,7 +119,31 @@ The same overflow also opens the PDF tools — Compress, Merge, Split into PDFs,
 
 Documents without a `groupId` appear alongside foldered documents in Library's **All** view. A folder chip shows only documents assigned to that folder.
 
+## Tagging documents
+
+Tags work alongside folders: a document lives in one folder at most, but can carry any number of tags. A receipt can be both *Travel* and *Reimbursable*.
+
+1. Open a document and tap ⋮ › **Edit tags**. Once you have made a tag, documents also show their tags under the folder and date; tap them to edit.
+2. Tap tags to turn them on or off, or type a name and tap **Create** to make a new one. A name you already have (in any case) picks that tag.
+3. Tap **Done**.
+
+In **Library › Search**, open **Filters** and pick one or more tags and choose whether documents must carry any or all of them, or look for untagged documents. Typing a tag's name also finds its documents, and `-travel` leaves out documents tagged Travel.
+
+Manage tags in **Settings › Tags**: create, rename, or delete them. Deleting a tag removes it from documents but keeps the documents. Documents in Recently deleted keep their tags if you restore them, and splitting a document copies its tags to each part.
+
+## Naming templates
+
+Scanly suggests names like "Scan 21-Nov-2026 10:49 am". To use your own pattern, open **Settings › Naming templates** and tap **Add**:
+
+- Type a pattern and tap a placeholder to insert it: `{date}`, `{time}`, `{datetime}`, `{iso}` (2026-11-21), `{year}`, `{month}`, `{day}`, `{weekday}`, and `{n}`, a number that counts up so names stay unique. Example: `Receipt {iso} {n}`.
+- The preview shows what a name would look like today.
+- Pick a template as the **Default name** to use it for new documents, the Scan shortcut, and imported or shared images, or keep the built-in.
+
+Templates also join the built-in formats when you tap **Suggest name** while naming a new document. **Clear all data** keeps your templates.
+
 ## Exporting and sharing
+
+The PDF tools for a document (Compress, Merge with other PDFs, Split into PDFs, Password protect, Add watermark, Save pages as images) are under ⋮ › **PDF tools**. Each makes a new file from a copy; the scan itself never changes.
 
 ### Single document
 
@@ -122,11 +157,15 @@ From **document detail**:
 
 Before saving or sharing a PDF, choose:
 
+- searchable text (on by default): the page text is added invisibly, so the PDF can be searched and its words selected and copied in any PDF app; pages not read yet are read first
 - optional password protection (enter and confirm a 4–64 character open password)
 - no page number, or a number at the lower left, bottom center, or lower right
 - auto orientation per scanned page, portrait, or landscape
 - auto fit, A3, A4, A5, B4, B5, Letter, Tabloid, Legal, Executive, Postcard, American foolscap, or European foolscap
 - no, small, or large margins
+- for ID cards: **Large copy** (front and back enlarged on one sheet), **ID copy** (real card size), or **Separate pages**. With **Auto fit**, ID copy cuts the page to the card; on a paper size such as A4, cards start at the top and several share a sheet
+- for book pages: **Two side by side**, **Two stacked**, or separate pages
+- for other documents, the same layouts are under **Page size**: ID card layouts when there are exactly two pages, book layouts when there are two or more
 
 When password protection is enabled, send the password to the recipient separately from the PDF.
 
@@ -159,7 +198,7 @@ Saved exports go to `Downloads/Scanly` by default. Change the base folder from *
 2. Use **Text** to read and select recognized text, or **On page** to see text regions over the scan.
 3. Copy or share a page or all pages. Edit recognition when needed; corrections are kept and used in later searches.
 
-Page text is recognized on-device with a bundled ML Kit model. Existing pages are indexed in the background after upgrade; search indicates when indexing is still in progress.
+Page text is recognized on your phone with Indra OCR, or ML Kit when Indra can't read a page. Existing pages are indexed in the background after upgrade; search indicates when indexing is still in progress.
 
 ## Sign documents
 
@@ -199,7 +238,7 @@ The main Settings list is a short hub. Open a row for the full controls.
 2. **Automatic model selection** is on by default: Scanly times Lite/Standard/High on this device and picks responsive live + accurate post models. Turn it off to choose **Live preview** and **Post-processing** models manually (Lite, Standard, High, Accurate).
 3. Keep **Physical-document gate** on to reject screens and non-documents before edge detection (recommended). Turn it off only for troubleshooting.
 4. Open **Model benchmark** to run your own photos through the gate and all corner models and review timings (local-only; nothing is uploaded).
-5. Under **Text recognition (experimental)**, choose **ML Kit** (default, recommended) or **Indra OCR**. Indra OCR is slower than ML Kit. If it can't read a page, ML Kit reads that page instead, and the page's text screen says so. If Indra stops unexpectedly twice, it is **paused** and a warning appears; select Indra OCR again to retry. **Re-read existing pages** appears under the selector when other pages were read with a different engine; tap it and confirm to re-read them in the background (switching engines offers it once). Text you edited is kept. When a page's text screen offers **Read again**, it re-reads that page with the selected engine.
+5. Under **Text recognition (experimental)**, choose **Indra OCR** (default when the build includes its models; reads 100+ languages) or **ML Kit** (the fallback; fast and very accurate for Latin-script languages). Indra OCR is slower than ML Kit. If it can't read a page, ML Kit reads that page instead, and the page's text screen says so. If Indra stops unexpectedly twice, it is **paused** and a warning appears; select Indra OCR again to retry. **Re-read existing pages** appears under the selector when other pages were read with a different engine; tap it and confirm to re-read them in the background (switching engines offers it once). Text you edited is kept. When a page's text screen offers **Read again**, it re-reads that page with the selected engine.
 
 ### Storage usage
 
@@ -218,12 +257,16 @@ Library backup and restore are not available in v1.0.18.
 
 1. Tap **Clear all data** in Settings.
 2. Confirm the destructive action.
-3. All documents, pages, groups, files, export cache, and thumbnails are removed.
+3. All documents, pages, groups, tags, files, export cache, images and PDFs shared in from other apps, and thumbnails are removed. Naming templates and other settings are kept.
 4. **Cannot be undone.**
 
-### FAQs and licenses
+### Help & FAQ
 
-Open **Settings → FAQs** or **Settings → Open-source licenses** for bundled support content.
+Open **Settings → Help & FAQ**, or press and hold a tool on Home, in **Tools** or in a document's **PDF tools** to go straight to its help. Tap a topic to open it, search for a word, or pick a category. Tool topics have a button that opens the tool. If nothing fits, **Send feedback** is at the end of the list.
+
+### Licenses
+
+Open **Settings → About → Open-source licenses**.
 
 ### Send feedback and rate Scanly
 
@@ -244,9 +287,14 @@ Manually checks the update channel built into the installed app. GitHub builds c
 1. Long-press an empty area on the Android home screen → **Widgets**.
 2. Find **Scanly** and choose:
    - **Scanly actions** — Scan · Import · QR · Library
+   - **Scanly Tools** — your three most used tools and **All tools**
+   - **Scanly Recent documents** — your latest documents; tap one to open it
    - **Scanly Scan** — one-tap camera scan
+   - **Scanly ID card** — the camera in ID card mode
    - **Scanly QR** — open the QR tool
-3. Place the widget on the home screen.
+3. Place the widget on the home screen. The first three can be resized.
+
+**Settings → Widgets** shows a preview of each and can add them for you, if your launcher supports it. Recent documents shows names and first pages to anyone who can see your home screen.
 
 ### Launcher quick actions
 
@@ -258,7 +306,7 @@ Long-press the Scanly app icon to open shortcuts for **Scan**, **QR**, **Import*
 | --- | --- |
 | Scan | Creates a document with a suggested title and opens the camera session |
 | Import | Opens the file picker (up to 50 images) and creates an imported document |
-| QR | Opens Tools → QR in scan mode |
+| QR | Opens the QR tool in scan mode; Back returns to where you were |
 | Library | Opens the Library tab |
 
 If onboarding has not finished yet, the action waits until onboarding completes, then continues.
@@ -270,7 +318,7 @@ Open the **Tools** tab for QR and offline PDF utilities. Pick a PDF from the dev
 | Tool | What you do |
 | --- | --- |
 | QR | **Scan** a code (copy or open a link) or **Create** one from a URL or message |
-| Reader | Read a PDF with the full title, page n of m, page-by-page or continuous scroll, pinch-zoom, and tap to hide the bars. The ⋮ menu shares the file, jumps to **All pages**, opens it in any PDF tool below (Back returns to the reader), or opens another PDF |
+| Reader | Read a PDF with the full title, page n of m, page-by-page or continuous scroll, pinch or double-tap to zoom, and tap to hide the bars. The ⋮ menu shares the file, jumps to **All pages**, opens it in any PDF tool below (Back returns to the reader), or opens another PDF |
 | Merge | Add two or more PDFs in listed order, then combine them |
 | Split | Cut one PDF into several: custom page ranges, every N pages, or extract chosen pages |
 | Compress | Choose High / Balanced / Smallest quality, then reduce file size |
@@ -284,6 +332,8 @@ When a PDF is ready, preview it in Scanly, then save or share.
 ### Open PDFs from other apps
 
 In Files, Gmail, Drive, WhatsApp, or any app that opens or shares PDFs, choose **Open in Scanly**. The PDF opens in Scanly's reader, where the ⋮ menu offers every PDF tool. Scanly works on a copy; the original file is never changed.
+
+To turn photos you already have into pages, select one or more images in Photos, Files, WhatsApp or another app, tap **Share**, and choose **Scanly**. Pick **New document**, or a document from the list to add the images to it as pages. Up to 50 images are added at a time, cleaned up the same way as images imported from inside Scanly.
 
 ## Permissions
 

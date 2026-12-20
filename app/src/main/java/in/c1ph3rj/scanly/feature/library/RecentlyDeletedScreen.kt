@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -85,6 +84,7 @@ import `in`.c1ph3rj.scanly.feature.components.LibraryListItem
 import `in`.c1ph3rj.scanly.feature.components.PipEmptyState
 import `in`.c1ph3rj.scanly.feature.components.ScanlyConfirmDialog
 import `in`.c1ph3rj.scanly.feature.components.ScanlyDetailScaffold
+import `in`.c1ph3rj.scanly.feature.components.ScanlyDropdownMenu
 import `in`.c1ph3rj.scanly.feature.pip.PipMood
 import kotlinx.coroutines.flow.collectLatest
 import `in`.c1ph3rj.scanly.R
@@ -529,7 +529,7 @@ private fun RowQuickMenu(
     onSelect: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    ScanlyDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
             text = { Text(stringResource(R.string.recently_deleted_restore)) },
             leadingIcon = { Icon(Icons.Outlined.Restore, contentDescription = null) },

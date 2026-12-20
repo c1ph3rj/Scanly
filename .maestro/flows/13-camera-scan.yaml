@@ -1,0 +1,27 @@
+# With camera access, a scan session opens, captures a page and closes.
+appId: in.c1ph3rj.scanly
+name: "13 Camera scan"
+tags: [camera]
+---
+- runFlow: ../subflows/start-clean.yaml
+- stopApp
+- launchApp:
+    permissions:
+      camera: allow
+- tapOn: "Scan"
+- assertVisible: "New scan"
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "Close camera"
+    timeout: 20000
+- assertVisible: "Scan mode"
+- assertVisible: "No captures"
+- runFlow:
+    file: ../subflows/capture-until.yaml
+    env:
+      RESULT: "Done, review 1 page"
+- tapOn: "Done, review 1 page"
+- extendedWaitUntil:
+    visible: "Page 1"
+    timeout: 30000
+- assertVisible: "1 page"

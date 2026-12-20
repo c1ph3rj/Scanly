@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.sign.create
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -25,13 +26,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -485,7 +485,7 @@ private fun SignatureUploadArea(
                 text = if (isInitials) stringResource(R.string.signature_create_choose_where_your_initials_are) else stringResource(R.string.signature_create_choose_where_your_signature_is),
             )
             SignatureSourceRow(
-                icon = Icons.Outlined.PhotoLibrary,
+                icon = Icons.Outlined.AddPhotoAlternate,
                 title = stringResource(R.string.signature_create_photos),
                 caption = stringResource(R.string.signature_create_pick_a_photo_of_your),
                 onClick = onChoosePhoto,
@@ -497,7 +497,7 @@ private fun SignatureUploadArea(
                 onClick = onChooseFile,
             )
             SignatureSourceRow(
-                icon = Icons.Outlined.DocumentScanner,
+                icon = ScanlyIcons.Scan,
                 title = stringResource(R.string.signature_create_scanned_page),
                 caption = stringResource(R.string.signature_create_use_a_page_you_scanned),
                 onClick = onOpenScanned,

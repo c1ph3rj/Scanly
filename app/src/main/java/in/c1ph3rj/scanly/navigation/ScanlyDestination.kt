@@ -79,6 +79,12 @@ object ToolsImageTextDestination {
 
 object LibrarySearchDestination {
     const val route = "library/search"
+    const val scopeArgument = "scope"
+    const val routePattern = "$route?$scopeArgument={$scopeArgument}"
+
+    /** [scopeKey] is a Library scope (a folder, unfiled scans or a document type) to start filtered by. */
+    fun route(scopeKey: String?): String =
+        if (scopeKey == null) route else "$route?$scopeArgument=" + Uri.encode(scopeKey)
 }
 
 /** Recently deleted: trashed folders and documents (7 days) and pages (2 days). */
@@ -164,6 +170,12 @@ object LegalDocumentDestination {
 
 object SettingsFaqDestination {
     const val route = "settings/faq"
+    const val toolIdArgument = "toolId"
+    const val routePattern = "$route?$toolIdArgument={$toolIdArgument}"
+
+    /** [toolId] is a ToolActionId name: Help & FAQ opens at that tool's section. */
+    fun createRoute(toolId: String? = null): String =
+        if (toolId == null) route else "$route?$toolIdArgument=$toolId"
 }
 
 object SettingsLicensesDestination {
@@ -206,6 +218,14 @@ object SettingsAboutDestination {
     const val route = "settings/about"
 }
 
+object SettingsTagsDestination {
+    const val route = "settings/tags"
+}
+
+object SettingsNamingTemplatesDestination {
+    const val route = "settings/naming"
+}
+
 object SettingsModelBenchmarkDestination {
     const val route = "settings/model-benchmark"
 }
@@ -213,7 +233,13 @@ object SettingsModelBenchmarkDestination {
 object GroupDetailDestination {
     private const val base = "group"
     const val groupIdArgument = "groupId"
-    const val routePattern = "$base/{$groupIdArgument}"
+    const val actionArgument = "action"
+    const val routePattern = "$base/{$groupIdArgument}?$actionArgument={$actionArgument}"
 
-    fun route(groupId: String): String = "$base/$groupId"
+    /** Opens the folder with its add-documents or export sheet already showing. */
+    const val ADD_DOCUMENTS = "add"
+    const val EXPORT = "export"
+
+    fun route(groupId: String, action: String? = null): String =
+        if (action == null) "$base/$groupId" else "$base/$groupId?$actionArgument=$action"
 }

@@ -236,6 +236,8 @@
     <string name="export_share_off">Uit</string>
     <string name="export_share_a_password_will_be_required">Er is een wachtwoord nodig om de PDF te openen.</string>
     <string name="export_share_password_protection">Wachtwoordbeveiliging</string>
+    <string name="export_share_searchable_text">Doorzoekbare tekst</string>
+    <string name="export_share_searchable_text_description">Zoek, selecteer en kopieer woorden in elke PDF-app. Pagina\'s die nog niet zijn gelezen, worden eerst op deze telefoon gelezen.</string>
     <string name="export_share_cancel">Annuleren</string>
     <string name="export_share_add_white_space_around_the">Voeg witruimte toe rond de gescande pagina.</string>
     <string name="export_share_margins">Marges</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">Licht</string>
     <string name="settings_system">Systeem</string>
     <string name="settings_tap_to_check">"Tik om %1$s te controleren"</string>
-    <string name="settings_you_are_on_latest_is">Je gebruikt %1$s. Nieuwste is %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s is beschikbaar op %2$s."</string>
     <string name="settings_checking">%1$s controleren...</string>
     <string name="settings_check_for_updates">Controleren op updates</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">Open source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Probeer een ander woord of blader door een categorie.</string>
     <string name="settings_detail_screens_no_answers_for">Geen antwoorden voor “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">Geen antwoorden in deze categorie.</string>
     <string name="settings_detail_screens_all">Alle</string>
     <string name="settings_detail_screens_search_help">Zoeken in Help</string>
     <string name="settings_detail_screens_help_faq">Help en veelgestelde vragen</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">Versie, updates en juridische info</string>
     <string name="settings_leave_a_rating_on_google">Laat een beoordeling achter op Google Play</string>
     <string name="settings_more">Meer</string>
-    <string name="settings_actions_scan_and_qr">Acties, Scannen en QR</string>
     <string name="settings_text_recognition">Tekstherkenning</string>
     <string name="settings_intelligence">Intelligentie</string>
     <string name="settings_pages_kept_documents_and_folders">"Pagina\'s %1$s bewaard, documenten en mappen %2$s"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">Beide engines draaien op het apparaat. Pagina\'s worden nooit geüpload om ze te lezen.</string>
     <string name="settings_text_recognition_stays_on_your_phone">Blijft op je telefoon</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit is de standaard. Het is snel en zeer nauwkeurig voor talen met Latijns schrift, zoals Engels, Spaans, Frans en Duits.\n\nIndra OCR is voor al het andere. Het leest 100+ talen, waaronder Hindi, Tamil, Bengaals, Arabisch, Urdu, Chinees, Japans, Koreaans en Thai, en kan pagina\'s met gemengde talen aan. Het is experimenteel en trager, dus het duurt langer voordat pagina\'s doorzoekbaar zijn.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR is de standaard. Het leest 100+ talen, waaronder Hindi, Tamil, Bengaals, Arabisch, Urdu, Chinees, Japans, Koreaans en Thai, en kan pagina's met gemengde talen aan.\n\nML Kit is de terugval. Als Indra OCR een pagina niet kan lezen, te lang duurt of stopt, leest ML Kit hem. Het is snel en zeer nauwkeurig voor talen met Latijns schrift, zoals Engels, Spaans, Frans en Duits, dus je kunt het ook kiezen als al je documenten die talen gebruiken."</string>
+    <string name="settings_text_recognition_fallback">"Terugval"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100+ talen"</string>
     <string name="settings_text_recognition_choosing_an_engine">Een engine kiezen</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">Na het scannen leest Scanly de woorden op elke pagina. Met die tekst kun je je bibliotheek doorzoeken op wat er op een pagina staat, tekst uit een scan kopiëren of delen, en hem exporteren.</string>
     <string name="settings_text_recognition_what_it_does">Wat het doet</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">Tik op een omlijnd gebied om alleen dat deel te kopiëren.</string>
     <string name="page_text_regions_are_hidden_because_this">Gebieden zijn verborgen omdat deze pagina is gewijzigd nadat de tekst is gelezen.</string>
     <string name="page_text_page_image_with_text_regions">"Pagina-afbeelding met %1$s tekstgebieden"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Gelezen met Indra OCR (experimenteel)</string>
+    <string name="page_text_read_with_indra_ocr">"Gelezen met Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Gelezen met ML Kit (Indra OCR kon deze pagina niet lezen)</string>
     <string name="page_text_edited">Bewerkt</string>
     <string name="page_text_read_again">Opnieuw lezen</string>
@@ -1884,6 +1886,9 @@
     <string name="settings_language_note">Je documentnamen, herkende paginatekst en de PDF\'s die je opent, blijven in hun eigen taal.</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">Openen in Scanly</string>
+    <string name="share_images_title">"Gedeelde afbeeldingen toevoegen"</string>
+    <string name="share_images_new_document_description">"Nieuw document maken met deze afbeeldingen"</string>
+    <string name="share_images_add_pages_to">"Pagina's toevoegen aan"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">Afgelopen 7 dagen</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2099,4 +2104,48 @@
     <string name="welcome_greeting">Welkom</string>
     <string name="welcome_tagline">Maak van papier nette, doorzoekbare pdf’s.</string>
     <string name="welcome_no_language_match">Geen taal gevonden voor ‘%1$s’</string>
+    <string name="scan_mode_document">Document</string>
+    <string name="scan_mode_id_card">ID-kaart</string>
+    <string name="scan_mode_book">Boek</string>
+    <string name="scan_mode_selector_description">Scanmodus</string>
+    <string name="error_could_not_save_scan_mode">Kan de scanmodus niet opslaan.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">Schittering op de kaart. Kantel hem iets of ga uit het licht.</string>
+    <string name="scan_mode_id_scan_the_front">Leg de voorkant van de kaart in het kader</string>
+    <string name="scan_mode_id_scan_the_back">Leg de achterkant van de kaart in het kader</string>
+    <string name="scan_mode_id_flip_the_card">Voorkant opgeslagen. Draai de kaart om om de achterkant te scannen.</string>
+    <string name="scan_mode_id_card_saved_next">Kaart opgeslagen. Scan nog een kaart of tik op Klaar.</string>
+    <string name="scan_mode_id_front_of_card">Voorkant van kaart</string>
+    <string name="scan_mode_id_back_of_card">Achterkant van kaart</string>
+    <string name="scan_mode_id_skip_back">Alleen voorkant</string>
+    <string name="scan_mode_book_frame_one_page">Kader één pagina van het open boek in</string>
+    <string name="scan_mode_book_turn_the_page">Pagina opgeslagen. Sla de pagina om.</string>
+    <string name="tools_catalog_scan_id_card">ID-kaart scannen</string>
+    <string name="tools_catalog_front_and_back">Voor- en achterkant</string>
+    <string name="tools_catalog_scan_book">Boek scannen</string>
+    <string name="tools_catalog_page_by_page">Pagina voor pagina, handsfree</string>
+    <string name="id_card_export_title">ID-kaarten</string>
+    <string name="id_card_export_separate_pages">Losse pagina’s</string>
+    <string name="id_card_export_separate_pages_description">Elke kant van een kaart krijgt een eigen pagina.</string>
+    <string name="id_card_export_id_copy">ID-kopie</string>
+    <string name="document_page_label_id_front">%1$s · Voorkant</string>
+    <string name="document_page_label_id_back">%1$s · Achterkant</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">Te glanzend! Kantel de kaart een beetje.</string>
+    <string name="library_wide_all_documents">Alle documenten</string>
+    <string name="library_wide_column_name">Naam</string>
+    <string name="library_wide_column_modified">Gewijzigd</string>
+    <string name="library_wide_open">Openen</string>
+    <string name="library_wide_no_selection_title">Kies een document</string>
+    <string name="document_find_text">Zoeken in document</string>
+    <string name="document_find_previous">Vorig resultaat</string>
+    <string name="document_find_next">Volgend resultaat</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Bibliotheekzijbalk</string>
+    <string name="library_resize_sidebar">Breedte van bibliotheekzijbalk wijzigen</string>
+    <string name="page_editor_tool_rotate">Draaien</string>
+    <string name="id_large_copy">Grote kopie</string>
+    <string name="id_large_copy_detail">Voor- en achterkant vergroot op één vel.</string>
+    <string name="book_side_by_side">Twee naast elkaar</string>
+    <string name="book_stacked">Twee onder elkaar</string>
+    <string name="share_sheet_this_page">Deze pagina</string>
+    <string name="share_sheet_whole_document">Hele document</string>
 </resources>

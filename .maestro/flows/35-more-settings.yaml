@@ -1,0 +1,75 @@
+# Detection, text recognition, Pip, widgets, feedback and legal pages.
+appId: in.c1ph3rj.scanly
+name: "35 More settings"
+tags: [settings]
+---
+- runFlow: ../subflows/start-clean.yaml
+- tapOn:
+    id: "scanly_nav_settings"
+
+- tapOn: "Pip, your helper"
+- tapOn: "Show Pip"
+- assertVisible: "Napping.*"
+- tapOn: "Back"
+- assertVisible: "Napping"
+
+- scrollUntilVisible:
+    element: "Document detection"
+    centerElement: true
+- tapOn: "Document detection"
+- tapOn: "Physical-document gate"
+- tapOn: "Back"
+- assertVisible: ".*Gate off"
+
+- tapOn: "Text recognition"
+- tapOn: "ML Kit"
+- tapOn: "Back"
+- assertVisible: "ML Kit.*"
+
+- scrollUntilVisible:
+    element: "Widgets"
+    centerElement: true
+- tapOn: "Widgets"
+- assertVisible:
+    id: "widget_card_Actions"
+- scrollUntilVisible:
+    element:
+      id: "widget_card_Recent"
+- tapOn: "Back"
+
+- scrollUntilVisible:
+    element: "Send feedback"
+    centerElement: true
+- tapOn: "Send feedback"
+- assertVisible:
+    id: "feedback_send"
+    enabled: false
+- tapOn: "Issue"
+- tapOn:
+    id: "feedback_message"
+- inputText: "Written by a Maestro test, never sent."
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "feedback_copy"
+- assertVisible:
+    id: "feedback_send"
+    enabled: true
+- tapOn:
+    id: "feedback_copy"
+- tapOn: "Back"
+
+- scrollUntilVisible:
+    element: "About"
+    centerElement: true
+- tapOn: "About"
+- scrollUntilVisible:
+    element: "Open source"
+    centerElement: true
+- tapOn: "Open source"
+- assertVisible: "AGPL-3.0-only"
+- tapOn: "Back"
+- tapOn: "Privacy Policy"
+- assertVisible: "Privacy Policy"
+- tapOn: "Back"
+- assertVisible: "About"

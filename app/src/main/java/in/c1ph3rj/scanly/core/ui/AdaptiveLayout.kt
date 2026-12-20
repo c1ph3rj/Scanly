@@ -31,12 +31,24 @@ data class WindowSizeInfo(
     val heightClass: WindowHeightClass = WindowHeightClass.Medium,
 ) {
     /**
-     * Side navigation rail instead of the bottom bar. Width-driven, so a phone in landscape,
-     * an unfolded foldable and a tablet in split screen get it too: a bottom bar there would
-     * eat a fifth of an already short window.
+     * Side navigation rail instead of the bottom bar: landscape windows from Medium width, and
+     * any Expanded window. Small tablets held upright (under 840 dp, e.g. 7"–11" portrait) keep
+     * the phone's bottom bar and layouts, using the extra width for wider lists instead of a rail.
      */
     val useNavigationRail: Boolean
-        get() = widthClass != WindowWidthClass.Compact
+        get() = widthClass == WindowWidthClass.Expanded ||
+            (widthClass == WindowWidthClass.Medium && isLandscape)
+
+    /**
+     * Tablet document workspace (page strip or filmstrip, page canvas, Pages | Text, labelled
+     * page actions). Every window from Medium width that is not height-constrained.
+     */
+    val useDocumentWorkspace: Boolean
+        get() = widthClass != WindowWidthClass.Compact && !isHeightConstrained
+
+    /** Portrait arrangement of tablet screens: filmstrip and tool docks along the bottom. */
+    val useTabletPortraitLayout: Boolean
+        get() = widthClass != WindowWidthClass.Compact && !isLandscape
 
     /** Short window (phone landscape, small split screen): trim headers and chrome. */
     val isHeightConstrained: Boolean

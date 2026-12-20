@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">ಆಟೋ</string>
+    <string name="id_card_orientation_title">ಕಾರ್ಡ್ ದಿಕ್ಕು</string>
+    <string name="id_card_orientation_auto">ಸ್ವಯಂಚಾಲಿತ</string>
+    <string name="id_card_orientation_landscape">ಸಮತಲ</string>
+    <string name="id_card_orientation_portrait">ಲಂಬ</string>
+    <string name="id_card_orientation_current">ಕಾರ್ಡ್ ದಿಕ್ಕು: %1$s</string>
+    <string name="id_card_copy_real_size_detail">ಕಾರ್ಡ್‌ಗಳು ನಿಜವಾದ ಗಾತ್ರದಲ್ಲಿ, ಪ್ರಿಂಟ್‌ಗೆ ಸಿದ್ಧ. ಕಾಗದದ ಗಾತ್ರ ಆಯ್ಕೆ ಮಾಡಿದರೆ ಒಂದೇ ಹಾಳೆಯಲ್ಲಿ ಹಲವು ಕಾರ್ಡ್‌ಗಳು ಬರುತ್ತವೆ.</string>
+    <string name="id_card_copy_auto_fit_detail">ಪುಟದ ಗಾತ್ರ ಪ್ರತಿ ಕಾರ್ಡ್‌ಗೆ ಹೊಂದುತ್ತದೆ</string>
+</resources>

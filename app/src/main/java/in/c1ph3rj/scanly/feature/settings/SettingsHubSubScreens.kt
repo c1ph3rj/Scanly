@@ -1,5 +1,10 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.ui.res.pluralStringResource
 import android.content.ActivityNotFoundException
 
@@ -9,16 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.DocumentScanner
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.QrCode2
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -28,7 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.dp
@@ -40,13 +34,10 @@ import `in`.c1ph3rj.scanly.domain.model.DocumentCornerModel
 import `in`.c1ph3rj.scanly.domain.model.ThemeMode
 import `in`.c1ph3rj.scanly.feature.components.ScanlyDetailScaffold
 import `in`.c1ph3rj.scanly.feature.update.AppUpdateUiState
-import `in`.c1ph3rj.scanly.feature.widget.ScanlyWidgetSupport
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
 import `in`.c1ph3rj.scanly.R
+import `in`.c1ph3rj.scanly.feature.help.HelpCatalog
 import androidx.compose.ui.res.stringResource
-import `in`.c1ph3rj.scanly.core.common.appString
 
 internal const val DEVELOPER_PORTFOLIO_URL = "https://c1ph3rj.in"
 internal const val PROJECT_WEBSITE_URL = "https://www.usescanly.co.in"
@@ -225,121 +216,12 @@ fun SettingsDetectionScreen(
             item("tools") {
                 SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_tools)) {
                     SettingsNavigationRow(
-                        icon = Icons.Filled.Speed,
+                        icon = Icons.Outlined.Speed,
                         title = stringResource(R.string.model_benchmark_model_benchmark),
                         subtitle = stringResource(R.string.settings_hub_sub_screens_compare_all_models_on_local),
                         onClick = onOpenModelBenchmark,
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun SettingsWidgetsRoute(
-    onNavigateUp: () -> Unit,
-    parentEntry: NavBackStackEntry,
-    viewModel: SettingsViewModel = hiltViewModel(parentEntry),
-) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val pinSupported = remember(context) { ScanlyWidgetSupport.isPinSupported(context) }
-
-    LaunchedEffect(viewModel) {
-        viewModel.events.collectLatest { event ->
-            when (event) {
-                is SettingsEvent.ShowMessage -> snackbarHostState.showSnackbar(event.message)
-            }
-        }
-    }
-
-    fun requestPin(kind: ScanlyWidgetSupport.WidgetKind) {
-        when (ScanlyWidgetSupport.requestPin(context, kind)) {
-            ScanlyWidgetSupport.PinResult.Requested -> Unit
-            ScanlyWidgetSupport.PinResult.Unsupported -> scope.launch {
-                snackbarHostState.showSnackbar(
-                    appString(R.string.settings_hub_sub_screens_your_launcher_doesn_t_support),
-                )
-            }
-            ScanlyWidgetSupport.PinResult.Failed -> scope.launch {
-                snackbarHostState.showSnackbar(appString(R.string.settings_hub_sub_screens_could_not_open_the_add))
-            }
-        }
-    }
-
-    SettingsWidgetsScreen(
-        pinWidgetsSupported = pinSupported,
-        snackbarHostState = snackbarHostState,
-        onNavigateUp = onNavigateUp,
-        onAddActionsWidget = { requestPin(ScanlyWidgetSupport.WidgetKind.Actions) },
-        onAddScanWidget = { requestPin(ScanlyWidgetSupport.WidgetKind.Scan) },
-        onAddQrWidget = { requestPin(ScanlyWidgetSupport.WidgetKind.Qr) },
-    )
-}
-
-@Composable
-fun SettingsWidgetsScreen(
-    pinWidgetsSupported: Boolean,
-    snackbarHostState: SnackbarHostState,
-    onNavigateUp: () -> Unit,
-    onAddActionsWidget: () -> Unit,
-    onAddScanWidget: () -> Unit,
-    onAddQrWidget: () -> Unit,
-) {
-    val window = rememberWindowSizeInfo()
-    val hint = if (pinWidgetsSupported) {
-        stringResource(R.string.settings_hub_sub_screens_tap_to_add_a_widget)
-    } else {
-        stringResource(R.string.settings_hub_sub_screens_long_press_home_screen_widgets)
-    }
-    ScanlyDetailScaffold(
-        title = stringResource(R.string.settings_hub_sub_screens_widgets),
-        onNavigateUp = onNavigateUp,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
-            contentPadding = PaddingValues(
-                start = window.horizontalPadding,
-                end = window.horizontalPadding,
-                top = 8.dp,
-                bottom = 28.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item("widgets") {
-                SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_home_screen)) {
-                    SettingsNavigationRow(
-                        icon = Icons.Filled.Widgets,
-                        title = stringResource(R.string.settings_hub_sub_screens_actions_bar),
-                        subtitle = stringResource(R.string.settings_hub_sub_screens_scan_import_qr_library),
-                        onClick = onAddActionsWidget,
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingsNavigationRow(
-                        icon = Icons.Filled.DocumentScanner,
-                        title = stringResource(R.string.settings_hub_sub_screens_scan_widget),
-                        subtitle = stringResource(R.string.settings_hub_sub_screens_start_a_new_document_scan),
-                        onClick = onAddScanWidget,
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingsNavigationRow(
-                        icon = Icons.Filled.QrCode2,
-                        title = stringResource(R.string.settings_hub_sub_screens_qr_widget),
-                        subtitle = stringResource(R.string.settings_hub_sub_screens_open_the_qr_tool),
-                        onClick = onAddQrWidget,
-                    )
-                }
-            }
-            item("hint") {
-                androidx.compose.material3.Text(
-                    text = hint,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
             }
         }
     }
@@ -361,7 +243,6 @@ fun SettingsAboutRoute(
     val uriHandler = LocalUriHandler.current
     SettingsAboutScreen(
         versionLabel = uiState.content?.appVersionLabel,
-        faqCount = uiState.content?.faqs?.size ?: 0,
         licenseCount = uiState.content?.licenses?.size ?: 0,
         appUpdateUiState = appUpdateUiState,
         onNavigateUp = onNavigateUp,
@@ -387,7 +268,6 @@ internal fun UriHandler.openUriSafely(uri: String) {
 @Composable
 fun SettingsAboutScreen(
     versionLabel: String?,
-    faqCount: Int,
     licenseCount: Int,
     appUpdateUiState: AppUpdateUiState,
     onNavigateUp: () -> Unit,
@@ -429,23 +309,25 @@ fun SettingsAboutScreen(
             }
             item("help") {
                 SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_help)) {
-                    if (faqCount > 0) {
-                        SettingsNavigationRow(
-                            icon = Icons.AutoMirrored.Filled.HelpOutline,
-                            title = stringResource(R.string.settings_detail_screens_help_faq),
-                            subtitle = pluralStringResource(R.plurals.common_topics, faqCount, faqCount),
-                            onClick = onOpenFaqs,
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    }
+                    SettingsNavigationRow(
+                        icon = ScanlyIcons.Help,
+                        title = stringResource(R.string.settings_detail_screens_help_faq),
+                        subtitle = pluralStringResource(
+                            R.plurals.common_topics,
+                            HelpCatalog.topics.size,
+                            HelpCatalog.topics.size,
+                        ),
+                        onClick = onOpenFaqs,
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsLinkRow(
-                        icon = Icons.Filled.Email,
+                        icon = Icons.Outlined.Email,
                         title = stringResource(R.string.settings_hub_sub_screens_contact_support),
                         onClick = onContactSupport,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsLinkRow(
-                        icon = Icons.Filled.Public,
+                        icon = Icons.Outlined.Public,
                         title = stringResource(R.string.settings_hub_sub_screens_project_website),
                         onClick = onOpenWebsite,
                     )
@@ -454,20 +336,20 @@ fun SettingsAboutScreen(
             item("legal") {
                 SettingsGroup(title = stringResource(R.string.settings_hub_sub_screens_legal)) {
                     SettingsNavigationRow(
-                        icon = Icons.Filled.Policy,
+                        icon = ScanlyIcons.Privacy,
                         title = stringResource(R.string.settings_hub_sub_screens_privacy_policy),
                         onClick = { onOpenLegalDocument(LegalDocumentType.Privacy) },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsNavigationRow(
-                        icon = Icons.Filled.Gavel,
+                        icon = ScanlyIcons.Terms,
                         title = stringResource(R.string.settings_hub_sub_screens_terms_conditions),
                         onClick = { onOpenLegalDocument(LegalDocumentType.Terms) },
                     )
                     if (licenseCount > 0) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         SettingsNavigationRow(
-                            icon = Icons.Filled.Code,
+                            icon = Icons.Outlined.Code,
                             title = stringResource(R.string.settings_detail_screens_open_source),
                             subtitle = pluralStringResource(R.plurals.common_libraries, licenseCount, licenseCount),
                             onClick = onOpenLicenses,

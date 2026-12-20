@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -85,7 +85,7 @@ fun ImageTextRoute(
                 onPickLibrary = { document -> onOpenText(document.id, false) },
                 deviceTitle = stringResource(R.string.signature_create_photos),
                 deviceSubtitle = stringResource(R.string.image_text_up_to_from_your_gallery, ImageImportSupport.MAX_IMAGES_PER_IMPORT),
-                deviceIcon = Icons.Outlined.PhotoLibrary,
+                deviceIcon = Icons.Outlined.AddPhotoAlternate,
                 itemNoun = "scans",
                 countLabel = { count -> appPluralString(R.plurals.common_scans, count, count) },
                 emptyLibraryHint = stringResource(R.string.image_text_no_scans_yet_pick_photos),

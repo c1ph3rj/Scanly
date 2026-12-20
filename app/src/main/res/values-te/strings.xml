@@ -236,6 +236,8 @@
     <string name="export_share_off">ఆఫ్</string>
     <string name="export_share_a_password_will_be_required">PDFను తెరవడానికి పాస్‌వర్డ్ అవసరం అవుతుంది.</string>
     <string name="export_share_password_protection">పాస్‌వర్డ్ రక్షణ</string>
+    <string name="export_share_searchable_text">వెతకగలిగే వచనం</string>
+    <string name="export_share_searchable_text_description">ఏ PDF యాప్‌లోనైనా పదాలను వెతకండి, ఎంచుకోండి, కాపీ చేయండి. ఇంకా చదవని పేజీలను ముందుగా ఈ ఫోన్‌లోనే చదువుతుంది.</string>
     <string name="export_share_cancel">రద్దు చేయండి</string>
     <string name="export_share_add_white_space_around_the">స్కాన్ చేసిన పేజీ చుట్టూ ఖాళీ స్థలం జోడించండి.</string>
     <string name="export_share_margins">మార్జిన్‌లు</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">లైట్</string>
     <string name="settings_system">సిస్టమ్</string>
     <string name="settings_tap_to_check">"%1$sను చెక్ చేయడానికి నొక్కండి"</string>
-    <string name="settings_you_are_on_latest_is">మీ వెర్షన్ %1$s. తాజా వెర్షన్ %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s, %2$sలో అందుబాటులో ఉంది."</string>
     <string name="settings_checking">%1$sను చెక్ చేస్తోంది...</string>
     <string name="settings_check_for_updates">అప్‌డేట్‌ల కోసం చెక్ చేయండి</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">ఓపెన్ సోర్స్</string>
     <string name="settings_detail_screens_try_a_different_word_or">వేరే పదాన్ని ప్రయత్నించండి, లేదా కేటగిరీని చూడండి.</string>
     <string name="settings_detail_screens_no_answers_for">“%1$s” కోసం సమాధానాలు లేవు.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">ఈ కేటగిరీలో సమాధానాలు లేవు.</string>
     <string name="settings_detail_screens_all">అన్నీ</string>
     <string name="settings_detail_screens_search_help">సహాయంలో వెతకండి</string>
     <string name="settings_detail_screens_help_faq">సహాయం &amp; FAQ</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">వెర్షన్, అప్‌డేట్‌లు, చట్టపరమైనవి</string>
     <string name="settings_leave_a_rating_on_google">Google Playలో రేటింగ్ ఇవ్వండి</string>
     <string name="settings_more">మరిన్ని</string>
-    <string name="settings_actions_scan_and_qr">చర్యలు, స్కాన్, QR</string>
     <string name="settings_text_recognition">టెక్స్ట్ గుర్తింపు</string>
     <string name="settings_intelligence">ఇంటెలిజెన్స్</string>
     <string name="settings_pages_kept_documents_and_folders">"పేజీలు %1$s, డాక్యుమెంట్‌లు, ఫోల్డర్‌లు %2$s ఉంటాయి"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">రెండు ఇంజిన్‌లూ పరికరంలోనే నడుస్తాయి. చదవడం కోసం పేజీలు ఎప్పటికీ అప్‌లోడ్ కావు.</string>
     <string name="settings_text_recognition_stays_on_your_phone">మీ ఫోన్‌లోనే ఉంటుంది</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit డిఫాల్ట్. ఇంగ్లీష్, స్పానిష్, ఫ్రెంచ్, జర్మన్ వంటి లాటిన్ లిపి భాషలకు ఇది వేగంగా, చాలా కచ్చితంగా పనిచేస్తుంది.\n\nమిగతా అన్నింటికీ Indra OCR. ఇది హిందీ, తమిళం, బెంగాలీ, అరబిక్, ఉర్దూ, చైనీస్, జపనీస్, కొరియన్, థాయ్‌తో సహా 100+ భాషలను చదువుతుంది, భాషలు కలిసిన పేజీలను కూడా నిర్వహిస్తుంది. ఇది ప్రయోగాత్మకం, నెమ్మదిగా పనిచేస్తుంది, కాబట్టి పేజీలు సెర్చ్‌లో కనిపించడానికి ఎక్కువ సమయం పడుతుంది.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR డిఫాల్ట్. ఇది హిందీ, తమిళం, బెంగాలీ, అరబిక్, ఉర్దూ, చైనీస్, జపనీస్, కొరియన్, థాయ్‌తో సహా 100+ భాషలను చదువుతుంది, అనేక భాషలు కలిసిన పేజీలను కూడా నిర్వహిస్తుంది.\n\nML Kit బ్యాకప్. Indra OCR ఏదైనా పేజీని చదవలేకపోతే, చాలా సమయం తీసుకుంటే లేదా ఆగిపోతే, దాని బదులు ML Kit ఆ పేజీని చదువుతుంది. ఇంగ్లీష్, స్పానిష్, ఫ్రెంచ్, జర్మన్ వంటి లాటిన్ లిపి భాషలకు ఇది వేగంగా, చాలా కచ్చితంగా పనిచేస్తుంది, కాబట్టి మీ అన్ని డాక్యుమెంట్‌లు ఈ భాషల్లోనే ఉంటే మీరు దీన్నీ ఎంచుకోవచ్చు."</string>
+    <string name="settings_text_recognition_fallback">"బ్యాకప్"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100+ భాషలు"</string>
     <string name="settings_text_recognition_choosing_an_engine">ఇంజిన్‌ను ఎంచుకోవడం</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">మీరు స్కాన్ చేసిన తర్వాత, Scanly ప్రతి పేజీలోని పదాలను చదువుతుంది. ఆ టెక్స్ట్ వల్లే పేజీలో ఉన్నదాని ఆధారంగా మీ లైబ్రరీలో వెతకవచ్చు, స్కాన్ నుండి టెక్స్ట్‌ను కాపీ లేదా షేర్ చేయవచ్చు, ఎగుమతి చేయవచ్చు.</string>
     <string name="settings_text_recognition_what_it_does">ఇది ఏం చేస్తుంది</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">ఆ భాగాన్ని మాత్రమే కాపీ చేయడానికి గుర్తించిన ప్రాంతాన్ని నొక్కండి.</string>
     <string name="page_text_regions_are_hidden_because_this">టెక్స్ట్ చదివిన తర్వాత ఈ పేజీ మారినందున ప్రాంతాలు దాచబడ్డాయి.</string>
     <string name="page_text_page_image_with_text_regions">"%1$s టెక్స్ట్ ప్రాంతాలతో పేజీ చిత్రం"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Indra OCRతో చదవబడింది (ప్రయోగాత్మకం)</string>
+    <string name="page_text_read_with_indra_ocr">"Indra OCRతో చదవబడింది"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kitతో చదవబడింది (Indra OCR ఈ పేజీని చదవలేకపోయింది)</string>
     <string name="page_text_edited">ఎడిట్ చేయబడింది</string>
     <string name="page_text_read_again">మళ్లీ చదవండి</string>
@@ -1661,7 +1663,7 @@
     <string name="tools_catalog_merge">"విలీనం"</string>
     <string name="tools_catalog_sign_any_pdf">"ఏదైనా PDFపై సంతకం చేయండి"</string>
     <string name="tools_catalog_from_gallery">"గ్యాలరీ నుండి"</string>
-    <string name="tools_catalog_images_to_pdf">"PDFకి చిత్రాలు"</string>
+    <string name="tools_catalog_images_to_pdf">చిత్రాల నుండి PDF</string>
     <string name="tools_catalog_create_manage">"సృష్టించండి &amp; నిర్వహించండి"</string>
     <string name="tools_catalog_my_signatures">"నా సంతకాలు"</string>
     <string name="tools_catalog_photos_scans">"ఫోటోలు &amp; స్కాన్‌లు"</string>
@@ -1884,6 +1886,9 @@
     <string name="settings_language_note">"పత్రాల పేర్లు, పేజీల్లో గుర్తించిన వచనం, మీరు తెరిచే PDF ఫైళ్లు వాటి అసలు భాషలోనే ఉంటాయి."</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"Scanlyలో తెరవండి"</string>
+    <string name="share_images_title">"షేర్ చేసిన చిత్రాలను జోడించండి"</string>
+    <string name="share_images_new_document_description">"ఈ చిత్రాలతో కొత్త డాక్యుమెంట్ ప్రారంభించండి"</string>
+    <string name="share_images_add_pages_to">"పేజీలను జోడించాల్సిన డాక్యుమెంట్"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">"మునుపటి 7 రోజులు"</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2099,4 +2104,48 @@
     <string name="welcome_greeting">స్వాగతం</string>
     <string name="welcome_tagline">కాగితాలను స్పష్టమైన, వెతకగలిగే PDFలుగా మార్చండి.</string>
     <string name="welcome_no_language_match">“%1$s”కి సరిపోలే భాష లేదు</string>
+    <string name="scan_mode_document">పత్రం</string>
+    <string name="scan_mode_id_card">ID కార్డ్</string>
+    <string name="scan_mode_book">పుస్తకం</string>
+    <string name="scan_mode_selector_description">స్కాన్ మోడ్</string>
+    <string name="error_could_not_save_scan_mode">స్కాన్ మోడ్‌ను సేవ్ చేయడం సాధ్యపడలేదు.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">కార్డ్‌పై మెరుపు ఉంది. కొంచెం వంచండి లేదా వెలుతురు నుండి దూరంగా జరగండి.</string>
+    <string name="scan_mode_id_scan_the_front">కార్డ్ ముందు భాగాన్ని ఫ్రేమ్ లోపల ఉంచండి</string>
+    <string name="scan_mode_id_scan_the_back">కార్డ్ వెనుక భాగాన్ని ఫ్రేమ్ లోపల ఉంచండి</string>
+    <string name="scan_mode_id_flip_the_card">ముందు భాగం సేవ్ అయింది. వెనుక భాగాన్ని స్కాన్ చేయడానికి కార్డ్‌ను తిప్పండి.</string>
+    <string name="scan_mode_id_card_saved_next">కార్డ్ సేవ్ అయింది. మరో కార్డ్‌ను స్కాన్ చేయండి లేదా పూర్తయింది నొక్కండి.</string>
+    <string name="scan_mode_id_front_of_card">కార్డ్ ముందు భాగం</string>
+    <string name="scan_mode_id_back_of_card">కార్డ్ వెనుక భాగం</string>
+    <string name="scan_mode_id_skip_back">ముందు భాగం మాత్రమే</string>
+    <string name="scan_mode_book_frame_one_page">తెరిచిన పుస్తకంలోని ఒక పేజీని ఫ్రేమ్‌లో ఉంచండి</string>
+    <string name="scan_mode_book_turn_the_page">పేజీ సేవ్ అయింది. పేజీని తిప్పండి.</string>
+    <string name="tools_catalog_scan_id_card">ID కార్డ్‌ను స్కాన్ చేయండి</string>
+    <string name="tools_catalog_front_and_back">ముందు, వెనుక</string>
+    <string name="tools_catalog_scan_book">పుస్తకాన్ని స్కాన్ చేయండి</string>
+    <string name="tools_catalog_page_by_page">పేజీ తర్వాత పేజీ, చేతులు అవసరం లేకుండా</string>
+    <string name="id_card_export_title">ID కార్డ్‌లు</string>
+    <string name="id_card_export_separate_pages">వేర్వేరు పేజీలు</string>
+    <string name="id_card_export_separate_pages_description">కార్డ్‌లోని ప్రతి వైపుకు ప్రత్యేక పేజీ ఉంటుంది.</string>
+    <string name="id_card_export_id_copy">ID కాపీ</string>
+    <string name="document_page_label_id_front">%1$s · ముందు</string>
+    <string name="document_page_label_id_back">%1$s · వెనుక</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">చాలా మెరుస్తోంది! కార్డ్‌ను కొంచెం వంచు.</string>
+    <string name="library_wide_all_documents">అన్ని పత్రాలు</string>
+    <string name="library_wide_column_name">పేరు</string>
+    <string name="library_wide_column_modified">మార్చినది</string>
+    <string name="library_wide_open">తెరువు</string>
+    <string name="library_wide_no_selection_title">పత్రాన్ని ఎంచుకోండి</string>
+    <string name="document_find_text">పత్రంలో వెతకండి</string>
+    <string name="document_find_previous">మునుపటి సరిపోలిక</string>
+    <string name="document_find_next">తదుపరి సరిపోలిక</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">లైబ్రరీ సైడ్‌బార్</string>
+    <string name="library_resize_sidebar">లైబ్రరీ సైడ్‌బార్ వెడల్పు మార్చండి</string>
+    <string name="page_editor_tool_rotate">తిప్పు</string>
+    <string name="id_large_copy">పెద్ద కాపీ</string>
+    <string name="id_large_copy_detail">ముందు, వెనుక వైపులను పెద్దగా ఒకే షీట్‌లో చూపండి.</string>
+    <string name="book_side_by_side">రెండు పక్కపక్కన</string>
+    <string name="book_stacked">రెండు పైన కింద</string>
+    <string name="share_sheet_this_page">ఈ పేజీ</string>
+    <string name="share_sheet_whole_document">మొత్తం పత్రం</string>
 </resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_menu_pdf_tools">"Narzędzia PDF"</string>
+    <string name="document_pdf_tools_sheet_subtitle">"Każde narzędzie tworzy nowy PDF z „%1$s”. Twój skan pozostaje bez zmian."</string>
+    <string name="document_pdf_tools_password_caption">"Zablokuj hasłem"</string>
+    <string name="document_pdf_tools_images_caption">"Jeden plik obrazu na stronę"</string>
+    <string name="pdf_export_title">Eksportuj PDF</string>
+    <string name="pdf_export_page_layout">Układ strony</string>
+    <string name="pdf_export_paper_size">Rozmiar papieru</string>
+    <string name="pdf_export_text_and_security">Tekst i zabezpieczenia</string>
+    <string name="pdf_export_save_or_share">Zapisz lub udostępnij</string>
+    <string name="pdf_export_choose_an_app">Wybierz aplikację</string>
+</resources>

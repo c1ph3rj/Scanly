@@ -112,6 +112,17 @@ class BookPageQuadAnalyzerTest {
     }
 
     @Test
+    fun mirroredSharpGuttersGiveEqualPageWidths() {
+        for (percent in 20..35) {
+            val fraction = percent / 100f
+            fun seam(at: Float) = BookPageQuadAnalyzer.analyze(
+                spreadGrid(gutterFraction = at), gridQuad(), singlePage = true,
+            ).evidence.strongestInteriorFraction
+            assertEquals("gutter at $fraction", seam(fraction), 1f - seam(1f - fraction), 0.003f)
+        }
+    }
+
+    @Test
     fun interiorLinesLeaveNoGapsBetweenSearchWindows() {
         val grid = spreadGrid()
         val fractions = BookPageQuadAnalyzer.interiorFractions(grid, gridQuad())

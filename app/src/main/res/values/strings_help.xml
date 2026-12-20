@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Help and FAQ. Text in “curly quotes” is an on-screen label: use exactly the wording the app shows
+      in your language (look the English label up in the other strings files). HelpCatalogTest checks
+      that every quoted label exists. Keep {date}, >, %1$s and Scanly as written.
+    -->
+    <!-- Subtle hint under the Tools title and in a document's PDF tools sheet. -->
+    <string name="help_hold_hint">Press and hold a tool to see how it works.</string>
+    <!-- Read by screen readers as the long-press action of a tool: "double tap and hold to show help". -->
+    <string name="help_hold_action">Show help</string>
+    <!-- Button under a help topic. %1$s = tool name, e.g. "Merge". -->
+    <string name="help_open_tool">Open %1$s</string>
+    <!-- Shown above the Send feedback button. -->
+    <string name="help_feedback_prompt">Didn’t find your answer?</string>
+    <!-- Help topic titles that don't reuse a screen name. -->
+    <string name="help_topic_pages">Edit pages</string>
+    <string name="help_topic_privacy">Privacy and backup</string>
+    <string name="help_topic_tablets">Tablets and large screens</string>
+    <string name="help_topic_troubleshooting">Troubleshooting</string>
+
+    <!-- Scanning -->
+    <string name="help_scan_start_question">How do I scan a document?</string>
+    <string name="help_scan_start_answer">Tap “Scan a document” in “Tools”, or tap “Scan” in the navigation bar and then “Scan with camera”. Fit the whole page in the preview and hold steady, or tap the shutter. Scan more pages the same way, then tap “Done”.</string>
+    <string name="help_scan_auto_question">How does auto-capture work?</string>
+    <string name="help_scan_auto_answer">With “AUTO” on, Scanly takes the photo when it finds the page and the phone is steady. Tap “AUTO” in the camera to turn it off and use the shutter instead.</string>
+    <string name="help_scan_add_pages_question">How do I add pages later?</string>
+    <string name="help_scan_add_pages_answer">Open the document and tap “Add page”. Choose “Capture” to use the camera, or “Choose images” to import photos. The camera opens in the same mode as before.</string>
+    <string name="help_scan_modes_question">When should I use Document, ID card or Book?</string>
+    <string name="help_scan_modes_answer">Use “Document” for loose pages, “ID card” for cards and “Book” for open books. Switch modes in the camera, next to the shutter. Each mode has its own guide, page detection and starting filter.</string>
+
+    <!-- ID cards -->
+    <string name="help_id_scan_question">How do I scan both sides of a card?</string>
+    <string name="help_id_scan_answer">Tap “Scan ID card”. Place the front inside the frame and hold steady, then flip the card and scan the back. Tap “Front only” if you don’t need the back. Scanly keeps the two sides together as one card.</string>
+    <string name="help_id_shape_question">Can I scan upright cards or other card sizes?</string>
+    <string name="help_id_shape_answer">Yes. The guide turns by itself when Scanly sees an upright card, and you can also choose “Landscape” or “Portrait” in the camera. Cards that are wider or narrower than a bank card are detected too.</string>
+    <string name="help_id_layout_question">Which layout should I print an ID card with?</string>
+    <string name="help_id_layout_answer">Tap “Export PDF” and choose a layout under “ID cards”. “Large copy” enlarges the front and back to fill one sheet. “ID copy” keeps the real card size, starts at the top of the sheet and fits several cards; with “Auto fit” the page is only as big as the cards. “Separate pages” gives each side its own page.</string>
+    <string name="help_id_glare_question">What can I do about glare on the card?</string>
+    <string name="help_id_glare_answer">Tilt the card slightly or move it away from the light. Auto-capture waits while a reflection covers the card.</string>
+
+    <!-- Books -->
+    <string name="help_book_scan_question">How do I scan a book?</string>
+    <string name="help_book_scan_answer">Tap “Scan book” and frame one page of the open book. When Scanly says the page is saved, turn the page. With “AUTO” on, the next page is captured without touching the phone.</string>
+    <string name="help_book_layout_question">Can I put two book pages on one sheet?</string>
+    <string name="help_book_layout_answer">Yes. Tap “Export PDF” and choose a layout under “Book”. “Two side by side” is the default for books. You can also pick “Two stacked” or “Separate pages”.</string>
+
+    <!-- Editing pages -->
+    <string name="help_page_crop_question">How do I fix the crop or rotate a page?</string>
+    <string name="help_page_crop_answer">Open the page, tap “Edit”, then “Crop”. Tap “AI Detect” to find the corners again, or drag them yourself. Use the rotate buttons to turn the page, then tap the check mark. Scanly keeps the original photo, so you can change this at any time.</string>
+    <string name="help_page_filters_question">How do I change how a page looks?</string>
+    <string name="help_page_filters_answer">Open the page, tap “Edit”, then “Filters”. “Auto” picks a look for each page, “Vivid” suits posters and covers, and “Screen” cleans up photos of monitors. “Adjust” fine-tunes brightness, contrast and more. “Apply filter to all pages” copies only the filter.</string>
+    <string name="help_page_order_question">How do I reorder or retake pages?</string>
+    <string name="help_page_order_answer">In the document, long-press a page and drag it to a new place. To replace a page, open it and tap “Retake”. The new photo keeps any signatures you placed on the page.</string>
+    <string name="help_page_split_question">How do I split a scan into several documents?</string>
+    <string name="help_page_split_answer">Open the document, tap ⋮ and choose “Split into documents”. Tap the gap between two pages to cut there. Text, signatures and edits go with each page. Turn off “Keep the original” to move the old document to “Recently deleted”.</string>
+
+    <!-- PDF tools -->
+    <string name="help_pdf_import_question">How do I edit a PDF like a scan?</string>
+    <string name="help_pdf_import_answer">Tap “Add to library”, choose a PDF and pick its pages. “Keep as is” leaves the pages unchanged, and “Enhance” evens out scanned pages and sharpens text. You can then crop, filter, sign and search it like any scan.</string>
+    <string name="help_pdf_read_question">How do I read a PDF?</string>
+    <string name="help_pdf_read_answer">Tap “Read PDF” and choose a file. Pinch to zoom, and tap the page to hide the bars. The ⋮ menu has “All pages” to jump around, and the other PDF tools.</string>
+    <string name="help_pdf_open_with_question">Can I open PDFs from other apps in Scanly?</string>
+    <string name="help_pdf_open_with_answer">Yes. In a files, mail or chat app, open or share the PDF and choose “Open in Scanly”. Scanly works on a copy, so the original file doesn’t change.</string>
+    <string name="help_images_to_pdf_question">How do I turn photos into a PDF?</string>
+    <string name="help_images_to_pdf_answer">Tap “Images to PDF” and pick up to 50 images. Scanly finds the page in each one, cleans it up and makes a new document. Then tap ⋮ &gt; “Export &amp; share” and “Export PDF”.</string>
+    <string name="help_images_share_question">Can I send images to Scanly from another app?</string>
+    <string name="help_images_share_answer">Yes. Select the images in your gallery, files or chat app, share them and choose Scanly. Then pick “New document”, or a document to add them to.</string>
+    <string name="help_pdf_to_images_question">How do I save PDF pages as images?</string>
+    <string name="help_pdf_to_images_answer">Tap “PDF to JPG”, choose a PDF and select the pages you want. Pick JPG or PNG, then the size: “For sharing” or “For printing”. The images appear in your gallery.</string>
+    <string name="help_pdf_merge_question">How do I merge PDFs?</string>
+    <string name="help_pdf_merge_answer">Tap “Merge” and pick at least two files. You can mix PDFs from your phone and scans from Scanly. Put them in order from top to bottom, name the new file and merge. Your original files are not changed.</string>
+    <string name="help_pdf_split_question">How do I split a PDF?</string>
+    <string name="help_pdf_split_answer">Tap “Split” and choose a PDF. “Custom” cuts it by page ranges such as 1-3, 6-8. “Every N pages” cuts after a set number of pages, and “Extract” saves only the pages you pick.</string>
+    <string name="help_pdf_compress_question">How do I make a PDF smaller?</string>
+    <string name="help_pdf_compress_answer">Tap “Compress” and choose “High quality”, “Balanced” or “Smallest”. Pages are saved again as images, so text in the new PDF can’t be selected or searched. If the file doesn’t get smaller, try another quality.</string>
+    <string name="help_pdf_lock_question">How do I lock a PDF with a password?</string>
+    <string name="help_pdf_lock_answer">Tap “Password”, choose a PDF and enter a password of 4 to 64 characters twice. Turn on “Restrict editing” to let others open and print it, but not edit or copy text. Scanly can’t recover a forgotten password.</string>
+    <string name="help_pdf_unlock_question">How do I remove a password from a PDF?</string>
+    <string name="help_pdf_unlock_answer">Tap “Password”, choose the locked PDF and enter its current password, then tap “Remove password”. Scanly saves an unlocked copy. It can only remove passwords you know.</string>
+    <string name="help_pdf_sign_question">How do I sign a PDF or an image?</string>
+    <string name="help_pdf_sign_answer">Tap “Sign” in “Tools” and choose a PDF, JPG, PNG or a scan. Add a signature, initials, a date, text or a checkbox, then drag to move or resize it. Scanly saves a signed copy, so your file stays unchanged.</string>
+    <string name="help_scan_sign_question">How do I sign a scan?</string>
+    <string name="help_scan_sign_answer">Open the document, tap ⋮ and choose “Sign document”. Your marks are added to the pages and appear in every export. Open it again to move or remove them.</string>
+    <string name="help_sign_legal_question">Is this a legal digital signature?</string>
+    <string name="help_sign_legal_answer">No. Scanly adds a picture of your handwritten signature, not a certificate-based digital signature. Check that the person receiving the document accepts it.</string>
+    <string name="help_pdf_watermark_question">How do I add a watermark?</string>
+    <string name="help_pdf_watermark_answer">Tap “Watermark”, choose a PDF and pick a preset or type your own text. Set the style, colour, size and opacity, and choose “All pages” or “First page only”. Stamps can use Latin, Greek and Cyrillic letters, but not scripts such as Hindi, Arabic or Chinese.</string>
+
+    <!-- Utilities -->
+    <string name="help_qr_scan_question">How do I scan a QR code or barcode?</string>
+    <string name="help_qr_scan_answer">Tap “QR &amp; barcode” and point the camera at the code, or tap “From photo” to read one from an image. You can then open the link, join the Wi-Fi network, pay in a UPI app, call or copy the text, depending on the code. “History” keeps the codes on this phone.</string>
+    <string name="help_qr_create_question">How do I create a QR code?</string>
+    <string name="help_qr_create_answer">Tap “QR &amp; barcode”, then “Create”. Choose a link, text, Wi-Fi, UPI or contact and fill in the details. You can add a caption under the code and change its colour, then save or share the image.</string>
+    <string name="help_image_text_question">How do I copy text from a photo?</string>
+    <string name="help_image_text_answer">Tap “Image to text”, then pick photos or one of your scans. Use “Copy page” for all the text, or switch to “On page” and tap an outlined area to copy just that part. Photos are saved as a new document, so you can search them later.</string>
+    <string name="help_signatures_question">How do I save my signature?</string>
+    <string name="help_signatures_answer">Tap “My signatures” and add a signature or initials. Draw on the pad, or choose “Upload” to take the ink from a photo or a scanned page. Saved signatures stay on this phone. Deleting one doesn’t change pages you already signed.</string>
+
+    <!-- Library and text -->
+    <string name="help_text_engines_question">Which languages can Scanly read?</string>
+    <string name="help_text_engines_answer">“Indra OCR” reads more than 100 languages, including Hindi, Tamil, Arabic, Chinese and Japanese. “ML Kit” is faster and reads only the Latin alphabet. Choose one in “Settings” &gt; “Text recognition”. Both work on this phone.</string>
+    <string name="help_text_correct_question">How do I see and correct the text of a scan?</string>
+    <string name="help_text_correct_answer">Open the document, tap ⋮ and choose “Extract text”. Tap “Edit” to fix mistakes, then “Save changes”. Search, copy and share use your corrections.</string>
+    <string name="help_text_missing_question">Why is text missing or garbled?</string>
+    <string name="help_text_missing_answer">New pages are read in the background, so wait a moment. If the page uses another script, choose “Indra OCR” in “Settings” &gt; “Text recognition” and tap “Re-read existing pages”. Handwriting and blurry pages may not be read.</string>
+    <string name="help_search_find_question">How do I find a document?</string>
+    <string name="help_search_find_answer">Open “Library” and tap the search button. Search looks at names, tags and the words on your pages, and allows small typos. Put words in quotation marks to find an exact phrase, or a minus sign before a word to leave it out.</string>
+    <string name="help_search_filters_question">How do I narrow down the results?</string>
+    <string name="help_search_filters_answer">Tap “Filters” in search. You can filter by date, folder, tags and type, such as invoice or receipt, and change the order. Filters also work without typing anything.</string>
+    <string name="help_folders_question">How do I put documents in a folder?</string>
+    <string name="help_folders_answer">Tap “New folder” in “Library” to make one. Then open a document’s menu and choose “Move to folder”. A document can be in one folder at a time.</string>
+    <string name="help_tags_question">What are tags?</string>
+    <string name="help_tags_answer">Tags are labels you can add to any document, and one document can have many. Open the document, tap ⋮ and choose “Edit tags”. Rename or delete tags in “Settings” &gt; “Tags”; your documents stay.</string>
+    <string name="help_naming_question">Can Scanly name new documents my way?</string>
+    <string name="help_naming_answer">Yes. Go to “Settings” &gt; “Naming templates” and make a pattern such as Receipt {date}. Your patterns appear when you tap “Suggest name”. You can also make one the default for new scans and imports.</string>
+    <string name="help_trash_question">How do I get back something I deleted?</string>
+    <string name="help_trash_answer">Go to “Settings” &gt; “Recently deleted”, tap an item and choose “Restore”. Pages stay there for 2 days, and documents and folders for 7 days. After that they are deleted for good.</string>
+
+    <!-- Export -->
+    <string name="help_export_save_question">How do I save or share a scan?</string>
+    <string name="help_export_save_answer">Open the document and tap ⋮ &gt; “Export &amp; share”. “Export PDF” makes a PDF you can save or share. “Save images ZIP” and “Share pages” use the page images. Files are saved in Downloads/Scanly unless you change the folder in “Settings” &gt; “Storage”.</string>
+    <string name="help_export_options_question">What can I change in an exported PDF?</string>
+    <string name="help_export_options_answer">“Export PDF” lets you set the page size, orientation, margins and page numbers. Turn on “Password protection” to require a password to open the file.</string>
+    <string name="help_export_searchable_question">Can I search and copy text in the PDF?</string>
+    <string name="help_export_searchable_answer">Yes. Keep “Searchable text” on when you export. The words Scanly read are added invisibly behind each page, so any PDF app can find, select and copy them.</string>
+    <string name="help_export_tools_question">Can I use the PDF tools on a scan?</string>
+    <string name="help_export_tools_answer">Yes. Open the document, tap ⋮ and choose “PDF tools”. Each tool makes a new file, so your scan stays as it is. You can also pick a scan inside any PDF tool.</string>
+    <string name="help_export_folder_question">Can I export a whole folder?</string>
+    <string name="help_export_folder_answer">Yes. Open the folder and tap the export button. Choose “Merged PDF” for one file with every page, or “Separate PDFs” for a ZIP with one PDF per document.</string>
+
+    <!-- App -->
+    <string name="help_tools_home_question">Why do the tools on Home change?</string>
+    <string name="help_tools_home_answer">“Home” shows the tools you use most. Tap “View all tools” to see every tool. Press and hold any tool to open its help.</string>
+    <string name="help_widgets_question">How do I add a Scanly widget or shortcut?</string>
+    <string name="help_widgets_answer">Press and hold an empty spot on your phone’s home screen, tap Widgets and look for Scanly. You can also press and hold the Scanly app icon to jump straight to common actions, if your launcher supports it.</string>
+    <string name="help_privacy_offline_question">Do my documents leave this phone?</string>
+    <string name="help_privacy_offline_answer">No. Scanning, text recognition, search and all tools run on this phone, and you don’t need an account. Documents leave the phone only when you share or send them. There are no ads.</string>
+    <string name="help_privacy_backup_question">Is there a backup?</string>
+    <string name="help_privacy_backup_answer">No. Scanly doesn’t copy your documents to the cloud, and uninstalling the app deletes them. Export important documents to keep a copy: files in Downloads/Scanly stay after you uninstall. Moving directly from phone to phone with Android’s setup can bring your library along.</string>
+    <string name="help_storage_space_question">How do I free up space?</string>
+    <string name="help_storage_space_answer">Go to “Settings” &gt; “Storage” to see what uses space. Tap “Clear” next to “Temporary exports”, or remove empty documents and folders. “Clear all data” permanently deletes every document, folder and page.</string>
+    <string name="help_trouble_blurry_question">Why are my scans blurry or dark?</string>
+    <string name="help_trouble_blurry_answer">Clean the lens, tap the page to focus and hold the phone steady. Add light or turn on the flash if it is too dark. Keep the phone flat above the page and move closer so the page fills the preview.</string>
+    <string name="help_trouble_edges_question">Why doesn’t Scanly find my page?</string>
+    <string name="help_trouble_edges_answer">Place the page on a plain, darker surface with all four corners visible. Scanly ignores screens; to scan one, turn off “Physical-document gate” in “Settings” &gt; “Document detection”. You can always tap the shutter and fix the crop later.</string>
+    <string name="help_tablets_question">What is different on a tablet?</string>
+    <string name="help_tablets_answer">The document shows its page list next to the page, with “Edit”, “Retake”, “Sign”, “Share” and “Delete” below it. “Details” shows the folder, tags and dates. In landscape, the library has a sidebar for folders and document types.</string>
+</resources>

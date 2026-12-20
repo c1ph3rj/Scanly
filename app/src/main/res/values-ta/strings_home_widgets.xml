@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">எல்லாக் கருவிகளையும் காட்டு</string>
+    <string name="launch_document_gone">இந்த ஆவணம் இப்போது உங்கள் லைப்ரரியில் இல்லை.</string>
+    <string name="widget_tools_label">Scanly கருவிகள்</string>
+    <string name="widget_tools_description">நீங்கள் அதிகம் பயன்படுத்தும் மூன்று கருவிகளும், மற்ற எல்லாக் கருவிகளுக்கும் செல்லும் பட்டனும்.</string>
+    <string name="widget_all_tools">எல்லாம்</string>
+    <string name="widget_recent_label">Scanly சமீபத்திய ஆவணங்கள்</string>
+    <string name="widget_recent_description">உங்கள் சமீபத்திய ஆவணங்களை ஒரே தட்டலில் திறக்கலாம். அவற்றின் பெயர்களும் முதல் பக்கங்களும் முகப்புத் திரையில் தெரியும்.</string>
+    <string name="widget_recent_empty">உங்கள் ஸ்கேன்கள் இங்கே தோன்றும்.</string>
+    <string name="widget_recent_unavailable">உங்கள் ஆவணங்களைப் பார்க்க Scanly-ஐத் திறக்கவும்.</string>
+    <string name="widget_recent_sample_1">வாடகை ஒப்பந்தம்</string>
+    <string name="widget_recent_sample_1_meta">4 பக்கங்கள்</string>
+    <string name="widget_recent_sample_2">மின் கட்டண ரசீது</string>
+    <string name="widget_recent_sample_2_meta">1 பக்கம்</string>
+    <string name="widget_id_card_label">Scanly அடையாள அட்டை</string>
+    <string name="widget_id_card_description">அடையாள அட்டையின் முன்பக்கத்தையும் பின்பக்கத்தையும் ஸ்கேன் செய்யலாம்.</string>
+    <string name="settings_widgets_tools">பிடித்த கருவிகள்</string>
+    <string name="settings_widgets_id_card">அடையாள அட்டை விட்ஜெட்</string>
+    <string name="settings_widgets_add">சேர்</string>
+    <string name="settings_widgets_add_named">முகப்புத் திரையில் சேர்: %1$s</string>
+    <string name="settings_widgets_resize_hint">விட்ஜெட்டுகளைச் சேர்த்த பிறகு அவற்றின் அளவை மாற்றலாம்.</string>
+</resources>

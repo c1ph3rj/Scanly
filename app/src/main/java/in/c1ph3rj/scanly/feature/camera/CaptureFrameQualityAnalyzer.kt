@@ -1,6 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.camera
 
 import `in`.c1ph3rj.scanly.core.ml.DetectionFrame
+import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import kotlin.math.abs
 import kotlin.math.sqrt
 import androidx.annotation.StringRes
@@ -11,6 +12,8 @@ enum class CaptureSceneIssue(@param:StringRes val guidanceRes: Int) {
     LENS_BLOCKED(R.string.capture_scene_issue_lens_may_be_covered_clear),
     TOO_DARK(R.string.capture_scene_issue_too_dark_add_light_or),
     BLURRY(R.string.capture_scene_issue_image_looks_blurry_clean_the),
+    /** Light reflecting off a glossy surface (ID cards); only checked when a mode asks for it. */
+    GLARE(R.string.capture_scene_issue_glare_tilt_to_reduce),
     ;
 
     val guidance: String get() = appString(guidanceRes)
@@ -24,19 +27,26 @@ enum class CaptureSceneIssue(@param:StringRes val guidanceRes: Int) {
  * paper edge scores near 1 regardless of how much content the page has; blur spreads the step over
  * several pixels and lowers it. [UNMEASURED_EDGE_SHARPNESS] when it cannot be judged (empty or flat
  * frame), which never reads as blurry.
+ * @property centreHighlightFraction share (0..1) of samples in the central part of the frame that
+ * are clipped to near white: the hot spot a lamp leaves on a glossy card.
  */
 data class CaptureFrameQuality(
     val meanLuminance: Float,
     val luminanceDeviation: Float,
     val edgeStrength: Float,
     val edgeSharpness: Float = UNMEASURED_EDGE_SHARPNESS,
+    val centreHighlightFraction: Float = 0f,
 ) {
-    fun sceneIssue(hasDocumentCandidate: Boolean): CaptureSceneIssue? = when {
+    /** @param checkGlare report [CaptureSceneIssue.GLARE] for a clipped hot spot on a detected subject. */
+    fun sceneIssue(hasDocumentCandidate: Boolean, checkGlare: Boolean = false): CaptureSceneIssue? = when {
         meanLuminance < BlockedMeanLuminance && luminanceDeviation < BlockedLuminanceDeviation -> {
             CaptureSceneIssue.LENS_BLOCKED
         }
         meanLuminance < DarkMeanLuminance -> CaptureSceneIssue.TOO_DARK
         hasDocumentCandidate && edgeSharpness < BlurryEdgeSharpness -> CaptureSceneIssue.BLURRY
+        checkGlare && hasDocumentCandidate && centreHighlightFraction >= GlareHighlightFraction -> {
+            CaptureSceneIssue.GLARE
+        }
         else -> null
     }
 
@@ -47,7 +57,11 @@ data class CaptureFrameQuality(
 }
 
 object CaptureFrameQualityAnalyzer {
-    fun analyze(frame: DetectionFrame): CaptureFrameQuality {
+    fun analyze(
+        frame: DetectionFrame,
+        checkSharpness: Boolean = true,
+        card: DocumentCornerQuad? = null,
+    ): CaptureFrameQuality {
         if (frame.width <= 0 || frame.height <= 0 || frame.bytes.size < RgbaPixelStride) {
             return CaptureFrameQuality(
                 meanLuminance = 0f,
@@ -61,6 +75,12 @@ object CaptureFrameQualityAnalyzer {
         var sampleCount = 0
         var edgeSum = 0.0
         var edgeCount = 0
+        var centreSamples = 0
+        var centreHighlights = 0
+        val centreLeft = frame.width * CentreRegionMargin
+        val centreRight = frame.width * (1f - CentreRegionMargin)
+        val centreTop = frame.height * CentreRegionMargin
+        val centreBottom = frame.height * (1f - CentreRegionMargin)
 
         var y = 0
         while (y < frame.height) {
@@ -71,6 +91,10 @@ object CaptureFrameQualityAnalyzer {
                 luminanceSum += luminance
                 squaredLuminanceSum += luminance * luminance
                 sampleCount += 1
+                if (x >= centreLeft && x < centreRight && y >= centreTop && y < centreBottom) {
+                    centreSamples += 1
+                    if (luminance >= HighlightLuminance) centreHighlights += 1
+                }
 
                 previousLuminance?.let { previous ->
                     edgeSum += abs(luminance - previous)
@@ -99,8 +123,33 @@ object CaptureFrameQualityAnalyzer {
             meanLuminance = mean.toFloat(),
             luminanceDeviation = sqrt(variance).toFloat(),
             edgeStrength = if (edgeCount == 0) 0f else (edgeSum / edgeCount).toFloat(),
-            edgeSharpness = edgeSharpness(frame),
+            edgeSharpness = if (checkSharpness) edgeSharpness(frame) else CaptureFrameQuality.UNMEASURED_EDGE_SHARPNESS,
+            centreHighlightFraction = if (card != null) cardHighlights(frame, card)
+                else if (centreSamples == 0) 0f else centreHighlights.toFloat() / centreSamples,
         )
+    }
+
+    // Sample just inside the detected sides. Bright paper behind the card must not block capture.
+    private fun cardHighlights(frame: DetectionFrame, card: DocumentCornerQuad): Float {
+        var clipped = 0
+        val rotation = (frame.rotationDegrees % 360 + 360) % 360
+        for (row in 1..20) {
+            val v = row / 21f
+            val lx = card.topLeft.x * (1 - v) + card.bottomLeft.x * v
+            val ly = card.topLeft.y * (1 - v) + card.bottomLeft.y * v
+            val rx = card.topRight.x * (1 - v) + card.bottomRight.x * v
+            val ry = card.topRight.y * (1 - v) + card.bottomRight.y * v
+            for (column in 1..32) {
+                val u = column / 33f
+                val x = lx * (1 - u) + rx * u
+                val y = ly * (1 - u) + ry * u
+                val rawX = when (rotation) { 90 -> y; 180 -> 1 - x; 270 -> 1 - y; else -> x }
+                val rawY = when (rotation) { 90 -> 1 - x; 180 -> 1 - y; 270 -> x; else -> y }
+                val luma = frame.luminanceAt((rawX * frame.width).toInt(), (rawY * frame.height).toInt())
+                if (luma != null && luma >= HighlightLuminance) clipped++
+            }
+        }
+        return clipped / 640f
     }
 
     /**
@@ -204,6 +253,12 @@ private const val SampleStep = 8
 private const val BlockedMeanLuminance = 20f
 private const val BlockedLuminanceDeviation = 12f
 private const val DarkMeanLuminance = 48f
+
+// Glare: the central 60% x 60% of the frame (where the ID guide sits, so rotation doesn't matter)
+// with at least 4% of its samples clipped. Matte white paper under room light stays below ~245.
+private const val CentreRegionMargin = 0.2f
+private const val HighlightLuminance = 252f
+private const val GlareHighlightFraction = 0.04f
 
 private const val HistogramBins = 256
 

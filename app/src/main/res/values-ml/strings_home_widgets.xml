@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">എല്ലാ ടൂളുകളും കാണുക</string>
+    <string name="launch_document_gone">ഈ ഡോക്യുമെന്റ് ഇപ്പോൾ നിങ്ങളുടെ ലൈബ്രറിയിൽ ഇല്ല.</string>
+    <string name="widget_tools_label">Scanly ടൂളുകൾ</string>
+    <string name="widget_tools_description">നിങ്ങൾ ഏറ്റവും കൂടുതൽ ഉപയോഗിക്കുന്ന മൂന്ന് ടൂളുകൾ. മറ്റുള്ളവയും ഇവിടെ നിന്ന് തുറക്കാം.</string>
+    <string name="widget_all_tools">എല്ലാ ടൂളും</string>
+    <string name="widget_recent_label">Scanly സമീപകാല ഡോക്യുമെന്റുകൾ</string>
+    <string name="widget_recent_description">ഏറ്റവും പുതിയ ഡോക്യുമെന്റുകൾ ഒറ്റ ടാപ്പിൽ തുറക്കാം. അവയുടെ പേരും ആദ്യ പേജും നിങ്ങളുടെ ഹോം സ്ക്രീനിൽ കാണിക്കും.</string>
+    <string name="widget_recent_empty">നിങ്ങളുടെ സ്കാനുകൾ ഇവിടെ കാണാം.</string>
+    <string name="widget_recent_unavailable">ഡോക്യുമെന്റുകൾ കാണാൻ Scanly തുറക്കുക.</string>
+    <string name="widget_recent_sample_1">വാടക കരാർ</string>
+    <string name="widget_recent_sample_1_meta">4 പേജുകൾ</string>
+    <string name="widget_recent_sample_2">വൈദ്യുതി ബിൽ</string>
+    <string name="widget_recent_sample_2_meta">1 പേജ്</string>
+    <string name="widget_id_card_label">Scanly ID കാർഡ്</string>
+    <string name="widget_id_card_description">ID കാർഡിന്റെ മുൻവശവും പിൻവശവും സ്കാൻ ചെയ്യുക.</string>
+    <string name="settings_widgets_tools">പ്രിയപ്പെട്ട ടൂളുകൾ</string>
+    <string name="settings_widgets_id_card">ID കാർഡ് വിജറ്റ്</string>
+    <string name="settings_widgets_add">ചേർക്കുക</string>
+    <string name="settings_widgets_add_named">%1$s ഹോം സ്ക്രീനിലേക്ക് ചേർക്കുക</string>
+    <string name="settings_widgets_resize_hint">ചേർത്ത ശേഷം ഈ വിജറ്റുകളുടെ വലുപ്പം മാറ്റാം.</string>
+</resources>

@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.feature.components.accentFilterChipColors
 import android.content.ClipData
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -25,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -268,7 +270,8 @@ fun SettingsFeedbackScreen(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FeedbackKind.entries.forEach { option ->
                         FilterChip(selected = kind == option, onClick = { kindName = option.name },
-                            label = { Text(stringResource(option.label)) })
+                            label = { Text(stringResource(option.label)) },
+                            colors = accentFilterChipColors())
                     }
                 }
                 OutlinedTextField(
@@ -354,10 +357,12 @@ private fun AttachmentTile(image: FeedbackAttachment, number: Int, enabled: Bool
             FeedbackImage(image.path, Modifier.size(112.dp).clip(RoundedCornerShape(14.dp))
                 .clickable(onClickLabel = label, onClick = onPreview)
                 .semantics { contentDescription = label })
-            Surface(Modifier.align(Alignment.TopEnd).padding(4.dp), shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
-                IconButton(onClick = onRemove, enabled = enabled, modifier = Modifier.size(48.dp).testTag("feedback_remove_$number")) {
-                    Icon(Icons.Outlined.Close, stringResource(R.string.feedback_remove_image, number), Modifier.size(20.dp))
+            Surface(onClick = onRemove, enabled = enabled,
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(48.dp).testTag("feedback_remove_$number"),
+                shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.feedback_remove_image, number),
+                        Modifier.size(20.dp).alpha(if (enabled) 1f else 0.38f))
                 }
             }
         }

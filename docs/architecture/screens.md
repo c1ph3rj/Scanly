@@ -1,15 +1,15 @@
 ﻿# Screens and ViewModels
 
-Every feature screen in Scanly **v1.0.22** and its responsibilities.
+Every feature screen in Scanly **v1.0.26** and its responsibilities.
 
 ## Screen inventory
 
 | Feature | Screen | ViewModel | Route | Primary responsibilities |
 | --- | --- | --- | --- | --- |
 | Onboarding | `WelcomeScreen`, `OnboardingScreen` (in `OnboardingFlow`) | `OnboardingViewModel` | (gate in MainActivity) | Welcome screen with app language choice, three-page intro, then a camera-permission step when the camera is not yet allowed; persist completion |
-| Home | `HomeScreen` | `HomeViewModel` | `home` | Recent folders and documents (shimmer placeholders until the first load), scan/import/folder, suggest names, daily Pip tip, library shortcut |
-| Widgets / shortcuts | (system chrome) | `LaunchActionViewModel` | via `MainActivity` intents | Scan, Import, QR, Library redirects |
-| Library | `LibraryScreen` | `LibraryViewModel` | `library` | Paper cards, overflow/long-press actions, search, filter pills, sort, CRUD, suggest names |
+| Home | `HomeScreen` | `HomeViewModel` | `home` | Recent folders and documents (shimmer placeholders until the first load), scan/import/folder, suggest names, daily Pip tip, three favourite tools, library shortcut |
+| Widgets / shortcuts | (system chrome) | `LaunchActionViewModel` | via `MainActivity` intents | Scan, Import, QR, Library, Tools, single tool and document redirects |
+| Library | `LibraryScreen` | `LibraryViewModel` | `library` | Paper cards, overflow/long-press actions, search, sort, CRUD, suggest names; folder shelf that **See all** turns into a grid in place (`LibraryFoldersSection`, shared-bounds animation) |
 | Library search | `LibrarySearchScreen` | `LibrarySearchViewModel` | `library/search` | Search names and page text, recent searches, type filters, ranked excerpts |
 | Extracted text | `PageTextScreen` | `PageTextViewModel` | `document/{documentId}/text` | Read or correct recognized text; copy/share; show text regions on the scan |
 | Tools hub | `ToolsScreen` | `ToolsViewModel` | `tools` | Scan / PDF / Utilities groups; inset transparent 2.5D tool artwork inside rounded outlines without tinted fills (`ToolIllustrations.kt`, `tools_art_*.webp`), including document-based Merge / Split; Utilities: QR & barcode (opens straight into scanning), Image to text, My signatures |
@@ -29,7 +29,7 @@ Every feature screen in Scanly **v1.0.22** and its responsibilities.
 | Group detail | `GroupDetailScreen` | `GroupDetailViewModel` | `group/{groupId}` | Membership (Add documents sheet with cover thumbnails and edited dates), rename, delete, group export, create doc in group |
 | Document detail | `DocumentDetailScreen` | `DocumentDetailViewModel` | `document/{documentId}` | Portrait page tiles, tap-to-review, long-press reorder, rename, import, export/save, move to group; ⋮ also opens Split into documents and the PDF tools with this document as `?source=` |
 | Split into documents | `DocumentSplitRoute` | `DocumentSplitViewModel` | `document/{documentId}/split` | Cut grid → `SplitDocumentUseCase` → `DocumentSplitRepository` copies pages, `page_texts` and `page_markups` into new documents; optional move of the original to Recently deleted |
-| Scan session | `ScanSessionScreen` | `ScanSessionViewModel` | `camera/session/{docId}` | Camera permission (ask first), CameraX, gate + multi-model overlay, stability, auto-capture, finalize |
+| Scan session | `ScanSessionScreen` | `ScanSessionViewModel` | `camera/session/{docId}` | Camera permission (ask first), CameraX, gate + multi-model overlay, stability, auto-capture, finalize; scan modes, with an ID card guide that turns (`CardOrientationTracker`, `CardOrientationControl`) |
 | Page preview | `PageImagePreviewScreen` | `PageImagePreviewViewModel` | `preview/page/{pageId}` | Image-only paging, zoom, share/edit/retake/delete overflow |
 | Page editor | `PageEditorScreen` | `PageEditorViewModel` | `editor/page/{pageId}` | Opens filter/adjust/crop; retake, delete |
 | Filter picker | `FilterPickerScreen` | (shares `PageEditorViewModel`) | (editor overlay) | Full-screen live preview + preset chips |
@@ -39,8 +39,11 @@ Every feature screen in Scanly **v1.0.22** and its responsibilities.
 | Language | `SettingsLanguageScreen` | — | `settings/language` | Choose a pending language and tap Apply to save it through `AppLocales` |
 | Pip settings | `SettingsPipScreen` | `PipViewModel` | `settings/pip` | Pip master switch, Home tips, camera coaching, export cheers, animation |
 | Storage | `SettingsStorageScreen` | `SettingsViewModel` | `settings/storage` | Usage, export destination, clear temporary exports, clean empty items, clear data |
+| Tags | `TagsManageRoute` | `TagsManageViewModel` | `settings/tags` | Create, rename and delete tags with document counts |
+| Naming templates | `NamingTemplatesRoute` | `NamingTemplatesViewModel` | `settings/naming` | Saved name patterns, live preview, default name for new documents |
 | Model benchmark | `ModelBenchmarkRoute` | `ModelBenchmarkViewModel` | `settings/model-benchmark` | Per-image overview with polygon overlays on scaled previews for each corner model, plus gate/pipeline stats |
-| FAQs | `SettingsFaqScreen` | `SettingsViewModel` | `settings/faq` | Bundled FAQ content |
+| Help & FAQ | `HelpRoute` / `HelpScreen` | `ToolsViewModel` (opening tools) | `settings/faq` | Topics from `HelpCatalog`, search, category filter, opens at a given tool |
+| Widgets | `SettingsWidgetsScreen` | `SettingsViewModel` | `settings/widgets` | Preview and add each widget |
 | Licenses | `SettingsLicensesScreen` | `SettingsViewModel` | `settings/licenses` | Third-party license list |
 | Legal | `LegalDocumentScreen` | — | `legal/{documentType}` | Privacy / terms WebView content |
 | App update | `AppUpdateDialog` | `AppUpdateViewModel` | (overlay) | Channel-specific update check, cooldown |
@@ -104,7 +107,8 @@ Hosted in `MainActivity`, not tied to a single screen:
 
 - `ObservePageUseCase`, `ObserveDocumentPagesUseCase`
 - `DeletePageUseCase`
-- Share uses processed image path via FileProvider
+- Share opens `SharePageSheet` when the document has more than one page: this page (processed image via FileProvider) or the whole document
+- `PrepareDocumentPdfShareUseCase` and `ReadTextForSearchablePdfUseCase` make the whole-document PDF with `defaultPdfExportOptions`
 
 ### GroupDetailViewModel
 
@@ -152,6 +156,7 @@ Hosted in `MainActivity`, not tied to a single screen:
 | `SharedComponents.kt` | Paper document/group cards, overflow/long-press actions, thumbnails |
 | `FabComponents.kt` | FAB menus for create/scan/import |
 | `ExportShareComponents.kt` | Export and share bottom sheets |
+| `SharePageSheet.kt` | Share sheet for an open page: this page or the whole document |
 
 `core/ui/`:
 
@@ -171,7 +176,7 @@ On tablet landscape (and other wide landscape windows that opt into tool two-pan
 
 | Screen | Left pane | Right pane |
 | --- | --- | --- |
-| Page editor | Live cropped preview | Vertical tool rail (Crop, Filters, Adjust, Retake, Delete) |
+| Page editor | Live cropped preview | Tool panel: filters and adjustments in place, plus Crop, Rotate, Sign, Retake, Delete (a dock under the page on upright tablets) |
 | Page crop | Interactive crop canvas | Vertical rail (AI Detect, rotate, reset) |
 | Filters | Live filter preview | Scope switch + 2-column preset grid |
 | Adjust | Live adjusted preview | Scrollable sliders |

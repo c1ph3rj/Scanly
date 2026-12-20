@@ -1,5 +1,11 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,15 +29,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
@@ -88,6 +89,13 @@ internal fun Modifier.settingsRowSurface(onClick: (() -> Unit)? = null): Modifie
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
         .padding(SettingsRowPadding)
 
+/** A text link inside a row. The rounded ripple has air around the words; they stay aligned. */
+internal fun Modifier.inlineLink(onClick: () -> Unit): Modifier =
+    offset(x = (-6).dp)
+        .clip(RoundedCornerShape(8.dp))
+        .clickable(role = Role.Button, onClick = onClick)
+        .padding(horizontal = 6.dp, vertical = 2.dp)
+
 private val DocumentCornerModel.description: String
     get() = when (this) {
         DocumentCornerModel.LITE -> appString(R.string.settings_fastest_ideal_for_live_camera)
@@ -122,7 +130,8 @@ internal fun SettingsGroup(
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
         ) {
-            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+            // No padding here: the first and last rows' ripples must reach the card's rounded edge.
+            Column {
                 content()
             }
         }
@@ -137,24 +146,32 @@ internal fun SettingsNavigationRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
-    /** Replaces [icon] when set, e.g. a tiny Pip. Keep it 22–32dp. */
-    leading: (@Composable () -> Unit)? = null,
+) {
+    SettingsNavigationRow(title, subtitle, onClick, modifier, trailing) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+@Composable
+internal fun SettingsNavigationRow(
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+    leading: @Composable () -> Unit,
 ) {
     Row(
         modifier = modifier.settingsRowSurface(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (leading != null) {
-            leading()
-        } else {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp),
-            )
-        }
+        leading()
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -372,9 +389,9 @@ internal fun ThemeModeSelector(
 }
 
 private fun ThemeMode.icon(): ImageVector = when (this) {
-    ThemeMode.SYSTEM -> Icons.Filled.BrightnessAuto
-    ThemeMode.LIGHT -> Icons.Filled.LightMode
-    ThemeMode.DARK -> Icons.Filled.DarkMode
+    ThemeMode.SYSTEM -> Icons.Outlined.BrightnessAuto
+    ThemeMode.LIGHT -> Icons.Outlined.LightMode
+    ThemeMode.DARK -> Icons.Outlined.DarkMode
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -647,7 +664,7 @@ internal fun AboutHero(
                 text = stringResource(R.string.settings_by_jeevaprakash_g),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable(onClick = onOpenPortfolio),
+                modifier = Modifier.inlineLink(onClick = onOpenPortfolio),
             )
         }
     }
@@ -673,8 +690,10 @@ internal fun SettingsUpdateRow(
             stringResource(R.string.settings_scanly_is_available_on, checkResult!!.latestRelease.tagName, sourceLabel)
         }
 
+        // No update means this build is current (a debug/side-loaded build can even be newer than
+        // the newest release), so don't name an older release as "latest".
         checkResult != null -> {
-            stringResource(R.string.settings_you_are_on_latest_is, formatVersionLabel(checkResult.installedVersionName), checkResult.latestRelease.tagName)
+            stringResource(R.string.app_update_scanly_is_up_to_date, formatVersionLabel(checkResult.installedVersionName))
         }
 
         else -> stringResource(R.string.settings_tap_to_check, sourceLabel)
@@ -705,7 +724,7 @@ internal fun SettingsUpdateRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Filled.SystemUpdate,
+                imageVector = Icons.Outlined.SystemUpdate,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(if (updateAvailable) 20.dp else 22.dp),
@@ -866,7 +885,7 @@ internal fun OcrEngineStatusRows(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
-                imageVector = Icons.Filled.Warning,
+                imageVector = Icons.Outlined.Warning,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(22.dp),

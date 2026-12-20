@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.components
 
+import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -18,9 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PostAdd
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -101,7 +101,7 @@ fun ScanlyExpandableFabMenu(
         AnimatedFabMenuItem(visible = expanded, index = 0) {
             ScanlyFabMenuAction(
                 text = stringResource(R.string.fab_new_folder),
-                icon = Icons.Filled.CreateNewFolder,
+                icon = Icons.Outlined.CreateNewFolder,
                 onClick = {
                     onExpandedChange(false)
                     onNewFolder()
@@ -111,7 +111,7 @@ fun ScanlyExpandableFabMenu(
         AnimatedFabMenuItem(visible = expanded, index = 1) {
             ScanlyFabMenuAction(
                 text = stringResource(R.string.fab_new_document),
-                icon = Icons.Filled.Description,
+                icon = Icons.Filled.PostAdd,
                 onClick = {
                     onExpandedChange(false)
                     onNewDocument()

@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
+import kotlinx.coroutines.flow.first
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.domain.model.PdfToolSource
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
@@ -18,12 +19,27 @@ import `in`.c1ph3rj.scanly.core.common.appString
 
 @HiltViewModel
 class PdfMergeViewModel @Inject constructor(
-    observeDocumentsUseCase: ObserveDocumentsUseCase,
+    private val observeDocumentsUseCase: ObserveDocumentsUseCase,
     private val mergePdfsUseCase: MergePdfsUseCase,
     saveExportArtifactUseCase: SaveExportArtifactUseCase,
     renderPdfPageUseCase: RenderPdfPageUseCase,
     recordPositiveMomentUseCase: RecordPositiveMomentUseCase,
 ) : BasePdfToolViewModel(observeDocumentsUseCase, saveExportArtifactUseCase, renderPdfPageUseCase, recordPositiveMomentUseCase) {
+
+    private var librarySelectionSeeded = false
+
+    suspend fun seedLibrarySelection(ids: List<String>): Boolean {
+        if (librarySelectionSeeded) return false
+        val available = observeDocumentsUseCase().first().filter { it.pageCount > 0 }.associateBy { it.id }
+        val sources = ids.distinct().mapNotNull { id ->
+            available[id]?.let { PdfToolSource.LibraryDocument(it.id, it.title) }
+        }
+        librarySelectionSeeded = true
+        setSources(sources)
+        if (sources.size < 2) return false
+        prepareOrder()
+        return true
+    }
 
     /** Picker tap: appends the library document to the merge order, or removes it if already picked. */
     fun toggleLibraryDocument(document: ScanDocument) {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_menu_pdf_tools">"PDF araçları"</string>
+    <string name="document_pdf_tools_sheet_subtitle">"Her araç “%1$s” belgesinden yeni bir PDF oluşturur. Taramanız olduğu gibi kalır."</string>
+    <string name="document_pdf_tools_password_caption">"Şifreyle kilitle"</string>
+    <string name="document_pdf_tools_images_caption">"Sayfa başına bir görsel dosyası"</string>
+    <string name="pdf_export_title">PDF olarak dışa aktar</string>
+    <string name="pdf_export_page_layout">Sayfa düzeni</string>
+    <string name="pdf_export_paper_size">Kâğıt boyutu</string>
+    <string name="pdf_export_text_and_security">Metin ve güvenlik</string>
+    <string name="pdf_export_save_or_share">Kaydet veya paylaş</string>
+    <string name="pdf_export_choose_an_app">Bir uygulama seç</string>
+</resources>

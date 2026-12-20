@@ -1,6 +1,6 @@
 ﻿# Navigation
 
-All routes and user flows in Scanly **v1.0.22**.
+All routes and user flows in Scanly **v1.0.26**.
 
 Navigation is implemented with **Navigation Compose** in `ScanlyNavHost.kt`. Route helpers follow the `*Destination` object pattern with `routePattern` and `route()` factory functions.
 
@@ -8,13 +8,13 @@ Navigation is implemented with **Navigation Compose** in `ScanlyNavHost.kt`. Rou
 
 | Form factor | Chrome |
 | --- | --- |
-| Phone | `Scaffold` + bottom `NavigationBar` |
-| Tablet | Destination-owned `NavigationRail` (92 dp) with app logo on top-level screens |
+| Phone | Floating rounded tab bar (`FloatingTabBar`) with a centred Scan / Import button. Each tab animates its own icon highlight in place. Tabs scroll behind the bar and add `LocalTabBarSpace` to the end of their content and under their snackbars |
+| Tablet | Destination-owned 80 dp navigation rail, led by the Scan button (no app logo), on top-level screens and document, folder, Search, and text screens when height allows |
 
 - **Start destination:** `home`
-- **Tab switches:** no transition animation
+- **Tab switches:** a 150 ms fade. The `home` destination holds all four tabs and one bar (`TabPages`); an opened tab stays composed behind the others with its lifecycle held at `CREATED`, so anything that loops or waits inside a tab must follow the lifecycle. Back from another tab leads to Home
 - **Detail pushes:** short fade with a small forward offset; back navigation reverses the motion
-- **Large-screen stability:** the tablet rail is composed inside each top-level destination, so entering or leaving a detail route never resizes the `NavHost` mid-transition
+- **Library rail return:** on a detail destination, tapping a tab closes the detail and shows that tab as it was left. An unsaved text edit asks first (`LeaveGuard`)
 - **Top inset:** each screen applies status-bar padding once (not doubled by the activity shell)
 
 ## Top-level tabs
@@ -40,8 +40,8 @@ These top-level routes still exist but show `FeaturePlaceholderScreen` — they 
 
 | Route pattern | Helper object | Screen |
 | --- | --- | --- |
-| `document/{documentId}` | `DocumentDestination` | Document detail |
-| `library/search` | `LibrarySearchDestination` | Search document/folder names and recognized page text; owns query, filters, and result state |
+| `document/{documentId}?textPage={textPage}&textPageId={textPageId}&query={query}` | `DocumentDestination` | Document detail with an optional page and query for opening a tablet search hit in Text |
+| `library/search?scope={scope}` | `LibrarySearchDestination` | Search document/folder names and recognized page text, optionally starting in a Library scope (folder, unfiled scans or document type) |
 | `document/{documentId}/text?page={page}&query={query}` | `PageTextDestination` | Extracted text in Text or On page view, with optional search context |
 | `camera/session/{documentId}?replacePageId={pageId}` | `ScanSessionDestination` | Scan session |
 | `preview/page/{pageId}` | `PageImagePreviewDestination` | Page preview |
@@ -53,9 +53,11 @@ These top-level routes still exist but show `FeaturePlaceholderScreen` — they 
 | `settings/language` | `SettingsLanguageDestination` | Select System default or one of 25 app languages and tap Apply to save and switch |
 | `settings/pip` | `SettingsPipDestination` | Pip master switch, tips, camera coaching, export cheers, animation |
 | `settings/detection` | `SettingsDetectionDestination` | Models, gate, benchmark link |
-| `settings/widgets` | `SettingsWidgetsDestination` | Pin home-screen widgets |
+| `settings/widgets` | `SettingsWidgetsDestination` | Preview and add home-screen widgets |
+| `settings/tags` | `SettingsTagsDestination` | Create, rename, delete tags (`TagsManageRoute`) |
+| `settings/naming` | `SettingsNamingTemplatesDestination` | Naming templates and the default new-document name (`NamingTemplatesRoute`) |
 | `settings/about` | `SettingsAboutDestination` | Version, updates, legal, support |
-| `settings/faq` | `SettingsFaqDestination` | FAQ sub-screen |
+| `settings/faq?toolId={toolId}` | `SettingsFaqDestination` | Help & FAQ; `createRoute(toolId)` takes a `ToolActionId` name and opens at that tool's section |
 | `settings/licenses` | `SettingsLicensesDestination` | Open-source licenses |
 | `settings/storage` | `SettingsStorageDestination` | Storage usage, export destination, cleanup, clear data |
 | `settings/model-benchmark` | `SettingsModelBenchmarkDestination` | Temporary local model comparison |
@@ -93,7 +95,7 @@ These top-level routes still exist but show `FeaturePlaceholderScreen` — they 
 
 ### Settings sub-screen ViewModel sharing
 
-Settings sub-screens that edit preferences (`appearance`, `detection`, `widgets`, `about`, `faq`, `licenses`, `storage`) share `SettingsViewModel` via the parent `settings` back stack entry. The model benchmark owns a separate ViewModel because its runs and results are temporary.
+Settings sub-screens that edit preferences (`appearance`, `detection`, `widgets`, `about`, `licenses`, `storage`) share `SettingsViewModel` via the parent `settings` back stack entry. The model benchmark owns a separate ViewModel because its runs and results are temporary. Help & FAQ doesn't need the `settings` entry, so any screen can open it.
 
 ## External launch actions (widgets & shortcuts)
 
@@ -103,14 +105,21 @@ Settings sub-screens that edit preferences (`appearance`, `detection`, `widgets`
 | --- | --- | --- |
 | Scan | `in.c1ph3rj.scanly.action.SCAN` | Suggest title → create document → `camera/session/{documentId}` |
 | Import | `in.c1ph3rj.scanly.action.IMPORT` | System photo picker → import pipeline → `document/{documentId}` |
-| QR | `in.c1ph3rj.scanly.action.QR` | Tools tab → `tools/qr?mode=scan` |
+| QR | `in.c1ph3rj.scanly.action.QR` | `tools/qr?mode=scan`, on top of the current screen |
 | Library | `in.c1ph3rj.scanly.action.LIBRARY` | Top-level `library` |
+| Tools | `in.c1ph3rj.scanly.action.TOOLS` | Top-level `tools` |
+| Tool | `in.c1ph3rj.scanly.action.TOOL` + `TOOL_ID` extra | The tool with that `ToolActionId`: its route, the camera in its scan mode, or the photo picker |
+| Document | `in.c1ph3rj.scanly.action.DOCUMENT` + `DOCUMENT_ID` extra | `document/{documentId}`, or a message when it was deleted |
+
+`ScanlyLaunchRequest` checks the arguments, because `MainActivity` is exported. An intent that is delivered again from recent apps is ignored, and a second Scan while a new camera session is open does nothing.
 
 Config: `AndroidManifest.xml` receivers + `res/xml/shortcuts.xml`; providers live under `feature/widget/`.
 
 ### Open with Scanly (PDFs from other apps)
 
 `MainActivity` also has `ACTION_VIEW` (`content`/`file`, `application/pdf`) and `ACTION_SEND` (`application/pdf`) intent filters labelled **Open in Scanly**. `IncomingPdf.uriFrom()` reads the URI from the cold-start or new intent; once onboarding is `COMPLETE`, `IncomingPdf.copyToCache()` copies it to `cache/incoming_pdf/` (keeping the newest few) and the app navigates to `tools/pdf/reader?filePath=…&fileName=…`. If the copy fails, a "Couldn't open that PDF." toast is shown. The source file is never modified.
+
+Images shared from other apps use a separate `ACTION_SEND` / `ACTION_SEND_MULTIPLE` filter for `image/*`. `IncomingImages.urisFrom()` reads `EXTRA_STREAM` (or `ClipData`), keeping only `content://` URIs that don't belong to Scanly. `LaunchActionViewModel.onSharedImages()` caps the selection at 50 and copies it to `cache/incoming_images/{batch}/` right away (saved in `SavedStateHandle`, so it survives onboarding and process death). Once onboarding is `COMPLETE`, `SharedImagesSheet` offers **New document** or a live document to add pages to. Either choice runs `ImportImagesUseCase` with the launch import overlay, then opens `document/{documentId}` (skipped if that document is already on top). Dismissing the sheet deletes the batch. A pending share also suppresses the onboarding "start scanning" redirect.
 
 ```
 Files / Gmail / Drive / chat → "Open in Scanly"
@@ -191,7 +200,7 @@ Library (Folders filter) or Home (recent groups)
 
 ```
 document/{docId} or group/{groupId}
-  └─► export sheet (PDF options: password, page numbers, orientation, size, margins)
+  └─► export sheet (PDF options: searchable text, password, page numbers, orientation, size, margins)
         ├─► Save → configured Downloads/SAF destination (unique filenames)
         └─► Share → cache/exports → FileProvider share sheet
 ```

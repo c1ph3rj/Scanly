@@ -1,5 +1,9 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -25,14 +29,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -173,7 +172,7 @@ fun SettingsTextRecognitionScreen(
         actions = {
             IconButton(onClick = { showHelp = true }) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                    imageVector = ScanlyIcons.Help,
                     contentDescription = stringResource(R.string.settings_text_recognition_about_text_recognition),
                 )
             }
@@ -193,6 +192,7 @@ fun SettingsTextRecognitionScreen(
                 SettingsGroup(title = stringResource(R.string.settings_text_recognition_engine)) {
                     OcrEngineSelector(
                         selected = uiState.ocrEngine,
+                        defaultEngine = uiState.defaultOcrEngine,
                         onSelected = onOcrEngineSelected,
                     )
                     OcrEngineStatusRows(
@@ -211,7 +211,7 @@ fun SettingsTextRecognitionScreen(
                     DatalabCreditCard(onOpenDatalab = onOpenDatalab)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsLinkRow(
-                        icon = Icons.Filled.TextFields,
+                        icon = Icons.Outlined.TextFields,
                         title = stringResource(R.string.settings_text_recognition_google_ml_kit),
                         subtitle = stringResource(R.string.settings_text_recognition_on_device_text_recognition_v2),
                         onClick = onOpenMlKit,
@@ -222,7 +222,7 @@ fun SettingsTextRecognitionScreen(
     }
 
     if (showHelp) {
-        TextRecognitionHelpSheet(onDismiss = { showHelp = false })
+        TextRecognitionHelpSheet(defaultEngine = uiState.defaultOcrEngine, onDismiss = { showHelp = false })
     }
 
     if (uiState.showRereadPrompt && uiState.pagesNotReadWithSelectedEngine > 0) {
@@ -239,7 +239,7 @@ fun SettingsTextRecognitionScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TextRecognitionHelpSheet(onDismiss: () -> Unit) {
+private fun TextRecognitionHelpSheet(defaultEngine: OcrEngine, onDismiss: () -> Unit) {
     ScanlyModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -260,7 +260,7 @@ private fun TextRecognitionHelpSheet(onDismiss: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.TextFields,
+                        imageVector = Icons.Outlined.TextFields,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp),
@@ -286,7 +286,11 @@ private fun TextRecognitionHelpSheet(onDismiss: () -> Unit) {
             )
             HelpSection(
                 title = stringResource(R.string.settings_text_recognition_choosing_an_engine),
-                body = stringResource(R.string.settings_text_recognition_ml_kit_is_the_default),
+                body = if (defaultEngine == OcrEngine.INDRA) {
+                    stringResource(R.string.settings_text_recognition_indra_is_the_default)
+                } else {
+                    stringResource(R.string.settings_text_recognition_ml_kit_is_the_default)
+                },
             )
 
             Surface(
@@ -295,7 +299,7 @@ private fun TextRecognitionHelpSheet(onDismiss: () -> Unit) {
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     OcrFactRow(
-                        icon = Icons.Filled.Lock,
+                        icon = Icons.Outlined.Lock,
                         title = stringResource(R.string.settings_text_recognition_stays_on_your_phone),
                         body = stringResource(R.string.settings_text_recognition_both_engines_run_on_the),
                     )
@@ -307,7 +311,7 @@ private fun TextRecognitionHelpSheet(onDismiss: () -> Unit) {
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     OcrFactRow(
-                        icon = Icons.Filled.EditNote,
+                        icon = Icons.Outlined.EditNote,
                         title = stringResource(R.string.settings_text_recognition_your_edits_are_kept),
                         body = stringResource(R.string.settings_text_recognition_switching_engines_only_affects_new),
                     )
@@ -342,23 +346,26 @@ private fun HelpSection(title: String, body: String) {
 @Composable
 internal fun OcrEngineSelector(
     selected: OcrEngine,
+    defaultEngine: OcrEngine,
     onSelected: (OcrEngine) -> Unit,
 ) {
     data class Option(val engine: OcrEngine, val title: String, val badge: String, val subtitle: String)
-    val options = listOf(
-        Option(
-            OcrEngine.ML_KIT,
-            stringResource(R.string.settings_ml_kit),
-            stringResource(R.string.settings_text_recognition_default),
-            stringResource(R.string.settings_text_recognition_google_s_fast_on_device),
-        ),
-        Option(
-            OcrEngine.INDRA,
-            stringResource(R.string.settings_indra_ocr),
-            stringResource(R.string.settings_text_recognition_experimental),
-            stringResource(R.string.settings_text_recognition_reads_100_languages_across_many),
-        ),
+    // The default engine is listed first. With Indra as the default, ML Kit is its fallback;
+    // without Indra's models in the build, ML Kit is the default and Indra stays experimental.
+    val defaultBadge = stringResource(R.string.settings_text_recognition_default)
+    val mlKit = Option(
+        OcrEngine.ML_KIT,
+        stringResource(R.string.settings_ml_kit),
+        if (defaultEngine == OcrEngine.ML_KIT) defaultBadge else stringResource(R.string.settings_text_recognition_fallback),
+        stringResource(R.string.settings_text_recognition_google_s_fast_on_device),
     )
+    val indra = Option(
+        OcrEngine.INDRA,
+        stringResource(R.string.settings_indra_ocr),
+        if (defaultEngine == OcrEngine.INDRA) defaultBadge else stringResource(R.string.settings_text_recognition_experimental),
+        stringResource(R.string.settings_text_recognition_reads_100_languages_across_many),
+    )
+    val options = if (defaultEngine == OcrEngine.INDRA) listOf(indra, mlKit) else listOf(mlKit, indra)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -398,7 +405,7 @@ internal fun OcrEngineSelector(
                         )
                         EngineBadge(
                             label = option.badge,
-                            emphasized = option.engine == OcrEngine.ML_KIT,
+                            emphasized = option.engine == defaultEngine,
                         )
                     }
                     Text(
@@ -536,7 +543,7 @@ private fun ScriptCoverageBlock(group: OcrScriptCoverage) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                imageVector = Icons.Filled.Language,
+                imageVector = ScanlyIcons.Language,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp),

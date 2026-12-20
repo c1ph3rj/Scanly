@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Folder
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,12 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOff
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.RestoreFromTrash
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -194,7 +193,7 @@ private fun SettingsStorageScreen(
                             color = MaterialTheme.colorScheme.outlineVariant,
                         )
                         SettingsActionRow(
-                            icon = Icons.Outlined.Restore,
+                            icon = Icons.Outlined.RestartAlt,
                             title = stringResource(R.string.storage_use_default_folder),
                             subtitle = "Downloads/Scanly",
                             enabled = !folderBusy,
@@ -208,7 +207,7 @@ private fun SettingsStorageScreen(
             item("tidy") {
                 SettingsGroup(title = stringResource(R.string.storage_tidy_up)) {
                     SettingsActionRow(
-                        icon = Icons.Outlined.RestoreFromTrash,
+                        icon = ScanlyIcons.RecentlyDeleted,
                         title = stringResource(R.string.recently_deleted_recently_deleted),
                         subtitle = stringResource(R.string.storage_restore_deleted_folders_documents_and),
                         enabled = true,
@@ -216,7 +215,7 @@ private fun SettingsStorageScreen(
                         onClick = onOpenRecentlyDeleted,
                     )
                     SettingsActionRow(
-                        icon = Icons.Filled.Description,
+                        icon = ScanlyIcons.RemoveDocument,
                         title = stringResource(R.string.storage_remove_empty_documents_2),
                         subtitle = stringResource(R.string.storage_documents_with_no_pages),
                         enabled = !cleanupBusy,
@@ -224,7 +223,7 @@ private fun SettingsStorageScreen(
                         onClick = { showEmptyDocumentsWarning = true },
                     )
                     SettingsActionRow(
-                        icon = Icons.Filled.FolderOff,
+                        icon = ScanlyIcons.RemoveFolder,
                         title = stringResource(R.string.storage_remove_empty_folders_2),
                         subtitle = stringResource(R.string.storage_folders_with_no_documents),
                         enabled = !cleanupBusy,
@@ -244,7 +243,7 @@ private fun SettingsStorageScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.DeleteForever,
+                            imageVector = Icons.Outlined.DeleteForever,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(22.dp),
@@ -349,7 +348,7 @@ private fun SaveLocationRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Filled.Folder,
+                imageVector = Icons.Outlined.Folder,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp),
@@ -453,7 +452,8 @@ private fun UsageContent(
             totalBytes = usage.totalBytes,
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Rows share one height (the Clear button's 48dp touch target), so the spacing stays even.
+        Column {
             StorageLegendRow(
                 label = stringResource(R.string.storage_library_files),
                 bytes = usage.documentsBytes,
@@ -477,7 +477,7 @@ private fun UsageContent(
                             )
                         } else {
                             TextButton(onClick = onClearExportCache) {
-                                Text(stringResource(R.string.group_detail_clear))
+                                Text(stringResource(R.string.document_split_clear))
                             }
                         }
                     }
@@ -526,7 +526,9 @@ private fun StorageLegendRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

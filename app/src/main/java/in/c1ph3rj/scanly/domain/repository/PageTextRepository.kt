@@ -28,6 +28,15 @@ interface PageTextRepository {
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
     ): ScanlyResult<Unit>
 
+    /**
+     * Reads every page in the folder [groupId] that has no up-to-date text, across all of its
+     * documents, reporting (pagesDone, pagesTotal).
+     */
+    suspend fun recognizeGroup(
+        groupId: String,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): ScanlyResult<Unit>
+
     suspend fun recognizePage(pageId: String, force: Boolean = false): ScanlyResult<Unit>
 
     /** Reads up to [limit] stale pages library-wide, newest documents first. Returns pages read. */

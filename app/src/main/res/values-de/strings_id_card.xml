@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">Kartenausrichtung</string>
+    <string name="id_card_orientation_auto">Automatisch</string>
+    <string name="id_card_orientation_landscape">Querformat</string>
+    <string name="id_card_orientation_portrait">Hochformat</string>
+    <string name="id_card_orientation_current">Kartenausrichtung: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Karten in echter Größe, bereit zum Drucken. Bei Papierformaten passen mehrere Karten auf ein Blatt.</string>
+    <string name="id_card_copy_auto_fit_detail">Blatt passend zu jeder Karte</string>
+</resources>

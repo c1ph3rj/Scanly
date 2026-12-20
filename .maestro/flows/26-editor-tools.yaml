@@ -1,0 +1,64 @@
+# Adjust and its reset, one filter for all pages, AI Detect, and crop reset.
+appId: in.c1ph3rj.scanly
+name: "26 Editor tools"
+tags: [documents]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow: ../subflows/import-two-pages.yaml
+- tapOn: "Page 1"
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+
+# Brightness is the second slider.
+- tapOn: "Adjust"
+- assertVisible: "Customize filter"
+- tapOn:
+    point: "75%,85%"
+- assertNotVisible:
+    text: "0"
+    index: 1
+- tapOn: "Reset adjustments"
+- assertVisible:
+    text: "0"
+    index: 1
+- tapOn:
+    point: "75%,85%"
+- tapOn: "Done"
+- assertVisible: "Adjusted"
+
+- tapOn: "Crop"
+- extendedWaitUntil:
+    visible: "Page crop preview"
+    timeout: 20000
+- tapOn: "Right"
+- tapOn: "Reset"
+- tapOn: "AI Detect"
+- extendedWaitUntil:
+    visible: "AI Detect"
+    timeout: 30000
+- tapOn: "Apply crop"
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+
+- tapOn: "Filters"
+- tapOn: "Apply filter to all pages"
+- tapOn: "B&W"
+- assertVisible: "B&W filter preview"
+- tapOn: "Done"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Page 1 of 2"
+    timeout: 60000
+- tapOn: "Back"
+
+# The other page has the filter too.
+- tapOn: "Page 2"
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+- tapOn: "Filters"
+- assertVisible: "B&W filter preview"

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_menu_pdf_tools">"PDF ടൂളുകൾ"</string>
+    <string name="document_pdf_tools_sheet_subtitle">"ഓരോ ടൂളും “%1$s” ൽ നിന്ന് പുതിയൊരു PDF ഉണ്ടാക്കുന്നു. നിങ്ങളുടെ സ്കാൻ മാറ്റമില്ലാതെ തുടരും."</string>
+    <string name="document_pdf_tools_password_caption">"പാസ്‌വേഡ് ഉപയോഗിച്ച് ലോക്ക് ചെയ്യുക"</string>
+    <string name="document_pdf_tools_images_caption">"ഓരോ പേജിനും ഒരു ചിത്ര ഫയൽ"</string>
+    <string name="pdf_export_title">PDF എക്‌സ്‌പോർട്ട് ചെയ്യുക</string>
+    <string name="pdf_export_page_layout">പേജ് ലേഔട്ട്</string>
+    <string name="pdf_export_paper_size">പേപ്പർ വലുപ്പം</string>
+    <string name="pdf_export_text_and_security">ടെക്സ്റ്റും സുരക്ഷയും</string>
+    <string name="pdf_export_save_or_share">സംരക്ഷിക്കുക അല്ലെങ്കിൽ പങ്കിടുക</string>
+    <string name="pdf_export_choose_an_app">ഒരു ആപ്പ് തിരഞ്ഞെടുക്കുക</string>
+</resources>

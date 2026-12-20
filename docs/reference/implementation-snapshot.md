@@ -1,14 +1,14 @@
 ﻿# Implementation Snapshot
 
-One-page technical summary of Scanly **v1.0.22**. For detail see the full docs index at [../README.md](../README.md).
+One-page technical summary of Scanly **v1.0.26**. For detail see the full docs index at [../README.md](../README.md).
 
 ## Release
 
 | Field | Value |
 | --- | --- |
-| Version | `1.0.22` (code `22`) |
-| Room schema | `12` (`MIGRATION_7_8`–`MIGRATION_9_10` Recently deleted; `MIGRATION_10_11` OCR engine provenance; `MIGRATION_11_12` derived search text) |
-| Prepared for release | `2026-11-20` |
+| Version | `1.0.26` (code `26`) |
+| Room schema | `14` (`MIGRATION_7_8`–`MIGRATION_9_10` Recently deleted; `MIGRATION_10_11` OCR engine provenance; `MIGRATION_11_12` derived search text; `MIGRATION_12_13` scan modes; `MIGRATION_13_14` tags and naming templates) |
+| Released | `2026-12-19`, stable public release; replaces 1.0.25 |
 | Min SDK | 29 |
 | Target SDK | 36 |
 | Module | `:app` only |
@@ -28,13 +28,13 @@ ScanlyApplication (WorkManager + Hilt)
 
 ## Features (summary)
 
-Home (shimmer loading) · Pip helper with camera coaching and daily tips · Library and folder management · on-device OCR, extracted-text views, and full-text search · Tools (QR, PDF toolkit incl. Split PDF and PDF to images; reader hands its file to any tool) · Open PDFs from other apps · Sign PDFs and scanned pages, with reusable signatures · Camera scan + document gate + multi-model detection · Gallery import · Page preview/editor/crop/filter/adjust · Split a document into new documents · Groups · PDF/ZIP export with save destination · Storage cleanup (library backup/restore retired) · Document detection settings + model benchmark · Pure black theme · Onboarding · Home widgets + launcher quick actions · GitHub/Play update channels
+Home (shimmer loading, three favourite tools) · Pip helper with camera coaching and daily tips · Library and folder management · on-device OCR, extracted-text views, and full-text search · Tools (QR, PDF toolkit incl. Split PDF and PDF to images; reader hands its file to any tool) · Open PDFs from other apps · Sign PDFs and scanned pages, with reusable signatures · Scan modes (Document, ID card with an automatic upright or level guide, Book) · Searchable PDFs · Tags · Naming templates · Images shared from other apps · Camera scan + document gate + multi-model detection · Gallery import · Page preview/editor/crop/filter/adjust · Split a document into new documents · Groups · PDF/ZIP export with save destination · Storage cleanup (library backup/restore retired) · Document detection settings + model benchmark · Pure black theme · Onboarding · Six home-screen widgets + launcher quick actions · Help & FAQ per tool, translated · GitHub/Play update channels
 
 ## Data
 
-- **Room v12:** documents, pages, groups, page text + FTS4, saved signatures, and editable page markups
+- **Room v14:** documents, pages, groups, tags, naming templates, page text + FTS4, saved signatures, and editable page markups
 - **Files:** `raw/` (immutable), `processed/`, optional clean `.base.jpg`, page-owned `markups/`, and `thumbs/` per document; reusable ink under `files/signatures/`
-- **DataStore:** theme, pure black, onboarding, export destination, live/post models, automatic selection, document gate, Pip preferences (`pip_*`)
+- **DataStore:** theme, pure black, onboarding, export destination, live/post models, automatic selection, document gate, Pip preferences (`pip_*`); tool use and the three favourites in a separate `tool_usage` store
 - **Export cache:** `cache/exports/`; PDFs opened from other apps are copied to `cache/incoming_pdf/` (newest few kept)
 - **Legacy cleanup:** leftover archive workspace files under `cache/library-archive/` and `files/library-archive-journal/` are cleaned after backup/restore removal
 - **User-visible:** `Downloads/Scanly/` exports (or a custom SAF tree); library backup/restore is no longer available
@@ -55,7 +55,7 @@ Raw JPEG
 
 Corner models: Lite (224) · Standard (288) · High (384) · Accurate (YOLO-pose). Gate: MobileNetV3-Small 160 px float16.
 
-Page-text recognition uses bundled ML Kit Text Recognition v2 on-device; `TextIndexWorker` fills the FTS4 index in the background.
+Page-text recognition runs on-device with Indra OCR (the default when its models are bundled) and ML Kit Text Recognition v2 as the fallback; `TextIndexWorker` fills the FTS4 index in the background.
 
 ## Editor surfaces
 
@@ -79,7 +79,7 @@ Kotlin · Compose · Material 3 · Hilt · Navigation Compose · CameraX · Room
 
 ## Tests
 
-83 JVM test source files (including in-memory fakes) · 6 instrumented-test source files · new unit coverage for signature ink, mark geometry/codec, and editor state · remaining gaps: Room round-trips, real PDF/ZIP I/O, live camera
+150 JVM test source files (including in-memory fakes) · 33 instrumented-test source files · 39 Maestro UI flows · card photos drawn the same way for both in `src/sharedTest` · new unit coverage for signature ink, mark geometry/codec, and editor state · remaining gaps: repository round-trips, ZIP I/O, live camera
 
 ## Principles
 

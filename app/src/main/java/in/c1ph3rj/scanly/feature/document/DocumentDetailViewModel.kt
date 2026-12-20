@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.document
 
+import `in`.c1ph3rj.scanly.domain.model.PageText
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentTextsUseCase
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,12 +10,19 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.core.ui.ImageImportSupport
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
+import `in`.c1ph3rj.scanly.domain.model.DocumentTag
+import `in`.c1ph3rj.scanly.domain.model.ExportDestination
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
 import `in`.c1ph3rj.scanly.domain.model.ShareArtifact
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
 import `in`.c1ph3rj.scanly.domain.model.GroupTitleFormat
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.usecase.CreateGroupUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.CreateTagUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.DeleteTagUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentTagsUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveTagsUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.SetDocumentTagsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SuggestGroupTitleUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.MoveDocumentToTrashUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.MovePageToTrashUseCase
@@ -24,16 +34,21 @@ import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveGroupsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareDocumentPdfShareUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.PrepareDocumentImageShareUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveExportDestinationUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ReadTextForSearchablePdfUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ImportImagesUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecordPositiveMomentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RenameDocumentUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SetDocumentGroupUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SaveExportArtifactUseCase
 import android.net.Uri
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -56,8 +71,16 @@ data class DocumentDetailUiState(
     val importStageLabel: String = "",
     val isExporting: Boolean = false,
     val exportMessage: String? = null,
+    /** True while a searchable PDF export reads page text first, which can take a while. */
+    val canCancelExport: Boolean = false,
     val isLoading: Boolean = true,
     val availableGroups: List<DocumentGroup> = emptyList(),
+    /** Tags on this document, sorted by name. */
+    val tags: List<DocumentTag> = emptyList(),
+    /** Every tag, for the tag editor. */
+    val allTags: List<DocumentTag> = emptyList(),
+    /** False until any tag exists, so people who don't use tags don't see an "Add tags" row. */
+    val showTagsRow: Boolean = false,
 ) {
     val selectedPage: ScanPage?
         get() = pages.firstOrNull { page -> page.id == selectedPageId } ?: pages.firstOrNull()
@@ -74,7 +97,7 @@ sealed interface DocumentDetailEvent {
 
 @HiltViewModel
 class DocumentDetailViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val observeDocumentUseCase: ObserveDocumentUseCase,
     private val observeDocumentPagesUseCase: ObserveDocumentPagesUseCase,
     private val movePageUseCase: MovePageUseCase,
@@ -92,8 +115,36 @@ class DocumentDetailViewModel @Inject constructor(
     private val createGroupUseCase: CreateGroupUseCase,
     private val suggestGroupTitleUseCase: SuggestGroupTitleUseCase,
     private val recordPositiveMomentUseCase: RecordPositiveMomentUseCase,
+    private val observeDocumentTagsUseCase: ObserveDocumentTagsUseCase,
+    private val observeTagsUseCase: ObserveTagsUseCase,
+    private val createTagUseCase: CreateTagUseCase,
+    private val setDocumentTagsUseCase: SetDocumentTagsUseCase,
+    private val deleteTagUseCase: DeleteTagUseCase,
+    private val readTextForSearchablePdfUseCase: ReadTextForSearchablePdfUseCase,
+    observeExportDestinationUseCase: ObserveExportDestinationUseCase,
+    observeDocumentTextsUseCase: ObserveDocumentTextsUseCase,
 ) : ViewModel() {
+    val exportDestination: StateFlow<ExportDestination?> = observeExportDestinationUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = null,
+    )
+
+    private var exportJob: Job? = null
+
     private val documentId: String = checkNotNull(savedStateHandle[DocumentDestination.documentIdArgument])
+
+    private val requestedPageIndex = savedStateHandle.get<Int>(DocumentDestination.textPageArgument) ?: -1
+    private val requestedPageId = savedStateHandle.get<String>(DocumentDestination.textPageIdArgument)
+    val workspaceTextVisible = savedStateHandle.getStateFlow("workspaceTextVisible", requestedPageIndex >= 0)
+
+    fun setWorkspaceTextVisible(visible: Boolean) {
+        savedStateHandle["workspaceTextVisible"] = visible
+    }
+
+    val pageTexts = observeDocumentTextsUseCase(documentId)
+        .map { texts -> texts.associateBy(PageText::pageId) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     private val _uiState = MutableStateFlow(DocumentDetailUiState())
     val uiState: StateFlow<DocumentDetailUiState> = _uiState.asStateFlow()
@@ -110,8 +161,10 @@ class DocumentDetailViewModel @Inject constructor(
                 observeDocumentUseCase(documentId),
                 observeDocumentPagesUseCase(documentId),
                 observeGroupsUseCase(),
-            ) { document, pages, groups -> Triple(document, pages, groups) }
-                .collectLatest { (document, pages, groups) ->
+                observeDocumentTagsUseCase(documentId),
+                observeTagsUseCase(),
+            ) { document, pages, groups, tags, allTags -> DetailSnapshot(document, pages, groups, tags, allTags) }
+                .collectLatest { (document, pages, groups, tags, allTags) ->
                     _uiState.update { current ->
                         current.copy(
                             document = document,
@@ -119,13 +172,57 @@ class DocumentDetailViewModel @Inject constructor(
                             pages = pages,
                             isLoading = false,
                             selectedPageId = resolveSelectedPageId(
-                                currentSelectedPageId = current.selectedPageId,
+                                currentSelectedPageId = current.selectedPageId
+                                    ?: savedStateHandle.get<String>("selectedPageId")
+                                    ?: requestedPageId?.takeIf { id -> pages.any { it.id == id } }
+                                    ?: pages.getOrNull(requestedPageIndex)?.id,
                                 pages = pages,
                             ),
                             availableGroups = groups,
+                            tags = tags,
+                            allTags = allTags,
+                            showTagsRow = tags.isNotEmpty() || allTags.isNotEmpty(),
                         )
                     }
                 }
+        }
+    }
+
+    /**
+     * Gives the document exactly [tagIds] plus [newTagNames], creating those tags first (a name
+     * that already exists reuses that tag).
+     */
+    fun saveTags(tagIds: Set<String>, newTagNames: List<String>) {
+        viewModelScope.launch {
+            val ids = tagIds.toMutableSet()
+            val knownTagIds = _uiState.value.allTags.mapTo(HashSet()) { it.id }
+            // Tags made just for this save; removed again if the save doesn't go through, so a
+            // failure doesn't leave empty tags behind. A name that already existed is reused, not made.
+            val madeHere = mutableListOf<String>()
+            for (name in newTagNames) {
+                when (val created = createTagUseCase(name)) {
+                    is ScanlyResult.Success -> {
+                        ids += created.value.id
+                        if (created.value.id !in knownTagIds) madeHere += created.value.id
+                    }
+                    is ScanlyResult.Failure -> {
+                        discardTags(madeHere)
+                        _events.send(DocumentDetailEvent.ShowMessage(created.error.message))
+                        return@launch
+                    }
+                }
+            }
+            if (ids == _uiState.value.tags.map { it.id }.toSet()) return@launch
+            when (val result = setDocumentTagsUseCase(documentId, ids)) {
+                is ScanlyResult.Success -> _events.send(
+                    DocumentDetailEvent.ShowMessage(appString(R.string.tags_document_updated)),
+                )
+
+                is ScanlyResult.Failure -> {
+                    discardTags(madeHere)
+                    _events.send(DocumentDetailEvent.ShowMessage(result.error.message))
+                }
+            }
         }
     }
 
@@ -177,6 +274,7 @@ class DocumentDetailViewModel @Inject constructor(
     }
 
     fun selectPage(pageId: String) {
+        savedStateHandle["selectedPageId"] = pageId
         _uiState.update { current ->
             current.copy(selectedPageId = pageId)
         }
@@ -206,9 +304,11 @@ class DocumentDetailViewModel @Inject constructor(
     }
 
     fun exportPdf(options: PdfExportOptions) {
+        val progressMessage = appString(R.string.document_detail_generating_and_saving_pdf)
         runExportAction(
-            progressMessage = appString(R.string.document_detail_generating_and_saving_pdf),
+            progressMessage = progressMessage,
             action = {
+                readTextForPdf(options, thenShow = progressMessage)
                 when (val generated = exportDocumentPdfUseCase(documentId, options)) {
                     is ScanlyResult.Success -> saveExportArtifactUseCase(generated.value)
                     is ScanlyResult.Failure -> generated
@@ -223,11 +323,39 @@ class DocumentDetailViewModel @Inject constructor(
     }
 
     fun sharePdf(options: PdfExportOptions) {
+        val progressMessage = appString(R.string.document_detail_preparing_pdf)
         runExportAction(
-            progressMessage = appString(R.string.document_detail_preparing_pdf),
-            action = { prepareDocumentPdfShareUseCase(documentId, options) },
+            progressMessage = progressMessage,
+            action = {
+                readTextForPdf(options, thenShow = progressMessage)
+                prepareDocumentPdfShareUseCase(documentId, options)
+            },
             onSuccess = DocumentDetailEvent::ShareFiles,
         )
+    }
+
+    /** Stops an export while it is still reading page text; nothing is saved or shared. */
+    fun cancelExport() {
+        if (_uiState.value.canCancelExport) exportJob?.cancel()
+    }
+
+    /**
+     * For a searchable PDF, reads pages without up-to-date text first, showing which page and
+     * offering Cancel, then shows [thenShow] again for the PDF itself. A page that cannot be
+     * read is simply exported without text.
+     */
+    private suspend fun readTextForPdf(options: PdfExportOptions, thenShow: String) {
+        readTextForSearchablePdfUseCase.forDocument(documentId, options) { done, total ->
+            if (done < total) {
+                _uiState.update { current ->
+                    current.copy(
+                        exportMessage = appString(R.string.page_text_reading_page_of, done + 1, total),
+                        canCancelExport = true,
+                    )
+                }
+            }
+        }
+        _uiState.update { current -> current.copy(exportMessage = thenShow, canCancelExport = false) }
     }
 
     fun exportImageArchive() {
@@ -403,38 +531,56 @@ class DocumentDetailViewModel @Inject constructor(
             return
         }
 
-        viewModelScope.launch {
+        exportJob = viewModelScope.launch {
             _uiState.update { current ->
                 current.copy(
                     isExporting = true,
                     exportMessage = progressMessage,
                 )
             }
-            when (val result = action()) {
-                is ScanlyResult.Success -> {
-                    _uiState.update { current ->
-                        current.copy(
-                            isExporting = false,
-                            exportMessage = null,
-                        )
+            try {
+                when (val result = action()) {
+                    is ScanlyResult.Success -> {
+                        endExport()
+                        recordPositiveMomentUseCase()
+                        _events.send(onSuccess(result.value))
                     }
-                    recordPositiveMomentUseCase()
-                    _events.send(onSuccess(result.value))
-                }
 
-                is ScanlyResult.Failure -> {
-                    _uiState.update { current ->
-                        current.copy(
-                            isExporting = false,
-                            exportMessage = null,
-                        )
+                    is ScanlyResult.Failure -> {
+                        endExport()
+                        _events.send(DocumentDetailEvent.ShowMessage(result.error.message))
                     }
-                    _events.send(DocumentDetailEvent.ShowMessage(result.error.message))
                 }
+            } finally {
+                // Also after Cancel, which ends the job without a result.
+                endExport()
             }
         }
     }
+
+    private fun endExport() {
+        _uiState.update { current ->
+            current.copy(
+                isExporting = false,
+                exportMessage = null,
+                canCancelExport = false,
+            )
+        }
+    }
+
+    /** Best effort: a tag that can't be removed here can still be deleted in Settings › Tags. */
+    private suspend fun discardTags(tagIds: List<String>) {
+        tagIds.forEach { deleteTagUseCase(it) }
+    }
 }
+
+private data class DetailSnapshot(
+    val document: ScanDocument?,
+    val pages: List<ScanPage>,
+    val groups: List<DocumentGroup>,
+    val tags: List<DocumentTag>,
+    val allTags: List<DocumentTag>,
+)
 
 internal fun resolveSelectedPageId(
     currentSelectedPageId: String?,

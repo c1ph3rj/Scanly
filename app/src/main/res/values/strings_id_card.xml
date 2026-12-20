@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Camera: auto-capture switch, shown as a short label in a pill -->
+    <string name="camera_auto_capture_pill">"AUTO"</string>
+
+    <!-- Camera: which way round the ID card frame is -->
+    <string name="id_card_orientation_title">"Card direction"</string>
+    <string name="id_card_orientation_auto">"Automatic"</string>
+    <string name="id_card_orientation_landscape">"Landscape"</string>
+    <string name="id_card_orientation_portrait">"Portrait"</string>
+    <!-- %1$s is one of the three choices above -->
+    <string name="id_card_orientation_current">"Card direction: %1$s"</string>
+
+    <!-- PDF export -->
+    <string name="id_card_copy_real_size_detail">"Cards at their real size, ready to print. On paper sizes, several cards share a sheet."</string>
+    <string name="id_card_copy_auto_fit_detail">"Sheet cut to each card"</string>
+</resources>

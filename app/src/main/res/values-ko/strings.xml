@@ -88,7 +88,7 @@
     <string name="default_pdf_toolkit_repository_could_not_password_protect_pdf">PDF에 비밀번호를 설정하지 못했어요.</string>
     <string name="default_pdf_toolkit_repository_could_not_compress_pdf">PDF를 압축하지 못했어요.</string>
     <string name="default_pdf_toolkit_repository_this_pdf_is_already_well">이미 충분히 최적화된 PDF예요. 압축해도 크기가 줄지 않아요.</string>
-    <string name="default_pdf_toolkit_repository_page_is_too_large_to">"%1$s페이지는 이 기기에서 압축하기에 너무 커요. 최소 화질을 사용해 보세요."</string>
+    <string name="default_pdf_toolkit_repository_page_is_too_large_to">%1$s페이지는 이 기기에서 압축하기에 너무 커요. ‘최소 크기’를 선택해 보세요.</string>
     <string name="default_pdf_toolkit_repository_could_not_merge_pdfs">PDF를 병합하지 못했어요.</string>
     <string name="default_pdf_toolkit_repository_one_of_the_pdfs">PDF 중 하나</string>
     <string name="default_pdf_toolkit_repository_could_not_open_pdf">PDF를 열지 못했어요.</string>
@@ -236,6 +236,8 @@
     <string name="export_share_off">사용 안함</string>
     <string name="export_share_a_password_will_be_required">PDF를 열 때 비밀번호가 필요해요.</string>
     <string name="export_share_password_protection">비밀번호 보호</string>
+    <string name="export_share_searchable_text">검색 가능한 텍스트</string>
+    <string name="export_share_searchable_text_description">모든 PDF 앱에서 단어를 검색, 선택, 복사할 수 있어요. 아직 읽지 않은 페이지는 먼저 이 휴대전화에서 읽어요.</string>
     <string name="export_share_cancel">취소</string>
     <string name="export_share_add_white_space_around_the">스캔한 페이지 주위에 여백을 추가해요.</string>
     <string name="export_share_margins">여백</string>
@@ -641,7 +643,7 @@
     <string name="pip_lines_all_set_pages_nice_and">"다 됐어요! %1$s페이지, 반듯하게 정리했어요."</string>
     <string name="pip_lines_all_set_1_page_nice">다 됐어요! 1페이지, 반듯하게 정리했어요.</string>
     <string name="pip_lines_ready_when_you_are">준비되면 언제든 말해요.</string>
-    <string name="pip_lines_i_looked_on_every_page">모든 페이지를 살펴봤는데 “%1$s”는(은) 어디에도 없어요.</string>
+    <string name="pip_lines_i_looked_on_every_page">모든 페이지를 살펴봤는데 “%1$s”은(는) 어디에도 없어요.</string>
     <!-- FeaturePlaceholderScreen -->
     <string name="feature_placeholder_planned_for">%1$s에 추가될 예정이에요.</string>
     <!-- PageImagePreviewScreen -->
@@ -718,7 +720,6 @@
     <string name="settings_light">밝게</string>
     <string name="settings_system">시스템 설정</string>
     <string name="settings_tap_to_check">"탭하여 %1$s 확인"</string>
-    <string name="settings_you_are_on_latest_is">현재 버전: %1$s · 최신 버전: %2$s</string>
     <string name="settings_scanly_is_available_on">"%2$s에서 Scanly %1$s 버전을 받을 수 있어요."</string>
     <string name="settings_checking">%1$s 확인 중...</string>
     <string name="settings_check_for_updates">업데이트 확인</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">오픈소스</string>
     <string name="settings_detail_screens_try_a_different_word_or">다른 단어로 검색하거나 카테고리를 둘러보세요.</string>
     <string name="settings_detail_screens_no_answers_for">“%1$s”에 대한 답변이 없어요.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">이 카테고리에는 답변이 없어요.</string>
     <string name="settings_detail_screens_all">전체</string>
     <string name="settings_detail_screens_search_help">도움말 검색</string>
     <string name="settings_detail_screens_help_faq">도움말 및 FAQ</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">버전, 업데이트, 법률 정보</string>
     <string name="settings_leave_a_rating_on_google">Google Play에 평점 남기기</string>
     <string name="settings_more">더보기</string>
-    <string name="settings_actions_scan_and_qr">바로가기, 스캔, QR</string>
     <string name="settings_text_recognition">텍스트 인식</string>
     <string name="settings_intelligence">인텔리전스</string>
     <string name="settings_pages_kept_documents_and_folders">"보관 기간: 페이지 %1$s, 문서 및 폴더 %2$s"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">두 엔진 모두 기기에서 실행돼요. 텍스트를 읽기 위해 페이지를 업로드하지 않아요.</string>
     <string name="settings_text_recognition_stays_on_your_phone">휴대전화에만 저장돼요</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit가 기본값이에요. 영어, 스페인어, 프랑스어, 독일어 같은 라틴 문자 언어를 빠르고 매우 정확하게 읽어요.\n\nIndra OCR은 그 밖의 모든 언어를 위한 엔진이에요. 힌디어, 타밀어, 벵골어, 아랍어, 우르두어, 중국어, 일본어, 한국어, 태국어 등 100개 이상의 언어를 읽고, 여러 언어가 섞인 페이지도 처리해요. 실험용이고 더 느려서 페이지를 검색할 수 있게 되기까지 시간이 더 걸려요.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR이 기본값이에요. 힌디어, 타밀어, 벵골어, 아랍어, 우르두어, 중국어, 일본어, 한국어, 태국어 등 100개 이상의 언어를 읽고, 여러 언어가 섞인 페이지도 처리해요.\n\nML Kit는 대체 엔진이에요. Indra OCR이 페이지를 읽지 못하거나, 너무 오래 걸리거나, 멈추면 ML Kit가 대신 읽어요. 영어, 스페인어, 프랑스어, 독일어 같은 라틴 문자 언어를 빠르고 매우 정확하게 읽으므로, 모든 문서가 이런 언어라면 ML Kit를 선택해도 돼요."</string>
+    <string name="settings_text_recognition_fallback">"대체"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100개 이상 언어"</string>
     <string name="settings_text_recognition_choosing_an_engine">엔진 선택하기</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">스캔하면 Scanly가 각 페이지의 글자를 읽어요. 이 텍스트 덕분에 페이지 내용으로 라이브러리를 검색하고, 스캔에서 텍스트를 복사하거나 공유하고, 내보낼 수 있어요.</string>
     <string name="settings_text_recognition_what_it_does">하는 일</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">테두리가 있는 영역을 탭하면 그 부분만 복사돼요.</string>
     <string name="page_text_regions_are_hidden_because_this">텍스트를 읽은 후 페이지가 변경되어 영역이 숨겨졌어요.</string>
     <string name="page_text_page_image_with_text_regions">"텍스트 영역이 %1$s개 있는 페이지 이미지"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Indra OCR로 읽음(실험용)</string>
+    <string name="page_text_read_with_indra_ocr">"Indra OCR로 읽음"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit로 읽음(Indra OCR이 이 페이지를 읽지 못함)</string>
     <string name="page_text_edited">수정됨</string>
     <string name="page_text_read_again">다시 읽기</string>
@@ -1053,7 +1055,7 @@
     <string name="pdf_import_added_to_your_library">라이브러리에 추가했어요</string>
     <string name="pdf_import_step_3_of_3_done">3/3단계 · 완료</string>
     <string name="pdf_import_adding_to_library">라이브러리에 추가하는 중…</string>
-    <string name="pdf_import_look">보기</string>
+    <string name="pdf_import_look">모양</string>
     <string name="pdf_import_your_pdf_file_stays_as">원본 PDF 파일은 그대로 두고, Scanly가 별도의 사본을 보관해요</string>
     <string name="pdf_import_tap_a_page_or_long">페이지를 탭하거나, 길게 누른 채 드래그해서 여러 페이지를 선택하세요.</string>
     <string name="pdf_import_step_2_of_3_pages">2/3단계 · 페이지 및 이름</string>
@@ -1165,23 +1167,23 @@
     <string name="pdf_sign_marks_placed">추가한 표시</string>
     <string name="pdf_sign_pages_signed">서명한 페이지</string>
     <string name="pdf_sign_signed">서명 완료</string>
-    <string name="pdf_sign_placing_signatures_on_each_page">"각 페이지에 서명 배치…"</string>
-    <string name="pdf_sign_signing_your_pdf">"PDF 서명"</string>
-    <string name="pdf_sign_pdf_jpg_or_png_from">"다운로드, 드라이브 및 기타 앱의 PDF, JPG 또는 PNG"</string>
-    <string name="pdf_sign_step_1_of_3_choose">"3단계 중 1단계 · 선택"</string>
-    <string name="pdf_sign_choose_a_pdf_or_an">"서명할 PDF 또는 이미지를 선택하세요."</string>
+    <string name="pdf_sign_placing_signatures_on_each_page">각 페이지에 서명 넣는 중…</string>
+    <string name="pdf_sign_signing_your_pdf">PDF에 서명하는 중</string>
+    <string name="pdf_sign_pdf_jpg_or_png_from">다운로드, Drive 및 기타 앱의 PDF, JPG 또는 PNG</string>
+    <string name="pdf_sign_step_1_of_3_choose">1/3단계 · 선택</string>
+    <string name="pdf_sign_choose_a_pdf_or_an">서명할 PDF 또는 이미지 선택</string>
     <string name="pdf_sign_sign_pdf">"PDF 서명"</string>
     <!-- PdfSignViewModel -->
-    <string name="pdf_sign_signing">"서명…"</string>
-    <string name="pdf_sign_place_a_signature_first">"먼저 서명을 하세요."</string>
+    <string name="pdf_sign_signing">서명하는 중…</string>
+    <string name="pdf_sign_place_a_signature_first">먼저 서명을 넣으세요.</string>
     <string name="pdf_sign_open_a_pdf_first">"먼저 PDF를 여세요."</string>
     <!-- PdfToImagesPresentation -->
-    <string name="pdf_to_images_presentation_page">"페이지 %1$s · %2$s"</string>
-    <string name="pdf_to_images_presentation_share_all">"모든 %1$s 공유"</string>
+    <string name="pdf_to_images_presentation_page">%1$s페이지 · %2$s</string>
+    <string name="pdf_to_images_presentation_share_all">%1$s개 모두 공유</string>
     <string name="pdf_to_images_presentation_share_image">"이미지 공유"</string>
-    <string name="pdf_to_images_presentation_in_all">"전체적으로 %1$s"</string>
-    <string name="pdf_to_images_presentation_of_pages">"%2$s 페이지의 %1$s"</string>
-    <string name="pdf_to_images_presentation_all_pages">"모든 %1$s 페이지"</string>
+    <string name="pdf_to_images_presentation_in_all">총 %1$s</string>
+    <string name="pdf_to_images_presentation_of_pages">%2$s페이지 중 %1$s페이지</string>
+    <string name="pdf_to_images_presentation_all_pages">전체 %1$s페이지</string>
     <string name="pdf_to_images_presentation_export">"%1$s 내보내기"</string>
     <string name="pdf_to_images_presentation_choose_pages_to_export">"내보낼 페이지 선택"</string>
     <string name="pdf_to_images_presentation_1_image">"이미지 1개"</string>
@@ -1190,162 +1192,162 @@
     <string name="pdf_to_images_presentation_kb">"%1$s KB"</string>
     <string name="pdf_to_images_presentation_0_kb">"0 KB"</string>
     <!-- PdfToImagesScreen -->
-    <string name="pdf_to_images_of_selected">"%2$s의 %1$s가 선택되었습니다."</string>
-    <string name="pdf_to_images_tap_images_or_long_press">"이미지를 탭하거나 길게 누르고 드래그하여 일부만 공유하세요."</string>
+    <string name="pdf_to_images_of_selected">%2$s개 중 %1$s개 선택됨</string>
+    <string name="pdf_to_images_tap_images_or_long_press">일부만 공유하려면 이미지를 탭하거나 길게 눌러 드래그하세요.</string>
     <string name="pdf_to_images_open_gallery">"갤러리 열기"</string>
-    <string name="pdf_to_images_pick_a_different_file">"다른 파일을 선택하세요"</string>
+    <string name="pdf_to_images_pick_a_different_file">다른 파일 선택</string>
     <string name="pdf_to_images_png_or_print_size">"PNG 또는 인쇄 크기"</string>
     <string name="pdf_to_images_export_again">"다시 내보내기"</string>
-    <string name="pdf_to_images_saving_images">"이미지 저장…"</string>
+    <string name="pdf_to_images_saving_images">이미지 저장 중…</string>
     <string name="pdf_to_images_each">"개당 ~%1$s"</string>
     <string name="pdf_to_images_resolution">"해상도"</string>
     <string name="pdf_to_images_format">"형식"</string>
-    <string name="pdf_to_images_deselect_all">"모두 선택 취소"</string>
-    <string name="pdf_to_images_this_pdf_is_password_protected">"이 PDF는 비밀번호로 보호되어 있습니다. 페이지를 보려면 비밀번호를 입력하세요."</string>
-    <string name="pdf_to_images_images_show_up_in_your">"이미지가 갤러리에 바로 표시됩니다."</string>
+    <string name="pdf_to_images_deselect_all">모두 선택 해제</string>
+    <string name="pdf_to_images_this_pdf_is_password_protected">비밀번호로 보호된 PDF예요. 페이지를 보려면 비밀번호를 입력하세요.</string>
+    <string name="pdf_to_images_images_show_up_in_your">이미지가 갤러리에 바로 표시돼요</string>
     <string name="pdf_to_images_pdf_to_jpg">"PDF → JPG"</string>
     <string name="pdf_to_images_step_2_of_3_pages">"2/3단계 · 페이지 및 형식"</string>
-    <string name="pdf_to_images_no_gallery_app_found_the">"갤러리 앱을 찾을 수 없습니다. 이미지는 Pictures/Scanly에 있습니다."</string>
-    <string name="pdf_to_images_turn_pages_into_images_for">"페이지를 채팅, 슬라이드 또는 갤러리용 이미지로 변환하세요."</string>
+    <string name="pdf_to_images_no_gallery_app_found_the">갤러리 앱을 찾을 수 없어요. 이미지는 Pictures/Scanly에 있어요.</string>
+    <string name="pdf_to_images_turn_pages_into_images_for">페이지를 채팅, 슬라이드, 갤러리에 쓸 이미지로 바꿔요.</string>
     <!-- PdfToolDone -->
     <string name="pdf_tool_done_open_pdf">"PDF 열기"</string>
-    <string name="pdf_tool_done_open_the_finished_pdf">"완성된 PDF를 엽니다."</string>
-    <string name="pdf_tool_done_your_original_file_is_unchanged">"원본 파일은 변경되지 않았습니다."</string>
+    <string name="pdf_tool_done_open_the_finished_pdf">완성된 PDF 열기</string>
+    <string name="pdf_tool_done_your_original_file_is_unchanged">원본 파일은 변경되지 않았어요</string>
     <!-- PdfToolPresentation -->
-    <string name="pdf_tool_presentation_files_merge_in_this_order">"파일은 이 순서대로 병합됩니다. 첫 번째 PDF는 문서를 시작합니다."</string>
-    <string name="pdf_tool_presentation_add_at_least_one_more">"결합하려면 PDF를 하나 이상 추가하세요."</string>
+    <string name="pdf_tool_presentation_files_merge_in_this_order">파일은 이 순서대로 병합돼요. 첫 번째 PDF가 문서의 맨 앞에 와요.</string>
+    <string name="pdf_tool_presentation_add_at_least_one_more">병합하려면 PDF를 하나 이상 더 추가하세요.</string>
     <string name="pdf_tool_presentation_opacity">"불투명도 %1$s%%"</string>
-    <string name="pdf_tool_presentation_one_large_stamp_sized_to">"페이지를 가득 채울 만큼 큰 우표 1개."</string>
-    <string name="pdf_tool_presentation_repeats_across_the_full_page">"가장자리를 포함하여 전체 페이지에 걸쳐 반복됩니다."</string>
+    <string name="pdf_tool_presentation_one_large_stamp_sized_to">페이지를 가득 채우는 큰 스탬프 하나를 넣어요.</string>
+    <string name="pdf_tool_presentation_repeats_across_the_full_page">가장자리까지 페이지 전체에 반복돼요.</string>
     <string name="pdf_tool_presentation_protect_pdf">"PDF 보호"</string>
     <string name="pdf_tool_presentation_saved">"%1$s → %2$s · %3$s%% 절감"</string>
-    <string name="pdf_tool_presentation_unlocked">"잠금 해제"</string>
+    <string name="pdf_tool_presentation_unlocked">잠금 해제됨</string>
     <string name="pdf_tool_presentation_protected">"보호됨"</string>
-    <string name="pdf_tool_presentation_pdfs">"%1$s PDF 파일"</string>
+    <string name="pdf_tool_presentation_pdfs">PDF %1$s개</string>
     <string name="pdf_tool_presentation_1_pdf">"1 PDF"</string>
-    <string name="pdf_tool_presentation_no_files">"파일이 없습니다"</string>
+    <string name="pdf_tool_presentation_no_files">파일 없음</string>
     <!-- PdfToolShared -->
     <string name="pdf_tool_shared_scanly_pdf">"Scanly PDF"</string>
     <!-- PdfToolViewModels -->
-    <string name="pdf_tool_view_models_saving">"저장…"</string>
+    <string name="pdf_tool_view_models_saving">저장 중…</string>
     <!-- PdfWatermarkScreen -->
     <string name="pdf_watermark_the_page">"페이지"</string>
     <string name="pdf_watermark_first_page_only">"첫 페이지만"</string>
     <string name="pdf_watermark_apply_to">"적용 대상"</string>
     <string name="pdf_watermark_colour">"색상"</string>
     <string name="pdf_watermark_opacity">"불투명도"</string>
-    <string name="pdf_watermark_large">"대형"</string>
-    <string name="pdf_watermark_medium">"미디엄"</string>
-    <string name="pdf_watermark_small">"작은"</string>
+    <string name="pdf_watermark_large">크게</string>
+    <string name="pdf_watermark_medium">보통</string>
+    <string name="pdf_watermark_small">작게</string>
     <string name="pdf_watermark_horizontal">"수평"</string>
     <string name="pdf_watermark_diagonal">"대각선"</string>
-    <string name="pdf_watermark_single">"싱글"</string>
-    <string name="pdf_watermark_tiled">"타일"</string>
+    <string name="pdf_watermark_single">한 개</string>
+    <string name="pdf_watermark_tiled">반복</string>
     <string name="pdf_watermark_style">"스타일"</string>
     <string name="pdf_watermark_stamps">"스탬프 \"%1$s\""</string>
     <string name="pdf_watermark_add_date">"날짜 추가"</string>
     <string name="pdf_watermark_presets">"프리셋"</string>
-    <string name="pdf_watermark_the_watermarked_copy_is_saved">"워터마크가 있는 사본은 비밀번호 없이 저장됩니다. 비밀번호 도구를 사용하여 다시 잠글 수 있습니다."</string>
+    <string name="pdf_watermark_the_watermarked_copy_is_saved">워터마크가 있는 사본은 비밀번호 없이 저장돼요. 비밀번호 도구로 다시 잠글 수 있어요.</string>
     <string name="pdf_watermark_live_preview_of_the_saved">"저장된 파일의 실시간 미리보기"</string>
-    <string name="pdf_watermark_page_1">"페이지 1"</string>
+    <string name="pdf_watermark_page_1">1페이지</string>
     <string name="pdf_watermark_preview_of_page_1_with">"워터마크가 포함된 1페이지 미리보기"</string>
     <string name="pdf_watermark_apply_watermark">"워터마크 적용"</string>
-    <string name="pdf_watermark_apply_to_pages">"%1$s 페이지에 적용"</string>
+    <string name="pdf_watermark_apply_to_pages">%1$s페이지 모두에 적용</string>
     <string name="pdf_watermark_apply_to_page">"페이지에 적용"</string>
     <string name="pdf_watermark_apply_to_first_page">"첫 페이지에 적용"</string>
-    <string name="pdf_watermark_unlock_the_pdf_first">"먼저 PDF를 잠금 해제하세요."</string>
+    <string name="pdf_watermark_unlock_the_pdf_first">먼저 PDF 잠금을 해제하세요</string>
     <string name="pdf_watermark_watermark">"워터마크"</string>
     <string name="pdf_watermark_edit_stamp">"스탬프 편집"</string>
     <string name="pdf_watermark_watermarked_pdf">"워터마크 PDF"</string>
-    <string name="pdf_watermark_kept_unstamped">"스탬프가 찍히지 않은 상태로 보관됨"</string>
+    <string name="pdf_watermark_kept_unstamped">스탬프 없이 그대로 유지됨</string>
     <string name="pdf_watermark_stamp">"스탬프"</string>
-    <string name="pdf_watermark_on_every_page_tap_the">"모든 페이지에. 페이지를 탭하여 확인하세요."</string>
-    <string name="pdf_watermark_on_all_pages_tap_the">"모든 %1$s 페이지에서. 페이지를 탭하여 확인하세요."</string>
-    <string name="pdf_watermark_on_both_pages_tap_the">"두 페이지 모두에. 페이지를 탭하여 확인하세요."</string>
-    <string name="pdf_watermark_on_the_page_tap_it">"페이지에서. 확인하려면 탭하세요."</string>
-    <string name="pdf_watermark_on_the_first_page_tap">"첫 페이지에. 페이지를 탭하여 확인하세요."</string>
-    <string name="pdf_watermark_watermark_added">"워터마크 추가"</string>
-    <string name="pdf_watermark_stamping_every_page">"모든 페이지에 스탬프 찍기"</string>
-    <string name="pdf_watermark_stamping">"%1$s 스탬핑"</string>
-    <string name="pdf_watermark_stamping_the_first_page">"첫 페이지 스탬프 찍기"</string>
-    <string name="pdf_watermark_adding_watermark">"워터마크 추가…"</string>
-    <string name="pdf_watermark_stamp_text_like_confidential_or">"CONFIDENTIAL 또는 \"KYC 전용\"과 같은 텍스트를 스탬프로 찍습니다."</string>
+    <string name="pdf_watermark_on_every_page_tap_the">모든 페이지에 넣었어요. 페이지를 탭해 확인하세요.</string>
+    <string name="pdf_watermark_on_all_pages_tap_the">%1$s페이지 모두에 넣었어요. 페이지를 탭해 확인하세요.</string>
+    <string name="pdf_watermark_on_both_pages_tap_the">두 페이지 모두에 넣었어요. 페이지를 탭해 확인하세요.</string>
+    <string name="pdf_watermark_on_the_page_tap_it">페이지에 넣었어요. 탭해서 확인하세요.</string>
+    <string name="pdf_watermark_on_the_first_page_tap">첫 페이지에 넣었어요. 페이지를 탭해 확인하세요.</string>
+    <string name="pdf_watermark_watermark_added">워터마크 추가됨</string>
+    <string name="pdf_watermark_stamping_every_page">모든 페이지에 스탬프 넣는 중</string>
+    <string name="pdf_watermark_stamping">스탬프 넣는 중: %1$s</string>
+    <string name="pdf_watermark_stamping_the_first_page">첫 페이지에 스탬프 넣는 중</string>
+    <string name="pdf_watermark_adding_watermark">워터마크 추가 중…</string>
+    <string name="pdf_watermark_stamp_text_like_confidential_or">CONFIDENTIAL이나 \"For KYC use only\" 같은 텍스트를 스탬프로 넣어요.</string>
     <!-- PdfWatermarkViewModel -->
     <string name="pdf_watermark_kyc_copy">"KYC 사본"</string>
     <string name="pdf_watermark_enter_watermark_text">"워터마크 텍스트를 입력하세요."</string>
     <!-- QrActions -->
     <string name="qr_actions_qr_text">"QR 텍스트"</string>
-    <string name="qr_actions_no_app_can_search_the">"웹을 검색할 수 있는 앱은 없습니다."</string>
-    <string name="qr_actions_no_email_app_is_set">"이 휴대폰에는 이메일 앱이 설정되어 있지 않습니다."</string>
-    <string name="qr_actions_no_phone_app_can_open">"어떤 전화 앱도 이 번호를 열 수 없습니다"</string>
-    <string name="qr_actions_no_contacts_app_can_save">"어떤 연락처 앱도 이것을 저장할 수 없습니다"</string>
-    <string name="qr_actions_pick_in_wi_fi_settings">"Wi-Fi 설정에서 \"%1$s\"를 선택하세요."</string>
-    <string name="qr_actions_password_copied_pick_the_network">"비밀번호 복사됨 - 네트워크 선택"</string>
-    <string name="qr_actions_wi_fi_settings_can_t">"Wi-Fi 설정을 열 수 없습니다"</string>
+    <string name="qr_actions_no_app_can_search_the">웹을 검색할 수 있는 앱이 없어요</string>
+    <string name="qr_actions_no_email_app_is_set">이 휴대전화에 설정된 이메일 앱이 없어요</string>
+    <string name="qr_actions_no_phone_app_can_open">이 번호를 열 수 있는 전화 앱이 없어요</string>
+    <string name="qr_actions_no_contacts_app_can_save">이 정보를 저장할 수 있는 연락처 앱이 없어요</string>
+    <string name="qr_actions_pick_in_wi_fi_settings">Wi-Fi 설정에서 \"%1$s\" 네트워크를 선택하세요</string>
+    <string name="qr_actions_password_copied_pick_the_network">비밀번호를 복사했어요. 네트워크를 선택하세요</string>
+    <string name="qr_actions_wi_fi_settings_can_t">Wi-Fi 설정을 열 수 없어요</string>
     <string name="qr_actions_wi_fi_password">"Wi-Fi 비밀번호"</string>
-    <string name="qr_actions_wi_fi_settings_can_t_2">"Wi-Fi 설정은 이 네트워크를 추가할 수 없습니다."</string>
-    <string name="qr_actions_no_upi_app_can_open">"어떤 UPI 앱도 이 코드를 열 수 없습니다"</string>
+    <string name="qr_actions_wi_fi_settings_can_t_2">Wi-Fi 설정에서 이 네트워크를 추가할 수 없어요</string>
+    <string name="qr_actions_no_upi_app_can_open">이 코드를 열 수 있는 UPI 앱이 없어요</string>
     <string name="qr_actions_pay_with">"결제 수단"</string>
-    <string name="qr_actions_no_app_can_open_this">"어떤 앱도 이 링크를 열 수 없습니다"</string>
+    <string name="qr_actions_no_app_can_open_this">이 링크를 열 수 있는 앱이 없어요</string>
     <string name="qr_actions_not_a_web_link">"웹 링크가 아님"</string>
-    <string name="qr_actions_nothing_can_receive_this_text">"이 텍스트를 받을 수 있는 앱이 없습니다."</string>
+    <string name="qr_actions_nothing_can_receive_this_text">이 텍스트를 받을 수 있는 앱이 없어요</string>
     <string name="qr_actions_share_qr_code">"QR 코드 공유"</string>
     <string name="qr_actions_copied_to_clipboard">"클립보드에 복사됨"</string>
     <!-- QrCreateScreen -->
     <string name="qr_create_full_name">"성명"</string>
     <string name="qr_create_name">"이름"</string>
-    <string name="qr_create_leave_the_amount_empty_so">"고객이 지불해야 할 금액을 입력할 수 있도록 금액을 비워 두십시오."</string>
+    <string name="qr_create_leave_the_amount_empty_so">금액을 비워 두면 고객이 낼 금액을 직접 입력할 수 있어요.</string>
     <string name="qr_create_enter_an_amount_above_zero">"0보다 큰 금액을 입력하세요"</string>
-    <string name="qr_create_any">"₹ 모두"</string>
+    <string name="qr_create_any">₹ 자유 금액</string>
     <string name="qr_create_amount_optional">"금액 · 선택 사항"</string>
     <string name="qr_create_shop_name">"가게 이름"</string>
     <string name="qr_create_payee_name">"수취인 이름"</string>
-    <string name="qr_create_name_bank">"이름@은행"</string>
-    <string name="qr_create_upi_id">"UPI 아이디"</string>
+    <string name="qr_create_name_bank">name@bank</string>
+    <string name="qr_create_upi_id">UPI ID</string>
     <string name="qr_create_security">"보안"</string>
     <string name="qr_create_network_password">"네트워크 비밀번호"</string>
     <string name="qr_create_network_name">"네트워크 이름"</string>
-    <string name="qr_create_characters">"%1$s / %2$s 문자"</string>
-    <string name="qr_create_anything_up_to_characters">"최대 %1$s 문자까지 가능"</string>
+    <string name="qr_create_characters">%1$s / %2$s자</string>
+    <string name="qr_create_anything_up_to_characters">최대 %1$s자까지 입력 가능</string>
     <string name="qr_create_web_address">"웹 주소"</string>
     <string name="qr_create_qr_code_preview">"QR 코드 미리보기"</string>
     <string name="qr_create_saved_to_qr_history_png">"QR 기록에 저장됨 · PNG, 1024px"</string>
     <string name="qr_create_save_image">"이미지 저장"</string>
-    <string name="qr_create_only_dark_colours_so_every">"어두운 색상만 사용하면 모든 카메라에서 코드를 읽을 수 있습니다."</string>
+    <string name="qr_create_only_dark_colours_so_every">모든 카메라가 코드를 읽을 수 있도록 어두운 색상만 제공해요.</string>
     <string name="qr_create_shown_under_the_code">"코드 아래에 표시됨"</string>
     <string name="qr_create_caption_under_the_code_optional">"코드 아래 캡션 · 선택 사항"</string>
-    <string name="qr_create_create_qr">"QR 생성"</string>
+    <string name="qr_create_create_qr">QR 만들기</string>
     <!-- QrHistoryScreen -->
     <string name="qr_history_created">"생성됨"</string>
     <string name="qr_history_scanned">"스캔됨"</string>
     <string name="qr_history_clear_history">"기록 지우기"</string>
-    <string name="qr_history_every_scanned_and_created_code">"스캔하고 생성된 모든 코드는 이 전화기에서 제거됩니다. 이 작업은 취소할 수 없습니다."</string>
-    <string name="qr_history_clear_qr_history">"QR 기록을 삭제하시겠습니까?"</string>
+    <string name="qr_history_every_scanned_and_created_code">스캔하거나 만든 모든 코드가 이 휴대전화에서 삭제돼요. 이 작업은 되돌릴 수 없어요.</string>
+    <string name="qr_history_clear_qr_history">QR 기록을 지울까요?</string>
     <string name="qr_history_clear_history_2">"기록 지우기…"</string>
-    <string name="qr_history_history_stays_on_this_phone">"기록은 이 전화기에 남아 있습니다."</string>
+    <string name="qr_history_history_stays_on_this_phone">기록은 이 휴대전화에만 저장돼요.</string>
     <string name="qr_history_try_another_search_or_filter">"다른 검색이나 필터를 사용해 보세요."</string>
-    <string name="qr_history_no_matches">"일치하는 항목이 없습니다."</string>
-    <string name="qr_history_scanned_and_created_codes_are">"스캔하고 생성한 코드는 여기에 보관됩니다."</string>
-    <string name="qr_history_no_codes_yet">"아직 코드가 없습니다"</string>
+    <string name="qr_history_no_matches">일치하는 항목 없음</string>
+    <string name="qr_history_scanned_and_created_codes_are">스캔하거나 만든 코드가 여기에 보관돼요.</string>
+    <string name="qr_history_no_codes_yet">아직 코드가 없어요</string>
     <string name="qr_history_search_links_networks_names">"링크, 네트워크, 이름 검색"</string>
     <string name="qr_history_qr_history">"QR 기록"</string>
     <!-- QrResultScreen -->
-    <string name="qr_result_show_raw_content">"원시 콘텐츠 표시"</string>
-    <string name="qr_result_hide_raw_content">"원시 콘텐츠 숨기기"</string>
-    <string name="qr_result_raw_content">"원시 콘텐츠"</string>
+    <string name="qr_result_show_raw_content">원본 내용 표시</string>
+    <string name="qr_result_hide_raw_content">원본 내용 숨기기</string>
+    <string name="qr_result_raw_content">원본 내용</string>
     <string name="qr_result_organisation">"조직"</string>
-    <string name="qr_result_wi_fi_settings_can_t">"Wi-Fi 설정은 WEP 네트워크를 추가할 수 없으므로 비밀번호가 복사되고 설정이 열립니다."</string>
+    <string name="qr_result_wi_fi_settings_can_t">Wi-Fi 설정에서 WEP 네트워크를 추가할 수 없어서, 비밀번호를 복사하고 설정을 열어요.</string>
     <string name="qr_result_not_in_the_code">"코드에 없음"</string>
     <string name="qr_result_network">"네트워크"</string>
-    <string name="qr_result_scanly_doesn_t_make_payments">"Scanly는 결제가 되지 않습니다. 결제하기 전에 UPI 앱에서 수취인 이름을 확인하세요."</string>
-    <string name="qr_result_not_set_you_ll_enter">"설정되지 않았습니다. UPI 앱에 입력합니다."</string>
+    <string name="qr_result_scanly_doesn_t_make_payments">Scanly는 결제를 처리하지 않아요. 결제하기 전에 UPI 앱에서 수취인 이름을 확인하세요.</string>
+    <string name="qr_result_not_set_you_ll_enter">설정되지 않았어요. UPI 앱에서 입력하세요.</string>
     <string name="qr_result_amount">"금액"</string>
     <string name="qr_result_payee">"수취인"</string>
-    <string name="qr_result_this_link_isn_t_encrypted">"이 링크는 암호화되지 않습니다(http). 열기 전에 도메인이 원하는 도메인인지 확인하세요."</string>
-    <string name="qr_result_check_the_domain_is_the">"도메인을 열기 전에 원하는 도메인인지 확인하세요."</string>
+    <string name="qr_result_this_link_isn_t_encrypted">이 링크는 암호화되지 않아요(http). 열기 전에 예상한 도메인이 맞는지 확인하세요.</string>
+    <string name="qr_result_check_the_domain_is_the">열기 전에 예상한 도메인이 맞는지 확인하세요.</string>
     <string name="qr_result_full_address">"전체 주소"</string>
     <string name="qr_result_number">"번호"</string>
-    <string name="qr_result_subject">"주제"</string>
+    <string name="qr_result_subject">제목</string>
     <string name="qr_result_address">"주소"</string>
     <string name="qr_result_search_the_web">"웹 검색"</string>
     <string name="qr_result_copy_number">"번호 복사"</string>
@@ -1357,7 +1359,7 @@
     <string name="qr_result_copy_upi_id">"UPI ID 복사"</string>
     <string name="qr_result_copy_link">"링크 복사"</string>
     <string name="qr_result_delete_from_history">"기록에서 삭제"</string>
-    <string name="qr_result_saved_to_history">"· 기록에 저장됨"</string>
+    <string name="qr_result_saved_to_history">" · 기록에 저장됨"</string>
     <!-- QrScanScreen -->
     <string name="qr_scan_captured_qr_code">"캡처된 QR 코드"</string>
     <string name="qr_scan_history">"기록"</string>
@@ -1367,43 +1369,43 @@
     <string name="qr_scan_details">"세부 사항"</string>
     <string name="qr_scan_allow_camera">"카메라 허용"</string>
     <string name="qr_scan_open_settings">"설정 열기"</string>
-    <string name="qr_scan_the_camera_is_used_only">"카메라는 이 화면이 열려 있는 동안에만 사용됩니다. \"사진에서\"는 그것 없이도 작동합니다."</string>
-    <string name="qr_scan_open_settings_tap_permissions_and">"설정을 열고 권한을 탭한 후 Scanly에 대한 카메라를 켜세요."</string>
-    <string name="qr_scan_allow_camera_to_scan">"카메라 스캔 허용"</string>
-    <string name="qr_scan_camera_permission_is_blocked">"카메라 권한이 차단되었습니다"</string>
-    <string name="qr_scan_torch_on_off">"토치 온/오프"</string>
+    <string name="qr_scan_the_camera_is_used_only">카메라는 이 화면이 열려 있는 동안에만 사용돼요. \"사진에서\"는 카메라 없이도 쓸 수 있어요.</string>
+    <string name="qr_scan_open_settings_tap_permissions_and">설정을 열고 권한을 탭한 다음 Scanly의 카메라를 켜세요.</string>
+    <string name="qr_scan_allow_camera_to_scan">스캔하려면 카메라를 허용하세요</string>
+    <string name="qr_scan_camera_permission_is_blocked">카메라 권한이 차단됐어요</string>
+    <string name="qr_scan_torch_on_off">손전등 켜기/끄기</string>
     <string name="qr_scan_scan_qr_barcode">"QR 및 바코드 스캔"</string>
-    <string name="qr_scan_point_at_a_qr_code">"QR 코드 또는 바코드를 가리킵니다."</string>
+    <string name="qr_scan_point_at_a_qr_code">QR 코드나 바코드에 카메라를 맞추세요</string>
     <string name="qr_scan_code_found_hold_steady">"코드 찾음 · 카메라를 고정하세요"</string>
-    <string name="qr_scan_reading_photo">"사진 읽기…"</string>
-    <string name="qr_scan_the_camera_isn_t_available">"지금은 카메라를 사용할 수 없습니다. 대신 '사진에서'를 시도해 보세요."</string>
+    <string name="qr_scan_reading_photo">사진 읽는 중…</string>
+    <string name="qr_scan_the_camera_isn_t_available">지금은 카메라를 사용할 수 없어요. 대신 \"사진에서\"를 사용해 보세요.</string>
     <!-- QrToolPresentation -->
-    <string name="qr_tool_presentation_h_ago">"%1$s 시간 전"</string>
+    <string name="qr_tool_presentation_h_ago">%1$s시간 전</string>
     <string name="qr_tool_presentation_min_ago">"%1$s분 전"</string>
-    <string name="qr_tool_presentation_just_now">"지금 막"</string>
+    <string name="qr_tool_presentation_just_now">방금</string>
     <string name="qr_tool_presentation_some_text">"일부 텍스트"</string>
     <string name="qr_tool_presentation_a_phone_number">"전화번호"</string>
     <string name="qr_tool_presentation_an_email_address">"이메일 주소"</string>
     <string name="qr_tool_presentation_a_contact">"연락처"</string>
     <string name="qr_tool_presentation_a_wi_fi_network">"Wi-Fi 네트워크"</string>
-    <string name="qr_tool_presentation_a_upi_payment">"UPI 지불"</string>
+    <string name="qr_tool_presentation_a_upi_payment">UPI 결제</string>
     <string name="qr_tool_presentation_a_link">"링크"</string>
-    <string name="qr_tool_presentation_found">"발견 "</string>
+    <string name="qr_tool_presentation_found">"찾음: "</string>
     <string name="qr_tool_presentation_generating_preview">"미리보기 생성 중…"</string>
-    <string name="qr_tool_presentation_preview_appears_as_you_type">"입력하는 동안 미리보기가 나타납니다."</string>
+    <string name="qr_tool_presentation_preview_appears_as_you_type">입력하면 미리보기가 나타나요</string>
     <string name="qr_tool_presentation_copy_to_the_clipboard">"클립보드에 복사"</string>
-    <string name="qr_tool_presentation_open_in_a_browser_or">"브라우저에서 열거나 복사하세요."</string>
+    <string name="qr_tool_presentation_open_in_a_browser_or">브라우저에서 열거나 복사</string>
     <!-- QrToolViewModel -->
-    <string name="qr_tool_qr_history_cleared">"QR 기록 삭제"</string>
-    <string name="qr_tool_add_the_details_first">"먼저 세부 사항을 추가하십시오"</string>
-    <string name="qr_tool_no_qr_code_found_in">"해당 사진에는 QR 코드가 없습니다."</string>
+    <string name="qr_tool_qr_history_cleared">QR 기록을 지웠어요</string>
+    <string name="qr_tool_add_the_details_first">먼저 세부정보를 입력하세요</string>
+    <string name="qr_tool_no_qr_code_found_in">이 사진에서 QR 코드를 찾지 못했어요</string>
     <!-- ImageTextScreen -->
-    <string name="image_text_photos_are_saved_as_a">"사진은 새 문서로 저장되므로 나중에 텍스트를 검색할 수 있습니다."</string>
-    <string name="image_text_your_scans_have_no_pages">"스캔에 아직 페이지가 없습니다. 텍스트를 읽을 사진을 선택하세요."</string>
-    <string name="image_text_no_scans_yet_pick_photos">"아직 스캔이 없습니다. 텍스트를 읽을 사진을 선택하세요."</string>
+    <string name="image_text_photos_are_saved_as_a">사진은 새 문서로 저장되어 나중에 텍스트를 검색할 수 있어요.</string>
+    <string name="image_text_your_scans_have_no_pages">스캔에 아직 페이지가 없어요. 텍스트를 읽을 사진을 선택하세요.</string>
+    <string name="image_text_no_scans_yet_pick_photos">아직 스캔이 없어요. 텍스트를 읽을 사진을 선택하세요.</string>
     <string name="image_text_1_scan">"스캔 1개"</string>
     <string name="image_text_up_to_from_your_gallery">"갤러리 또는 파일에서 최대 %1$s까지"</string>
-    <string name="image_text_copy_text_from_photos_or">"사진이나 스캔에서 텍스트를 복사합니다. 이 휴대전화에서 문자를 읽습니다."</string>
+    <string name="image_text_copy_text_from_photos_or">사진이나 스캔에서 텍스트를 복사하세요. 텍스트는 이 휴대전화에서 읽어요.</string>
     <string name="image_text_image_to_text">"이미지를 텍스트로"</string>
     <!-- AppUpdateDialog -->
     <string name="app_update_published">"%1$s 게시됨"</string>
@@ -1411,17 +1413,17 @@
     <string name="app_update_update">"업데이트"</string>
     <string name="app_update_what_s_new">"새로운 소식"</string>
     <!-- AppUpdateViewModel -->
-    <string name="app_update_scanly_is_up_to_date">"Scanly가 최신 버전입니다. 현재 버전은 %1$s입니다."</string>
-    <string name="app_update_could_not_check_for_updates">"%1$s의 업데이트를 확인할 수 없습니다."</string>
+    <string name="app_update_scanly_is_up_to_date">Scanly가 최신 버전이에요. 현재 버전: %1$s</string>
+    <string name="app_update_could_not_check_for_updates">%1$s에서 업데이트를 확인할 수 없어요.</string>
     <!-- FlexibleUpdateSnackbar -->
     <string name="flexible_update_snackbar_restart">"다시 시작"</string>
-    <string name="flexible_update_snackbar_update_downloaded_restart_scanly_to">"업데이트가 다운로드되었습니다. 설치를 완료하려면 Scanly를 다시 시작하세요."</string>
+    <string name="flexible_update_snackbar_update_downloaded_restart_scanly_to">업데이트가 다운로드됐어요. 설치를 완료하려면 Scanly를 다시 시작하세요.</string>
     <!-- ReleaseMarkdown -->
-    <string name="release_markdown_no_release_notes_were_provided">"이 버전에는 릴리스 노트가 제공되지 않았습니다."</string>
+    <string name="release_markdown_no_release_notes_were_provided">이 버전에는 릴리스 노트가 제공되지 않았어요.</string>
     <!-- ScanlyNavHost -->
-    <string name="scanly_nav_host_up_to_images">"최대 %1$s 이미지"</string>
+    <string name="scanly_nav_host_up_to_images">이미지 최대 %1$s장</string>
     <string name="scanly_nav_host_import_from_gallery">"갤러리에서 가져오기"</string>
-    <string name="scanly_nav_host_capture_pages_now">"지금 페이지 캡처"</string>
+    <string name="scanly_nav_host_capture_pages_now">지금 페이지 촬영</string>
     <string name="scanly_nav_host_scan_with_camera">"카메라로 스캔"</string>
     <string name="scanly_nav_host_add_a_document">"문서 추가"</string>
     <!-- pdf_page_orientation -->
@@ -1444,22 +1446,22 @@
     <string name="pdf_page_margin_no_margin">"여백 없음"</string>
     <string name="pdf_page_margin_big">"넓음"</string>
     <!-- pdf_page_number -->
-    <string name="pdf_page_number_center">"센터"</string>
+    <string name="pdf_page_number_center">가운데</string>
     <!-- pdf_image_format -->
     <string name="pdf_image_format_smaller_files_best_for_photos">"더 작은 파일, 사진 및 공유에 가장 적합"</string>
     <string name="pdf_image_format_crisper_text_files_about_3">"더 선명한 텍스트, 파일 크기 약 3배"</string>
     <!-- pdf_image_resolution -->
-    <string name="pdf_image_resolution_for_sharing">"공유를 위해"</string>
-    <string name="pdf_image_resolution_1240_px_wide_sharp_on">"1240픽셀 너비 · 휴대폰 및 WhatsApp에서 선명함"</string>
+    <string name="pdf_image_resolution_for_sharing">공유용</string>
+    <string name="pdf_image_resolution_1240_px_wide_sharp_on">너비 1240px · 휴대전화와 WhatsApp에서 선명함</string>
     <string name="pdf_image_resolution_for_printing">"인쇄용"</string>
-    <string name="pdf_image_resolution_2480_px_wide_300_dpi">"A4에 2480픽셀 너비 · 300dpi"</string>
+    <string name="pdf_image_resolution_2480_px_wide_300_dpi">너비 2480px · A4 기준 300dpi</string>
     <!-- pdf_compress_quality -->
     <string name="pdf_compress_quality_high_quality">"고품질"</string>
-    <string name="pdf_compress_quality_best_clarity_less_compression">"압축률이 낮은 · 최고의 선명도"</string>
-    <string name="pdf_compress_quality_balanced">"균형 잡힌"</string>
-    <string name="pdf_compress_quality_good_balance_of_size_and">"크기와 선명도의 균형이 잘 맞습니다."</string>
-    <string name="pdf_compress_quality_smallest">"가장 작은"</string>
-    <string name="pdf_compress_quality_maximum_compression_softer_detail">"최대 압축 · 더 부드러운 디테일"</string>
+    <string name="pdf_compress_quality_best_clarity_less_compression">최고 선명도 · 낮은 압축률</string>
+    <string name="pdf_compress_quality_balanced">균형</string>
+    <string name="pdf_compress_quality_good_balance_of_size_and">크기와 선명도의 적절한 균형</string>
+    <string name="pdf_compress_quality_smallest">최소 크기</string>
+    <string name="pdf_compress_quality_maximum_compression_softer_detail">최대 압축 · 세부 묘사는 덜 선명함</string>
     <!-- watermark_color -->
     <string name="watermark_color_grey">"그레이"</string>
     <string name="watermark_color_red">"레드"</string>
@@ -1471,18 +1473,18 @@
     <string name="sign_ink_navy">"남색"</string>
     <string name="sign_ink_black">"블랙"</string>
     <!-- date_filter -->
-    <string name="date_filter_any_time">"언제든지"</string>
+    <string name="date_filter_any_time">전체 기간</string>
     <string name="date_filter_last_7_days">"지난 7일"</string>
     <string name="date_filter_last_30_days">"지난 30일"</string>
     <string name="date_filter_this_year">"올해"</string>
-    <string name="date_filter_custom_range">"맞춤형 범위"</string>
+    <string name="date_filter_custom_range">기간 직접 설정</string>
     <!-- search_sort -->
-    <string name="search_sort_best_match">"베스트 매치"</string>
-    <string name="search_sort_newest">"최신"</string>
-    <string name="search_sort_oldest">"가장 오래된"</string>
+    <string name="search_sort_best_match">관련성순</string>
+    <string name="search_sort_newest">최신순</string>
+    <string name="search_sort_oldest">오래된순</string>
     <string name="search_sort_name_a_z">"이름 A–Z"</string>
     <!-- search_scope -->
-    <string name="search_scope_everywhere">"모든 곳에서"</string>
+    <string name="search_scope_everywhere">전체</string>
     <string name="search_scope_names">"이름"</string>
     <string name="search_scope_text_in_pages">"페이지의 텍스트"</string>
     <!-- app_update_channel -->
@@ -1491,9 +1493,9 @@
     <!-- document_kind -->
     <string name="document_kind_invoice">"송장"</string>
     <string name="document_kind_receipt">"영수증"</string>
-    <string name="document_kind_contract">"계약"</string>
-    <string name="document_kind_statement">"은행 명세서"</string>
-    <string name="document_kind_certificate">"인증서"</string>
+    <string name="document_kind_contract">계약서</string>
+    <string name="document_kind_statement">명세서</string>
+    <string name="document_kind_certificate">증명서</string>
     <string name="document_kind_id_document">"신분증"</string>
     <string name="document_kind_form">"양식"</string>
     <string name="document_kind_r_sum">"이력서"</string>
@@ -1503,20 +1505,20 @@
     <string name="document_corner_model_high">"높음"</string>
     <string name="document_corner_model_accurate">"정확함"</string>
     <!-- document_title_format -->
-    <string name="document_title_format_scan_with_date_and_time">"날짜와 시간으로 스캔"</string>
+    <string name="document_title_format_scan_with_date_and_time">날짜와 시간이 포함된 스캔</string>
     <string name="document_title_format_scan_date_time">"스캔 · 날짜 및 시간"</string>
-    <string name="document_title_format_document_with_date_and_time">"날짜와 시간이 적힌 문서"</string>
+    <string name="document_title_format_document_with_date_and_time">날짜와 시간이 포함된 문서</string>
     <string name="document_title_format_document_date_time">"문서 · 날짜 및 시간"</string>
-    <string name="document_title_format_scan_with_date">"날짜로 스캔"</string>
+    <string name="document_title_format_scan_with_date">날짜가 포함된 스캔</string>
     <string name="document_title_format_scan_date">"스캔 · 날짜"</string>
-    <string name="document_title_format_scan_with_iso_date">"ISO 날짜로 스캔"</string>
+    <string name="document_title_format_scan_with_iso_date">ISO 날짜가 포함된 스캔</string>
     <string name="document_title_format_scan_yyyy_mm_dd">"스캔 · YYYY-MM-DD"</string>
     <!-- group_title_format -->
     <string name="group_title_format_folder_with_date_and_time">"날짜와 시간이 포함된 폴더"</string>
     <string name="group_title_format_folder_date_time">"폴더 · 날짜 및 시간"</string>
     <string name="group_title_format_new_folder_with_date_and">"날짜와 시간이 포함된 새 폴더"</string>
     <string name="group_title_format_new_folder_date_time">"새 폴더 · 날짜 및 시간"</string>
-    <string name="group_title_format_folder_with_date">"날짜가 있는 폴더"</string>
+    <string name="group_title_format_folder_with_date">날짜가 포함된 폴더</string>
     <string name="group_title_format_folder_date">"폴더 · 날짜"</string>
     <string name="group_title_format_folder_with_iso_date">"ISO 날짜가 포함된 폴더"</string>
     <string name="group_title_format_folder_yyyy_mm_dd">"폴더 · YYYY-MM-DD"</string>
@@ -1528,38 +1530,38 @@
     <string name="qr_create_type_upi">"UPI"</string>
     <!-- pdf_import_look -->
     <string name="pdf_import_look_keep_as_is">"그대로 유지"</string>
-    <string name="pdf_import_look_pages_look_exactly_like_the">"페이지는 PDF와 똑같아 보입니다."</string>
+    <string name="pdf_import_look_pages_look_exactly_like_the">페이지가 PDF와 똑같이 보여요</string>
     <string name="pdf_import_look_enhance">"강화"</string>
-    <string name="pdf_import_look_even_out_scanned_pages_and">"스캔한 페이지를 고르게 하고 텍스트를 선명하게 합니다."</string>
+    <string name="pdf_import_look_even_out_scanned_pages_and">스캔한 페이지를 고르게 하고 텍스트를 선명하게 해요</string>
     <!-- capture_scene_issue -->
     <string name="capture_scene_issue_lens_may_be_covered_clear">"렌즈가 가려져 있을 수 있어요. 렌즈를 닦고 다시 시도하세요."</string>
     <string name="capture_scene_issue_too_dark_add_light_or">"너무 어두워요. 조명을 추가하거나 플래시를 켜세요."</string>
-    <string name="capture_scene_issue_image_looks_blurry_clean_the">"이미지가 흐릿하게 보입니다. 렌즈를 청소하거나 탭하여 초점을 맞추세요."</string>
+    <string name="capture_scene_issue_image_looks_blurry_clean_the">이미지가 흐릿해 보여요. 렌즈를 닦거나 탭하여 초점을 맞추세요.</string>
     <!-- group_export_action -->
-    <string name="group_export_action_merged_pdf_options">"병합 PDF 옵션"</string>
-    <string name="group_export_action_separate_pdfs_options">"별도의 PDF 파일 옵션"</string>
+    <string name="group_export_action_merged_pdf_options">병합한 PDF 옵션</string>
+    <string name="group_export_action_separate_pdfs_options">개별 PDF 옵션</string>
     <!-- library_sort_option -->
-    <string name="library_sort_option_last_modified">"최종 수정"</string>
+    <string name="library_sort_option_last_modified">최근 수정순</string>
     <string name="library_sort_option_latest_changes_first">"최신 변경사항 먼저"</string>
-    <string name="library_sort_option_oldest_updated">"가장 오래된 업데이트"</string>
-    <string name="library_sort_option_earliest_changes_first">"가장 빠른 변경사항부터"</string>
+    <string name="library_sort_option_oldest_updated">오래전 수정순</string>
+    <string name="library_sort_option_earliest_changes_first">오래된 변경사항 먼저</string>
     <string name="library_sort_option_alphabetical_order">"알파벳순"</string>
     <string name="library_sort_option_name_z_a">"이름 Z–A"</string>
     <string name="library_sort_option_reverse_alphabetical_order">"알파벳 역순"</string>
-    <string name="library_sort_option_newest_created">"최신 생성됨"</string>
-    <string name="library_sort_option_recently_added_first">"최근 추가된 것 먼저"</string>
-    <string name="library_sort_option_oldest_created">"가장 오래된 생성"</string>
-    <string name="library_sort_option_earliest_added_first">"가장 먼저 추가된 항목부터"</string>
+    <string name="library_sort_option_newest_created">최근 생성순</string>
+    <string name="library_sort_option_recently_added_first">최근 추가한 항목 먼저</string>
+    <string name="library_sort_option_oldest_created">오래전 생성순</string>
+    <string name="library_sort_option_earliest_added_first">오래전에 추가한 항목 먼저</string>
     <!-- signature_pen_width -->
     <string name="signature_pen_width_fine">"가는 선"</string>
     <string name="signature_pen_width_bold">"굵은 선"</string>
     <!-- onboarding_page -->
-    <string name="onboarding_page_capture">"캡처"</string>
+    <string name="onboarding_page_capture">촬영</string>
     <string name="onboarding_page_paper_to_polished">"종이,\n더 깔끔하게."</string>
     <string name="onboarding_page_capture_straighten_and_clean_up">페이지를 촬영하고 가장자리를 바로잡은 뒤 색상을 조정하세요. 세부 내용이 선명한지 확인하고 스캔을 저장하세요.</string>
     <string name="onboarding_page_find">"찾기"</string>
     <string name="onboarding_page_find_more_than_files">"단어를 찾으세요.\n페이지를 찾으세요."</string>
-    <string name="onboarding_page_recognize_text_on_your_device">기기에서 텍스트를 인식한 뒤 스캔 속 단어를 검색하세요. 문서를 모두 다시 읽지 않고도 필요한 페이지를 찾을 수 있습니다.</string>
+    <string name="onboarding_page_recognize_text_on_your_device">기기에서 텍스트를 인식한 뒤 스캔 속 단어를 검색하세요. 문서를 모두 다시 읽지 않고도 필요한 페이지를 찾을 수 있어요.</string>
     <string name="onboarding_page_share">마무리</string>
     <string name="onboarding_page_ready_when_you_are">"보낼 준비를\n마치세요."</string>
     <string name="onboarding_page_keep_pages_together_share_a">여러 페이지를 하나의 PDF로 모으세요. 필요하면 서명이나 비밀번호를 추가하고 몇 번의 탭으로 완성된 문서를 공유하세요.</string>
@@ -1570,14 +1572,14 @@
     <string name="pdf_reader_tool_save_pages_as_images">"페이지를 이미지로 저장"</string>
     <string name="pdf_reader_tool_add_to_scanly_library">"Scanly 라이브러리에 추가"</string>
     <!-- pdf_picker_sort -->
-    <string name="pdf_picker_sort_most_pages">"대부분의 페이지"</string>
+    <string name="pdf_picker_sort_most_pages">페이지 많은 순</string>
     <!-- qr_ink_color -->
     <string name="qr_ink_color_ink">"잉크"</string>
     <string name="qr_ink_color_maroon">"마룬"</string>
     <!-- qr_primary_action -->
     <string name="qr_primary_action_pay_with_a_upi_app">"UPI 앱으로 결제"</string>
-    <string name="qr_primary_action_pay">"지불"</string>
-    <string name="qr_primary_action_join_this_network">"이 네트워크에 연결하세요"</string>
+    <string name="qr_primary_action_pay">결제</string>
+    <string name="qr_primary_action_join_this_network">이 네트워크에 연결</string>
     <string name="qr_primary_action_join">"연결"</string>
     <string name="qr_primary_action_save_to_contacts">"연락처에 저장"</string>
     <string name="qr_primary_action_send_email">"이메일 보내기"</string>
@@ -1592,7 +1594,7 @@
     <string name="scanly_destination_home">"홈"</string>
     <string name="scanly_destination_camera">"카메라"</string>
     <!-- settings_text_recognition -->
-    <string name="settings_text_recognition_and_more">"그리고 더"</string>
+    <string name="settings_text_recognition_and_more">그 외</string>
     <string name="settings_text_recognition_romanian">"루마니아어"</string>
     <string name="settings_text_recognition_czech">"체코어"</string>
     <string name="settings_text_recognition_swedish">"스웨덴어"</string>
@@ -1612,9 +1614,9 @@
     <string name="settings_text_recognition_english">"영어"</string>
     <string name="settings_text_recognition_latin">"라틴 문자"</string>
     <string name="settings_text_recognition_amharic">"암하라어"</string>
-    <string name="settings_text_recognition_georgian">"그루지야어"</string>
+    <string name="settings_text_recognition_georgian">조지아어</string>
     <string name="settings_text_recognition_armenian">"아르메니아어"</string>
-    <string name="settings_text_recognition_burmese">"버마어"</string>
+    <string name="settings_text_recognition_burmese">미얀마어</string>
     <string name="settings_text_recognition_khmer">"크메르어"</string>
     <string name="settings_text_recognition_lao">"라오어"</string>
     <string name="settings_text_recognition_thai">"태국어"</string>
@@ -1629,8 +1631,8 @@
     <string name="settings_text_recognition_chinese">"중국어"</string>
     <string name="settings_text_recognition_east_asian">"동아시아"</string>
     <string name="settings_text_recognition_sinhala">"싱할라어"</string>
-    <string name="settings_text_recognition_odia">"오디아"</string>
-    <string name="settings_text_recognition_punjabi">"펀잡어"</string>
+    <string name="settings_text_recognition_odia">오디아어</string>
+    <string name="settings_text_recognition_punjabi">펀자브어</string>
     <string name="settings_text_recognition_gujarati">"구자라트어"</string>
     <string name="settings_text_recognition_malayalam">"말라얄람어"</string>
     <string name="settings_text_recognition_kannada">"칸나다어"</string>
@@ -1646,7 +1648,7 @@
     <string name="settings_text_recognition_bulgarian">"불가리아어"</string>
     <string name="settings_text_recognition_ukrainian">"우크라이나어"</string>
     <string name="settings_text_recognition_russian">"러시아어"</string>
-    <string name="settings_text_recognition_latin_cyrillic_greek">"라틴어, 키릴어, 그리스어"</string>
+    <string name="settings_text_recognition_latin_cyrillic_greek">라틴, 키릴, 그리스 문자</string>
     <!-- tools_catalog -->
     <string name="tools_catalog_camera_with_edge_detection">"가장자리 감지 기능이 있는 카메라"</string>
     <string name="tools_catalog_scan_a_document">"문서 스캔"</string>
@@ -1657,7 +1659,7 @@
     <string name="tools_catalog_lock_or_unlock">"잠금 또는 잠금 해제"</string>
     <string name="tools_catalog_pages_as_images">"페이지를 이미지로"</string>
     <string name="tools_catalog_make_it_smaller">"용량 줄이기"</string>
-    <string name="tools_catalog_combine_files">"파일 결합"</string>
+    <string name="tools_catalog_combine_files">파일 합치기</string>
     <string name="tools_catalog_merge">"병합"</string>
     <string name="tools_catalog_sign_any_pdf">"PDF 서명"</string>
     <string name="tools_catalog_from_gallery">"갤러리에서"</string>
@@ -1668,52 +1670,52 @@
     <string name="tools_catalog_scan_or_create">"스캔 또는 생성"</string>
     <string name="tools_catalog_qr_barcode">"QR 및 바코드"</string>
     <!-- pip_lines -->
-    <string name="pip_lines_tip_folders_keep_related_scans">"팁: 폴더는 관련 스캔을 함께 보관합니다. 영수증으로 사용해 보세요."</string>
-    <string name="pip_lines_tip_turn_on_the_grid">"팁: 페이지를 정렬하려면 카메라의 그리드를 켜세요."</string>
-    <string name="pip_lines_tip_add_a_scanly_widget">"팁: 원터치 스캔을 위해 홈 화면에 Scanly 위젯을 추가하세요."</string>
-    <string name="pip_lines_tip_the_tools_tab_can">"팁: 도구 탭에서는 PDF를 병합, 압축 및 서명할 수 있습니다."</string>
+    <string name="pip_lines_tip_folders_keep_related_scans">팁: 폴더에 관련 스캔을 모아 둘 수 있어요. 영수증 폴더부터 만들어 보세요.</string>
+    <string name="pip_lines_tip_turn_on_the_grid">팁: 카메라에서 격자를 켜면 페이지를 반듯하게 맞출 수 있어요.</string>
+    <string name="pip_lines_tip_add_a_scanly_widget">팁: 홈 화면에 Scanly 위젯을 추가하면 한 번의 탭으로 스캔할 수 있어요.</string>
+    <string name="pip_lines_tip_the_tools_tab_can">팁: 도구 탭에서 PDF를 병합하고, 압축하고, 서명할 수 있어요.</string>
     <string name="pip_lines_tip_open_a_document_s">"팁: 문서의 텍스트를 열어 내용을 복사하거나 공유하세요."</string>
-    <string name="pip_lines_tip_long_press_a_page">"팁: 페이지를 길게 누르고 드래그하여 재정렬하세요."</string>
-    <string name="pip_lines_tip_search_finds_words_inside">"팁: 검색은 이름뿐만 아니라 스캔 내용에 포함된 단어도 찾습니다."</string>
-    <string name="pip_lines_okay_okay_i_felt_that">"알았어 알았어, 그거 느꼈어."</string>
-    <string name="pip_lines_still_free_still_no_account">"항상 무료입니다. 계정이 필요하지 않습니다. 광고가 없습니다."</string>
-    <string name="pip_lines_i_m_open_source_you">"내 소스 코드가 공개되었습니다. 모든 줄을 읽을 수 있습니다."</string>
-    <string name="pip_lines_your_original_photos_are_kept">"원본 사진은 보관되므로 편집 내용은 언제든지 취소할 수 있습니다."</string>
-    <string name="pip_lines_i_live_on_your_phone">"나는 휴대전화 안에 살아요. 연결할 서버가 없어요."</string>
-    <string name="pip_lines_hey_that_tickles">"야! 간지러워요."</string>
+    <string name="pip_lines_tip_long_press_a_page">팁: 페이지를 길게 눌러 드래그하면 순서를 바꿀 수 있어요.</string>
+    <string name="pip_lines_tip_search_finds_words_inside">팁: 검색하면 이름뿐 아니라 스캔 속 단어도 찾아요.</string>
+    <string name="pip_lines_okay_okay_i_felt_that">알았어요, 알았어요. 방금 느꼈어요.</string>
+    <string name="pip_lines_still_free_still_no_account">여전히 무료예요. 계정도, 광고도 없어요.</string>
+    <string name="pip_lines_i_m_open_source_you">저는 오픈소스예요. 제 코드를 한 줄도 빠짐없이 읽어 볼 수 있어요.</string>
+    <string name="pip_lines_your_original_photos_are_kept">원본 사진은 그대로 보관되니 편집은 언제든 되돌릴 수 있어요.</string>
+    <string name="pip_lines_i_live_on_your_phone">저는 이 휴대전화 안에 살아요. 연락할 서버도 없어요.</string>
+    <string name="pip_lines_hey_that_tickles">앗! 간지러워요.</string>
     <!-- pdf_watermark -->
     <string name="pdf_watermark_for_kyc_use_only">For KYC use only</string>
     <!-- document_presentation_formatter -->
     <string name="document_presentation_formatter_untitled_document">"제목 없는 문서"</string>
     <string name="document_presentation_formatter_untitled_folder">"제목 없는 폴더"</string>
     <!-- default_pdf_toolkit_repository -->
-    <string name="default_pdf_toolkit_repository_this_pdf_is_password_protected">"이 PDF는 비밀번호로 보호되어 있습니다."</string>
-    <string name="default_pdf_toolkit_repository_this_pdf_is_too_large">"이 PDF는 너무 커서 이 장치에서 처리할 수 없습니다."</string>
+    <string name="default_pdf_toolkit_repository_this_pdf_is_password_protected">비밀번호로 보호된 PDF예요.</string>
+    <string name="default_pdf_toolkit_repository_this_pdf_is_too_large">이 PDF는 너무 커서 이 기기에서 처리할 수 없어요.</string>
     <!-- document_cover_art_factory -->
     <string name="document_cover_art_factory_scanned_document">"스캔한 문서"</string>
     <!-- document_sign -->
-    <string name="document_sign_some_pages_are_still_processing">"일부 페이지는 아직 처리 중이므로 아직 서명할 수 없습니다."</string>
+    <string name="document_sign_some_pages_are_still_processing">일부 페이지가 아직 처리 중이라 서명할 수 없어요.</string>
     <!-- pip_lines -->
-    <string name="pip_lines_hi_i_m_pip_point">"안녕하세요, 저는 Pip입니다! 페이지를 보여주시면 스캔 내용을 바로잡아 드리겠습니다."</string>
-    <string name="pip_lines_one_last_thing_can_i">"마지막으로 한 가지! 카메라를 사용해도 될까요? 스캔하는 동안에만 켜집니다."</string>
-    <string name="pip_lines_nothing_here_yet_let_s">"아직 아무것도 없습니다. 첫 페이지를 함께 스캔해 보세요."</string>
-    <string name="pip_lines_a_clean_shelf_start_a">"깔끔한 선반! 폴더를 시작하거나 무언가를 스캔하세요."</string>
-    <string name="pip_lines_no_folders_yet_they_re">"아직 폴더가 없습니다. 영수증, 청구서, 학교 서류를 정리하는 데 사용하세요."</string>
-    <string name="pip_lines_no_documents_yet_i_m">"아직 서류가 없습니다. 당신이 준비되면 난 준비가 되어 있어요."</string>
-    <string name="pip_lines_this_folder_is_waiting_for">"이 폴더는 첫 번째 문서를 기다리고 있습니다."</string>
-    <string name="pip_lines_no_pages_yet_point_me">"아직 페이지가 없습니다. 나한테 종이 좀 알려줘!"</string>
-    <string name="pip_lines_no_pages_means_no_words">"페이지가 없다는 것은 아직 단어가 없다는 것을 의미합니다."</string>
-    <string name="pip_lines_pick_a_few_photos_and">"사진 몇 장을 골라 감지기가 얼마나 빨리 작동하는지 확인해 보세요!"</string>
-    <string name="pip_lines_hmm_i_don_t_have">"흠, 그건 답이 없네요."</string>
-    <string name="pip_lines_no_codes_yet_scan_or">"아직 코드가 없습니다. 스캔하거나 만들어서 여기에 보관하겠습니다."</string>
-    <string name="pip_lines_nothing_matches_that_try_another">"그와 일치하는 것은 없습니다. 다른 단어를 써볼까?"</string>
-    <string name="pip_lines_i_m_still_reading_some">"저는 아직도 몇 페이지를 읽고 있어요. 몇 초 안에 일치하는 항목이 나타날 수 있습니다."</string>
+    <string name="pip_lines_hi_i_m_pip_point">안녕하세요, 저는 Pip이에요! 아무 페이지나 비춰 주시면 반듯하게 펴 드릴게요.</string>
+    <string name="pip_lines_one_last_thing_can_i">마지막으로 하나만요! 카메라를 빌려도 될까요? 스캔할 때만 켜져요.</string>
+    <string name="pip_lines_nothing_here_yet_let_s">아직 아무것도 없어요. 첫 페이지를 함께 스캔해 봐요.</string>
+    <string name="pip_lines_a_clean_shelf_start_a">깔끔한 선반이네요! 폴더를 만들거나 뭐든 스캔해 보세요.</string>
+    <string name="pip_lines_no_folders_yet_they_re">아직 폴더가 없어요. 영수증, 청구서, 학교 서류를 정리하기 좋아요.</string>
+    <string name="pip_lines_no_documents_yet_i_m">아직 문서가 없어요. 저는 언제든 준비돼 있어요.</string>
+    <string name="pip_lines_this_folder_is_waiting_for">이 폴더는 첫 문서를 기다리고 있어요.</string>
+    <string name="pip_lines_no_pages_yet_point_me">아직 페이지가 없어요. 종이를 비춰 주세요!</string>
+    <string name="pip_lines_no_pages_means_no_words">페이지가 없으니 아직 글자도 없어요.</string>
+    <string name="pip_lines_pick_a_few_photos_and">사진 몇 장을 골라 주시면 감지기끼리 경주를 시켜 볼게요.</string>
+    <string name="pip_lines_hmm_i_don_t_have">음, 그건 저도 답을 모르겠어요.</string>
+    <string name="pip_lines_no_codes_yet_scan_or">아직 코드가 없어요. 스캔하거나 만들면 여기에 보관할게요.</string>
+    <string name="pip_lines_nothing_matches_that_try_another">일치하는 항목이 없어요. 다른 단어로 찾아 볼까요?</string>
+    <string name="pip_lines_i_m_still_reading_some">아직 페이지를 읽는 중이에요. 곧 결과가 더 나올 수 있어요.</string>
     <string name="pip_lines_i_can_t_see_a">"아직 아무것도 보이지 않아요. 카메라 좀 빌릴 수 있을까요?"</string>
-    <string name="pip_lines_the_camera_is_switched_off">"Scanly의 경우 카메라가 꺼집니다. 설정으로 빠르게 이동하면 문제가 해결됩니다."</string>
-    <string name="pip_lines_lend_me_the_camera_and">"나에게 카메라를 빌려주시면 코드를 읽어드리겠습니다."</string>
-    <string name="pip_lines_huh_that_document_wandered_off">"흠, 그 문서가 없어진 것 같네요."</string>
+    <string name="pip_lines_the_camera_is_switched_off">Scanly의 카메라 권한이 꺼져 있어요. 설정에서 켜면 바로 해결돼요.</string>
+    <string name="pip_lines_lend_me_the_camera_and">카메라를 빌려주시면 코드를 읽어 드릴게요.</string>
+    <string name="pip_lines_huh_that_document_wandered_off">어라, 그 문서가 어디론가 사라졌네요.</string>
     <!-- pdf_page_size -->
-    <string name="pdf_page_size_match_each_scan">"스캔한 각 페이지의 크기를 맞춥니다."</string>
+    <string name="pdf_page_size_match_each_scan">각 스캔 크기에 맞춤</string>
     <string name="pdf_page_size_29_7_42_0_cm">"29.7 × 42.0cm"</string>
     <string name="pdf_page_size_21_0_29_7_cm">"21.0 × 29.7cm"</string>
     <string name="pdf_page_size_14_8_21_0_cm">"14.8 × 21.0cm"</string>
@@ -1770,10 +1772,10 @@
     <plurals name="settings_text_recognition_reread_pages">
         <item quantity="other">"%d개 페이지를 다시 읽을까요?"</item>
     </plurals>
-    <string name="settings_could_not_calibrate_models">"이 장치에서는 문서 모델을 보정할 수 없습니다."</string>
+    <string name="settings_could_not_calibrate_models">이 기기에서 문서 모델을 보정하지 못했어요.</string>
     <!-- Recently deleted -->
     <string name="recently_deleted_long_press_for_options">"더 많은 옵션을 보려면 항목을 길게 누르세요."</string>
-    <string name="recently_deleted_retention_note">"%1$s용 페이지, %2$s용 문서 및 폴더가 보관됩니다. 그 후에는 영구적으로 삭제됩니다."</string>
+    <string name="recently_deleted_retention_note">페이지는 %1$s, 문서와 폴더는 %2$s 동안 보관돼요. 그 후에는 영구 삭제돼요.</string>
     <plurals name="recently_deleted_restored_items">
         <item quantity="other">"항목 %d개를 복원했어요"</item>
     </plurals>
@@ -1793,99 +1795,102 @@
     <!-- PDF tools -->
     <string name="pdf_compress_first_page_of">"%1$s의 첫 번째 페이지"</string>
     <string name="pdf_compress_the_pdf">"PDF"</string>
-    <string name="pdf_password_strength_too_short">"너무 짧다"</string>
+    <string name="pdf_password_strength_too_short">너무 짧아요</string>
     <string name="pdf_password_strength_too_long">"너무 길어요"</string>
-    <string name="pdf_password_strength_weak">"약하다"</string>
+    <string name="pdf_password_strength_weak">약함</string>
     <string name="pdf_password_strength_fair">"보통"</string>
-    <string name="pdf_password_strength_strong">"강한"</string>
+    <string name="pdf_password_strength_strong">강함</string>
     <string name="model_benchmark_gate_prefix">"문서 판별: %1$s"</string>
     <string name="model_benchmark_unavailable">"사용할 수 없음"</string>
     <!-- Error messages shown in snackbars and dialogs -->
     <string name="error_document_not_found">"문서를 찾을 수 없어요."</string>
-    <string name="error_group_not_found">"그룹을 찾을 수 없습니다."</string>
-    <string name="error_no_documents_in_group">"그룹에 문서가 없습니다."</string>
-    <string name="error_no_pages_available_to_export">"내보낼 수 있는 페이지가 없습니다."</string>
-    <string name="error_could_not_create_export_directory">"내보내기 디렉터리를 생성할 수 없습니다."</string>
-    <string name="error_could_not_replace_existing_pdf">"기존 PDF를 교체할 수 없습니다."</string>
-    <string name="error_folder_not_found">"폴더를 찾을 수 없습니다."</string>
-    <string name="error_this_page_is_already_in_recently_deleted">"이 페이지는 이미 최근에 삭제되었습니다."</string>
-    <string name="error_only_pages_in_recently_deleted_can_be">"최근 삭제된 페이지만 영구 삭제할 수 있습니다."</string>
+    <string name="error_group_not_found">폴더를 찾을 수 없어요.</string>
+    <string name="error_no_documents_in_group">폴더에 문서가 없어요.</string>
+    <string name="error_no_pages_available_to_export">내보낼 수 있는 페이지가 없어요.</string>
+    <string name="error_could_not_create_export_directory">내보내기 폴더를 만들 수 없어요.</string>
+    <string name="error_could_not_replace_existing_pdf">기존 PDF를 교체할 수 없어요.</string>
+    <string name="error_folder_not_found">폴더를 찾을 수 없어요.</string>
+    <string name="error_this_page_is_already_in_recently_deleted">이 페이지는 이미 최근 삭제된 항목에 있어요.</string>
+    <string name="error_only_pages_in_recently_deleted_can_be">최근 삭제된 항목에 있는 페이지만 영구 삭제할 수 있어요.</string>
     <string name="error_page_not_found">"페이지를 찾을 수 없어요."</string>
-    <string name="error_page_not_found_in_document_order">"문서순서에서 페이지를 찾을 수 없습니다."</string>
+    <string name="error_page_not_found_in_document_order">문서 순서에서 페이지를 찾을 수 없어요.</string>
     <string name="error_select_at_least_two_pdfs_to_merge">"병합할 PDF 파일을 2개 이상 선택하세요."</string>
-    <string name="error_pdf_has_no_pages">"PDF에는 페이지가 없습니다."</string>
-    <string name="error_password_must_be_4_64_characters">"비밀번호는 4–64자여야 합니다."</string>
+    <string name="error_pdf_has_no_pages">PDF에 페이지가 없어요.</string>
+    <string name="error_password_must_be_4_64_characters">비밀번호는 4–64자여야 해요.</string>
     <string name="error_enter_the_current_pdf_password">"현재 PDF 비밀번호를 입력하세요."</string>
     <string name="error_enter_watermark_text">"워터마크 텍스트를 입력하세요."</string>
-    <string name="error_this_pdf_has_no_pages">"이 PDF에는 페이지가 없습니다."</string>
-    <string name="error_preview_size_is_invalid">"미리보기 크기가 유효하지 않습니다."</string>
-    <string name="error_place_a_signature_or_another_mark_first">"서명이나 다른 표시를 먼저 배치하십시오."</string>
-    <string name="error_a_mark_is_on_a_missing_page">"누락된 페이지에 표시가 있습니다."</string>
-    <string name="error_could_not_prepare_this_pdf">"이 PDF를 준비할 수 없습니다."</string>
-    <string name="error_page_is_out_of_range">"페이지가 범위를 벗어났습니다."</string>
+    <string name="error_this_pdf_has_no_pages">이 PDF에는 페이지가 없어요.</string>
+    <string name="error_preview_size_is_invalid">미리보기 크기가 유효하지 않아요.</string>
+    <string name="error_place_a_signature_or_another_mark_first">먼저 서명이나 다른 표시를 넣으세요.</string>
+    <string name="error_a_mark_is_on_a_missing_page">없는 페이지에 표시가 있어요.</string>
+    <string name="error_could_not_prepare_this_pdf">이 PDF를 준비할 수 없어요.</string>
+    <string name="error_page_is_out_of_range">페이지가 범위를 벗어났어요.</string>
     <string name="error_choose_at_least_one_page">"페이지를 하나 이상 선택하세요."</string>
-    <string name="error_failed_to_encode_page_image">"페이지 이미지 인코딩에 실패했습니다."</string>
-    <string name="error_export_file_is_missing">"내보내기 파일이 없습니다."</string>
-    <string name="error_the_preview_pdf_is_missing">"미리보기 PDF가 없습니다."</string>
-    <string name="error_could_not_read_selected_pdf">"선택한 PDF를 읽을 수 없습니다."</string>
-    <string name="error_not_enough_memory_to_compress_this_pdf">"이 PDF를 압축하기에는 메모리가 부족합니다. 가장 낮은 품질이나 더 짧은 파일을 사용해 보세요."</string>
-    <string name="error_a_text_box_is_empty_type_something">"텍스트 상자가 비어 있습니다. 무언가를 입력하거나 삭제하세요."</string>
-    <string name="error_a_signature_image_is_missing_remove_it">"서명 이미지가 누락되었습니다. 그것을 제거하고 다시 넣으십시오."</string>
-    <string name="error_some_characters_cant_be_drawn_remove_emoji">"일부 캐릭터를 그릴 수 없습니다. 이모티콘이나 특이한 기호를 제거하세요."</string>
-    <string name="error_some_characters_in_the_watermark_cant_be">"워터마크의 일부 문자를 그릴 수 없습니다. 이모티콘이나 특이한 기호를 제거하세요."</string>
+    <string name="error_failed_to_encode_page_image">페이지 이미지를 인코딩하지 못했어요.</string>
+    <string name="error_export_file_is_missing">내보낸 파일이 없어요.</string>
+    <string name="error_the_preview_pdf_is_missing">미리보기 PDF가 없어요.</string>
+    <string name="error_could_not_read_selected_pdf">선택한 PDF를 읽을 수 없어요.</string>
+    <string name="error_not_enough_memory_to_compress_this_pdf">이 PDF를 압축하기에는 메모리가 부족해요. ‘최소 크기’를 선택하거나 더 짧은 파일을 사용해 보세요.</string>
+    <string name="error_a_text_box_is_empty_type_something">텍스트 상자가 비어 있어요. 내용을 입력하거나 상자를 삭제하세요.</string>
+    <string name="error_a_signature_image_is_missing_remove_it">서명 이미지가 없어요. 삭제한 후 다시 넣으세요.</string>
+    <string name="error_some_characters_cant_be_drawn_remove_emoji">일부 문자를 그릴 수 없어요. 이모지나 특수한 기호를 삭제하세요.</string>
+    <string name="error_some_characters_in_the_watermark_cant_be">워터마크의 일부 문자를 그릴 수 없어요. 이모지나 특수한 기호를 삭제하세요.</string>
     <string name="error_enter_something_to_encode">"인코딩할 내용을 입력하세요."</string>
-    <string name="error_could_not_write_qr_image">"QR 이미지를 쓸 수 없습니다."</string>
-    <string name="error_a_signature_image_is_missing_place_it">"서명 이미지가 누락되었습니다. 다시 놓으십시오."</string>
-    <string name="error_the_signature_is_empty">"서명이 비어 있습니다."</string>
+    <string name="error_could_not_write_qr_image">QR 이미지를 저장할 수 없어요.</string>
+    <string name="error_a_signature_image_is_missing_place_it">서명 이미지가 없어요. 다시 넣으세요.</string>
+    <string name="error_the_signature_is_empty">서명이 비어 있어요.</string>
     <string name="error_could_not_save_the_signature">"서명을 저장하지 못했어요."</string>
     <string name="error_could_not_prepare_the_image">"이미지를 준비하지 못했어요."</string>
-    <string name="error_could_not_create_signature_storage">"서명 저장소를 생성할 수 없습니다."</string>
-    <string name="error_no_signature_found_in_this_image_try">"이 이미지에는 서명이 없습니다. 밝은 종이에 어두운 잉크를 사용해 보세요."</string>
-    <string name="error_this_signature_no_longer_exists">"이 서명은 더 이상 존재하지 않습니다."</string>
-    <string name="error_the_signature_image_could_not_be_read">"서명 이미지를 읽을 수 없습니다."</string>
+    <string name="error_could_not_create_signature_storage">서명 저장 공간을 만들 수 없어요.</string>
+    <string name="error_no_signature_found_in_this_image_try">이 이미지에서 서명을 찾지 못했어요. 밝은 종이에 진한 잉크로 써 보세요.</string>
+    <string name="error_this_signature_no_longer_exists">이 서명은 더 이상 존재하지 않아요.</string>
+    <string name="error_the_signature_image_could_not_be_read">서명 이미지를 읽을 수 없어요.</string>
     <string name="error_a_signature_image_is_missing_open_sign">"서명 이미지가 없어요. 서명 도구를 열어 다시 배치해 주세요."</string>
-    <string name="error_this_page_is_still_processing_try_again">"이 페이지는 아직 처리 중입니다. 잠시 후에 다시 시도해 보세요."</string>
-    <string name="error_could_not_read_the_page_image">"페이지 이미지를 읽을 수 없습니다."</string>
-    <string name="error_invalid_page_image_path">"페이지 이미지 경로가 잘못되었습니다."</string>
-    <string name="error_the_exported_file_is_unavailable">"내보낸 파일을 사용할 수 없습니다."</string>
-    <string name="error_the_exported_image_is_unavailable">"내보낸 이미지를 사용할 수 없습니다."</string>
-    <string name="error_the_selected_save_folder_is_no_longer">"선택한 저장 폴더는 더 이상 사용할 수 없습니다. 설정에서 다시 선택하세요."</string>
-    <string name="error_this_page_no_longer_exists">"이 페이지는 더 이상 존재하지 않습니다."</string>
-    <string name="error_read_this_pages_text_first">"먼저 이 페이지의 텍스트를 읽어보세요."</string>
-    <string name="error_page_image_could_not_be_read">"페이지 이미지를 읽을 수 없습니다."</string>
-    <string name="error_opencv_could_not_be_initialized">"OpenCV를 초기화할 수 없습니다."</string>
-    <string name="error_no_images_selected">"선택한 이미지가 없습니다."</string>
-    <string name="error_could_not_write_imported_image">"가져온 이미지를 쓸 수 없습니다."</string>
-    <string name="error_imported_image_file_is_empty">"가져온 이미지 파일이 비어 있습니다."</string>
+    <string name="error_this_page_is_still_processing_try_again">이 페이지는 아직 처리 중이에요. 잠시 후에 다시 시도해 보세요.</string>
+    <string name="error_could_not_read_the_page_image">페이지 이미지를 읽을 수 없어요.</string>
+    <string name="error_invalid_page_image_path">페이지 이미지 경로가 잘못됐어요.</string>
+    <string name="error_the_exported_file_is_unavailable">내보낸 파일을 사용할 수 없어요.</string>
+    <string name="error_the_exported_image_is_unavailable">내보낸 이미지를 사용할 수 없어요.</string>
+    <string name="error_the_selected_save_folder_is_no_longer">선택한 저장 폴더는 더 이상 사용할 수 없어요. 설정에서 다시 선택하세요.</string>
+    <string name="error_this_page_no_longer_exists">이 페이지는 더 이상 존재하지 않아요.</string>
+    <string name="error_read_this_pages_text_first">먼저 이 페이지의 텍스트를 읽으세요.</string>
+    <string name="error_page_image_could_not_be_read">페이지 이미지를 읽을 수 없어요.</string>
+    <string name="error_opencv_could_not_be_initialized">OpenCV를 초기화할 수 없어요.</string>
+    <string name="error_no_images_selected">선택한 이미지가 없어요.</string>
+    <string name="error_could_not_write_imported_image">가져온 이미지를 저장할 수 없어요.</string>
+    <string name="error_imported_image_file_is_empty">가져온 이미지 파일이 비어 있어요.</string>
     <string name="error_image_decode_failed">"이미지 디코딩 실패"</string>
     <!-- Language settings -->
     <string name="settings_language">"언어"</string>
     <string name="settings_language_system_default">"시스템 기본값"</string>
-    <string name="settings_language_follow_phone">"휴대폰 언어"</string>
-    <string name="settings_language_uses_phone_language">"휴대폰과 같은 언어: %1$s"</string>
+    <string name="settings_language_follow_phone">휴대전화 언어</string>
+    <string name="settings_language_uses_phone_language">휴대전화와 같은 언어: %1$s</string>
     <string name="settings_language_app_language">"앱 언어"</string>
     <string name="settings_language_note">"문서 이름, 인식한 텍스트, 열어 본 PDF의 언어는 바뀌지 않아요."</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"Scanly에서 열기"</string>
+    <string name="share_images_title">"공유된 이미지 추가"</string>
+    <string name="share_images_new_document_description">"이 이미지로 새 문서 만들기"</string>
+    <string name="share_images_add_pages_to">"페이지를 추가할 문서"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">"지난 7일"</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
     <string name="library_section_month_year">"%2$d년 %1$s"</string>
     <!-- Camera -->
-    <string name="scan_session_capture_failed">"캡처에 실패했습니다."</string>
+    <string name="scan_session_capture_failed">촬영하지 못했어요.</string>
     <!-- Signature kinds as whole phrases (Signature vs Initials) -->
     <string name="sign_kind_add_signature">"서명 추가"</string>
     <string name="sign_kind_add_initials">"이니셜 추가"</string>
     <string name="sign_kind_delete_signature">"서명 삭제"</string>
     <string name="sign_kind_delete_initials">"이니셜 삭제"</string>
-    <string name="sign_kind_delete_signature_question">"서명을 삭제하시겠습니까?"</string>
-    <string name="sign_kind_delete_initials_question">"이니셜을 삭제하시겠습니까?"</string>
+    <string name="sign_kind_delete_signature_question">서명을 삭제할까요?</string>
+    <string name="sign_kind_delete_initials_question">이니셜을 삭제할까요?</string>
     <string name="sign_kind_open_signature_options">"서명 옵션 열기"</string>
     <string name="sign_kind_open_initials_options">"이니셜 옵션 열기"</string>
     <string name="sign_kind_saved_signature">"저장된 서명"</string>
     <string name="sign_kind_saved_initials">"저장된 이니셜"</string>
-    <string name="sign_kind_show_signature_first">"이 서명을 다른 사람보다 먼저 보여주세요."</string>
-    <string name="sign_kind_show_initials_first">"다른 이니셜보다 먼저 이 이니셜을 표시하세요."</string>
+    <string name="sign_kind_show_signature_first">이 서명을 다른 서명보다 먼저 표시</string>
+    <string name="sign_kind_show_initials_first">이 이니셜을 다른 이니셜보다 먼저 표시</string>
     <!-- Watermark -->
     <!-- Watermark presets are stamped into PDFs with a Latin/Cyrillic font. In languages written in
          another script (Indic, CJK, Thai), keep these in English so the stamp can be drawn. -->
@@ -1926,41 +1931,41 @@
     </plurals>
     <string name="common_current_of_total">"%2$d개 중 %1$d개"</string>
     <!-- Error fallbacks found in the final extraction audit. -->
-    <string name="error_failed_to_import_images">"이미지 가져오기에 실패했습니다."</string>
-    <string name="error_could_not_calculate_storage_usage">"스토리지 사용량을 계산할 수 없습니다."</string>
-    <string name="error_could_not_clear_app_data">"앱 데이터를 지울 수 없습니다."</string>
-    <string name="error_could_not_clear_temporary_exports">"임시 내보내기를 지울 수 없습니다."</string>
-    <string name="error_could_not_remove_old_backup_files">"오래된 백업 파일을 제거할 수 없습니다."</string>
-    <string name="error_could_not_create_the_document">"문서를 생성할 수 없습니다."</string>
-    <string name="error_could_not_rename_the_document">"문서 이름을 바꿀 수 없습니다."</string>
-    <string name="error_could_not_delete_the_document">"문서를 삭제할 수 없습니다."</string>
-    <string name="error_could_not_create_the_group">"그룹을 생성할 수 없습니다."</string>
-    <string name="error_could_not_rename_the_group">"그룹 이름을 변경할 수 없습니다."</string>
-    <string name="error_could_not_delete_the_group">"그룹을 삭제할 수 없습니다."</string>
-    <string name="error_could_not_remove_empty_folders">"빈 폴더를 제거할 수 없습니다."</string>
-    <string name="error_could_not_update_document_group">"문서 그룹을 업데이트할 수 없습니다."</string>
-    <string name="error_could_not_prepare_page_capture">"페이지 캡처를 준비할 수 없습니다."</string>
-    <string name="error_could_not_prepare_page_replacement">"페이지 교체를 준비할 수 없습니다."</string>
-    <string name="error_could_not_save_the_captured_page">"캡쳐된 페이지를 저장할 수 없습니다."</string>
-    <string name="error_could_not_reorder_the_page">"페이지 순서를 변경할 수 없습니다."</string>
-    <string name="error_could_not_save_page_edits">"페이지 편집 내용을 저장할 수 없습니다."</string>
-    <string name="error_could_not_update_text_recognition_engine">"텍스트 인식 엔진을 업데이트할 수 없습니다."</string>
-    <string name="error_could_not_update_theme_mode">"테마 모드를 업데이트할 수 없습니다."</string>
-    <string name="error_could_not_finish_onboarding">"온보딩을 완료할 수 없습니다."</string>
-    <string name="error_could_not_load_settings_content">"설정 내용을 로드할 수 없습니다."</string>
-    <string name="error_could_not_update_the_save_location">"저장 위치를 업데이트할 수 없습니다."</string>
-    <string name="error_could_not_update_model_selection">"모델 선택을 업데이트할 수 없습니다."</string>
-    <string name="error_could_not_update_document_detection_settings">"문서 감지 설정을 업데이트할 수 없습니다."</string>
-    <string name="error_could_not_save_the_exported_file">"내보낸 파일을 저장할 수 없습니다."</string>
-    <string name="error_could_not_store_update_prompt_state">"업데이트 프롬프트 상태를 저장할 수 없습니다."</string>
-    <string name="error_could_not_check_github_releases">"GitHub 릴리스를 확인할 수 없습니다."</string>
+    <string name="error_failed_to_import_images">이미지를 가져오지 못했어요.</string>
+    <string name="error_could_not_calculate_storage_usage">저장공간 사용량을 계산할 수 없어요.</string>
+    <string name="error_could_not_clear_app_data">앱 데이터를 지울 수 없어요.</string>
+    <string name="error_could_not_clear_temporary_exports">임시 내보내기 파일을 지울 수 없어요.</string>
+    <string name="error_could_not_remove_old_backup_files">오래된 백업 파일을 제거할 수 없어요.</string>
+    <string name="error_could_not_create_the_document">문서를 생성할 수 없어요.</string>
+    <string name="error_could_not_rename_the_document">문서 이름을 바꿀 수 없어요.</string>
+    <string name="error_could_not_delete_the_document">문서를 삭제할 수 없어요.</string>
+    <string name="error_could_not_create_the_group">폴더를 만들 수 없어요.</string>
+    <string name="error_could_not_rename_the_group">폴더 이름을 바꿀 수 없어요.</string>
+    <string name="error_could_not_delete_the_group">폴더를 삭제할 수 없어요.</string>
+    <string name="error_could_not_remove_empty_folders">빈 폴더를 제거할 수 없어요.</string>
+    <string name="error_could_not_update_document_group">문서의 폴더를 변경할 수 없어요.</string>
+    <string name="error_could_not_prepare_page_capture">페이지 촬영을 준비할 수 없어요.</string>
+    <string name="error_could_not_prepare_page_replacement">페이지 교체를 준비할 수 없어요.</string>
+    <string name="error_could_not_save_the_captured_page">촬영한 페이지를 저장할 수 없어요.</string>
+    <string name="error_could_not_reorder_the_page">페이지 순서를 변경할 수 없어요.</string>
+    <string name="error_could_not_save_page_edits">페이지 편집 내용을 저장할 수 없어요.</string>
+    <string name="error_could_not_update_text_recognition_engine">텍스트 인식 엔진을 업데이트할 수 없어요.</string>
+    <string name="error_could_not_update_theme_mode">테마 모드를 업데이트할 수 없어요.</string>
+    <string name="error_could_not_finish_onboarding">온보딩을 완료할 수 없어요.</string>
+    <string name="error_could_not_load_settings_content">설정 내용을 로드할 수 없어요.</string>
+    <string name="error_could_not_update_the_save_location">저장 위치를 업데이트할 수 없어요.</string>
+    <string name="error_could_not_update_model_selection">모델 선택을 업데이트할 수 없어요.</string>
+    <string name="error_could_not_update_document_detection_settings">문서 감지 설정을 업데이트할 수 없어요.</string>
+    <string name="error_could_not_save_the_exported_file">내보낸 파일을 저장할 수 없어요.</string>
+    <string name="error_could_not_store_update_prompt_state">업데이트 알림 상태를 저장할 수 없어요.</string>
+    <string name="error_could_not_check_github_releases">GitHub 릴리스를 확인할 수 없어요.</string>
     <string name="onboarding_chapter_number">%1$02d %2$s</string>
     <!-- Split PDF -->
     <string name="tools_catalog_split">"분할"</string>
     <string name="tools_catalog_cut_into_parts">"여러 부분으로 나누기"</string>
     <string name="pdf_reader_tool_split_into_parts">"여러 부분으로 분할"</string>
     <string name="pdf_split_title">"PDF 분할"</string>
-    <string name="pdf_split_subtitle">"PDF 하나를 더 작은 PDF로 나눕니다"</string>
+    <string name="pdf_split_subtitle">PDF 하나를 더 작은 PDF로 나눠요</string>
     <string name="pdf_split_step_2">"2/3단계 · 분할 위치"</string>
     <string name="pdf_split_mode_custom">"사용자 지정"</string>
     <string name="pdf_split_mode_every_n">"N페이지마다"</string>
@@ -1984,7 +1989,7 @@
     <string name="pdf_split_more_pages">"PDF당 페이지 늘리기"</string>
     <string name="pdf_split_last_shorter">"마지막 PDF는 %s"</string>
     <string name="pdf_split_one_per_page">"페이지마다 PDF 하나"</string>
-    <string name="pdf_split_you_get">"%s이(가) 만들어집니다"</string>
+    <string name="pdf_split_you_get">%s이(가) 만들어져요</string>
     <string name="pdf_split_more_parts">"외 %d개"</string>
     <string name="pdf_split_pdf_title">"PDF %d"</string>
     <string name="pdf_split_pages_label">"페이지"</string>
@@ -1998,10 +2003,10 @@
     <string name="pdf_split_create_one">"PDF 1개 만들기 · %s"</string>
     <string name="pdf_split_choose_pages">"추출할 페이지 선택"</string>
     <string name="pdf_split_fix_ranges">"계속하려면 범위를 수정하세요"</string>
-    <string name="pdf_split_single_page">"이 PDF는 한 페이지뿐이라 분할할 수 없습니다."</string>
+    <string name="pdf_split_single_page">이 PDF는 한 페이지뿐이라 분할할 수 없어요.</string>
     <string name="pdf_split_splitting">"분할 중…"</string>
     <string name="pdf_split_writing_part">"%2$d개 중 %1$d번째 부분 쓰는 중"</string>
-    <string name="pdf_split_from_file">"%1$s · %2$s에서"</string>
+    <string name="pdf_split_from_file">원본: %1$s · %2$s</string>
     <string name="pdf_split_tap_to_rename">"이름을 탭하여 변경"</string>
     <string name="pdf_split_open_part">"%s 열기"</string>
     <string name="pdf_split_one_zip">"ZIP 하나"</string>
@@ -2011,8 +2016,8 @@
     <string name="pdf_split_output_page">"%1$s – %2$d페이지"</string>
     <string name="pdf_split_pages_meta">"%1$s페이지 · %2$s"</string>
     <string name="pdf_split_page_meta">"%1$d페이지 · %2$s"</string>
-    <string name="pdf_split_no_password">"새 PDF에는 비밀번호가 없습니다."</string>
-    <string name="pdf_split_could_not_split">"이 PDF를 분할할 수 없습니다."</string>
+    <string name="pdf_split_no_password">새 PDF에는 비밀번호가 없어요.</string>
+    <string name="pdf_split_could_not_split">이 PDF를 분할할 수 없어요.</string>
     <plurals name="pdf_split_pdf_count">
         <item quantity="other">"PDF %d개"</item>
     </plurals>
@@ -2031,9 +2036,9 @@
     <!-- Split a document into documents -->
     <string name="document_split_title">"여러 문서로 분할"</string>
     <string name="document_split_pages_cuts">"%1$s · %2$s"</string>
-    <string name="document_split_every_page">"모든 페이지"</string>
+    <string name="document_split_every_page">페이지마다</string>
     <string name="document_split_clear">"지우기"</string>
-    <string name="document_split_hint">"두 페이지 사이의 틈을 탭하면 그곳에서 나눕니다."</string>
+    <string name="document_split_hint">두 페이지 사이를 탭하면 그곳에서 나뉘어요.</string>
     <string name="document_split_cut_after">"%d페이지 뒤에서 자르기"</string>
     <string name="document_split_remove_cut">"%d페이지 뒤의 자르기 제거"</string>
     <string name="document_split_part_label">"파트 %1$d · %2$s페이지"</string>
@@ -2043,9 +2048,9 @@
     <string name="document_split_destination_library">"라이브러리(폴더 밖)"</string>
     <string name="document_split_keep_original">"원본 유지"</string>
     <string name="document_split_keep_original_caption">"끄기: 최근 삭제된 항목으로 이동"</string>
-    <string name="document_split_note">"텍스트, 서명, 편집 내용은 각 페이지와 함께 이동합니다."</string>
+    <string name="document_split_note">텍스트, 서명, 편집 내용은 각 페이지와 함께 이동해요.</string>
     <string name="document_split_add_cut">"분할하려면 자르기 위치를 추가하세요"</string>
-    <string name="document_split_failed">"이 문서를 분할할 수 없습니다."</string>
+    <string name="document_split_failed">이 문서를 분할할 수 없어요.</string>
     <string name="document_menu_split_into_pdfs">"여러 PDF로 분할"</string>
     <plurals name="document_split_cut_count">
         <item quantity="other">"자르기 %d개"</item>
@@ -2058,11 +2063,55 @@
     <string name="pdf_peek_read_only">"미리보기 전용 · 아무것도 바뀌지 않음"</string>
     <string name="pdf_peek_page_of">"%2$d페이지 중 %1$d페이지"</string>
     <string name="pdf_peek_opening">"미리보기 여는 중…"</string>
-    <string name="pdf_peek_locked">"이 PDF에는 비밀번호가 있습니다. 미리 보려면 먼저 잠금을 해제하세요."</string>
-    <string name="pdf_peek_could_not_open">"이 PDF를 미리보기로 열 수 없습니다."</string>
+    <string name="pdf_peek_locked">이 PDF에는 비밀번호가 있어요. 미리 보려면 먼저 잠금을 해제하세요.</string>
+    <string name="pdf_peek_could_not_open">이 PDF를 미리보기로 열 수 없어요.</string>
     <string name="pdf_peek_close">"미리보기 닫기"</string>
     <string name="pdf_peek_tap_hint">"파일을 탭하면 미리 볼 수 있어요"</string>
-    <string name="welcome_greeting">환영합니다</string>
+    <string name="welcome_greeting">환영해요</string>
     <string name="welcome_tagline">종이 문서를 깔끔하고 검색 가능한 PDF로 바꿔 보세요.</string>
-    <string name="welcome_no_language_match">‘%1$s’와(과) 일치하는 언어가 없습니다</string>
+    <string name="welcome_no_language_match">‘%1$s’와(과) 일치하는 언어가 없어요</string>
+    <string name="scan_mode_document">문서</string>
+    <string name="scan_mode_id_card">신분증</string>
+    <string name="scan_mode_book">책</string>
+    <string name="scan_mode_selector_description">스캔 모드</string>
+    <string name="error_could_not_save_scan_mode">스캔 모드를 저장할 수 없어요.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">카드에 빛이 반사돼요. 조금 기울이거나 조명에서 떨어지세요.</string>
+    <string name="scan_mode_id_scan_the_front">카드 앞면을 프레임 안에 맞추세요</string>
+    <string name="scan_mode_id_scan_the_back">카드 뒷면을 프레임 안에 맞추세요</string>
+    <string name="scan_mode_id_flip_the_card">앞면을 저장했어요. 카드를 뒤집어 뒷면을 스캔하세요.</string>
+    <string name="scan_mode_id_card_saved_next">카드를 저장했어요. 다른 카드를 스캔하거나 완료를 탭하세요.</string>
+    <string name="scan_mode_id_front_of_card">카드 앞면</string>
+    <string name="scan_mode_id_back_of_card">카드 뒷면</string>
+    <string name="scan_mode_id_skip_back">앞면만</string>
+    <string name="scan_mode_book_frame_one_page">펼친 책의 한 페이지를 프레임에 맞추세요</string>
+    <string name="scan_mode_book_turn_the_page">페이지를 저장했어요. 페이지를 넘기세요.</string>
+    <string name="tools_catalog_scan_id_card">신분증 스캔</string>
+    <string name="tools_catalog_front_and_back">앞면과 뒷면</string>
+    <string name="tools_catalog_scan_book">책 스캔</string>
+    <string name="tools_catalog_page_by_page">한 페이지씩, 손대지 않고</string>
+    <string name="id_card_export_title">신분증</string>
+    <string name="id_card_export_separate_pages">페이지 분리</string>
+    <string name="id_card_export_separate_pages_description">카드의 각 면을 별도 페이지로 저장해요.</string>
+    <string name="id_card_export_id_copy">신분증 사본</string>
+    <string name="document_page_label_id_front">%1$s · 앞면</string>
+    <string name="document_page_label_id_back">%1$s · 뒷면</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">너무 반짝여요! 카드를 살짝 기울여 봐요.</string>
+    <string name="library_wide_all_documents">모든 문서</string>
+    <string name="library_wide_column_name">이름</string>
+    <string name="library_wide_column_modified">수정한 날짜</string>
+    <string name="library_wide_open">열기</string>
+    <string name="library_wide_no_selection_title">문서 선택</string>
+    <string name="document_find_text">문서에서 찾기</string>
+    <string name="document_find_previous">이전 일치 항목</string>
+    <string name="document_find_next">다음 일치 항목</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">라이브러리 사이드바</string>
+    <string name="library_resize_sidebar">라이브러리 사이드바 크기 조절</string>
+    <string name="page_editor_tool_rotate">회전</string>
+    <string name="id_large_copy">확대 복사</string>
+    <string name="id_large_copy_detail">앞뒷면을 한 장에 맞게 확대해요.</string>
+    <string name="book_side_by_side">좌우 두 페이지</string>
+    <string name="book_stacked">상하 두 페이지</string>
+    <string name="share_sheet_this_page">이 페이지</string>
+    <string name="share_sheet_whole_document">전체 문서</string>
 </resources>

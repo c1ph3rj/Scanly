@@ -6,19 +6,25 @@ Guide to files and folders at the Scanly repository root.
 
 ```
 Scanly/
+├── .maestro/               # Maestro UI tests (39 flows) and the script that runs them
 ├── app/                    # Android application module
+├── baselineprofile/        # Records the baseline profile; navigation benchmarks
 ├── gradle/                 # Wrapper + libs.versions.toml
 ├── docs/                   # Complete project documentation (start at docs/README.md)
 ├── scanly-web/             # Separate React website repository checkout
-├── screenshots/            # UI screenshots for README
-├── scripts/                # Dev utilities (performance-seed load testing)
+├── screenshots/
+│   ├── store/              # Google Play images, shown in README
+│   └── mobile/             # Plain app screenshots, loaded by the website
+├── scripts/                # Dev utilities (slim OpenCV build, Indra model input width)
+├── third_party/            # The slim OpenCV AAR and its build info
 ├── keystore/               # Release keystore (gitignored in practice)
 ├── README.md               # Public landing page
 ├── CHANGELOG.md            # Release notes
 ├── VERSION.md              # Version metadata
 ├── CONTRIBUTING.md         # Contribution guide
 ├── SECURITY.md             # Vulnerability reporting
-├── Agents.md               # AI agent guidance
+├── AGENTS.md               # AI agent guidance
+├── I18N_HANDOVER.md        # Translation handover notes
 ├── OPEN_SOURCE_NEXT_STEPS.md  # Maintenance checklist
 ├── LICENSE                 # AGPL-3.0-only
 ├── build.gradle.kts        # Root build file
@@ -36,13 +42,15 @@ app/
     ├── main/
     │   ├── AndroidManifest.xml
     │   ├── java/in/c1ph3rj/scanly/   # All Kotlin source
-    │   ├── assets/                    # ML model, FAQs, licenses
+    │   ├── baselineProfiles/          # What Android compiles at install
+    │   ├── assets/                    # ML models, licenses
     │   └── res/                       # Compose theme, icons, FileProvider paths
     ├── debug/                         # Local debug update binding
     ├── githubRelease/                 # GitHub release update binding
     ├── playStoreRelease/              # Google Play release update binding
-    ├── test/                          # JVM tests (83 Kotlin files)
-    └── androidTest/                   # Instrumented tests (6 Kotlin files)
+    ├── test/                          # JVM tests (150 Kotlin files)
+    ├── androidTest/                   # Instrumented tests (33 Kotlin files)
+    └── sharedTest/                    # Generated card photos used by both
 ```
 
 ## Key source files
@@ -52,7 +60,7 @@ app/
 | `MainActivity.kt` | App shell |
 | `ScanlyApplication.kt` | Hilt application |
 | `navigation/ScanlyNavHost.kt` | Navigation |
-| `data/local/db/ScanlyDatabase.kt` | Room schema (v11) + migrations |
+| `data/local/db/ScanlyDatabase.kt` | Room schema (v14) + migrations |
 | `data/page/DefaultPageRepository.kt` | Capture finalize and page edits |
 | `feature/editor/` | Page editor, Filters/Adjust overlays, crop route |
 | `data/export/DefaultDocumentExportRepository.kt` | Export |

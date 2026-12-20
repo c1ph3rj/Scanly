@@ -41,15 +41,10 @@ fun formatPdfReaderPageLabel(currentIndex: Int, pageCount: Int): String {
 }
 
 /**
- * Both paged and continuous surfaces yield one-finger pans to the parent
- * scroller (pager / list) until pinch-zoom is active.
+ * A page at fit leaves one-finger swipes to the pager. A zoomed page pans instead, and leaves a
+ * swipe to the pager only when it starts at the page's edge.
  */
 fun pdfReaderAllowParentScrollGestures(): Boolean = true
-
-fun pdfReaderParentScrollerEnabled(zoomActive: Boolean): Boolean = !zoomActive
-
-fun pdfReaderZoomActive(zoomStates: Map<Int, ZoomableImageState>): Boolean =
-    zoomStates.values.any { it.isZoomActive }
 
 fun resetPdfReaderZoom(zoomStates: Map<Int, ZoomableImageState>) {
     zoomStates.values.forEach { it.reset() }

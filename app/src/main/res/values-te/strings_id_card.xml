@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">కార్డ్ దిశ</string>
+    <string name="id_card_orientation_auto">ఆటోమేటిక్</string>
+    <string name="id_card_orientation_landscape">క్షితిజ సమాంతర</string>
+    <string name="id_card_orientation_portrait">నిలువు</string>
+    <string name="id_card_orientation_current">కార్డ్ దిశ: %1$s</string>
+    <string name="id_card_copy_real_size_detail">కార్డ్‌లు అసలు సైజ్‌లో, ప్రింట్‌కు సిద్ధంగా. పేపర్ సైజ్ ఎంచుకుంటే, ఒకే షీట్‌లో చాలా కార్డ్‌లు వస్తాయి.</string>
+    <string name="id_card_copy_auto_fit_detail">ప్రతి షీట్ ఒక కార్డ్ సైజ్‌లో</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">Arah kartu</string>
+    <string name="id_card_orientation_auto">Otomatis</string>
+    <string name="id_card_orientation_landscape">Lanskap</string>
+    <string name="id_card_orientation_portrait">Potret</string>
+    <string name="id_card_orientation_current">Arah kartu: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Kartu dalam ukuran asli, siap dicetak. Pada ukuran kertas, beberapa kartu dimuat dalam satu lembar.</string>
+    <string name="id_card_copy_auto_fit_detail">Lembar pas untuk setiap kartu</string>
+</resources>

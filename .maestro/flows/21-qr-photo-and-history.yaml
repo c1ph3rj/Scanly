@@ -1,0 +1,49 @@
+# A saved QR code is read back from the gallery, kept in history, and cleared from it.
+appId: in.c1ph3rj.scanly
+name: "21 QR from photo and history"
+tags: [tools]
+---
+- runFlow: ../subflows/start-clean.yaml
+- runFlow:
+    file: ../subflows/open-tool.yaml
+    env:
+      TOOL: "QR & barcode"
+- tapOn: "Don.t allow"
+- tapOn: "Create"
+- tapOn:
+    id: "qr_generate_input"
+- inputText: "https://example.com/${RUN_ID}"
+- hideKeyboard
+- tapOn: "Save image"
+- extendedWaitUntil:
+    visible: "Saved qr-.* to Downloads/Scanly"
+    timeout: 20000
+- tapOn: "Back"
+
+- tapOn: "QR & barcode"
+- tapOn:
+    text: "Don.t allow"
+    optional: true
+- tapOn: "From photo"
+- extendedWaitUntil:
+    visible: "Photo taken on .*"
+    timeout: 15000
+# The two test pages are dated in the future, so the code is the third newest photo.
+- tapOn:
+    text: "Photo taken on .*"
+    index: 2
+- tapOn: "Done|Add.*"
+- extendedWaitUntil:
+    visible: "example.com"
+    timeout: 20000
+- assertVisible: "Link.*"
+
+- tapOn: "History"
+- assertVisible: "QR history"
+- assertVisible: ".*example.com.*"
+- tapOn: "Clear history…"
+- assertVisible: "Clear QR history?"
+- tapOn: "Clear history"
+- extendedWaitUntil:
+    visible: "No codes yet"
+    timeout: 10000

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">查看所有工具</string>
+    <string name="launch_document_gone">此文档已不在你的文档库中。</string>
+    <string name="widget_tools_label">Scanly 工具</string>
+    <string name="widget_tools_description">显示你最常用的三个工具，也可由此打开其他工具。</string>
+    <string name="widget_all_tools">全部工具</string>
+    <string name="widget_recent_label">Scanly 最近的文档</string>
+    <string name="widget_recent_description">点按一下即可打开最近的文档。文档名称和首页会显示在主屏幕上。</string>
+    <string name="widget_recent_empty">扫描的文档会显示在这里。</string>
+    <string name="widget_recent_unavailable">打开 Scanly 查看你的文档。</string>
+    <string name="widget_recent_sample_1">租房合同</string>
+    <string name="widget_recent_sample_1_meta">4 页</string>
+    <string name="widget_recent_sample_2">电费账单</string>
+    <string name="widget_recent_sample_2_meta">1 页</string>
+    <string name="widget_id_card_label">Scanly 身份证件</string>
+    <string name="widget_id_card_description">扫描身份证件的正反两面。</string>
+    <string name="settings_widgets_tools">常用工具</string>
+    <string name="settings_widgets_id_card">身份证件微件</string>
+    <string name="settings_widgets_add">添加</string>
+    <string name="settings_widgets_add_named">将“%1$s”添加到主屏幕</string>
+    <string name="settings_widgets_resize_hint">添加后可以调整这些微件的大小。</string>
+</resources>

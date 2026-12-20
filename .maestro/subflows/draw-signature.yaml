@@ -1,0 +1,15 @@
+# On "Your signatures" or in the sign editor: draws a signature and saves it.
+appId: in.c1ph3rj.scanly
+---
+- tapOn: "Add signature"
+- assertVisible: "New signature"
+- swipe:
+    start: 23%, 38%
+    end: 74%, 46%
+- swipe:
+    start: 28%, 48%
+    end: 78%, 36%
+- tapOn: "Save signature"
+- extendedWaitUntil:
+    notVisible: "Save signature"
+    timeout: 15000

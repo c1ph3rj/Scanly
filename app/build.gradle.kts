@@ -69,8 +69,8 @@ android {
         applicationId = "in.c1ph3rj.scanly"
         minSdk = 29
         targetSdk = 36
-        versionCode = 22
-        versionName = "1.0.22"
+        versionCode = 26
+        versionName = "1.0.26"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
@@ -148,6 +148,10 @@ android {
         getByName("benchmark") {
             java.srcDir("src/githubRelease/java")
             kotlin.srcDir("src/githubRelease/java")
+        }
+        // Synthetic photos drawn the same way for JVM and device tests.
+        for (tests in listOf("test", "androidTest")) {
+            getByName(tests) { kotlin.srcDir("src/sharedTest/java") }
         }
     }
     compileOptions {

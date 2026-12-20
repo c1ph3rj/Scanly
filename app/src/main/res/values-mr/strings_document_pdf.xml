@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="document_menu_pdf_tools">"PDF साधने"</string>
+    <string name="document_pdf_tools_sheet_subtitle">"प्रत्येक साधन “%1$s” मधून नवीन PDF तयार करते. तुमचे स्कॅन जसे आहे तसेच राहते."</string>
+    <string name="document_pdf_tools_password_caption">"पासवर्डने लॉक करा"</string>
+    <string name="document_pdf_tools_images_caption">"प्रत्येक पानासाठी एक इमेज फाइल"</string>
+    <string name="pdf_export_title">PDF एक्सपोर्ट करा</string>
+    <string name="pdf_export_page_layout">पानाची मांडणी</string>
+    <string name="pdf_export_paper_size">कागदाचा आकार</string>
+    <string name="pdf_export_text_and_security">मजकूर आणि सुरक्षा</string>
+    <string name="pdf_export_save_or_share">सेव्ह करा किंवा शेअर करा</string>
+    <string name="pdf_export_choose_an_app">ॲप निवडा</string>
+</resources>

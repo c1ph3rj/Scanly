@@ -1,0 +1,39 @@
+# The theme survives a restart, and the app language changes and changes back.
+appId: in.c1ph3rj.scanly
+name: "11 Settings"
+tags: [settings]
+---
+- runFlow: ../subflows/start-clean.yaml
+- tapOn:
+    id: "scanly_nav_settings"
+- tapOn: "Appearance"
+- tapOn: "Dark"
+- tapOn: "Back"
+- assertVisible: "Dark.*"
+- stopApp
+- launchApp
+- tapOn:
+    id: "scanly_nav_settings"
+- assertVisible: "Dark.*"
+
+- tapOn: "Language"
+- scrollUntilVisible:
+    element: "Français"
+    centerElement: true
+- tapOn: "Français"
+- tapOn:
+    id: "settings_language_apply"
+- extendedWaitUntil:
+    visible: "Langue"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Langue du système"
+    direction: UP
+- tapOn: "Langue du système"
+- tapOn:
+    id: "settings_language_apply"
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 15000
+- tapOn: "Back"
+- assertVisible: "Appearance"

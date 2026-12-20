@@ -8,7 +8,7 @@ Guidance for AI coding agents working in the Scanly repository.
 
 - Single-module Android app (`:app`) using Kotlin + Jetpack Compose + Material 3.
 - Package: `in.c1ph3rj.scanly` — escape `in` as ``package `in`.c1ph3rj.scanly``.
-- Current version: `1.0.22` (version code `22`) — see `app/build.gradle.kts`, [VERSION.md](VERSION.md).
+- Current version: `1.0.26` (version code `26`) — see `app/build.gradle.kts`, [VERSION.md](VERSION.md).
 - Entry point: `MainActivity.kt` → onboarding gate → `ScanlyNavHost`.
 - Offline-first document scanner: camera capture, page editing, local persistence, PDF/image export, on-device page text (OCR) and full-text search.
 
@@ -37,7 +37,7 @@ app/src/main/java/in/c1ph3rj/scanly/
 
 ## Build and Test (Windows/PowerShell)
 
-- Gradle wrapper: 9.6.0 (`gradle/wrapper/gradle-wrapper.properties`).
+- Gradle wrapper: 9.9.4 (`gradle/wrapper/gradle-wrapper.properties`).
 - Daemon JVM: Java 21 (`gradle/gradle-daemon-jvm.properties`).
 - Compile target: Java 11; SDK 37 compile / 36 target, min SDK 29.
 
@@ -46,6 +46,7 @@ app/src/main/java/in/c1ph3rj/scanly/
 ./gradlew.bat testDebugUnitTest
 ./gradlew.bat lintDebug
 ./gradlew.bat connectedDebugAndroidTest   # needs adb device
+.maestro/run.ps1 -Tags smoke              # Maestro UI flows; needs adb device and Maestro
 ```
 
 - **Debug** — no minify; `UPDATE_CHANNEL = "github"`.
@@ -59,7 +60,7 @@ app/src/main/java/in/c1ph3rj/scanly/
 - Keep dependency versions in `gradle/libs.versions.toml`; reference via `libs.*` in Gradle scripts.
 - Compose deps use BOM (`implementation(platform(libs.androidx.compose.bom))`).
 - Preserve raw captures — never overwrite files under `raw/`; regenerate `processed/` and `thumbs/`.
-- Room schema is version `11` (v7 adds `signatures` and `page_markups`; v8–v10 add Recently deleted: `deletedAtMillis` on `documents`, `document_groups` and `scan_pages`, plus `documents.deletedWithGroup`, `documents.releasedFromGroupId` ("Delete folder only") and `scan_pages.deletedFromIndex`; v11 adds `page_texts.engine`, `requestedEngine` and `fallbackReason` — which OCR engine read the page, which one the user had selected, and why ML Kit stepped in; null engine = nothing recognized). Live queries must filter `deletedAtMillis IS NULL`; a trashed page sits at a negative `pageIndex`. Repository `delete*` methods are permanent — UI deletes go through `MoveDocumentToTrashUseCase` / `MoveGroupToTrashUseCase` / `MovePageToTrashUseCase`. Retention lives in `TrashKind` (pages 2 days, documents and folders 7). Any schema change requires a `Migration_X_Y` in `ScanlyDatabase.kt` and version bump.
+- Room schema is version `14` (v14 adds `tags` (unique `nameKey`), `document_tags` and `naming_templates`; v12 adds `page_texts.derivedText`/`derivedVersion` and rebuilds the FTS index; v13 adds scan modes: `documents.preferredScanMode`, `scan_pages.scanMode`, `idCardPairId`, `idCardSide`; v7 adds `signatures` and `page_markups`; v8–v10 add Recently deleted: `deletedAtMillis` on `documents`, `document_groups` and `scan_pages`, plus `documents.deletedWithGroup`, `documents.releasedFromGroupId` ("Delete folder only") and `scan_pages.deletedFromIndex`; v11 adds `page_texts.engine`, `requestedEngine` and `fallbackReason` — which OCR engine read the page, which one the user had selected, and why ML Kit stepped in; null engine = nothing recognized). Live queries must filter `deletedAtMillis IS NULL`; a trashed page sits at a negative `pageIndex`. Repository `delete*` methods are permanent — UI deletes go through `MoveDocumentToTrashUseCase` / `MoveGroupToTrashUseCase` / `MovePageToTrashUseCase`. Retention lives in `TrashKind` (pages 2 days, documents and folders 7). Any schema change requires a `Migration_X_Y` in `ScanlyDatabase.kt` and version bump.
 - Page text lives in `page_texts` with an FTS4 external-content index `page_texts_fts` (Room triggers keep it in sync — always replace rows with delete + insert, never `REPLACE`). `page_texts_terms` (fts4aux) is created on open for spelling suggestions. `TextIndexScheduler` re-reads any page whose `updatedAtMillis` differs from its text row, so features never need to call the indexer.
 - ML model assets under `app/src/main/assets/models/`: corner variants (Lite/Standard/High/Accurate) + `scanly_document_gate_float16.tflite` (keep `noCompress += "tflite"`).
 - Document detection prefs in DataStore: live/post models, automatic selection, document gate; pure black theme is separate (`pure_black_enabled`).
@@ -78,12 +79,13 @@ Typed routes (real flows):
 - `preview/page/{pageId}` — page preview
 - `editor/page/{pageId}` — page editor (live preview; full-screen Filters + Adjust overlays; retake/delete)
 - `crop/page/{pageId}` — AI Detect, rotate, four-point crop, reset, apply
-- `group/{groupId}` — group detail
+- `group/{groupId}?action={add|export}` — group detail, optionally with that sheet open
 - `legal/{documentType}` — privacy/licenses viewer
-- `library/search` — name + page-text search
+- `library/search?scope={scope}` — name + page-text search, optionally started in a Library scope
 - `library/trash` — Recently deleted (folders, documents, pages; opened from Settings; purged on app start and on open)
 - `document/{documentId}/text?page={page}&query={query}` — extracted text (Text / On page views)
-- `settings/appearance`, `settings/language`, `settings/pip`, `settings/detection`, `settings/widgets`, `settings/about`, `settings/faq`, `settings/licenses`, `settings/storage`, `settings/model-benchmark` — settings hub sub-screens
+- `settings/tags`, `settings/naming` — manage tags (`TagsManageRoute`) and naming templates (`NamingTemplatesRoute`); tags are edited per document from document detail, filtered in search via `SearchFilters.tagIds`; templates feed `TitleSuggestionOption` lists (`buildTitleSuggestionOptions`) and `SuggestDocumentTitleUseCase()`
+- `settings/appearance`, `settings/language`, `settings/pip`, `settings/detection`, `settings/widgets`, `settings/about`, `settings/faq?toolId={toolId}` (Help & FAQ, `feature/help/`; `SettingsFaqDestination.createRoute(toolId)` opens a tool's section), `settings/licenses`, `settings/storage`, `settings/model-benchmark` — settings hub sub-screens
 - `tools/qr` — QR scan + generate
 - `tools/text` — Image to text (photos → new document → `document/{documentId}/text`)
 - `tools/pdf/reader`, `tools/pdf/merge`, `tools/pdf/split`, `tools/pdf/compress`, `tools/pdf/to-images`, `tools/pdf/password`, `tools/pdf/watermark`, `tools/pdf/sign`, `tools/pdf/import` — PDF toolkit (tool routes take an optional `?source=` so the reader can hand over its open file; see `PdfToolSourceArgument.kt`)
@@ -95,12 +97,15 @@ Legacy placeholder routes (`camera`, `review`, `editor` top-level) use `FeatureP
 
 PDFs opened or shared from other apps ("Open in Scanly", `ACTION_VIEW` / `ACTION_SEND`) are copied to `cache/incoming_pdf/` by `IncomingPdf` and open in the reader after onboarding.
 
-Home-screen widgets / quick actions use `in.c1ph3rj.scanly.action.{SCAN,IMPORT,QR,LIBRARY}` → `LaunchActionViewModel` (see [docs/architecture/navigation.md](docs/architecture/navigation.md)).
+Images shared from other apps (`ACTION_SEND` / `ACTION_SEND_MULTIPLE`, `image/*`) are read by `IncomingImages` (content URIs from other apps only), copied to `cache/incoming_images/{batch}/` by `StageSharedImagesUseCase`, and imported by `LaunchActionViewModel` after `SharedImagesSheet` (New document / add pages to an existing document). Reuse `ImportImagesUseCase`; don't add another import or editor path.
+
+Home-screen widgets / quick actions use `in.c1ph3rj.scanly.action.{SCAN,IMPORT,QR,LIBRARY,TOOLS,TOOL,DOCUMENT}` (arguments checked by `ScanlyLaunchRequest`) → `LaunchActionViewModel` (see [docs/architecture/navigation.md](docs/architecture/navigation.md)).
 
 ## Testing Reality
 
-- Unit tests: `app/src/test/java/in/c1ph3rj/scanly/` (83 Kotlin test files).
+- Unit tests: `app/src/test/java/in/c1ph3rj/scanly/` (150 Kotlin test files).
 - Instrumented: `app/src/androidTest/` (onboarding UI, OpenCV filter processor, smoke).
+- Maestro: `.maestro/` (39 UI flows). Always run them with `.maestro/run.ps1`, which backs up and restores the app's data; flows clear it. See [.maestro/README.md](.maestro/README.md).
 - See [docs/development/testing.md](docs/development/testing.md) for gaps.
 
 ## Agent Guardrails
@@ -131,7 +136,9 @@ Related product-config authoring notes: [docs/site/README.md](docs/site/README.m
 | --- | --- |
 | `MainActivity.kt` | App shell, onboarding gate, theme / pure black, update dialog, widget/shortcut redirects, Open in Scanly PDF hand-off |
 | `feature/launch/` | `ScanlyLaunchAction`, `LaunchActionViewModel` |
-| `feature/widget/` | Actions / Scan / QR `AppWidgetProvider`s |
+| `feature/widget/` | Widgets (Actions, Tools, Recent, Scan, ID card, QR); `ScanlyWidgetUpdater` draws them. Never rename the provider classes |
+| `feature/help/HelpCatalog.kt` | Help topics and questions; every `ToolActionId` needs a topic, text is in `strings_help.xml` |
+| `FavoriteToolsPolicy.kt` / `ToolOpenTracking.kt` | Which three tools Home and the Tools widget show; the one place tool opens are counted |
 | `res/xml/shortcuts.xml` | Launcher quick actions |
 | `ScanlyNavHost.kt` | Navigation registration and chrome |
 | `ScanlyDatabase.kt` | Room schema, entities, migrations |

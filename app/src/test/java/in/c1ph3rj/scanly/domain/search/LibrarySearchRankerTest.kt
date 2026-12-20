@@ -11,6 +11,7 @@ import `in`.c1ph3rj.scanly.domain.model.ScanDocument
 import `in`.c1ph3rj.scanly.domain.model.SearchFilters
 import `in`.c1ph3rj.scanly.domain.model.SearchScope
 import `in`.c1ph3rj.scanly.domain.model.SearchSort
+import `in`.c1ph3rj.scanly.domain.model.TagMatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -222,6 +223,104 @@ class LibrarySearchRankerTest {
     @Test
     fun blankQueryHasNoResults() {
         assertTrue(rank("   ").isEmpty)
+    }
+
+    @Test
+    fun tagFilterKeepsDocumentsCarryingEveryChosenTag() {
+        val tagIds = mapOf("lease" to setOf("travel", "work"), "inv" to setOf("travel"))
+        fun ids(vararg chosen: String) = LibrarySearchRanker.rank(
+            SearchQuery.parse(""), documents, groups, emptyMap(), null, SearchScope.EVERYWHERE,
+            SearchFilters(tagIds = chosen.toSet()),
+            documentTagIds = tagIds,
+        ).nameMatches.map { it.document.id }.toSet()
+        assertEquals(setOf("lease", "inv"), ids("travel"))
+        assertEquals(setOf("lease"), ids("travel", "work"))
+        assertTrue(ids("missing").isEmpty())
+    }
+
+    @Test
+    fun anyTagCombinesWithFolderAndClearingTheLastTagStopsFiltering() {
+        val filters = SearchFilters(tagIds = setOf("work", "travel"), tagMatch = TagMatch.ANY)
+        val tags = mapOf("lease" to setOf("work"), "inv" to setOf("travel"), "other" to setOf("home"))
+        fun ids(selection: SearchFilters) = LibrarySearchRanker.rank(
+            SearchQuery.parse(""), documents, groups, emptyMap(), null, SearchScope.EVERYWHERE,
+            selection, documentTagIds = tags,
+        ).nameMatches.map { it.document.id }.toSet()
+        assertEquals(setOf("lease", "inv"), ids(filters))
+        assertEquals(setOf("inv"), ids(filters.copy(folder = FolderFilter.None)))
+        assertEquals(SearchFilters(), filters.withTags(emptySet()))
+    }
+
+    @Test
+    fun untaggedExcludesTaggedPagesEvenWhenTheirTextMatches() {
+        val filters = SearchFilters(tagMatch = TagMatch.UNTAGGED)
+        assertEquals(1, filters.activeCount)
+        assertTrue(filters.narrows)
+        val results = LibrarySearchRanker.rank(
+            SearchQuery.parse("zebra"), documents, groups, emptyMap(), hits, SearchScope.TEXT,
+            filters, documentTagIds = mapOf("lease" to setOf("work")),
+        )
+        assertEquals(listOf("inv"), results.textMatches.map { it.document.id })
+        assertEquals(SearchFilters(tagIds = setOf("work")), filters.withTags(setOf("work")))
+    }
+
+    @Test
+    fun sortingAloneBrowsesAllDocumentsWithoutAQuery() {
+        val results = LibrarySearchRanker.rank(
+            SearchQuery.parse(""), documents, groups, emptyMap(), null, SearchScope.EVERYWHERE,
+            SearchFilters(sort = SearchSort.OLDEST),
+        )
+        assertEquals(listOf("lease", "inv", "notes", "other"), results.nameMatches.map { it.document.id })
+    }
+
+    @Test
+    fun tagNameMatchesCountAsNameMatchesBelowTitleMatches() {
+        val tagIds = mapOf("other" to setOf("t1"), "inv" to setOf("t2"))
+        val tagNames = mapOf("t1" to "Old lease paperwork", "t2" to "Travel")
+        val results = LibrarySearchRanker.rank(
+            SearchQuery.parse("lease"), documents, groups, emptyMap(), null, SearchScope.NAMES,
+            documentTagIds = tagIds,
+            tagNames = tagNames,
+        )
+        val ids = results.nameMatches.map { it.document.id }
+        assertEquals(setOf("lease", "notes", "other"), ids.toSet())
+        assertEquals("other", ids.last())
+        val tagOnly = results.nameMatches.last()
+        assertTrue(tagOnly.nameMatched)
+        assertTrue(tagOnly.title.highlights.isEmpty())
+        // The row says which tag matched; title matches carry no tags.
+        assertEquals(listOf("Old lease paperwork"), tagOnly.matchedTags)
+        assertTrue(results.nameMatches.first { it.document.id == "lease" }.matchedTags.isEmpty())
+        // Words split across the name and a tag still match, highlighting only the name's.
+        val split = LibrarySearchRanker.rank(
+            SearchQuery.parse("travel invoice"), documents, groups, emptyMap(), null, SearchScope.EVERYWHERE,
+            documentTagIds = tagIds,
+            tagNames = tagNames,
+        )
+        assertEquals(listOf("inv"), split.nameMatches.map { it.document.id })
+        assertEquals(listOf(0..6), split.nameMatches.single().title.highlights)
+        assertEquals(listOf("Travel"), split.nameMatches.single().matchedTags)
+        // The split match is strict: no typo tolerance across the name and a tag.
+        val typo = LibrarySearchRanker.rank(
+            SearchQuery.parse("travle invoice"), documents, groups, emptyMap(), null, SearchScope.NAMES,
+            documentTagIds = tagIds,
+            tagNames = tagNames,
+        )
+        assertTrue(typo.nameMatches.none { it.document.id == "inv" })
+        // An excluded word in a tag drops the name match, as it would in the title.
+        val excluded = LibrarySearchRanker.rank(
+            SearchQuery.parse("invoice -travel"), documents, groups, emptyMap(), null, SearchScope.NAMES,
+            documentTagIds = tagIds,
+            tagNames = tagNames,
+        )
+        assertTrue(excluded.nameMatches.none { it.document.id == "inv" })
+        // Text-only scope ignores tag names like it ignores titles.
+        val textOnly = LibrarySearchRanker.rank(
+            SearchQuery.parse("travel"), documents, groups, emptyMap(), emptyList(), SearchScope.TEXT,
+            documentTagIds = tagIds,
+            tagNames = tagNames,
+        )
+        assertTrue(textOnly.isEmpty)
     }
 
     private fun doc(id: String, title: String, updated: Long, groupId: String? = null) = ScanDocument(

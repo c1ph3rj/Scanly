@@ -3,26 +3,31 @@ package `in`.c1ph3rj.scanly
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import `in`.c1ph3rj.scanly.core.common.AppLocales
 import `in`.c1ph3rj.scanly.core.common.AppStrings
+import `in`.c1ph3rj.scanly.core.ui.ThumbnailCache
 import `in`.c1ph3rj.scanly.data.text.IcuRomanizer
 import `in`.c1ph3rj.scanly.data.text.TextIndexScheduler
 import `in`.c1ph3rj.scanly.domain.search.SearchTextDeriver
 import `in`.c1ph3rj.scanly.domain.usecase.PurgeExpiredTrashUseCase
 import `in`.c1ph3rj.scanly.feature.tools.ToolArtCache
-import `in`.c1ph3rj.scanly.feature.widget.ScanlyWidgetSupport
+import `in`.c1ph3rj.scanly.feature.widget.ScanlyWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
 class ScanlyApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
-    @Inject lateinit var textIndexScheduler: TextIndexScheduler
-    @Inject lateinit var purgeExpiredTrash: PurgeExpiredTrashUseCase
+    @Inject lateinit var textIndexScheduler: Lazy<TextIndexScheduler>
+    @Inject lateinit var purgeExpiredTrash: Lazy<PurgeExpiredTrashUseCase>
+    @Inject lateinit var thumbnailCache: Lazy<ThumbnailCache>
+    @Inject lateinit var widgetUpdater: Lazy<ScanlyWidgetUpdater>
 
     override fun onCreate() {
         super.onCreate()
@@ -31,10 +36,13 @@ class ScanlyApplication : Application(), Configuration.Provider {
         AppStrings.init(this)
         // Before the indexer runs, so derived text gets English-spelling keys from the start.
         SearchTextDeriver.romanizer = IcuRomanizer()
-        // Keeps page text (and therefore search) caught up with every capture and edit.
-        textIndexScheduler.start()
-        // Recently deleted keeps pages 2 days and documents/folders 7; anything older goes for good.
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { purgeExpiredTrash() }
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            // Give the initial screen first access to Room before scheduled maintenance scans it.
+            delay(StartupMaintenanceDelayMillis)
+            widgetUpdater.get().start()
+            textIndexScheduler.get().start()
+            purgeExpiredTrash.get().invoke()
+        }
     }
 
     override val workManagerConfiguration: Configuration
@@ -46,12 +54,18 @@ class ScanlyApplication : Application(), Configuration.Provider {
         super.onTrimMemory(level)
         // The UI is no longer visible: let go of decoded tool pictures; they reload on demand.
         if (level >= TRIM_MEMORY_UI_HIDDEN) ToolArtCache.clear()
+        // The thumbnail cache may hold up to 1/8 of the heap; return it before the system
+        // has to reclaim the whole process.
+        thumbnailCache.get().onTrimMemory(level)
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        // ScanlyWidgetUpdater follows this too, and redraws the widgets when the language changed.
         AppLocales.onConfigurationChanged(this)
-        // Locale changes no longer recreate MainActivity, which used to perform this rebind.
-        ScanlyWidgetSupport.refreshAll(this)
+    }
+
+    private companion object {
+        const val StartupMaintenanceDelayMillis = 1_500L
     }
 }

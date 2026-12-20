@@ -43,7 +43,7 @@ Pure black only changes surface colors when dark theme is active (Dark mode, or 
 | Post-processing model | Independent manual pick for capture/import finalize |
 | Physical-document gate | Enable/bypass gate inference for live + post pipelines |
 | Model benchmark | Temporary local image run; does not persist results |
-| Text recognition (experimental) | `ocr_engine` DataStore key: `ML_KIT` (default) or `INDRA`. Indra OCR is opt-in and multi-script; a page it cannot read is read with ML Kit instead. If Indra stops unexpectedly twice it is paused (warning shown) until it is selected again. **Re-read existing pages** (under the selector) re-reads pages the other engine read, after confirmation. See [../architecture/ocr-engines.md](../architecture/ocr-engines.md) |
+| Text recognition (experimental) | `ocr_engine` DataStore key: `INDRA` (default when the build ships its models) or `ML_KIT`. Indra OCR is multi-script; a page it cannot read is read with ML Kit instead. If Indra stops unexpectedly twice it is paused (warning shown) until it is selected again. **Re-read existing pages** (under the selector) re-reads pages the other engine read, after confirmation. See [../architecture/ocr-engines.md](../architecture/ocr-engines.md) |
 
 The Indra OCR models live under `assets/models/indra/` (`det`, `orient`, `script`, `rec`, `rec_cjk`, `rec_rtl`, `rec_world` `.tflite` plus `vocab_*.json`). `order.tflite` is not bundled.
 
@@ -51,7 +51,6 @@ The Indra OCR models live under `assets/models/indra/` (`det`, `orient`, `script
 
 | Asset | Purpose |
 | --- | --- |
-| `assets/settings/faqs.json` | FAQ entries for Settings FAQ sub-screen |
 | `assets/settings/licenses.json` | Third-party license disclosures |
 | `assets/models/document_corners_lite.tflite` | Lite corner model (224) |
 | `assets/models/document_corners_standard.tflite` | Standard corner model (288) |
@@ -61,7 +60,13 @@ The Indra OCR models live under `assets/models/indra/` (`det`, `orient`, `script
 | `assets/models/README.txt` | Model placement and contract notes |
 | `assets/adi-registration.properties` | Model registration metadata |
 
-`LoadSettingsContentUseCase` parses FAQ and license JSON into `SettingsContent` domain model.
+`LoadSettingsContentUseCase` parses the license JSON into the `SettingsContent` domain model.
+
+Help & FAQ is not an asset: its topics are in `HelpCatalog` and its text in `res/values*/strings_help.xml`, so it is translated with the rest of the app.
+
+## Favourite tools
+
+`DefaultToolUsageRepository` keeps the number of opens, a score and the last use per tool, plus the three tools shown, in the `tool_usage` DataStore. It never leaves the phone, and **Clear all data** resets it. `FavoriteToolsPolicy` holds the rules: an open adds 1, scores halve every 14 days, a tool needs 3 opens and a score of 1.5 to earn a place, and it must beat a tool in regular use by 25 %.
 
 ## Settings screen structure
 
@@ -72,8 +77,8 @@ Main **Settings** is a hub with a short list of destinations. Advanced controls 
 | Appearance | `settings/appearance` | Theme mode, pure black |
 | Storage | `settings/storage` | Usage, export destination, temporary-export cleanup, empty cleanup, clear all |
 | Document detection | `settings/detection` | Automatic/manual models, gate, benchmark link |
-| Widgets | `settings/widgets` | Pin Actions / Scan / QR |
-| Help & FAQ | `settings/faq` | Searchable, category-filtered bundled FAQ (`faqs.json`, 46 answers) |
+| Widgets | `settings/widgets` | Preview and add the six widgets |
+| Help & FAQ | `settings/faq` | 27 topics with 55 answers, searchable and filtered by category |
 | About | `settings/about` | Version, updates, support links, legal, licenses |
 
 | Nested | Route | Notes |

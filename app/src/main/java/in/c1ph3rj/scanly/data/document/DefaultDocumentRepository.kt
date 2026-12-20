@@ -2,6 +2,7 @@ package `in`.c1ph3rj.scanly.data.document
 
 import androidx.room.withTransaction
 import `in`.c1ph3rj.scanly.core.common.DocumentPresentationFormatter
+import `in`.c1ph3rj.scanly.core.common.NamingTemplateRenderer
 import `in`.c1ph3rj.scanly.core.common.ScanlyDispatchers
 import `in`.c1ph3rj.scanly.core.common.ScanlyError
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
@@ -9,17 +10,22 @@ import `in`.c1ph3rj.scanly.data.local.db.ScanlyDatabase
 import `in`.c1ph3rj.scanly.data.local.db.dao.DocumentDao
 import `in`.c1ph3rj.scanly.data.local.db.dao.DocumentGroupDao
 import `in`.c1ph3rj.scanly.data.local.db.dao.ScanPageDao
+import `in`.c1ph3rj.scanly.data.local.db.dao.TagDao
 import `in`.c1ph3rj.scanly.data.local.db.entity.DocumentEntity
 import `in`.c1ph3rj.scanly.data.local.db.entity.ScanPageEntity
 import `in`.c1ph3rj.scanly.data.common.LibraryOperationCoordinator
 import `in`.c1ph3rj.scanly.data.storage.DocumentStorageManager
 import `in`.c1ph3rj.scanly.domain.model.DocumentTitleFormat
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.repository.DocumentRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -32,6 +38,7 @@ class DefaultDocumentRepository @Inject constructor(
     private val documentDao: DocumentDao,
     private val documentGroupDao: DocumentGroupDao,
     private val scanPageDao: ScanPageDao,
+    private val tagDao: TagDao,
     private val documentStorageManager: DocumentStorageManager,
     private val dispatchers: ScanlyDispatchers,
     private val operationCoordinator: LibraryOperationCoordinator,
@@ -40,20 +47,20 @@ class DefaultDocumentRepository @Inject constructor(
     override fun observeDocuments(): Flow<List<ScanDocument>> =
         documentDao.observeDocuments().map { documents ->
             documents.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observeRecentDocuments(limit: Int): Flow<List<ScanDocument>> =
         documentDao.observeRecentDocuments(limit).map { documents ->
             documents.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observeUngroupedDocuments(): Flow<List<ScanDocument>> =
         documentDao.observeUngroupedDocuments().map { documents ->
             documents.map { it.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observeDocument(documentId: String): Flow<ScanDocument?> =
-        documentDao.observeDocument(documentId).map { it?.toDomain() }
+        documentDao.observeDocument(documentId).map { it?.toDomain() }.distinctUntilChanged()
 
     override suspend fun getAllDocumentTitles(): List<String> =
         withContext(dispatchers.io) {
@@ -65,6 +72,21 @@ class DefaultDocumentRepository @Inject constructor(
             DocumentPresentationFormatter.uniqueDocumentTitle(
                 format = format,
                 existingTitles = documentDao.getAllTitles(),
+            )
+        }
+
+    override suspend fun suggestDocumentTitleFromPattern(pattern: String): String =
+        withContext(dispatchers.io) {
+            val existingTitles = documentDao.getAllTitles()
+            val rendered = NamingTemplateRenderer.renderUnique(
+                pattern = pattern,
+                existingTitles = existingTitles,
+                atMillis = System.currentTimeMillis(),
+                locale = Locale.getDefault(),
+            )
+            DocumentPresentationFormatter.resolveUniqueTitle(
+                baseTitle = DocumentPresentationFormatter.normalizeTitle(rendered),
+                existingTitles = existingTitles,
             )
         }
 
@@ -125,6 +147,23 @@ class DefaultDocumentRepository @Inject constructor(
         createDocument(title = title, groupId = groupId)
     }
 
+    override suspend fun setPreferredScanMode(
+        documentId: String,
+        scanMode: ScanMode,
+    ): ScanlyResult<Unit> = withContext(dispatchers.io) {
+        runCatching { documentDao.setPreferredScanMode(documentId, scanMode.storageValue) }.fold(
+            onSuccess = { ScanlyResult.Success(Unit) },
+            onFailure = { throwable ->
+                ScanlyResult.Failure(
+                    ScanlyError(
+                        message = throwable.message ?: appString(R.string.error_could_not_save_scan_mode),
+                        cause = throwable,
+                    ),
+                )
+            },
+        )
+    }
+
     override suspend fun renameDocument(
         documentId: String,
         title: String,
@@ -169,7 +208,7 @@ class DefaultDocumentRepository @Inject constructor(
             operationCoordinator.withMutation {
             runCatching {
                 database.withTransaction {
-                    documentDao.deleteById(documentId)
+                    deleteDocumentRow(documentId)
                 }
                 documentStorageManager.deleteDocumentStorage(documentId)
             }.fold(
@@ -245,7 +284,7 @@ class DefaultDocumentRepository @Inject constructor(
                 val ids = selectIds()
                 if (ids.isEmpty()) return@runCatching 0
                 database.withTransaction {
-                    ids.forEach { documentDao.deleteById(it) }
+                    ids.forEach { deleteDocumentRow(it) }
                 }
                 ids.forEach { id ->
                     runCatching { documentStorageManager.deleteDocumentStorage(id) }
@@ -269,7 +308,7 @@ class DefaultDocumentRepository @Inject constructor(
                     val emptyIds = documentDao.getEmptyDocumentIds()
                     if (emptyIds.isEmpty()) return@runCatching 0
                     database.withTransaction {
-                        emptyIds.forEach { documentDao.deleteById(it) }
+                        emptyIds.forEach { deleteDocumentRow(it) }
                     }
                     emptyIds.forEach { id ->
                         runCatching { documentStorageManager.deleteDocumentStorage(id) }
@@ -290,6 +329,15 @@ class DefaultDocumentRepository @Inject constructor(
             }
         }
 
+    /**
+     * Removes a document row and its tag links (the FKs cascade too; deleting the links
+     * explicitly doesn't depend on `foreign_keys` being on). Call inside a transaction.
+     */
+    private suspend fun deleteDocumentRow(documentId: String) {
+        tagDao.deleteDocumentTags(documentId)
+        documentDao.deleteById(documentId)
+    }
+
     private fun DocumentEntity.toDomain(): ScanDocument = ScanDocument(
         id = id,
         title = title,
@@ -300,6 +348,7 @@ class DefaultDocumentRepository @Inject constructor(
         updatedAtMillis = updatedAtMillis,
         groupId = groupId,
         deletedAtMillis = deletedAtMillis,
+        preferredScanMode = ScanMode.fromStorage(preferredScanMode),
     )
 }
 

@@ -1,6 +1,6 @@
 ﻿# Tech Stack
 
-Dependencies and versions from `gradle/libs.versions.toml` as of **v1.0.22**.
+Dependencies and versions from `gradle/libs.versions.toml` as of **v1.0.26**.
 
 ## Build tooling
 
@@ -8,7 +8,7 @@ Dependencies and versions from `gradle/libs.versions.toml` as of **v1.0.22**.
 | --- | --- |
 | Android Gradle Plugin | 9.2.1 |
 | Kotlin | 2.4.20 |
-| Gradle wrapper | 9.6.0 |
+| Gradle wrapper | 9.9.4 |
 | KSP | 2.3.12 |
 | AGP namespace check | `android.uniquePackageNames=false` (LiteRT `litert` + `litert-api` share a package) |
 

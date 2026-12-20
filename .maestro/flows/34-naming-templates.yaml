@@ -1,0 +1,29 @@
+# A template is added, offered when naming a scan, and deleted.
+appId: in.c1ph3rj.scanly
+name: "34 Naming templates"
+tags: [settings]
+---
+- runFlow: ../subflows/start-clean.yaml
+- tapOn:
+    id: "scanly_nav_settings"
+- scrollUntilVisible:
+    element: "Naming templates"
+    centerElement: true
+- tapOn: "Naming templates"
+- tapOn:
+    text: "Add template"
+    index: 0
+- tapOn: "Pattern"
+- inputText: "Maestro {year}"
+- assertVisible: "Maestro 20\\d\\d"
+- hideKeyboard
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Edit Maestro \\{year\\}"
+    timeout: 10000
+- tapOn: "Delete Maestro \\{year\\}"
+- assertVisible: "Delete template\\?"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "No templates yet"
+    timeout: 10000

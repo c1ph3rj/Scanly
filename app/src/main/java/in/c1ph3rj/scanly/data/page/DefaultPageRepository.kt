@@ -16,6 +16,8 @@ import `in`.c1ph3rj.scanly.data.sign.PageMarkupStore
 import `in`.c1ph3rj.scanly.data.storage.DocumentStorageManager
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
+import `in`.c1ph3rj.scanly.domain.model.IdCardSide
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.model.PageCaptureDraft
 import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
@@ -26,6 +28,8 @@ import `in`.c1ph3rj.scanly.domain.repository.FlatPageSetup
 import `in`.c1ph3rj.scanly.domain.repository.PageRepository
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -52,12 +56,12 @@ class DefaultPageRepository @Inject constructor(
     override fun observePages(documentId: String): Flow<List<ScanPage>> =
         scanPageDao.observePages(documentId).map { pages ->
             pages.map { page -> page.toDomain() }
-        }
+        }.distinctUntilChanged().flowOn(dispatchers.default)
 
     override fun observePage(pageId: String): Flow<ScanPage?> =
         scanPageDao.observePage(pageId).map { page ->
             page?.toDomain()
-        }
+        }.distinctUntilChanged()
 
     override suspend fun prepareCapture(documentId: String): ScanlyResult<PageCaptureDraft> =
         withContext(dispatchers.io) {
@@ -110,6 +114,9 @@ class DefaultPageRepository @Inject constructor(
                     processedImagePath = page.processedImagePath ?: deriveSiblingAssetPath(anchorPath, PROCESSED_DIRECTORY),
                     thumbnailPath = page.thumbnailPath ?: deriveSiblingAssetPath(anchorPath, THUMBNAILS_DIRECTORY),
                     replacementPageId = page.id,
+                    scanMode = ScanMode.fromStorage(page.scanMode),
+                    idCardPairId = page.idCardPairId,
+                    idCardSide = IdCardSide.fromStorage(page.idCardSide),
                 )
             }.fold(
                 onSuccess = { draft -> ScanlyResult.Success(draft) },
@@ -152,7 +159,7 @@ class DefaultPageRepository @Inject constructor(
                         val timestamp = System.currentTimeMillis()
                         val captureFilterPreset = document.preferredFilterPreset
                             ?.let(PageFilterPreset::fromStorage)
-                            ?: PageFilterPreset.AUTO
+                            ?: draft.scanMode.defaultFilterPreset
                         val processedArtifacts = runCatchingCancellable {
                             if (flatPage != null) {
                                 pageImageProcessor.reprocessPage(
@@ -170,6 +177,8 @@ class DefaultPageRepository @Inject constructor(
                                     processedImagePath = draft.processedImagePath,
                                     thumbnailPath = draft.thumbnailPath,
                                     filterPreset = captureFilterPreset,
+                                    scanMode = draft.scanMode,
+                                    cardOrientation = draft.cardOrientation,
                                 )
                             }.toPersistedArtifacts()
                         }.getOrElse {
@@ -207,6 +216,9 @@ class DefaultPageRepository @Inject constructor(
                             processingState = processedArtifacts.processingState,
                             createdAtMillis = existingPage?.createdAtMillis ?: timestamp,
                             updatedAtMillis = timestamp,
+                            scanMode = draft.scanMode.storageValue,
+                            idCardPairId = draft.idCardPairId,
+                            idCardSide = draft.idCardSide?.storageValue,
                         )
 
                         withContext(NonCancellable) {
@@ -601,6 +613,9 @@ class DefaultPageRepository @Inject constructor(
         processingState = PageProcessingState.fromStorage(processingState),
         createdAtMillis = createdAtMillis,
         updatedAtMillis = updatedAtMillis,
+        scanMode = ScanMode.fromStorage(scanMode),
+        idCardPairId = idCardPairId,
+        idCardSide = IdCardSide.fromStorage(idCardSide),
     )
 
     private suspend fun ScanPageEntity.reprocessWith(
@@ -633,6 +648,7 @@ class DefaultPageRepository @Inject constructor(
             filterPreset = filterPreset,
             filterAdjustments = sanitizedAdjustments,
             detectDocumentWhenCropQuadMissing = detectDocumentWhenCropQuadMissing,
+            scanMode = ScanMode.fromStorage(scanMode),
         ).toPersistedArtifacts()
 
         invalidateImageCache(

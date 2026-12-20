@@ -1,6 +1,5 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
-import androidx.compose.material.icons.outlined.SwapHoriz
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -39,6 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
@@ -46,7 +46,6 @@ import androidx.compose.material.icons.outlined.IndeterminateCheckBox
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Visibility
@@ -72,6 +71,7 @@ import `in`.c1ph3rj.scanly.feature.tools.ToolSplitPanes
 import `in`.c1ph3rj.scanly.feature.tools.ToolSplitMaxWidth
 import `in`.c1ph3rj.scanly.feature.tools.ToolColumnMaxWidth
 import androidx.compose.ui.Modifier
+import `in`.c1ph3rj.scanly.feature.components.PdfFileIcon
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -465,15 +465,10 @@ internal fun FileSummaryLine(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    Icons.Outlined.PictureAsPdf,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(22.dp),
-                )
+                PdfFileIcon(Modifier.size(28.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
@@ -502,7 +497,7 @@ internal fun FileSummaryLine(
                     emphasized = true,
                 )
                 FileRoundIconButton(
-                    icon = Icons.Outlined.SwapHoriz,
+                    icon = Icons.Outlined.FileOpen,
                     contentDescription = stringResource(R.string.storage_change),
                     onClick = onChange,
                 )
@@ -520,7 +515,8 @@ private fun FileRoundIconButton(
     enabled: Boolean = true,
     emphasized: Boolean = false,
 ) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(48.dp)) {
+    // No size on the button: it is 40 dp with a 48 dp target, so the ripple matches the disc.
+    IconButton(onClick = onClick, enabled = enabled) {
         Box(
             modifier = Modifier
                 .size(40.dp)
@@ -968,7 +964,7 @@ private fun ColumnScope.DoneStep(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 ToolShortcutTile(
-                    icon = Icons.Outlined.PictureAsPdf,
+                    icon = Icons.Outlined.FileOpen,
                     title = stringResource(R.string.pdf_import_another_pdf),
                     caption = stringResource(R.string.pdf_to_images_pick_a_different_file),
                     onClick = onConvertAnother,

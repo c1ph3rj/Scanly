@@ -20,10 +20,10 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.LibraryAdd
-import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -161,6 +161,8 @@ fun PdfImportRoute(
                     subtitle = stringResource(R.string.pdf_import_turn_a_pdf_into_a),
                     stepText = stringResource(R.string.pdf_compress_step_1_of_3_choose),
                     documents = emptyList(),
+                    // No library list here, so "No scans yet" would be wrong for someone with scans.
+                    emptyLibraryHint = null,
                     onBack = onPickerBack,
                     onPickDevice = { devicePicker.launch(arrayOf("application/pdf")) },
                     onPickLibrary = {},
@@ -513,7 +515,7 @@ private fun ColumnScope.DoneStep(
             ToolSecondaryButton(
                 text = stringResource(R.string.pdf_import_another_pdf),
                 onClick = onImportAnother,
-                icon = Icons.Outlined.PictureAsPdf,
+                icon = Icons.Outlined.FileOpen,
                 modifier = Modifier.weight(1f),
             )
             ToolPrimaryButton(

@@ -1,5 +1,44 @@
 package `in`.c1ph3rj.scanly.feature.document
 
+import `in`.c1ph3rj.scanly.domain.model.defaultPdfExportOptions
+import `in`.c1ph3rj.scanly.feature.components.ScanlyDropdownMenu
+import `in`.c1ph3rj.scanly.feature.components.SharePageSheet
+import androidx.compose.foundation.layout.absoluteOffset
+import `in`.c1ph3rj.scanly.feature.editor.EditorToolLabel
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import `in`.c1ph3rj.scanly.feature.text.PageTextRoute
+import `in`.c1ph3rj.scanly.feature.text.PageTextDestination
+import `in`.c1ph3rj.scanly.domain.model.PageText
+import `in`.c1ph3rj.scanly.feature.components.DocumentSideSheet
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FolderOff
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Share
+import `in`.c1ph3rj.scanly.domain.model.IdCardSide
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
+import `in`.c1ph3rj.scanly.domain.model.pageArrangements
+import `in`.c1ph3rj.scanly.domain.model.sheetCount
 import `in`.c1ph3rj.scanly.core.common.appPluralString
 import `in`.c1ph3rj.scanly.feature.library.TrashCopy
 import android.content.Context
@@ -22,7 +61,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -32,38 +70,30 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Draw
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.material.icons.filled.FitScreen
+import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInFull
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -81,7 +111,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -128,10 +157,10 @@ import `in`.c1ph3rj.scanly.core.ui.ZoomableImageViewer
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.adaptiveColumnCount
+import `in`.c1ph3rj.scanly.core.ui.rememberZoomReset
 import `in`.c1ph3rj.scanly.core.ui.rememberZoomableImageState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.takeOrElse
-import `in`.c1ph3rj.scanly.domain.model.ExportArtifact
 import `in`.c1ph3rj.scanly.domain.model.GroupTitleFormat
 import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
 import `in`.c1ph3rj.scanly.domain.model.PdfExportOptions
@@ -152,13 +181,17 @@ import `in`.c1ph3rj.scanly.feature.components.DocumentTitleDialog
 import `in`.c1ph3rj.scanly.feature.components.ScanlyConfirmDialog
 import `in`.c1ph3rj.scanly.feature.components.FullScreenLoader
 import `in`.c1ph3rj.scanly.feature.components.MoveToFolderSheet
-import `in`.c1ph3rj.scanly.feature.components.PdfOptionsSheet
+import `in`.c1ph3rj.scanly.feature.tags.DocumentTagsRow
+import `in`.c1ph3rj.scanly.feature.tags.TagEditorSheet
+import `in`.c1ph3rj.scanly.core.common.DocumentPresentationFormatter
+import `in`.c1ph3rj.scanly.feature.components.ExportFileIcon
+import `in`.c1ph3rj.scanly.feature.components.PdfExportFlow
+import `in`.c1ph3rj.scanly.feature.components.rememberPdfSheetsPreview
+import `in`.c1ph3rj.scanly.feature.components.rememberPdfExportOptions
 import `in`.c1ph3rj.scanly.feature.components.ScanlySheetContent
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -167,7 +200,7 @@ import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.common.appString
 import androidx.compose.ui.res.stringResource
 
-/** PDF tools offered in a document's ⋮ menu, in reader order. */
+/** PDF tools offered in a document's PDF tools sheet, in reader order. */
 private val DocumentMenuTools = listOf(
     PdfReaderTool.COMPRESS,
     PdfReaderTool.MERGE,
@@ -179,14 +212,16 @@ private val DocumentMenuTools = listOf(
 
 object DocumentDestination {
     const val documentIdArgument = "documentId"
-    const val routePattern = "document/{$documentIdArgument}"
+    const val textPageArgument = "textPage"
+    const val textPageIdArgument = "textPageId"
+    const val routePattern =
+        "document/{$documentIdArgument}?$textPageArgument={$textPageArgument}&$textPageIdArgument={$textPageIdArgument}&query={query}"
 
     fun route(documentId: String): String = "document/$documentId"
-}
 
-private enum class PdfActionMode {
-    SAVE,
-    SHARE,
+    fun textRoute(documentId: String, pageIndex: Int, query: String, pageId: String?): String =
+        "document/$documentId?$textPageArgument=$pageIndex&${PageTextDestination.queryArgument}=" +
+            Uri.encode(query) + (pageId?.let { "&$textPageIdArgument=" + Uri.encode(it) } ?: "")
 }
 
 /** Smallest page thumbnail in the single-pane grid; two still fit a 360 dp phone. */
@@ -204,9 +239,13 @@ fun DocumentDetailRoute(
     onOpenSign: (pageIndex: Int) -> Unit = {},
     onSplitDocument: () -> Unit = {},
     onOpenTool: (PdfReaderTool, PdfToolSource) -> Unit = { _, _ -> },
+    onOpenToolHelp: (PdfReaderTool) -> Unit = {},
+    onEditPage: (String) -> Unit = onOpenPageEditor,
     viewModel: DocumentDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val showingText by viewModel.workspaceTextVisible.collectAsStateWithLifecycle()
+    val exportDestination by viewModel.exportDestination.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -234,17 +273,23 @@ fun DocumentDetailRoute(
         }
     }
 
+    val pageTexts = if (rememberWindowSizeInfo().useDocumentWorkspace || showingText) {
+        viewModel.pageTexts.collectAsStateWithLifecycle().value
+    } else emptyMap()
+
     DocumentDetailScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onNavigateUp = onNavigateUp,
         onOpenCamera = onOpenCamera,
         onOpenPageEditor = onOpenPageEditor,
+        onEditPage = onEditPage,
         onReplacePage = onReplacePage,
         onOpenText = onOpenText,
         onOpenSign = onOpenSign,
         onSplitDocument = onSplitDocument,
         onOpenTool = onOpenTool,
+        onOpenToolHelp = onOpenToolHelp,
         onSelectPage = viewModel::selectPage,
         onMovePage = viewModel::movePage,
         onDeleteSelectedPage = viewModel::deleteSelectedPage,
@@ -261,6 +306,20 @@ fun DocumentDetailRoute(
         },
         onRenameDocument = viewModel::renameDocument,
         onDeleteDocument = viewModel::deleteDocument,
+        onSaveTags = viewModel::saveTags,
+        onCancelExport = viewModel::cancelExport,
+        exportDestinationLabel = exportDestination?.exportLabel,
+        showingText = showingText,
+        onTextVisibilityChange = viewModel::setWorkspaceTextVisible,
+        pageTexts = pageTexts,
+        workspaceText = { pageId, onSelectPage, onEditingChanged ->
+            PageTextRoute(
+                onNavigateUp = {},
+                workspacePageId = pageId,
+                onWorkspacePageChanged = onSelectPage,
+                onEditingChanged = onEditingChanged,
+            )
+        },
     )
 }
 
@@ -274,6 +333,7 @@ fun DocumentDetailScreen(
     onOpenPageEditor: (String) -> Unit,
     onReplacePage: (String) -> Unit,
     onSelectPage: (String) -> Unit,
+    onEditPage: (String) -> Unit = onOpenPageEditor,
     onMovePage: (String, Int) -> Unit,
     onDeleteSelectedPage: () -> Unit,
     onExportPdf: (PdfExportOptions) -> Unit,
@@ -291,21 +351,48 @@ fun DocumentDetailScreen(
     onOpenSign: (pageIndex: Int) -> Unit = {},
     onSplitDocument: () -> Unit = {},
     onOpenTool: (PdfReaderTool, PdfToolSource) -> Unit = { _, _ -> },
+    onOpenToolHelp: (PdfReaderTool) -> Unit = {},
+    onSaveTags: (tagIds: Set<String>, newTagNames: List<String>) -> Unit = { _, _ -> },
+    onCancelExport: () -> Unit = {},
+    exportDestinationLabel: String? = null,
+    showingText: Boolean = false,
+    onTextVisibilityChange: (Boolean) -> Unit = {},
+    pageTexts: Map<String, PageText> = emptyMap(),
+    workspaceText: (@Composable (String, (String) -> Unit, (Boolean) -> Unit) -> Unit)? = null,
 ) {
     val windowSizeInfo = rememberWindowSizeInfo()
-    // Pages list beside a live preview whenever a landscape window has the width for it,
-    // phones included: a page grid in a 400 dp tall window shows barely one row.
-    val useMasterDetailLayout = windowSizeInfo.isLandscape &&
-        windowSizeInfo.widthClass != WindowWidthClass.Compact
+    // One document workspace on every tablet-sized window: page strip (a filmstrip when held
+    // upright), the page itself, Pages | Text, and labelled page actions. Phones keep the grid;
+    // a phone in landscape still gets the list beside a preview, since a page grid in a 400 dp
+    // tall window shows barely one row.
+    val useWorkspace = workspaceText != null && windowSizeInfo.useDocumentWorkspace
+    val useMasterDetailLayout = useWorkspace ||
+        (windowSizeInfo.isLandscape && windowSizeInfo.widthClass != WindowWidthClass.Compact)
+    val portraitWorkspace = useWorkspace && windowSizeInfo.useTabletPortraitLayout
+    var inspectorHidden by rememberSaveable { mutableStateOf(false) }
+    val canDockInspector = useWorkspace && LocalConfiguration.current.screenWidthDp >= 1100 &&
+        LocalDensity.current.fontScale < 1.5f
+    val showInlineInspector = canDockInspector && !inspectorHidden
+    val textStateHolder = rememberSaveableStateHolder()
+    var detailsOpen by rememberSaveable { mutableStateOf(false) }
+    var editingText by remember { mutableStateOf(false) }
     val isCompactWidth = windowSizeInfo.widthClass == WindowWidthClass.Compact
     var deleteDialogVisible by rememberSaveable(uiState.selectedPageId) { mutableStateOf(false) }
     var previewPageId by rememberSaveable { mutableStateOf<String?>(null) }
     var exportSheetVisible by rememberSaveable { mutableStateOf(false) }
+    var sharePageSheetVisible by rememberSaveable { mutableStateOf(false) }
+    // Share on a page offers that page or the whole document; with one page they are the same.
+    val requestSharePage = {
+        if (uiState.pages.size > 1) sharePageSheetVisible = true else onShareSelectedPage()
+    }
     var moveSheetVisible by rememberSaveable { mutableStateOf(false) }
     var renameDialogVisible by rememberSaveable { mutableStateOf(false) }
+    var tagSheetVisible by rememberSaveable { mutableStateOf(false) }
     var deleteDocumentDialogVisible by rememberSaveable { mutableStateOf(false) }
-    var pdfActionMode by rememberSaveable { mutableStateOf<PdfActionMode?>(null) }
-    var pdfOptions by remember { mutableStateOf(PdfExportOptions()) }
+    var pdfExportVisible by rememberSaveable { mutableStateOf(false) }
+    val hasIdCardPages = uiState.pages.any { page -> page.scanMode == ScanMode.ID_CARD }
+    val hasBookPages = uiState.pages.any { it.scanMode == ScanMode.BOOK }
+    var pdfOptions by rememberPdfExportOptions(hasIdCardPages, hasBookPages)
     var addPageSheetVisible by rememberSaveable { mutableStateOf(false) }
     val document = uiState.document
     val documentUpdatedDate = remember(document?.updatedAtMillis) {
@@ -313,7 +400,9 @@ fun DocumentDetailScreen(
     }
     var isReviewingPage by rememberSaveable(document?.id) { mutableStateOf(false) }
     val selectedPage = uiState.selectedPage
-    val listState = rememberLazyListState()
+    val gridState = rememberLazyListState()
+    val pageListState = rememberLazyListState()
+    val listState = if (useMasterDetailLayout) pageListState else gridState
     val pageTileBounds = remember { mutableStateMapOf<String, Rect>() }
     var listBounds by remember { mutableStateOf<Rect?>(null) }
     var draggedPageId by remember { mutableStateOf<String?>(null) }
@@ -328,6 +417,8 @@ fun DocumentDetailScreen(
     val currentPages by rememberUpdatedState(uiState.pages)
     val currentOnMovePage by rememberUpdatedState(onMovePage)
     val density = LocalDensity.current
+    // The filmstrip runs right to left in right-to-left languages.
+    val stripReversed = portraitWorkspace && LocalLayoutDirection.current == LayoutDirection.Rtl
     val autoScrollThresholdPx = with(density) { 96.dp.toPx() }
     val maxAutoScrollDeltaPx = with(density) { 22.dp.toPx() }
     val previewPage = previewPageId?.let { pageId ->
@@ -351,18 +442,46 @@ fun DocumentDetailScreen(
         val pageIds = uiState.pages.map { page -> page.id }.toSet()
         pageTileBounds.keys.removeAll { pageId -> pageId !in pageIds }
     }
-    val handleNavigateUp = {
-        if (!useMasterDetailLayout && isReviewingPage) {
+    val openText: (Int) -> Unit = { pageIndex ->
+        if (useWorkspace && uiState.pages.isNotEmpty()) {
+            uiState.pages.getOrNull(pageIndex)?.let { onSelectPage(it.id) }
+            onTextVisibilityChange(true)
+        } else onOpenText(pageIndex)
+    }
+    val textContent: (@Composable () -> Unit)? = if (showingText && selectedPage != null && workspaceText != null) {
+        {
+            textStateHolder.SaveableStateProvider("documentText") {
+                workspaceText(selectedPage.id, onSelectPage, { editingText = it })
+            }
+        }
+    } else null
+    val selectedText = selectedPage?.let { page ->
+        pageTexts[page.id]?.takeIf { it.sourceUpdatedAtMillis == page.updatedAtMillis }
+    }
+    val showPages = { if (!editingText) onTextVisibilityChange(false) }
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val handleNavigateUp: () -> Unit = {
+        if (editingText) {
+            // Same as Back: the text editor decides whether there is something to lose.
+            backDispatcher?.onBackPressed()
+        } else if (showingText) {
+            showPages()
+        } else if (!useMasterDetailLayout && isReviewingPage) {
             isReviewingPage = false
         } else {
             onNavigateUp()
         }
     }
     BackHandler(enabled = uiState.isImporting || uiState.isExporting) {
-        // Block back while import/export is running so the job isn't abandoned mid-pipeline.
+        // Block back while import/export is running so the job isn't abandoned mid-pipeline;
+        // while page text is still being read, back works like the overlay's Cancel.
+        if (uiState.canCancelExport) onCancelExport()
     }
-    BackHandler(enabled = !useMasterDetailLayout && isReviewingPage && !uiState.isImporting) {
+    BackHandler(enabled = !useMasterDetailLayout && isReviewingPage && !uiState.isImporting && !showingText) {
         isReviewingPage = false
+    }
+    BackHandler(enabled = showingText && !uiState.isImporting && !uiState.isExporting && !editingText) {
+        onTextVisibilityChange(false)
     }
     LaunchedEffect(draggedPageId, autoScrollDelta) {
         while (draggedPageId != null && autoScrollDelta != 0f) {
@@ -376,6 +495,7 @@ fun DocumentDetailScreen(
                     draggedPageId = activePageId,
                     dragCenter = activeCenter,
                     visibleBounds = listBounds,
+                    horizontal = portraitWorkspace,
                 )
                 dragTargetIndex = targetIndex
                 dragTargetPageId = resolvePageReorderTargetPageId(
@@ -384,7 +504,9 @@ fun DocumentDetailScreen(
                     targetIndex = targetIndex,
                 )
                 autoScrollDelta = listBounds?.edgeScrollDelta(
-                    pointerY = activeCenter.y,
+                    pointer = if (portraitWorkspace) activeCenter.x else activeCenter.y,
+                    horizontal = portraitWorkspace,
+                    reversed = stripReversed,
                     thresholdPx = autoScrollThresholdPx,
                     maxScrollDeltaPx = maxAutoScrollDeltaPx,
                 ) ?: 0f
@@ -393,7 +515,7 @@ fun DocumentDetailScreen(
         }
     }
 
-    val reorderEnabled = !uiState.isMutatingPage && uiState.pages.size > 1
+    val reorderEnabled = !uiState.isMutatingPage && !editingText && uiState.pages.size > 1
 
     fun startPageDrag(pageId: String) {
         val startBounds = pageTileBounds[pageId] ?: return
@@ -419,6 +541,8 @@ fun DocumentDetailScreen(
             draggedPageId = activePageId,
             dragCenter = updatedCenter,
             visibleBounds = listBounds,
+            horizontal = portraitWorkspace,
+            reversed = stripReversed,
         )
         dragTargetIndex = targetIndex
         dragTargetPageId = resolvePageReorderTargetPageId(
@@ -427,7 +551,9 @@ fun DocumentDetailScreen(
             targetIndex = targetIndex,
         )
         autoScrollDelta = listBounds?.edgeScrollDelta(
-            pointerY = updatedCenter.y,
+            pointer = if (portraitWorkspace) updatedCenter.x else updatedCenter.y,
+            horizontal = portraitWorkspace,
+            reversed = stripReversed,
             thresholdPx = autoScrollThresholdPx,
             maxScrollDeltaPx = maxAutoScrollDeltaPx,
         ) ?: 0f
@@ -458,6 +584,39 @@ fun DocumentDetailScreen(
         autoScrollDelta = 0f
     }
 
+    if (pdfExportVisible && document != null && uiState.pages.isNotEmpty()) {
+        val closePdfExport = {
+            pdfExportVisible = false
+            pdfOptions = pdfOptions.copy(password = null)
+        }
+        val firstPage = uiState.pages.first()
+        val sheets by rememberPdfSheetsPreview(uiState.pages, pdfOptions)
+        val pageCount = sheets?.sheetCount ?: pdfOptions.sheetCount(uiState.pages)
+        PdfExportFlow(
+            fileName = "${DocumentPresentationFormatter.safeFileStem(document.title)}.pdf",
+            detail = pageCount.toPageCountLabel(),
+            thumbnailPath = firstPage.previewImagePath(PreviewDisplaySize.CARD),
+            thumbnailRevision = firstPage.updatedAtMillis,
+            destinationLabel = exportDestinationLabel,
+            options = pdfOptions,
+            sheets = sheets,
+            showIdCardLayout = hasIdCardPages,
+            showBookLayout = hasBookPages,
+            pageArrangements = pageArrangements(uiState.pages),
+            onOptionsChanged = { pdfOptions = it },
+            onDismiss = closePdfExport,
+            onSave = {
+                closePdfExport()
+                onExportPdf(it)
+            },
+            onShare = {
+                closePdfExport()
+                onSharePdf(it)
+            },
+        )
+        return
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -470,12 +629,18 @@ fun DocumentDetailScreen(
                 onNavigateUp = handleNavigateUp,
                 onOpenExportSheet = { exportSheetVisible = true },
                 onRename = { renameDialogVisible = true },
+                onEditTags = { tagSheetVisible = true },
                 onDelete = { deleteDocumentDialogVisible = true },
                 exportEnabled = !uiState.isExporting && uiState.pages.isNotEmpty(),
-                pageReviewActive = !useMasterDetailLayout && isReviewingPage && selectedPage != null,
-                onSharePage = onShareSelectedPage,
                 menuEnabled = document != null,
-                onOpenText = { onOpenText(selectedPage?.pageIndex ?: 0) },
+                onOpenText = { openText(selectedPage?.pageIndex ?: 0) },
+                // Details docks beside the page where it fits and is a side sheet elsewhere; the
+                // same button opens or closes it. Add page lives once, at the end of the strip.
+                onOpenDetails = if (useWorkspace && document != null) ({
+                    if (canDockInspector) inspectorHidden = !inspectorHidden else detailsOpen = true
+                }) else null,
+                detailsActive = showInlineInspector,
+                showExport = useWorkspace,
                 textEnabled = uiState.pages.isNotEmpty(),
                 onOpenSign = { onOpenSign(selectedPage?.pageIndex ?: 0) },
                 splitEnabled = uiState.pages.size >= 2,
@@ -483,12 +648,13 @@ fun DocumentDetailScreen(
                 onOpenTool = { tool ->
                     document?.let { onOpenTool(tool, PdfToolSource.LibraryDocument(it.id, it.title)) }
                 },
+                onOpenToolHelp = onOpenToolHelp,
             )
         }
     ) { innerPadding ->
         if (uiState.isLoading) {
             FullScreenLoader(modifier = Modifier.padding(innerPadding))
-        } else if (useMasterDetailLayout) {
+        } else if (useMasterDetailLayout && (useWorkspace || textContent == null)) {
             DocumentMasterDetailLayout(
                 innerPadding = innerPadding,
                 document = document,
@@ -512,17 +678,42 @@ fun DocumentDetailScreen(
                 onOpenCamera = onOpenCamera,
                 onImportImage = onImportImage,
                 onSelectPage = onSelectPage,
-                onOpenPageEditor = onOpenPageEditor,
+                // Straight to the editor is for the workspace; a phone in landscape keeps the preview.
+                onOpenPageEditor = if (useWorkspace) onEditPage else onOpenPageEditor,
                 onReplacePage = onReplacePage,
-                onShareSelectedPage = onShareSelectedPage,
+                onShareSelectedPage = requestSharePage,
                 onDeleteSelectedPage = { deleteDialogVisible = true },
                 onAddPage = { addPageSheetVisible = true },
                 onMoveToFolder = { moveSheetVisible = true },
+                onEditTags = { tagSheetVisible = true },
                 onPreviewPage = { pageId -> previewPageId = pageId },
                 density = density,
-                onOpenText = onOpenText,
+                onOpenText = openText,
                 onOpenSign = onOpenSign,
+                workspace = useWorkspace,
+                portrait = portraitWorkspace,
+                onRename = { renameDialogVisible = true },
+                onSplit = if (uiState.pages.size >= 2) onSplitDocument else null,
+                onDeleteDocument = { deleteDocumentDialogVisible = true },
+                showInspector = showInlineInspector,
+                selectedText = selectedText,
+                showingText = showingText,
+                textContent = textContent,
+                editingText = editingText,
+                onShowPages = showPages,
+                onMovePage = onMovePage,
             )
+        } else if (textContent != null) {
+            Column(Modifier.fillMaxSize().padding(innerPadding)) {
+                DocumentWorkspaceTabs(
+                    showingText = true,
+                    onShowPages = showPages,
+                    onShowText = {},
+                    enabled = !editingText,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                Box(Modifier.weight(1f).fillMaxWidth()) { textContent() }
+            }
         } else {
             BoxWithConstraints(
                 modifier = Modifier
@@ -603,12 +794,19 @@ fun DocumentDetailScreen(
                 return@LazyColumn
             }
 
+            // Folder/date chips and tags form one header block, so tags don't get the full section gap.
             item(key = "document_metrics", contentType = "metrics") {
-                DocumentMetricsRow(
-                    groupLabel = uiState.currentGroup?.title ?: stringResource(R.string.shared_no_folder),
-                    updatedDate = documentUpdatedDate,
-                    onMoveToFolder = { moveSheetVisible = true },
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    DocumentMetricsRow(
+                        groupLabel = uiState.currentGroup?.title,
+                        updatedDate = documentUpdatedDate,
+                        onMoveToFolder = { moveSheetVisible = true },
+                    )
+                    // Hidden until the user has made a tag; before that, ⋮ › Edit tags is the way in.
+                    if (uiState.showTagsRow) {
+                        DocumentTagsRow(tags = uiState.tags, onEditTags = { tagSheetVisible = true })
+                    }
+                }
             }
 
             if (uiState.pages.isEmpty()) {
@@ -632,8 +830,8 @@ fun DocumentDetailScreen(
                         enabled = !uiState.isMutatingPage,
                         onEdit = { onOpenPageEditor(selectedPage.id) },
                         onReplace = { onReplacePage(selectedPage.id) },
-                        onText = { onOpenText(selectedPage.pageIndex) },
-                        onShare = onShareSelectedPage,
+                        onText = { openText(selectedPage.pageIndex) },
+                        onShare = requestSharePage,
                         onDelete = { deleteDialogVisible = true },
                     )
                 }
@@ -761,9 +959,42 @@ fun DocumentDetailScreen(
 
     if (previewPage != null) {
         ZoomableImageDialog(
+            contentRevision = previewPage.updatedAtMillis,
             imagePath = previewPage.processedImagePath ?: previewPage.rawImagePath ?: previewPage.thumbnailPath,
             title = stringResource(R.string.trash_use_cases_page, previewPage.pageIndex + 1),
             onDismiss = { previewPageId = null },
+        )
+    }
+
+    if (detailsOpen && !showInlineInspector && document != null) {
+        DocumentSideSheet(onDismiss = { detailsOpen = false }) {
+            DocumentWorkspaceInspector(
+                document = document,
+                uiState = uiState,
+                selectedText = selectedText,
+                onMoveToFolder = { detailsOpen = false; moveSheetVisible = true },
+                onEditTags = { detailsOpen = false; tagSheetVisible = true },
+                onRename = { detailsOpen = false; renameDialogVisible = true },
+                onSplit = if (uiState.pages.size >= 2) ({ detailsOpen = false; onSplitDocument() }) else null,
+                onDelete = { detailsOpen = false; deleteDocumentDialogVisible = true },
+                onClose = { detailsOpen = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+    if (sharePageSheetVisible && selectedPage != null) {
+        SharePageSheet(
+            pageNumber = selectedPage.pageIndex + 1,
+            pageCount = uiState.pages.size,
+            onDismiss = { sharePageSheetVisible = false },
+            onSharePage = {
+                sharePageSheetVisible = false
+                onShareSelectedPage()
+            },
+            onShareDocument = {
+                sharePageSheetVisible = false
+                onSharePdf(defaultPdfExportOptions(uiState.pages))
+            },
         )
     }
 
@@ -772,13 +1003,9 @@ fun DocumentDetailScreen(
             pageCount = uiState.pages.size,
             exportInProgress = uiState.isExporting,
             onDismiss = { exportSheetVisible = false },
-            onSavePdf = {
+            onExportPdf = {
                 exportSheetVisible = false
-                pdfActionMode = PdfActionMode.SAVE
-            },
-            onSharePdf = {
-                exportSheetVisible = false
-                pdfActionMode = PdfActionMode.SHARE
+                pdfExportVisible = true
             },
             onSaveImageArchive = {
                 exportSheetVisible = false
@@ -822,6 +1049,18 @@ fun DocumentDetailScreen(
         )
     }
 
+    if (tagSheetVisible && document != null) {
+        TagEditorSheet(
+            allTags = uiState.allTags,
+            selectedTagIds = uiState.tags.map { it.id }.toSet(),
+            onDismiss = { tagSheetVisible = false },
+            onSave = { tagIds, newTagNames ->
+                tagSheetVisible = false
+                onSaveTags(tagIds, newTagNames)
+            },
+        )
+    }
+
     if (renameDialogVisible && document != null) {
         DocumentTitleDialog(
             title = stringResource(R.string.document_detail_rename_document),
@@ -849,29 +1088,10 @@ fun DocumentDetailScreen(
         )
     }
 
-    if (pdfActionMode != null) {
-        PdfOptionsSheet(
-            options = pdfOptions,
-            confirmLabel = stringResource(R.string.document_detail_generate),
-            onDismiss = { pdfActionMode = null },
-            onOptionsChanged = { updatedOptions -> pdfOptions = updatedOptions },
-            onConfirm = {
-                val selectedOptions = pdfOptions
-                pdfOptions = pdfOptions.copy(password = null)
-                val selectedMode = pdfActionMode
-                pdfActionMode = null
-                when (selectedMode) {
-                    PdfActionMode.SAVE -> onExportPdf(selectedOptions)
-                    PdfActionMode.SHARE -> onSharePdf(selectedOptions)
-                    null -> Unit
-                }
-            },
-        )
-    }
-
     if (uiState.isExporting) {
         ExportProgressOverlay(
             message = uiState.exportMessage ?: stringResource(R.string.document_detail_preparing_export),
+            onCancel = onCancelExport.takeIf { uiState.canCancelExport },
         )
     }
 
@@ -892,19 +1112,23 @@ private fun ReviewTopBar(
     onNavigateUp: () -> Unit,
     onOpenExportSheet: () -> Unit,
     onRename: () -> Unit,
+    onEditTags: () -> Unit,
     onDelete: () -> Unit,
     exportEnabled: Boolean,
-    pageReviewActive: Boolean,
-    onSharePage: () -> Unit,
     menuEnabled: Boolean,
     onOpenText: () -> Unit,
+    onOpenDetails: (() -> Unit)?,
+    showExport: Boolean,
+    detailsActive: Boolean = false,
     textEnabled: Boolean,
     onOpenSign: () -> Unit,
     splitEnabled: Boolean,
     onSplitDocument: () -> Unit,
     onOpenTool: (PdfReaderTool) -> Unit,
+    onOpenToolHelp: (PdfReaderTool) -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    var showPdfTools by rememberSaveable { mutableStateOf(false) }
 
     TopAppBar(
         title = {
@@ -933,6 +1157,27 @@ private fun ReviewTopBar(
             )
         },
             actions = {
+                if (onOpenDetails != null) IconButton(
+                    onClick = onOpenDetails,
+                    colors = if (detailsActive) {
+                        IconButtonDefaults.iconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    } else IconButtonDefaults.iconButtonColors(),
+                    modifier = Modifier.semantics { selected = detailsActive },
+                ) {
+                    Icon(Icons.Outlined.Info, stringResource(R.string.qr_scan_details))
+                }
+                if (showExport) Button(
+                    onClick = onOpenExportSheet,
+                    enabled = exportEnabled,
+                    modifier = Modifier.padding(start = 8.dp),
+                ) {
+                    Icon(ScanlyIcons.Export, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.document_detail_export_share))
+                }
                 Box {
                     IconButton(
                         onClick = { showMenu = true },
@@ -943,116 +1188,69 @@ private fun ReviewTopBar(
                             contentDescription = stringResource(R.string.document_detail_document_options),
                         )
                     }
-                    DropdownMenu(
+                    ScanlyDropdownMenu(
                         expanded = showMenu,
                         onDismissRequest = { showMenu = false },
                     ) {
-                        if (pageReviewActive) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.document_detail_share_page)) },
-                                leadingIcon = {
-                                    Icon(Icons.Filled.Share, contentDescription = null)
-                                },
-                                onClick = {
-                                    showMenu = false
-                                    onSharePage()
-                                },
-                            )
+                        fun pick(action: () -> Unit): () -> Unit = {
+                            showMenu = false
+                            action()
                         }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_detail_export_share)) },
-                            leadingIcon = {
-                                Icon(Icons.Filled.IosShare, contentDescription = null)
-                            },
-                            enabled = exportEnabled,
-                            onClick = {
-                                showMenu = false
-                                onOpenExportSheet()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_detail_sign_document)) },
-                            leadingIcon = {
-                                Icon(Icons.Filled.Draw, contentDescription = null)
-                            },
-                            enabled = textEnabled,
-                            onClick = {
-                                showMenu = false
-                                onOpenSign()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_detail_extract_text)) },
-                            leadingIcon = {
-                                Icon(Icons.AutoMirrored.Filled.Notes, contentDescription = null)
-                            },
-                            enabled = textEnabled,
-                            onClick = {
-                                showMenu = false
-                                onOpenText()
-                            },
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_split_title)) },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.ContentCut, contentDescription = null)
-                            },
-                            enabled = splitEnabled,
-                            onClick = {
-                                showMenu = false
-                                onSplitDocument()
-                            },
-                        )
-                        // The PDF tools that take a library document (Sign and Extract text are above).
-                        DocumentMenuTools.forEach { tool ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        if (tool == PdfReaderTool.SPLIT) {
-                                            stringResource(R.string.document_menu_split_into_pdfs)
-                                        } else {
-                                            stringResource(tool.labelRes)
-                                        },
-                                    )
-                                },
-                                leadingIcon = { Icon(tool.icon, contentDescription = null) },
+                        // Share it, work on its pages, organize it, delete it: one group each.
+                        // Page actions such as Share page stay with the page, not in here.
+                        if (!showExport) {
+                            DocumentMenuItem(
+                                label = stringResource(R.string.document_detail_export_share),
+                                icon = ScanlyIcons.Export,
                                 enabled = exportEnabled,
-                                onClick = {
-                                    showMenu = false
-                                    onOpenTool(tool)
-                                },
+                                onClick = pick(onOpenExportSheet),
                             )
+                            DocumentMenuDivider()
                         }
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.document_detail_rename_document)) },
-                            leadingIcon = {
-                                Icon(Icons.Filled.Edit, contentDescription = null)
-                            },
-                            onClick = {
-                                showMenu = false
-                                onRename()
-                            },
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_detail_extract_text),
+                            icon = ScanlyIcons.RecognizeText,
+                            enabled = textEnabled,
+                            onClick = pick(onOpenText),
                         )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = stringResource(R.string.document_detail_delete_document),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Filled.DeleteOutline,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                )
-                            },
-                            onClick = {
-                                showMenu = false
-                                onDelete()
-                            },
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_detail_sign_document),
+                            icon = Icons.Outlined.Draw,
+                            enabled = textEnabled,
+                            onClick = pick(onOpenSign),
+                        )
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_split_title),
+                            icon = Icons.Outlined.ContentCut,
+                            enabled = splitEnabled,
+                            onClick = pick(onSplitDocument),
+                        )
+                        // The PDF-only tools live in one sheet so the menu stays short.
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_menu_pdf_tools),
+                            icon = ScanlyIcons.Tools,
+                            enabled = exportEnabled,
+                            onClick = pick { showPdfTools = true },
+                            opensSheet = true,
+                            modifier = Modifier.testTag("document_menu_pdf_tools"),
+                        )
+                        DocumentMenuDivider()
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_detail_rename_document),
+                            icon = Icons.Outlined.Edit,
+                            onClick = pick(onRename),
+                        )
+                        DocumentMenuItem(
+                            label = stringResource(R.string.tags_document_edit),
+                            icon = ScanlyIcons.Tag,
+                            onClick = pick(onEditTags),
+                        )
+                        DocumentMenuDivider()
+                        DocumentMenuItem(
+                            label = stringResource(R.string.document_detail_delete_document),
+                            icon = Icons.Outlined.Delete,
+                            onClick = pick(onDelete),
+                            destructive = true,
                         )
                     }
                 }
@@ -1061,6 +1259,57 @@ private fun ReviewTopBar(
                 containerColor = MaterialTheme.colorScheme.background,
             ),
         )
+
+    if (showPdfTools) {
+        DocumentPdfToolsSheet(
+            documentTitle = title,
+            tools = DocumentMenuTools,
+            onDismiss = { showPdfTools = false },
+            onOpenTool = { tool ->
+                showPdfTools = false
+                onOpenTool(tool)
+            },
+            onOpenToolHelp = { tool ->
+                showPdfTools = false
+                onOpenToolHelp(tool)
+            },
+        )
+    }
+}
+
+@Composable
+private fun DocumentMenuItem(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    opensSheet: Boolean = false,
+    destructive: Boolean = false,
+) {
+    val error = MaterialTheme.colorScheme.error
+    DropdownMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        trailingIcon = if (opensSheet) {
+            { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+        } else {
+            null
+        },
+        enabled = enabled,
+        colors = if (destructive) {
+            MenuDefaults.itemColors(textColor = error, leadingIconColor = error)
+        } else {
+            MenuDefaults.itemColors()
+        },
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun DocumentMenuDivider() {
+    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 }
 
 @Composable
@@ -1086,14 +1335,14 @@ private fun AddPageSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             ExportActionRow(
-                icon = Icons.Filled.CameraAlt,
+                icon = Icons.Outlined.CameraAlt,
                 title = stringResource(R.string.scan_session_capture),
                 description = stringResource(R.string.document_detail_open_the_camera_to_scan),
                 enabled = true,
                 onClick = onCapture,
             )
             ExportActionRow(
-                icon = Icons.Filled.PhotoLibrary,
+                icon = Icons.Outlined.AddPhotoAlternate,
                 title = stringResource(R.string.document_detail_choose_images),
                 description = stringResource(R.string.document_detail_pick_up_to_images_from, ImageImportSupport.MAX_IMAGES_PER_IMPORT),
                 enabled = true,
@@ -1109,8 +1358,7 @@ private fun ExportShareSheet(
     pageCount: Int,
     exportInProgress: Boolean,
     onDismiss: () -> Unit,
-    onSavePdf: () -> Unit,
-    onSharePdf: () -> Unit,
+    onExportPdf: () -> Unit,
     onSaveImageArchive: () -> Unit,
     onShareImages: () -> Unit,
 ) {
@@ -1135,25 +1383,20 @@ private fun ExportShareSheet(
                 fontWeight = FontWeight.SemiBold,
             )
             ExportActionRow(
-                icon = Icons.Filled.PictureAsPdf,
-                title = stringResource(R.string.document_detail_save_pdf),
+                title = stringResource(R.string.pdf_export_title),
                 enabled = !exportInProgress,
-                onClick = onSavePdf,
-            )
+                onClick = onExportPdf,
+            ) { tint ->
+                ExportFileIcon(isArchive = false, modifier = Modifier.size(24.dp), tint = tint)
+            }
             ExportActionRow(
-                icon = Icons.Filled.Share,
-                title = stringResource(R.string.document_detail_share_pdf),
-                enabled = !exportInProgress,
-                onClick = onSharePdf,
-            )
-            ExportActionRow(
-                icon = Icons.Filled.FileDownload,
+                icon = Icons.Outlined.FolderZip,
                 title = stringResource(R.string.document_detail_save_images_zip),
                 enabled = !exportInProgress,
                 onClick = onSaveImageArchive,
             )
             ExportActionRow(
-                icon = Icons.Filled.PhotoLibrary,
+                icon = Icons.Outlined.Share,
                 title = stringResource(R.string.document_detail_share_pages),
                 enabled = !exportInProgress,
                 onClick = onShareImages,
@@ -1163,13 +1406,21 @@ private fun ExportShareSheet(
 }
 
 @Composable
-private fun ExportProgressOverlay(
+internal fun ExportProgressOverlay(
     message: String,
+    /** Shown as a Cancel button when the export can still be stopped. */
+    onCancel: (() -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.44f)),
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.44f))
+            // Nothing underneath reacts while the file is being made.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
         Surface(
@@ -1192,6 +1443,11 @@ private fun ExportProgressOverlay(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (onCancel != null) {
+                    TextButton(onClick = onCancel) {
+                        Text(stringResource(R.string.export_share_cancel))
+                    }
+                }
             }
         }
     }
@@ -1227,11 +1483,31 @@ private fun DocumentMasterDetailLayout(
     onDeleteSelectedPage: () -> Unit,
     onAddPage: () -> Unit,
     onMoveToFolder: () -> Unit,
+    onEditTags: () -> Unit,
     onPreviewPage: (String) -> Unit,
     density: Density,
     onOpenText: (pageIndex: Int) -> Unit,
     onOpenSign: (pageIndex: Int) -> Unit,
+    workspace: Boolean,
+    showInspector: Boolean,
+    selectedText: PageText?,
+    showingText: Boolean,
+    textContent: (@Composable () -> Unit)?,
+    editingText: Boolean,
+    onShowPages: () -> Unit,
+    onMovePage: (String, Int) -> Unit,
+    portrait: Boolean = false,
+    onRename: () -> Unit = {},
+    onSplit: (() -> Unit)? = null,
+    onDeleteDocument: () -> Unit = {},
 ) {
+    LaunchedEffect(workspace, selectedPage?.id) {
+        if (workspace && draggedPageId == null && selectedPage != null &&
+            listState.layoutInfo.visibleItemsInfo.none { it.key == selectedPage.id }
+        ) {
+            listState.scrollToItem(selectedPage.pageIndex)
+        }
+    }
     // pointerInput only restarts on reorderEnabled, so its lambdas must read the latest values
     // through these instead of the first composition's (listBounds is null then).
     val currentListBounds by rememberUpdatedState(listBounds)
@@ -1240,16 +1516,54 @@ private fun DocumentMasterDetailLayout(
     val currentOnUpdatePageDrag by rememberUpdatedState(onUpdatePageDrag)
     val currentOnEndPageDrag by rememberUpdatedState(onEndPageDrag)
     val currentOnCancelPageDrag by rememberUpdatedState(onCancelPageDrag)
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding)
-            .background(MaterialTheme.colorScheme.background),
-    ) {
+    val stripTileWidth = if (portrait) 84.dp else 104.dp
+    val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    val pageTile: @Composable (ScanPage, Modifier) -> Unit = { page, tileModifier ->
+        DisposableEffect(page.id) {
+            onDispose { pageTileBounds.remove(page.id) }
+        }
+        val isDragging = draggedPageId == page.id
+        val pageLabel = stringResource(R.string.trash_use_cases_page, page.pageIndex + 1)
+        val before = stringResource(R.string.pdf_merge_move_up, pageLabel)
+        val after = stringResource(R.string.pdf_merge_move_down, pageLabel)
+        PageOverviewTile(
+            page = page,
+            pageCount = uiState.pages.size,
+            isDragging = isDragging,
+            isDropTarget = dragTargetPageId == page.id,
+            isSelected = draggedPageId == null && page.id == selectedPage?.id,
+            compact = !workspace,
+            reorderEnabled = reorderEnabled,
+            modifier = tileModifier
+                .semantics {
+                    selected = page.id == selectedPage?.id
+                    if (workspace && reorderEnabled) {
+                        customActions = buildList {
+                            if (page.pageIndex > 0) add(CustomAccessibilityAction(before) {
+                                onMovePage(page.id, page.pageIndex - 1); true
+                            })
+                            if (page.pageIndex < uiState.pages.lastIndex) add(CustomAccessibilityAction(after) {
+                                onMovePage(page.id, page.pageIndex + 1); true
+                            })
+                        }
+                    }
+                }
+                .graphicsLayer { alpha = if (isDragging) 0.28f else 1f }
+                .onGloballyPositioned { coordinates ->
+                    pageTileBounds[page.id] = coordinates.boundsInRoot()
+                },
+            onClick = {
+                if (draggedPageId == null && !editingText) {
+                    onSelectPage(page.id)
+                }
+            },
+        )
+    }
+
+    val strip: @Composable (Modifier) -> Unit = { stripModifier ->
         Box(
-            modifier = Modifier
-                .weight(0.36f)
-                .fillMaxHeight()
+            modifier = stripModifier
                 .background(MaterialTheme.colorScheme.background)
                 .onGloballyPositioned { coordinates ->
                     onListBoundsChanged(coordinates.boundsInRoot())
@@ -1284,89 +1598,94 @@ private fun DocumentMasterDetailLayout(
                     )
                 },
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 20.dp,
-                    top = 4.dp,
-                    end = 12.dp,
-                    bottom = 24.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                userScrollEnabled = draggedPageId == null,
-            ) {
-                if (document == null) {
-                    item(key = "missing_document") {
-                        MissingDocumentCard(onNavigateUp = onNavigateUp)
-                    }
-                    return@LazyColumn
-                }
-
-                item(key = "document_metrics") {
-                    DocumentMetricsRow(
-                        groupLabel = uiState.currentGroup?.title ?: stringResource(R.string.shared_no_folder),
-                        updatedDate = documentUpdatedDate,
-                        onMoveToFolder = onMoveToFolder,
-                    )
-                }
-
-                item(key = "pages_header") {
-                    DocumentPagesHeader(
-                        compact = true,
-                        showReorderHint = reorderEnabled,
-                        actionsEnabled = !uiState.isMutatingPage,
-                        onAddPage = onAddPage,
-                    )
-                }
-
-                if (uiState.pages.isEmpty()) {
-                    item(key = "empty_document_hint") {
-                        Text(
-                            text = stringResource(R.string.document_detail_use_scan_or_import_to),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                } else {
-                    items(
-                        items = uiState.pages,
-                        key = { it.id },
-                        contentType = { "page_tile" },
-                    ) { page ->
-                        DisposableEffect(page.id) {
-                            onDispose { pageTileBounds.remove(page.id) }
+            if (portrait) {
+                LazyRow(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.Top,
+                    userScrollEnabled = draggedPageId == null,
+                ) {
+                    if (document != null) {
+                        items(items = uiState.pages, key = { it.id }, contentType = { "page_tile" }) { page ->
+                            pageTile(page, Modifier.width(stripTileWidth))
                         }
-                        val isDragging = draggedPageId == page.id
-                        PageOverviewTile(
-                            page = page,
-                            pageCount = uiState.pages.size,
-                            isDragging = isDragging,
-                            isDropTarget = dragTargetPageId == page.id,
-                            isSelected = draggedPageId == null && page.id == selectedPage?.id,
-                            compact = true,
-                            reorderEnabled = reorderEnabled,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .graphicsLayer { alpha = if (isDragging) 0.28f else 1f }
-                                .onGloballyPositioned { coordinates ->
-                                    pageTileBounds[page.id] = coordinates.boundsInRoot()
-                                },
-                            onClick = {
-                                if (draggedPageId == null) {
-                                    onSelectPage(page.id)
-                                }
-                            },
-                        )
+                        item(key = "add_page", contentType = "add_page") {
+                            AddPageTile(
+                                enabled = !uiState.isMutatingPage && draggedPageId == null && !editingText,
+                                compact = false,
+                                onClick = onAddPage,
+                                modifier = Modifier.width(stripTileWidth),
+                                narrow = true,
+                            )
+                        }
                     }
-                    item(key = "add_page", contentType = "add_page") {
-                        AddPageTile(
-                            enabled = !uiState.isMutatingPage && draggedPageId == null,
-                            compact = true,
-                            onClick = onAddPage,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                }
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = if (workspace) 8.dp else 20.dp,
+                        top = 4.dp,
+                        end = if (workspace) 8.dp else 12.dp,
+                        bottom = 24.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    userScrollEnabled = draggedPageId == null,
+                ) {
+                    if (document == null) {
+                        item(key = "missing_document") {
+                            MissingDocumentCard(onNavigateUp = onNavigateUp)
+                        }
+                        return@LazyColumn
+                    }
+
+                    if (!workspace) {
+                        item(key = "document_metrics") {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                DocumentMetricsRow(
+                                    groupLabel = uiState.currentGroup?.title,
+                                    updatedDate = documentUpdatedDate,
+                                    onMoveToFolder = onMoveToFolder,
+                                )
+                                if (uiState.showTagsRow) {
+                                    DocumentTagsRow(tags = uiState.tags, onEditTags = onEditTags)
+                                }
+                            }
+                        }
+                        item(key = "pages_header") {
+                            DocumentPagesHeader(
+                                compact = true,
+                                showReorderHint = reorderEnabled,
+                                actionsEnabled = !uiState.isMutatingPage && !editingText,
+                                onAddPage = onAddPage,
+                            )
+                        }
+                    }
+
+                    if (uiState.pages.isEmpty() && !workspace) {
+                        item(key = "empty_document_hint") {
+                            Text(
+                                text = stringResource(R.string.document_detail_use_scan_or_import_to),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    } else {
+                        items(items = uiState.pages, key = { it.id }, contentType = { "page_tile" }) { page ->
+                            pageTile(page, Modifier.fillMaxWidth())
+                        }
+                        item(key = "add_page", contentType = "add_page") {
+                            AddPageTile(
+                                enabled = !uiState.isMutatingPage && draggedPageId == null && !editingText,
+                                compact = !workspace,
+                                onClick = onAddPage,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }
@@ -1377,25 +1696,28 @@ private fun DocumentMasterDetailLayout(
             val startBounds = dragStartBounds
             val containerBounds = listBounds
             if (draggedPage != null && startBounds != null && containerBounds != null) {
-                val overlayHeight = startBounds.height
-                val containerHeight = containerBounds.height
                 PageOverviewTile(
                     page = draggedPage,
                     pageCount = uiState.pages.size,
                     isDragging = true,
                     isDropTarget = false,
-                    compact = true,
+                    compact = !workspace,
                     modifier = Modifier
                         .width(with(density) { startBounds.width.toDp() })
-                        .height(with(density) { overlayHeight.toDp() })
-                        .offset {
+                        .height(with(density) { startBounds.height.toDp() })
+                        .absoluteOffset {
                             val rawX = startBounds.left - containerBounds.left + dragOffset.x
+                            // The tile is laid out from the container's start, its right edge in RTL.
+                            val origin = if (rightToLeft) containerBounds.width - startBounds.width else 0f
                             val rawY = startBounds.top - containerBounds.top + dragOffset.y
+                            // Keep the lifted tile inside the strip along its scrolling axis.
                             IntOffset(
-                                x = rawX.roundToInt(),
-                                y = rawY
-                                    .coerceIn(0f, (containerHeight - overlayHeight).coerceAtLeast(0f))
-                                    .roundToInt(),
+                                x = ((if (portrait) {
+                                    rawX.coerceIn(0f, (containerBounds.width - startBounds.width).coerceAtLeast(0f))
+                                } else rawX) - origin).roundToInt(),
+                                y = (if (portrait) rawY else {
+                                    rawY.coerceIn(0f, (containerBounds.height - startBounds.height).coerceAtLeast(0f))
+                                }).roundToInt(),
                             )
                         }
                         .zIndex(10f)
@@ -1407,21 +1729,56 @@ private fun DocumentMasterDetailLayout(
                 )
             }
         }
+    }
 
-        VerticalDivider(
-            modifier = Modifier.fillMaxHeight(),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-        )
-
+    val pagePane: @Composable (Modifier) -> Unit = { paneModifier ->
         Column(
-            modifier = Modifier
-                .weight(0.64f)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = paneModifier
+                .background(if (workspace) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.background)
+                .padding(horizontal = if (workspace) 12.dp else 24.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            if (workspace && selectedPage != null) {
+                // Pages | Text on the left, the one page counter on the right (Pages only: the
+                // text view keeps its own pager next to its find bar).
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    DocumentWorkspaceTabs(
+                        showingText = showingText,
+                        onShowPages = onShowPages,
+                        onShowText = { onOpenText(selectedPage.pageIndex) },
+                        enabled = !editingText,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.weight(0.01f))
+                    if (!showingText) {
+                        PagePreviewToolButton(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            stringResource(R.string.onboarding_previous_page),
+                            selectedPage.pageIndex > 0,
+                            { uiState.pages.getOrNull(selectedPage.pageIndex - 1)?.let { onSelectPage(it.id) } },
+                        )
+                        Text(
+                            stringResource(R.string.document_detail_page_of, selectedPage.pageIndex + 1, uiState.pages.size),
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                        )
+                        PagePreviewToolButton(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            stringResource(R.string.sign_editor_next_page),
+                            selectedPage.pageIndex < uiState.pages.lastIndex,
+                            { uiState.pages.getOrNull(selectedPage.pageIndex + 1)?.let { onSelectPage(it.id) } },
+                        )
+                        PagePreviewToolButton(
+                            Icons.Filled.OpenInFull,
+                            stringResource(R.string.document_detail_open_zoom_view),
+                            true,
+                            { onPreviewPage(selectedPage.id) },
+                        )
+                    }
+                }
+            }
             when {
+                textContent != null -> Box(Modifier.fillMaxWidth().weight(1f)) { textContent() }
                 document == null -> {
                     MissingDocumentCard(onNavigateUp = onNavigateUp)
                 }
@@ -1443,19 +1800,22 @@ private fun DocumentMasterDetailLayout(
                 selectedPage != null -> {
                     val imagePath = selectedPage.processedImagePath ?: selectedPage.rawImagePath ?: selectedPage.thumbnailPath
                     val zoomState = rememberZoomableImageState(imagePath)
-                    // Title and actions sit in their own toolbar above the page, so nothing covers it.
-                    PagePreviewToolbar(
-                        title = stringResource(R.string.document_detail_page_of, selectedPage.pageIndex + 1, uiState.pages.size),
-                        enabled = !uiState.isMutatingPage,
-                        zoomActive = zoomState.isZoomActive,
-                        onResetZoom = zoomState::reset,
-                        onEdit = { onOpenPageEditor(selectedPage.id) },
-                        onRetake = { onReplacePage(selectedPage.id) },
-                        onText = { onOpenText(selectedPage.pageIndex) },
-                        onSign = { onOpenSign(selectedPage.pageIndex) },
-                        onShare = onShareSelectedPage,
-                        onDelete = onDeleteSelectedPage,
-                    )
+                    val resetZoom = rememberZoomReset(zoomState)
+                    if (!workspace) {
+                        // Phone landscape: title and actions in their own toolbar above the page.
+                        PagePreviewToolbar(
+                            title = stringResource(R.string.document_detail_page_of, selectedPage.pageIndex + 1, uiState.pages.size),
+                            enabled = !uiState.isMutatingPage,
+                            zoomActive = zoomState.isZoomActive,
+                            onResetZoom = resetZoom,
+                            onEdit = { onOpenPageEditor(selectedPage.id) },
+                            onRetake = { onReplacePage(selectedPage.id) },
+                            onText = { onOpenText(selectedPage.pageIndex) },
+                            onSign = { onOpenSign(selectedPage.pageIndex) },
+                            onShare = onShareSelectedPage,
+                            onDelete = onDeleteSelectedPage,
+                        )
+                    }
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1464,12 +1824,34 @@ private fun DocumentMasterDetailLayout(
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraLarge),
                     ) {
                         ZoomableImageViewer(
+                            contentRevision = selectedPage.updatedAtMillis,
                             imagePath = imagePath,
                             title = stringResource(R.string.document_detail_page_of, selectedPage.pageIndex + 1, uiState.pages.size),
                             onNavigateUp = null,
                             state = zoomState,
                             showTopBar = false,
                             canvasColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        )
+                        if (workspace && zoomState.isZoomActive) {
+                            ChromeIconButton(
+                                icon = Icons.Filled.FitScreen,
+                                contentDescription = stringResource(R.string.zoomable_image_reset_zoom),
+                                onClick = resetZoom,
+                                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                    if (workspace) {
+                        PageActionBar(
+                            enabled = !uiState.isMutatingPage && !editingText,
+                            onEdit = { onOpenPageEditor(selectedPage.id) },
+                            onRetake = { onReplacePage(selectedPage.id) },
+                            onSign = { onOpenSign(selectedPage.pageIndex) },
+                            onShare = onShareSelectedPage,
+                            onDelete = onDeleteSelectedPage,
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
                         )
                     }
                 }
@@ -1483,11 +1865,248 @@ private fun DocumentMasterDetailLayout(
             }
         }
     }
+
+    if (portrait) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            pagePane(Modifier.fillMaxWidth().weight(1f))
+            // The filmstrip only belongs to the page view; Text keeps its full height.
+            if (textContent == null && uiState.pages.isNotEmpty()) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                strip(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(if (LocalDensity.current.fontScale > 1.3f) 172.dp else 152.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+        return
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        strip(
+            Modifier
+                .then(if (workspace) Modifier.width(stripTileWidth + 16.dp) else Modifier.weight(0.36f))
+                .fillMaxHeight(),
+        )
+        VerticalDivider(
+            modifier = Modifier.fillMaxHeight(),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+        )
+        pagePane(Modifier.weight(if (workspace) 1f else 0.64f).fillMaxHeight())
+        if (showInspector && document != null) {
+            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            DocumentWorkspaceInspector(
+                document = document,
+                uiState = uiState,
+                selectedText = selectedText,
+                onMoveToFolder = onMoveToFolder,
+                onEditTags = onEditTags,
+                onRename = onRename,
+                onSplit = onSplit,
+                onDelete = onDeleteDocument,
+                modifier = Modifier.width(296.dp).fillMaxHeight(),
+            )
+        }
+    }
+}
+
+/**
+ * The page's own actions under the page, each with an icon and a label, so "Retake" and "Sign"
+ * read as words instead of a camera and a pen.
+ */
+@Composable
+private fun PageActionBar(
+    enabled: Boolean,
+    onEdit: () -> Unit,
+    onRetake: () -> Unit,
+    onSign: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 2.dp,
+    ) {
+        // The buttons share the width, so a long translation shrinks or wraps instead of pushing
+        // Delete, the last one, off the end.
+        Row(
+            modifier = Modifier.padding(6.dp).widthIn(max = 460.dp).height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            PageActionButton(Icons.Outlined.Edit, stringResource(R.string.document_detail_edit), enabled, onEdit, highlighted = true)
+            PageActionButton(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake), enabled, onRetake)
+            PageActionButton(Icons.Outlined.Draw, stringResource(R.string.page_image_preview_sign), enabled, onSign)
+            PageActionButton(Icons.Outlined.Share, stringResource(R.string.document_detail_share_2), enabled, onShare)
+            PageActionButton(
+                Icons.Outlined.Delete,
+                stringResource(R.string.library_card_presentation_delete),
+                enabled,
+                onDelete,
+                contentColor = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.PageActionButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    highlighted: Boolean = false,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    val container = if (highlighted) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+    val tint = when {
+        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        highlighted -> MaterialTheme.colorScheme.onSecondaryContainer
+        else -> contentColor
+    }
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        color = container,
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+            EditorToolLabel(text = label, color = tint)
+        }
+    }
+}
+
+@Composable
+private fun DocumentWorkspaceTabs(
+    showingText: Boolean,
+    onShowPages: () -> Unit,
+    onShowText: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    SingleChoiceSegmentedButtonRow(modifier.widthIn(max = 280.dp).fillMaxWidth()) {
+        SegmentedButton(
+            selected = !showingText,
+            onClick = onShowPages,
+            enabled = enabled,
+            shape = SegmentedButtonDefaults.itemShape(0, 2),
+            label = { Text(stringResource(R.string.document_detail_pages)) },
+        )
+        SegmentedButton(
+            selected = showingText,
+            onClick = onShowText,
+            enabled = enabled,
+            shape = SegmentedButtonDefaults.itemShape(1, 2),
+            label = { Text(stringResource(R.string.page_text_text)) },
+        )
+    }
+}
+
+@Composable
+private fun DocumentWorkspaceInspector(
+    document: ScanDocument,
+    uiState: DocumentDetailUiState,
+    selectedText: PageText?,
+    onMoveToFolder: () -> Unit,
+    onEditTags: () -> Unit,
+    onRename: () -> Unit,
+    onSplit: (() -> Unit)?,
+    onDelete: () -> Unit,
+    modifier: Modifier,
+    onClose: (() -> Unit)? = null,
+) {
+    // Extracted text lives under Text only; this panel is about the document itself.
+    Column(
+        modifier.background(MaterialTheme.colorScheme.surface).verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.qr_scan_details),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            if (onClose != null) IconButton(onClick = onClose) {
+                Icon(Icons.Filled.Close, stringResource(R.string.zoomable_image_close))
+            }
+        }
+        selectedText?.kind?.let { Text(stringResource(it.labelRes), style = MaterialTheme.typography.labelLarge) }
+        OutlinedButton(onClick = onMoveToFolder, modifier = Modifier.fillMaxWidth()) {
+            Icon(
+                if (uiState.currentGroup == null) Icons.Outlined.FolderOff else Icons.Outlined.Folder,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(uiState.currentGroup?.title ?: stringResource(R.string.shared_no_folder), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        DocumentTagsRow(tags = uiState.tags, onEditTags = onEditTags)
+        HorizontalDivider()
+        Text(uiState.pages.size.toPageCountLabel(), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(R.string.common_two_parts, stringResource(R.string.qr_history_created), document.createdAtMillis.toReadableDateTime()),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            stringResource(R.string.common_two_parts, stringResource(R.string.library_wide_column_modified), document.updatedAtMillis.toReadableDateTime()),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        HorizontalDivider()
+        InspectorAction(Icons.Outlined.Edit, stringResource(R.string.library_card_presentation_rename), onRename)
+        if (onSplit != null) {
+            InspectorAction(Icons.Outlined.ContentCut, stringResource(R.string.document_split_title), onSplit)
+        }
+        InspectorAction(
+            Icons.Outlined.Delete,
+            stringResource(R.string.document_detail_delete_document),
+            onDelete,
+            tint = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+@Composable
+private fun InspectorAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.textButtonColors(contentColor = tint),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp),
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 @Composable
 private fun DocumentMetricsRow(
-    groupLabel: String,
+    groupLabel: String?,
     updatedDate: String?,
     onMoveToFolder: () -> Unit,
 ) {
@@ -1500,8 +2119,8 @@ private fun DocumentMetricsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MetricChip(
-            label = groupLabel,
-            icon = Icons.Filled.Folder,
+            label = groupLabel ?: stringResource(R.string.shared_no_folder),
+            icon = if (groupLabel == null) Icons.Outlined.FolderOff else Icons.Outlined.Folder,
             onClick = onMoveToFolder,
             modifier = Modifier.weight(1f, fill = false),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1625,7 +2244,7 @@ private fun EmptyDocumentCard(
         description = stringResource(R.string.document_detail_scan_a_page_or_import, ImageImportSupport.MAX_IMAGES_PER_IMPORT),
         actionLabel = stringResource(R.string.document_detail_scan_a_page),
         onAction = onCapture,
-        actionIcon = Icons.Filled.CameraAlt,
+        actionIcon = Icons.Outlined.CameraAlt,
         actionEnabled = actionsEnabled,
         secondaryActionLabel = stringResource(R.string.document_detail_import_images),
         onSecondaryAction = onUploadImage,
@@ -1754,28 +2373,28 @@ private fun ReviewActionDock(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ReviewToolButton(
-                icon = Icons.Filled.Crop,
+                icon = Icons.Outlined.Edit,
                 label = stringResource(R.string.document_detail_edit),
                 enabled = enabled,
                 onClick = onEdit,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.Filled.Refresh,
+                icon = Icons.Outlined.CameraAlt,
                 label = stringResource(R.string.document_detail_retake),
                 enabled = enabled,
                 onClick = onReplace,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.AutoMirrored.Filled.Notes,
+                icon = ScanlyIcons.RecognizeText,
                 label = stringResource(R.string.qr_payload_text),
                 enabled = enabled,
                 onClick = onText,
                 modifier = Modifier.weight(1f),
             )
             ReviewToolButton(
-                icon = Icons.Filled.IosShare,
+                icon = Icons.Outlined.Share,
                 label = stringResource(R.string.document_detail_share_2),
                 enabled = enabled,
                 onClick = onShare,
@@ -1784,7 +2403,7 @@ private fun ReviewActionDock(
                 contentColor = MaterialTheme.colorScheme.primary,
             )
             ReviewToolButton(
-                icon = Icons.Filled.DeleteOutline,
+                icon = Icons.Outlined.Delete,
                 label = stringResource(R.string.library_card_presentation_delete),
                 enabled = enabled,
                 onClick = onDelete,
@@ -1867,7 +2486,13 @@ private fun PageOverviewTile(
         isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = if (isDarkTheme) 0.72f else 0.64f)
         else -> MaterialTheme.colorScheme.outlineVariant
     }
-    val pageLabel = formatDocumentPageIndexLabel(page.pageIndex, pageCount)
+    val indexLabel = formatDocumentPageIndexLabel(page.pageIndex, pageCount)
+    // ID card pages say which side they are, so a front and back read as one card.
+    val pageLabel = when (page.idCardSide.takeIf { page.scanMode == ScanMode.ID_CARD }) {
+        IdCardSide.FRONT -> stringResource(R.string.document_page_label_id_front, indexLabel)
+        IdCardSide.BACK -> stringResource(R.string.document_page_label_id_back, indexLabel)
+        null -> indexLabel
+    }
     val pageNumber = formatDocumentPageNumberLabel(page.pageIndex, pageCount)
 
     Surface(
@@ -1933,7 +2558,8 @@ private fun PageOverviewTile(
                     text = pageLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    // "Page 1 · Front" needs a second line in the workspace's narrow strip.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
@@ -1953,6 +2579,8 @@ private fun AddPageTile(
     compact: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Filmstrip tile: too small for words, so only the plus; the content description says the rest. */
+    narrow: Boolean = false,
 ) {
     val tileShape = MaterialTheme.shapes.large
     val dashColor = MaterialTheme.colorScheme.outline.copy(alpha = if (enabled) 0.7f else 0.35f)
@@ -2016,6 +2644,7 @@ private fun AddPageTile(
             // Mirrors PageOverviewTile's 8dp padding, paper area and centered label.
             Column(
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(
@@ -2023,23 +2652,28 @@ private fun AddPageTile(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    addBadge(48.dp)
-                    Spacer(Modifier.height(10.dp))
+                    addBadge(if (narrow) 40.dp else 48.dp)
+                    if (!narrow) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            stringResource(R.string.document_detail_scan_or_import),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                if (!narrow) {
                     Text(
-                        stringResource(R.string.document_detail_scan_or_import),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.document_detail_add_page),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = accent,
+                        maxLines = 1,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
                     )
                 }
-                Text(
-                    text = stringResource(R.string.document_detail_add_page),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accent,
-                    maxLines = 1,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
             }
         }
     }
@@ -2100,6 +2734,8 @@ internal fun resolvePageReorderTargetIndex(
     draggedPageId: String,
     dragCenter: Offset,
     visibleBounds: Rect?,
+    horizontal: Boolean = false,
+    reversed: Boolean = false,
 ): Int? {
     if (draggedPageId !in pageIds || pageIds.size < 2) {
         return null
@@ -2121,7 +2757,12 @@ internal fun resolvePageReorderTargetIndex(
 
     if (visibleTargets.isEmpty()) {
         if (visibleBounds != null) {
-            return if (dragCenter.y < visibleBounds.center.y) 0 else remainingPageIds.size
+            val before = when {
+                !horizontal -> dragCenter.y < visibleBounds.center.y
+                reversed -> dragCenter.x > visibleBounds.center.x
+                else -> dragCenter.x < visibleBounds.center.x
+            }
+            return if (before) 0 else remainingPageIds.size
         }
         return null
     }
@@ -2130,7 +2771,7 @@ internal fun resolvePageReorderTargetIndex(
     // If the drag point is below every visible page, append right after the last
     // visible one (any pages below it are further down and keep higher indices).
     val match = visibleTargets.firstOrNull { (_, bounds) ->
-        dragCenter.isBeforePageCenter(bounds)
+        dragCenter.isBeforePageCenter(bounds, horizontal, reversed)
     }
     val targetInRemaining = match?.first ?: (visibleTargets.last().first + 1)
 
@@ -2149,8 +2790,10 @@ private fun resolvePageReorderTargetPageId(
     return remainingPageIds.getOrNull(targetIndex) ?: remainingPageIds.lastOrNull()
 }
 
-private fun Offset.isBeforePageCenter(bounds: Rect): Boolean {
+private fun Offset.isBeforePageCenter(bounds: Rect, horizontal: Boolean, reversed: Boolean): Boolean {
     val center = bounds.center
+    // A filmstrip is one row: only the position along it matters.
+    if (horizontal) return if (reversed) x > center.x else x < center.x
     if (y < center.y) {
         return true
     }
@@ -2161,18 +2804,23 @@ private fun Offset.isBeforePageCenter(bounds: Rect): Boolean {
 }
 
 private fun Rect.edgeScrollDelta(
-    pointerY: Float,
+    pointer: Float,
     thresholdPx: Float,
     maxScrollDeltaPx: Float,
+    horizontal: Boolean = false,
+    reversed: Boolean = false,
 ): Float {
-    val topRatio = ((top + thresholdPx - pointerY) / thresholdPx).coerceIn(0f, 1f)
+    val direction = if (reversed) -1f else 1f
+    val start = if (horizontal) left else top
+    val end = if (horizontal) right else bottom
+    val topRatio = ((start + thresholdPx - pointer) / thresholdPx).coerceIn(0f, 1f)
     if (topRatio > 0f) {
-        return -maxScrollDeltaPx * topRatio
+        return -maxScrollDeltaPx * topRatio * direction
     }
 
-    val bottomRatio = ((pointerY - (bottom - thresholdPx)) / thresholdPx).coerceIn(0f, 1f)
+    val bottomRatio = ((pointer - (end - thresholdPx)) / thresholdPx).coerceIn(0f, 1f)
     if (bottomRatio > 0f) {
-        return maxScrollDeltaPx * bottomRatio
+        return maxScrollDeltaPx * bottomRatio * direction
     }
 
     return 0f
@@ -2279,7 +2927,7 @@ private fun PagePreviewToolbar(
                 modifier = Modifier.weight(1f),
             )
             if (zoomActive) {
-                PagePreviewToolButton(Icons.Filled.Refresh, stringResource(R.string.zoomable_image_reset_zoom), true, onResetZoom)
+                PagePreviewToolButton(Icons.Filled.FitScreen, stringResource(R.string.zoomable_image_reset_zoom), true, onResetZoom)
             }
             if (roomy) {
                 androidx.compose.material3.FilledTonalButton(
@@ -2287,20 +2935,22 @@ private fun PagePreviewToolbar(
                     enabled = enabled,
                     contentPadding = PaddingValues(horizontal = 16.dp),
                 ) {
-                    Icon(Icons.Filled.Crop, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.document_detail_edit))
                 }
                 Spacer(Modifier.width(4.dp))
             } else {
-                PagePreviewToolButton(Icons.Filled.Crop, stringResource(R.string.document_detail_edit_page), enabled, onEdit)
+                PagePreviewToolButton(Icons.Outlined.Edit, stringResource(R.string.document_detail_edit_page), enabled, onEdit)
             }
-            PagePreviewToolButton(Icons.Filled.CameraAlt, stringResource(R.string.document_detail_retake_page), enabled, onRetake)
-            PagePreviewToolButton(Icons.AutoMirrored.Filled.Notes, stringResource(R.string.document_detail_extract_text), enabled, onText)
-            PagePreviewToolButton(Icons.Filled.Draw, stringResource(R.string.document_detail_sign_document), enabled, onSign)
-            PagePreviewToolButton(Icons.Filled.IosShare, stringResource(R.string.document_detail_share_page), enabled, onShare)
+            PagePreviewToolButton(Icons.Outlined.CameraAlt, stringResource(R.string.document_detail_retake_page), enabled, onRetake)
             PagePreviewToolButton(
-                icon = Icons.Filled.DeleteOutline,
+                ScanlyIcons.RecognizeText, stringResource(R.string.document_detail_extract_text), enabled, onText,
+            )
+            PagePreviewToolButton(Icons.Outlined.Draw, stringResource(R.string.document_detail_sign_document), enabled, onSign)
+            PagePreviewToolButton(Icons.Outlined.Share, stringResource(R.string.document_detail_share_page), enabled, onShare)
+            PagePreviewToolButton(
+                icon = Icons.Outlined.Delete,
                 contentDescription = stringResource(R.string.document_detail_delete_page),
                 enabled = enabled,
                 onClick = onDelete,

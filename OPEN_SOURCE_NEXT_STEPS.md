@@ -43,5 +43,5 @@ Use this checklist while finalizing and maintaining the public repository.
 ## Nice-to-have polish
 
 - [ ] Replace any temporary or placeholder copy with public-facing wording.
-- [ ] Add app store style screenshots or feature bullets.
+- [x] Add app store style screenshots or feature bullets.
 - [x] Document the scanner pipeline in [docs/processing/](docs/processing/).

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tools_view_all">Ver todas as ferramentas</string>
+    <string name="launch_document_gone">Este documento não está mais na sua biblioteca.</string>
+    <string name="widget_tools_label">Ferramentas do Scanly</string>
+    <string name="widget_tools_description">As três ferramentas que você mais usa e acesso a todas as outras.</string>
+    <string name="widget_all_tools">Ver todas</string>
+    <string name="widget_recent_label">Documentos recentes do Scanly</string>
+    <string name="widget_recent_description">Seus documentos mais recentes a um toque. Os nomes e as primeiras páginas aparecem na tela inicial.</string>
+    <string name="widget_recent_empty">Suas digitalizações vão aparecer aqui.</string>
+    <string name="widget_recent_unavailable">Abra o Scanly para ver seus documentos.</string>
+    <string name="widget_recent_sample_1">Contrato de aluguel</string>
+    <string name="widget_recent_sample_1_meta">4 páginas</string>
+    <string name="widget_recent_sample_2">Conta de luz</string>
+    <string name="widget_recent_sample_2_meta">1 página</string>
+    <string name="widget_id_card_label">Documento de identidade com Scanly</string>
+    <string name="widget_id_card_description">Digitalize a frente e o verso de um documento de identidade.</string>
+    <string name="settings_widgets_tools">Ferramentas favoritas</string>
+    <string name="settings_widgets_id_card">Widget de documento de identidade</string>
+    <string name="settings_widgets_add">Adicionar</string>
+    <string name="settings_widgets_add_named">Adicionar %1$s à tela inicial</string>
+    <string name="settings_widgets_resize_hint">Você pode redimensionar estes widgets depois de adicioná-los.</string>
+</resources>

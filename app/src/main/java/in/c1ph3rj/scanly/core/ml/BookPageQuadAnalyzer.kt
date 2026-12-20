@@ -45,6 +45,7 @@ object BookPageQuadAnalyzer {
         grid: LumaGrid,
         quad: DocumentCornerQuad,
         frameAspectRatio: Float = grid.aspectRatio,
+        singlePage: Boolean = false,
     ): BookPageRefinement {
         val boundarySupport = listOf(
             lineSupport(grid, quad.topLeft, quad.topRight),
@@ -57,22 +58,25 @@ object BookPageQuadAnalyzer {
             val bottom = quad.bottomLeft.interpolate(quad.bottomRight, fraction)
             fraction to lineSupport(grid, top, bottom)
         }
-        val strongest = interior[plateauCentre(interior.map { it.second.mean })]
+        val centre = plateauCentre(interior.map { it.second.mean })
+        val first = interior[centre.first]
+        val last = interior[centre.last]
         val sortedSupports = interior.map { it.second.mean }.sorted()
         val evidence = BookPageVisualEvidence(
             boundarySupport = boundarySupport,
-            strongestInteriorFraction = strongest.first,
-            strongestInteriorSupport = strongest.second.mean,
+            strongestInteriorFraction = (first.first + last.first) * 0.5f,
+            strongestInteriorSupport = (first.second.mean + last.second.mean) * 0.5f,
             medianInteriorSupport = sortedSupports[sortedSupports.size / 2],
-            strongestInteriorContinuity = strongest.second.continuity,
+            strongestInteriorContinuity = (first.second.continuity + last.second.continuity) * 0.5f,
         )
-        return refinementForEvidence(quad, evidence, frameAspectRatio)
+        return refinementForEvidence(quad, evidence, frameAspectRatio, singlePage)
     }
 
     internal fun refinementForEvidence(
         quad: DocumentCornerQuad,
         evidence: BookPageVisualEvidence,
         frameAspectRatio: Float = 1f,
+        singlePage: Boolean = false,
     ): BookPageRefinement {
         val continuityKnown = evidence.strongestInteriorContinuity >= 0f
         val seamIsContinuous = evidence.strongestInteriorSupport >= MIN_SEAM_SUPPORT &&
@@ -88,6 +92,27 @@ object BookPageQuadAnalyzer {
         val bottomSeam = quad.bottomLeft.interpolate(quad.bottomRight, fraction)
         val leftPage = DocumentCornerQuad(quad.topLeft, topSeam, bottomSeam, quad.bottomLeft)
         val rightPage = DocumentCornerQuad(topSeam, quad.topRight, quad.bottomRight, bottomSeam)
+        if (singlePage) {
+            // A column rule in a portrait page can look like a spine. Splitting it would
+            // leave a thin strip. Prefer a page only when it clearly owns the frame centre.
+            fun plausible(page: DocumentCornerQuad) =
+                page.estimatedAspectRatio(frameAspectRatio) in 0.48f..1.15f &&
+                    DocumentQuadPolicy.isStillProcessReady(page, frameAspectRatio)
+            val left = plausible(leftPage)
+            val right = plausible(rightPage)
+            val best = if (DocumentQuadPolicy.centreOffset(leftPage) < DocumentQuadPolicy.centreOffset(rightPage))
+                leftPage else rightPage
+            val other = if (best === leftPage) rightPage else leftPage
+            val offset = DocumentQuadPolicy.centreOffset(best)
+            if (plausible(best) && offset <= 0.16f && offset + 0.08f < DocumentQuadPolicy.centreOffset(other)) {
+                return BookPageRefinement(BookPageRefinementKind.DOMINANT_PAGE, best, evidence)
+            }
+            return if (left && right) {
+                BookPageRefinement(BookPageRefinementKind.AMBIGUOUS_TWO_PAGES, null, evidence)
+            } else {
+                BookPageRefinement(BookPageRefinementKind.NONE, quad, evidence)
+            }
+        }
         val dominantPage = when {
             fraction <= MAX_LEFT_SLIVER_FRACTION -> rightPage
             fraction >= MIN_RIGHT_SLIVER_FRACTION -> leftPage
@@ -124,18 +149,19 @@ object BookPageQuadAnalyzer {
     }
 
     /**
-     * Index of the strongest line, centred on the run of neighbours that score almost as high.
+     * Middle one or two samples of the run of neighbours that score almost as high.
      * Overlapping windows see the same gutter from several lines; the first of them sits up to
      * a window off the seam, the middle of the run sits on it.
      */
-    private fun plateauCentre(supports: List<Float>): Int {
+    private fun plateauCentre(supports: List<Float>): IntRange {
         val peak = supports.indices.maxBy { supports[it] }
         val floor = supports[peak] * PLATEAU_SHARE
         var first = peak
         while (first > 0 && supports[first - 1] >= floor) first--
         var last = peak
         while (last < supports.lastIndex && supports[last + 1] >= floor) last++
-        return (first + last) / 2
+        // Rounding an even run down always cuts into the left page.
+        return (first + last) / 2..(first + last + 1) / 2
     }
 
     private fun lineSupport(grid: LumaGrid, start: NormalizedPoint, end: NormalizedPoint): LineSupport {

@@ -1,0 +1,21 @@
+# Creates a QR code from typed text.
+appId: in.c1ph3rj.scanly
+name: "10 QR code"
+tags: [smoke, tools]
+---
+- runFlow: ../subflows/start-clean.yaml
+- tapOn:
+    id: "scanly_nav_tools"
+- scrollUntilVisible:
+    element: "QR & barcode"
+    centerElement: true
+- tapOn: "QR & barcode"
+# Creating a code needs no camera, so the permission is declined.
+- tapOn: "Don.t allow"
+- tapOn: "Create"
+- tapOn:
+    id: "qr_generate_input"
+- inputText: "https://example.com/${RUN_ID}"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "QR code preview"

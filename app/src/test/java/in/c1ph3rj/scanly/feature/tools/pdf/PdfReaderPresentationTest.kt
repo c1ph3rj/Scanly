@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.tools.pdf
 
+import androidx.compose.ui.geometry.Offset
 import `in`.c1ph3rj.scanly.core.ui.ZoomableImageState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,40 +42,20 @@ class PdfReaderPresentationTest {
     }
 
     @Test
-    fun continuousYieldsOneFingerScrollToParentUntilZoomed() {
+    fun pagedReaderLeavesSwipesToThePager() {
         assertTrue(pdfReaderAllowParentScrollGestures())
-        assertTrue(pdfReaderParentScrollerEnabled(zoomActive = false))
-        assertFalse(pdfReaderParentScrollerEnabled(zoomActive = true))
     }
 
     @Test
-    fun zoomActiveTracksAnyPageNotOnlyTheCurrentIndex() {
-        val states = mapOf(
-            0 to ZoomableImageState(),
-            2 to ZoomableImageState(),
-        )
-        assertFalse(pdfReaderZoomActive(states))
-        states.getValue(2).toggleDoubleTapZoom()
-        assertTrue(pdfReaderZoomActive(states))
-        states.getValue(2).reset()
-        assertFalse(pdfReaderZoomActive(states))
-    }
-
-    @Test
-    fun fitScreenResetsEveryZoomedPageNotOnlyCurrentIndex() {
-        val states = mapOf(
-            0 to ZoomableImageState(),
-            1 to ZoomableImageState(),
-            2 to ZoomableImageState(),
-        )
-        states.getValue(1).toggleDoubleTapZoom()
-        states.getValue(2).toggleDoubleTapZoom()
+    fun resetReturnsEveryZoomedPageToFit() {
+        val states = List(3) { it to ZoomableImageState() }.toMap()
+        states.getValue(1).transformBy(Offset.Zero, Offset.Zero, zoom = 2f)
+        states.getValue(2).transformBy(Offset.Zero, Offset.Zero, zoom = 3f)
         assertTrue(states.getValue(1).isZoomActive)
         assertTrue(states.getValue(2).isZoomActive)
+
         resetPdfReaderZoom(states)
-        assertFalse(states.getValue(0).isZoomActive)
-        assertFalse(states.getValue(1).isZoomActive)
-        assertFalse(states.getValue(2).isZoomActive)
-        assertFalse(pdfReaderZoomActive(states))
+
+        assertTrue(states.values.none { it.isZoomActive })
     }
 }

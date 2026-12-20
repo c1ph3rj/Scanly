@@ -24,7 +24,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.TextRotationAngleup
 import androidx.compose.material.icons.outlined.TextRotationNone
@@ -234,7 +233,7 @@ fun PdfWatermarkRoute(
                 savedDestinationLabel = uiState.savedDestinationLabel,
                 extraContent = {
                     ToolShortcutTile(
-                        icon = Icons.Outlined.Edit,
+                        icon = PdfReaderTool.WATERMARK.icon,
                         title = stringResource(R.string.pdf_watermark_edit_stamp),
                         caption = stringResource(R.string.pdf_sign_back_to_the_editor),
                         onClick = {
@@ -306,16 +305,19 @@ private fun WatermarkEditor(
             }
         } else {
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                // Pinned preview: ~35% of the space (design: 292dp on an 844dp phone), never tiny.
-                val previewHeight = (maxHeight * 0.4f).coerceIn(180.dp, 300.dp)
+                // Leave the available space to the controls when the window or keyboard makes
+                // the preview too short to show the page and its caption.
+                val previewHeight = (maxHeight * 0.4f).coerceAtMost(300.dp)
                 Column(modifier = Modifier.fillMaxSize()) {
-                    WatermarkPreviewPanel(
-                        uiState = uiState,
-                        modifier = Modifier
-                            .padding(start = 16.dp, end = 16.dp, top = 4.dp)
-                            .fillMaxWidth()
-                            .height(previewHeight),
-                    )
+                    if (previewHeight >= 112.dp) {
+                        WatermarkPreviewPanel(
+                            uiState = uiState,
+                            modifier = Modifier
+                                .padding(start = 16.dp, end = 16.dp, top = 4.dp)
+                                .fillMaxWidth()
+                                .height(previewHeight),
+                        )
+                    }
                     WatermarkControls(
                         uiState = uiState,
                         viewModel = viewModel,

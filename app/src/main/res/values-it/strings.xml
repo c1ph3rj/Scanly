@@ -236,6 +236,8 @@
     <string name="export_share_off">"Off"</string>
     <string name="export_share_a_password_will_be_required">"Per aprire il PDF sarà necessaria una password."</string>
     <string name="export_share_password_protection">"Protezione con password"</string>
+    <string name="export_share_searchable_text">Testo ricercabile</string>
+    <string name="export_share_searchable_text_description">Cerca, seleziona e copia le parole in qualsiasi app PDF. Le pagine non ancora lette vengono lette prima su questo telefono.</string>
     <string name="export_share_cancel">"Annulla"</string>
     <string name="export_share_add_white_space_around_the">"Aggiungi uno spazio bianco intorno alla pagina scansionata."</string>
     <string name="export_share_margins">"Margini"</string>
@@ -718,7 +720,6 @@
     <string name="settings_light">"Chiaro"</string>
     <string name="settings_system">"Sistema"</string>
     <string name="settings_tap_to_check">"Tocca per controllare %1$s"</string>
-    <string name="settings_you_are_on_latest_is">"Hai la versione %1$s. La più recente è la %2$s."</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s è disponibile su %2$s."</string>
     <string name="settings_checking">"Controllo di %1$s..."</string>
     <string name="settings_check_for_updates">"Cerca aggiornamenti"</string>
@@ -734,7 +735,6 @@
     <string name="settings_detail_screens_open_source">"Open source"</string>
     <string name="settings_detail_screens_try_a_different_word_or">"Prova con un'altra parola o sfoglia una categoria."</string>
     <string name="settings_detail_screens_no_answers_for">"Nessuna risposta per “%1$s”."</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">"Nessuna risposta in questa categoria."</string>
     <string name="settings_detail_screens_all">"Tutte"</string>
     <string name="settings_detail_screens_search_help">"Cerca nella guida"</string>
     <string name="settings_detail_screens_help_faq">"Guida e domande frequenti"</string>
@@ -787,7 +787,6 @@
     <string name="settings_version_updates_and_legal">"Versione, aggiornamenti e note legali"</string>
     <string name="settings_leave_a_rating_on_google">"Lascia una valutazione su Google Play"</string>
     <string name="settings_more">"Altro"</string>
-    <string name="settings_actions_scan_and_qr">"Azioni, Scansione e QR"</string>
     <string name="settings_text_recognition">"Riconoscimento del testo"</string>
     <string name="settings_intelligence">"Intelligenza"</string>
     <string name="settings_pages_kept_documents_and_folders">"Pagine conservate per %1$s, documenti e cartelle per %2$s"</string>
@@ -826,6 +825,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">"Entrambi i motori funzionano sul dispositivo. Le pagine non vengono mai caricate online per essere lette."</string>
     <string name="settings_text_recognition_stays_on_your_phone">"Resta sul tuo telefono"</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">"ML Kit è il motore predefinito. È veloce e molto preciso per le lingue con alfabeto latino, come inglese, spagnolo, francese e tedesco.\n\nIndra OCR è per tutto il resto. Legge oltre 100 lingue, tra cui hindi, tamil, bengalese, arabo, urdu, cinese, giapponese, coreano e thailandese, e gestisce pagine in più lingue. È sperimentale e più lento, quindi le pagine impiegano più tempo a diventare ricercabili."</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR è il motore predefinito. Legge oltre 100 lingue, tra cui hindi, tamil, bengalese, arabo, urdu, cinese, giapponese, coreano e thailandese, e gestisce pagine in più lingue.\n\nML Kit è la riserva. Se Indra OCR non riesce a leggere una pagina, impiega troppo o si blocca, la legge ML Kit al suo posto. È veloce e molto preciso per le lingue con alfabeto latino, come inglese, spagnolo, francese e tedesco, quindi puoi sceglierlo anche se tutti i tuoi documenti usano queste lingue."</string>
+    <string name="settings_text_recognition_fallback">"Riserva"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · oltre 100 lingue"</string>
     <string name="settings_text_recognition_choosing_an_engine">"Scegliere un motore"</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">"Dopo la scansione, Scanly legge le parole di ogni pagina. Grazie a quel testo puoi cercare nella libreria in base al contenuto delle pagine, copiare o condividere il testo di una scansione ed esportarlo."</string>
     <string name="settings_text_recognition_what_it_does">"A cosa serve"</string>
@@ -972,7 +974,7 @@
     <string name="page_text_tap_an_outlined_area_to">"Tocca un'area evidenziata per copiare solo quella parte."</string>
     <string name="page_text_regions_are_hidden_because_this">"Le aree sono nascoste perché la pagina è cambiata dopo la lettura del testo."</string>
     <string name="page_text_page_image_with_text_regions">"Immagine della pagina con %1$s aree di testo"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">"Letto con Indra OCR (sperimentale)"</string>
+    <string name="page_text_read_with_indra_ocr">"Letto con Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">"Letto con ML Kit (Indra OCR non è riuscito a leggere questa pagina)"</string>
     <string name="page_text_edited">"Modificato"</string>
     <string name="page_text_read_again">"Rileggi"</string>
@@ -1901,6 +1903,9 @@
     <string name="settings_language_note">"I nomi dei documenti, il testo riconosciuto nelle pagine e i PDF che apri restano nella loro lingua."</string>
     <!-- Manifest -->
     <string name="intent_open_in_scanly">"Apri in Scanly"</string>
+    <string name="share_images_title">"Aggiungi immagini condivise"</string>
+    <string name="share_images_new_document_description">"Crea un nuovo documento con queste immagini"</string>
+    <string name="share_images_add_pages_to">"Aggiungi pagine a"</string>
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">"Ultimi 7 giorni"</string>
     <!-- Month and year as a section title, e.g. "December 2025". %1$s = month name, %2$d = year. -->
@@ -2133,4 +2138,48 @@
     <string name="welcome_greeting">Ti diamo il benvenuto</string>
     <string name="welcome_tagline">Trasforma la carta in PDF nitidi e ricercabili.</string>
     <string name="welcome_no_language_match">Nessuna lingua corrisponde a “%1$s”</string>
+    <string name="scan_mode_document">Documento</string>
+    <string name="scan_mode_id_card">Carta d’identità</string>
+    <string name="scan_mode_book">Libro</string>
+    <string name="scan_mode_selector_description">Modalità di scansione</string>
+    <string name="error_could_not_save_scan_mode">Impossibile salvare la modalità di scansione.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">Riflessi sulla carta. Inclinala leggermente o allontanati dalla luce.</string>
+    <string name="scan_mode_id_scan_the_front">Posiziona il fronte della carta nella cornice</string>
+    <string name="scan_mode_id_scan_the_back">Posiziona il retro della carta nella cornice</string>
+    <string name="scan_mode_id_flip_the_card">Fronte salvato. Gira la carta per scansionare il retro.</string>
+    <string name="scan_mode_id_card_saved_next">Carta salvata. Scansiona un’altra carta o tocca Fine.</string>
+    <string name="scan_mode_id_front_of_card">Fronte della carta</string>
+    <string name="scan_mode_id_back_of_card">Retro della carta</string>
+    <string name="scan_mode_id_skip_back">Solo fronte</string>
+    <string name="scan_mode_book_frame_one_page">Inquadra una pagina del libro aperto</string>
+    <string name="scan_mode_book_turn_the_page">Pagina salvata. Gira pagina.</string>
+    <string name="tools_catalog_scan_id_card">Scansiona carta d’identità</string>
+    <string name="tools_catalog_front_and_back">Fronte e retro</string>
+    <string name="tools_catalog_scan_book">Scansiona libro</string>
+    <string name="tools_catalog_page_by_page">Pagina per pagina, a mani libere</string>
+    <string name="id_card_export_title">Carte d’identità</string>
+    <string name="id_card_export_separate_pages">Pagine separate</string>
+    <string name="id_card_export_separate_pages_description">Ogni lato della carta ha la sua pagina.</string>
+    <string name="id_card_export_id_copy">Copia documento</string>
+    <string name="document_page_label_id_front">%1$s · Fronte</string>
+    <string name="document_page_label_id_back">%1$s · Retro</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">Troppi riflessi! Inclina un po’ la carta.</string>
+    <string name="library_wide_all_documents">Tutti i documenti</string>
+    <string name="library_wide_column_name">Nome</string>
+    <string name="library_wide_column_modified">Modificato</string>
+    <string name="library_wide_open">Apri</string>
+    <string name="library_wide_no_selection_title">Seleziona un documento</string>
+    <string name="document_find_text">Trova nel documento</string>
+    <string name="document_find_previous">Risultato precedente</string>
+    <string name="document_find_next">Risultato successivo</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Barra laterale della libreria</string>
+    <string name="library_resize_sidebar">Ridimensiona la barra laterale</string>
+    <string name="page_editor_tool_rotate">Ruota</string>
+    <string name="id_large_copy">Copia ingrandita</string>
+    <string name="id_large_copy_detail">Fronte e retro ingranditi su un foglio.</string>
+    <string name="book_side_by_side">Due affiancate</string>
+    <string name="book_stacked">Due in verticale</string>
+    <string name="share_sheet_this_page">Questa pagina</string>
+    <string name="share_sheet_whole_document">Documento intero</string>
 </resources>

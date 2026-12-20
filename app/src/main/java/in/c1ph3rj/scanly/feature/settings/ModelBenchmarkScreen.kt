@@ -31,9 +31,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ImageSearch
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -440,7 +439,7 @@ private fun BenchmarkEmptyState(
             description = stringResource(R.string.model_benchmark_choose_real_documents_or_rectangular),
             actionLabel = stringResource(R.string.model_benchmark_choose_images_and_run),
             onAction = onChooseImages,
-            actionIcon = Icons.Filled.ImageSearch,
+            actionIcon = Icons.Outlined.AddPhotoAlternate,
             compact = true,
         )
         Text(

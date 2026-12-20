@@ -273,6 +273,8 @@
     <string name="export_share_off">Off</string>
     <string name="export_share_a_password_will_be_required">A password will be required to open the PDF.</string>
     <string name="export_share_password_protection">Password protection</string>
+    <string name="export_share_searchable_text">Searchable text</string>
+    <string name="export_share_searchable_text_description">Find, select and copy words in any PDF app. Pages not read yet are read first, on this phone.</string>
     <string name="export_share_cancel">Cancel</string>
     <string name="export_share_add_white_space_around_the">Add white space around the scanned page.</string>
     <string name="export_share_margins">Margins</string>
@@ -424,7 +426,7 @@
     <string name="filter_picker_filter_thumbnail">"%1$s filter thumbnail"</string>
     <string name="filter_picker_analyzing_the_page_to_tune">Analyzing the page to tune each filter.</string>
     <string name="filter_picker_filter_only_crop_rotation_and">Filter only. Crop, rotation, and adjust stay per page.</string>
-    <string name="filter_picker_apply_filter_to_all_pages">Apply Filter To All Pages</string>
+    <string name="filter_picker_apply_filter_to_all_pages">Apply filter to all pages</string>
     <string name="filter_picker_tap_a_preset_to_update">Tap a preset to update the live preview. Save from the editor when finished.</string>
     <string name="filter_picker_filters">Filters</string>
     <string name="filter_picker_filter_preview">"%1$s filter preview"</string>
@@ -792,7 +794,6 @@
     <string name="settings_light">Light</string>
     <string name="settings_system">System</string>
     <string name="settings_tap_to_check">"Tap to check %1$s"</string>
-    <string name="settings_you_are_on_latest_is">You are on %1$s. Latest is %2$s.</string>
     <string name="settings_scanly_is_available_on">"Scanly %1$s is available on %2$s."</string>
     <string name="settings_checking">Checking %1$s...</string>
     <string name="settings_check_for_updates">Check for updates</string>
@@ -809,7 +810,6 @@
     <string name="settings_detail_screens_open_source">Open source</string>
     <string name="settings_detail_screens_try_a_different_word_or">Try a different word, or browse a category.</string>
     <string name="settings_detail_screens_no_answers_for">No answers for “%1$s”.</string>
-    <string name="settings_detail_screens_no_answers_in_this_category">No answers in this category.</string>
     <string name="settings_detail_screens_all">All</string>
     <string name="settings_detail_screens_search_help">Search help</string>
     <string name="settings_detail_screens_help_faq">Help &amp; FAQ</string>
@@ -864,7 +864,6 @@
     <string name="settings_version_updates_and_legal">Version, updates, and legal</string>
     <string name="settings_leave_a_rating_on_google">Leave a rating on Google Play</string>
     <string name="settings_more">More</string>
-    <string name="settings_actions_scan_and_qr">Actions, Scan, and QR</string>
     <string name="settings_text_recognition">Text recognition</string>
     <string name="settings_intelligence">Intelligence</string>
     <string name="settings_pages_kept_documents_and_folders">"Pages kept %1$s, documents and folders %2$s"</string>
@@ -904,6 +903,9 @@
     <string name="settings_text_recognition_both_engines_run_on_the">Both engines run on the device. Pages are never uploaded to read them.</string>
     <string name="settings_text_recognition_stays_on_your_phone">Stays on your phone</string>
     <string name="settings_text_recognition_ml_kit_is_the_default">ML Kit is the default. It is fast and very accurate for Latin-script languages such as English, Spanish, French and German.\n\nIndra OCR is for everything else. It reads 100+ languages, including Hindi, Tamil, Bengali, Arabic, Urdu, Chinese, Japanese, Korean and Thai, and handles pages that mix languages. It is experimental and slower, so pages take longer to become searchable.</string>
+    <string name="settings_text_recognition_indra_is_the_default">"Indra OCR is the default. It reads 100+ languages, including Hindi, Tamil, Bengali, Arabic, Urdu, Chinese, Japanese, Korean and Thai, and handles pages that mix languages.\n\nML Kit is the fallback. If Indra OCR can't read a page, takes too long or stops, ML Kit reads it instead. It is fast and very accurate for Latin-script languages such as English, Spanish, French and German, so you can also pick it if all your documents use those."</string>
+    <string name="settings_text_recognition_fallback">"Fallback"</string>
+    <string name="settings_indra_ocr_100_languages">"Indra OCR · 100+ languages"</string>
     <string name="settings_text_recognition_choosing_an_engine">Choosing an engine</string>
     <string name="settings_text_recognition_after_you_scan_scanly_reads">After you scan, Scanly reads the words on each page. That text is what lets you search your library by what a page says, copy or share text from a scan, and export it.</string>
     <string name="settings_text_recognition_what_it_does">What it does</string>
@@ -1063,7 +1065,7 @@
     <string name="page_text_tap_an_outlined_area_to">Tap an outlined area to copy just that part.</string>
     <string name="page_text_regions_are_hidden_because_this">Regions are hidden because this page changed after its text was read.</string>
     <string name="page_text_page_image_with_text_regions">"Page image with %1$s text regions"</string>
-    <string name="page_text_read_with_indra_ocr_experimental">Read with Indra OCR (experimental)</string>
+    <string name="page_text_read_with_indra_ocr">"Read with Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Read with ML Kit (Indra OCR couldn\'t read this page)</string>
     <string name="page_text_edited">Edited</string>
     <string name="page_text_read_again">Read again</string>
@@ -1565,6 +1567,8 @@
     <string name="pdf_page_size_a5">A5</string>
     <string name="pdf_page_size_b4">B4</string>
     <string name="pdf_page_size_b5">B5</string>
+    <!-- US paper format, not the word: never translated. -->
+    <string name="pdf_page_size_legal" translatable="false">Legal</string>
     <string name="pdf_page_size_letter">Letter</string>
     <string name="pdf_page_size_tabloid">Tabloid</string>
     <string name="pdf_page_size_executive">Executive</string>
@@ -2064,6 +2068,9 @@
 
     <!-- Manifest -->
     <string name="intent_open_in_scanly">Open in Scanly</string>
+    <string name="share_images_title">"Add shared images"</string>
+    <string name="share_images_new_document_description">"Start a new document with these images"</string>
+    <string name="share_images_add_pages_to">"Add pages to"</string>
 
     <!-- Library date sections -->
     <string name="library_section_previous_7_days">Previous 7 days</string>
@@ -2286,4 +2293,50 @@
     <string name="welcome_tagline">Turn paper into clean, searchable PDFs.</string>
     <string name="welcome_no_language_match">No language matches “%1$s”</string>
     <string name="welcome_search_hint" translatable="false">English, हिन्दी, 日本語…</string>
+
+    <!-- Scan modes (v1.0.23) -->
+    <string name="scan_mode_document">Document</string>
+    <string name="scan_mode_id_card">ID card</string>
+    <string name="scan_mode_book">Book</string>
+    <string name="scan_mode_selector_description">Scan mode</string>
+    <string name="error_could_not_save_scan_mode">Could not save the scan mode.</string>
+    <string name="capture_scene_issue_glare_tilt_to_reduce">Glare on the card. Tilt it slightly or move away from the light.</string>
+    <string name="scan_mode_id_scan_the_front">Place the front of the card inside the frame</string>
+    <string name="scan_mode_id_scan_the_back">Place the back of the card inside the frame</string>
+    <string name="scan_mode_id_flip_the_card">Front saved. Flip the card to scan the back.</string>
+    <string name="scan_mode_id_card_saved_next">Card saved. Scan another card or tap Done.</string>
+    <string name="scan_mode_id_front_of_card">Front of card</string>
+    <string name="scan_mode_id_back_of_card">Back of card</string>
+    <string name="scan_mode_id_skip_back">Front only</string>
+    <string name="scan_mode_book_frame_one_page">Frame one page of the open book</string>
+    <string name="scan_mode_book_turn_the_page">Page saved. Turn the page.</string>
+    <string name="tools_catalog_scan_id_card">Scan ID card</string>
+    <string name="tools_catalog_front_and_back">Front and back</string>
+    <string name="tools_catalog_scan_book">Scan book</string>
+    <string name="tools_catalog_page_by_page">Page by page, hands-free</string>
+    <string name="id_card_export_title">ID cards</string>
+    <string name="id_card_export_separate_pages">Separate pages</string>
+    <string name="id_card_export_separate_pages_description">Each side of a card gets its own page.</string>
+    <string name="id_card_export_id_copy">ID copy</string>
+    <string name="document_page_label_id_front">%1$s · Front</string>
+    <string name="document_page_label_id_back">%1$s · Back</string>
+    <string name="pip_camera_too_shiny_tilt_the_card">Too shiny! Tilt the card a little.</string>
+    <string name="library_wide_all_documents">All documents</string>
+    <string name="library_wide_column_name">Name</string>
+    <string name="library_wide_column_modified">Modified</string>
+    <string name="library_wide_open">Open</string>
+    <string name="library_wide_no_selection_title">Select a document</string>
+    <string name="document_find_text">Find in document</string>
+    <string name="document_find_previous">Previous match</string>
+    <string name="document_find_next">Next match</string>
+    <string name="document_find_position">%1$d / %2$d</string>
+    <string name="library_side_navigation">Library sidebar</string>
+    <string name="library_resize_sidebar">Resize Library sidebar</string>
+    <string name="page_editor_tool_rotate">Rotate</string>
+    <string name="id_large_copy">Large copy</string>
+    <string name="id_large_copy_detail">Front and back enlarged to fit one sheet.</string>
+    <string name="book_side_by_side">Two side by side</string>
+    <string name="book_stacked">Two stacked</string>
+    <string name="share_sheet_this_page">This page</string>
+    <string name="share_sheet_whole_document">Whole document</string>
 </resources>

@@ -65,7 +65,8 @@ ViewModels call use cases. Use cases call repository interfaces (or thin process
 | Use case | Purpose |
 | --- | --- |
 | `RecognizeDocumentTextUseCase` | Ensure all pages in a document have current text recognition |
-| `RecognizePageTextUseCase` | Recognize a page with the on-device ML Kit model |
+| `RecognizePageTextUseCase` | Recognize a page with the selected on-device engine |
+| `ReadTextForSearchablePdfUseCase` | Read pages with no up-to-date text before a searchable PDF export |
 | `UpdatePageTextUseCase` | Persist user corrections to recognized text |
 | `SearchPageTextUseCase` | Search the page-text index and return matching pages |
 | `SuggestSearchCorrectionUseCase` | Suggest a correction from indexed page vocabulary |
@@ -87,6 +88,17 @@ ViewModels call use cases. Use cases call repository interfaces (or thin process
 | `OpenPdfSignSessionUseCase` | Open and inspect a PDF for signing |
 | `SignPdfUseCase` | Render marks into a new signed PDF |
 | `ClosePdfSignSessionUseCase` | Release a PDF signing session |
+
+## Tags, naming templates and shared images
+
+| Use case | Purpose |
+| --- | --- |
+| `ObserveTagsUseCase`, `ObserveDocumentTagsUseCase`, `ObserveTagIdsByDocumentUseCase` | Watch all tags, one document's tags, or the tags on every document |
+| `CreateTagUseCase`, `RenameTagUseCase`, `DeleteTagUseCase` | Manage tags |
+| `SetDocumentTagsUseCase` | Set the tags on a document |
+| `ObserveNamingTemplatesUseCase`, `SaveNamingTemplateUseCase`, `DeleteNamingTemplateUseCase`, `SetDefaultNamingTemplateUseCase` | Manage naming templates and the default |
+| `StageSharedImagesUseCase`, `DiscardSharedImagesUseCase` | Copy images shared from other apps into the cache, or drop them |
+| `SetDocumentScanModeUseCase` | Remember a document's scan mode |
 
 ## Legacy archive cleanup
 
@@ -115,7 +127,9 @@ ViewModels call use cases. Use cases call repository interfaces (or thin process
 | `ResetExportDestinationUseCase` | Return to `Downloads/Scanly` |
 | `ClearExportCacheUseCase` | Remove temporary generated exports |
 | `DeleteEmptyDocumentsUseCase` / `DeleteEmptyGroupsUseCase` | Clean empty library items |
-| `LoadSettingsContentUseCase` | Load FAQs and licenses |
+| `LoadSettingsContentUseCase` | Load licenses, website and version label |
+| `RecordToolOpenUseCase` | Count an opened tool |
+| `ObserveFavoriteToolIdsUseCase` | The three tools for Home and the Tools widget |
 | `ObserveOnboardingCompletedUseCase` | Flow of onboarding flag |
 | `CompleteOnboardingUseCase` | Mark onboarding done |
 | `GetAppStorageUsageUseCase` | Calculate storage byte counts |

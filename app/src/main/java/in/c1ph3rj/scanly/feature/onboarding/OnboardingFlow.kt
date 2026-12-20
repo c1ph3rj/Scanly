@@ -44,7 +44,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.feature.camera.CameraPermissionSupport
+import `in`.c1ph3rj.scanly.feature.components.ScanlyFormDialogShell
 import `in`.c1ph3rj.scanly.R
 import androidx.compose.ui.res.stringResource
 
@@ -164,69 +166,98 @@ internal fun OnboardingPermissionSheet(
     onLater: () -> Unit,
     onAllow: () -> Unit,
 ) {
+    val windowSize = rememberWindowSizeInfo()
+    val promptModifier = Modifier
+        .semantics { testTagsAsResourceId = true }
+        .testTag("onboarding_permission_sheet")
+    if (windowSize.isLandscape || windowSize.isHeightConstrained) {
+        // A centered dialog provides both actions without depending on bottom sheet anchors
+        // being recalculated when the tablet rotates during onboarding.
+        ScanlyFormDialogShell(
+            onDismiss = onDismiss,
+            modifier = promptModifier,
+            dismissible = enabled,
+        ) {
+            OnboardingPermissionContent(blocked, enabled, onLater, onAllow)
+        }
+        return
+    }
+
     ModalBottomSheet(
         onDismissRequest = { if (enabled) onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetMaxWidth = 560.dp,
         containerColor = MaterialTheme.colorScheme.surface,
-        // A sheet is its own window, so it does not inherit the activity's setting.
-        modifier = Modifier
-            .semantics { testTagsAsResourceId = true }
-            .testTag("onboarding_permission_sheet"),
+        modifier = promptModifier,
     ) {
-        // The whole sheet scrolls on landscape / large text, including its reachable actions.
-        Column(
+        OnboardingPermissionContent(
+            blocked = blocked,
+            enabled = enabled,
+            onLater = onLater,
+            onAllow = onAllow,
             modifier = Modifier
-                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun OnboardingPermissionContent(
+    blocked: Boolean,
+    enabled: Boolean,
+    onLater: () -> Unit,
+    onAllow: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(
+            Icons.Outlined.CameraAlt,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(32.dp),
+        )
+        Text(
+            if (blocked) stringResource(R.string.onboarding_flow_camera_access_is_turned_off) else stringResource(R.string.onboarding_flow_ready_for_your_first_scan),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth().semantics { heading() },
+        )
+        Text(
+            if (blocked) {
+                stringResource(R.string.onboarding_flow_open_settings_tap_permissions_and)
+            } else {
+                stringResource(R.string.onboarding_flow_enable_the_camera_to_scan)
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(
+            onClick = onAllow,
+            enabled = enabled,
+            shape = RoundedCornerShape(16.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("onboarding_allow_camera"),
         ) {
-            Icon(
-                Icons.Outlined.CameraAlt,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp),
-            )
             Text(
-                if (blocked) stringResource(R.string.onboarding_flow_camera_access_is_turned_off) else stringResource(R.string.onboarding_flow_ready_for_your_first_scan),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.fillMaxWidth().semantics { heading() },
-            )
-            Text(
-                if (blocked) {
-                    stringResource(R.string.onboarding_flow_open_settings_tap_permissions_and)
-                } else {
-                    stringResource(R.string.onboarding_flow_enable_the_camera_to_scan)
-                },
+                if (blocked) stringResource(R.string.pip_camera_open_settings) else stringResource(R.string.onboarding_flow_enable_camera),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
+                fontWeight = FontWeight.Bold,
             )
-            Button(
-                onClick = onAllow,
-                enabled = enabled,
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("onboarding_allow_camera"),
-            ) {
-                Text(
-                    if (blocked) stringResource(R.string.pip_camera_open_settings) else stringResource(R.string.onboarding_flow_enable_camera),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            TextButton(
-                onClick = onLater,
-                enabled = enabled,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("onboarding_camera_later"),
-            ) {
-                Text(stringResource(R.string.pip_camera_not_now), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-            }
+        }
+        TextButton(
+            onClick = onLater,
+            enabled = enabled,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("onboarding_camera_later"),
+        ) {
+            Text(stringResource(R.string.pip_camera_not_now), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }

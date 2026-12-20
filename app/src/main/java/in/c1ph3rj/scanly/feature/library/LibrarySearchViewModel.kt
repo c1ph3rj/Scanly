@@ -1,5 +1,8 @@
 package `in`.c1ph3rj.scanly.feature.library
 
+import `in`.c1ph3rj.scanly.navigation.LibrarySearchDestination
+import `in`.c1ph3rj.scanly.domain.model.ScanPage
+import `in`.c1ph3rj.scanly.domain.usecase.ObservePageUseCase
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +11,7 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyDispatchers
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.domain.model.DocumentGroup
 import `in`.c1ph3rj.scanly.domain.model.DocumentKind
+import `in`.c1ph3rj.scanly.domain.model.DocumentTag
 import `in`.c1ph3rj.scanly.domain.model.FolderFilter
 import `in`.c1ph3rj.scanly.domain.model.LibrarySearchResults
 import `in`.c1ph3rj.scanly.domain.model.PageTextHit
@@ -24,6 +28,8 @@ import `in`.c1ph3rj.scanly.domain.search.TextFolding
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentKindsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveGroupsUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveTagIdsByDocumentUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveTagsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveTextIndexProgressUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.AddRecentSearchUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ClearRecentSearchesUseCase
@@ -45,6 +51,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -58,6 +65,8 @@ data class LibrarySearchUiState(
     val availableKinds: List<DocumentKind> = emptyList(),
     /** Folders to offer in the filter sheet. */
     val folders: List<DocumentGroup> = emptyList(),
+    /** Tags to offer in the filter sheet, sorted by name. */
+    val tags: List<DocumentTag> = emptyList(),
     /** How many documents of each type exist, for the "Browse by type" chips. */
     val kindCounts: Map<DocumentKind, Int> = emptyMap(),
     val recentSearches: List<String> = emptyList(),
@@ -71,10 +80,10 @@ data class LibrarySearchUiState(
     val kindFilter: DocumentKind? get() = filters.kind
 
     /** A typed query, or filters chosen to browse by. */
-    val isSearchActive: Boolean get() = !SearchQuery.parse(query).isBlank || filters.narrows
+    val isSearchActive: Boolean get() = !SearchQuery.parse(query).isBlank || filters.browses
 
     /** No query, just filters: every document they allow is listed. */
-    val isBrowsing: Boolean get() = SearchQuery.parse(query).isBlank && filters.narrows
+    val isBrowsing: Boolean get() = SearchQuery.parse(query).isBlank && filters.browses
     val highlightWords: List<String> get() = SearchQuery.parse(query).allWords
     val isIndexing: Boolean get() = indexProgress?.isComplete == false
 }
@@ -83,6 +92,8 @@ private data class LibrarySnapshot(
     val documents: List<ScanDocument>,
     val groups: List<DocumentGroup>,
     val kinds: Map<String, DocumentKind>,
+    val tags: List<DocumentTag>,
+    val tagIdsByDocument: Map<String, Set<String>>,
 )
 
 private data class SearchControls(
@@ -119,7 +130,10 @@ class LibrarySearchViewModel @Inject constructor(
     observeDocumentsUseCase: ObserveDocumentsUseCase,
     observeGroupsUseCase: ObserveGroupsUseCase,
     observeDocumentKindsUseCase: ObserveDocumentKindsUseCase,
+    private val observePageUseCase: ObservePageUseCase,
     observeTextIndexProgressUseCase: ObserveTextIndexProgressUseCase,
+    observeTagsUseCase: ObserveTagsUseCase,
+    observeTagIdsByDocumentUseCase: ObserveTagIdsByDocumentUseCase,
     private val searchPageTextUseCase: SearchPageTextUseCase,
     observeRecentSearchesUseCase: ObserveRecentSearchesUseCase,
     private val addRecentSearchUseCase: AddRecentSearchUseCase,
@@ -138,7 +152,16 @@ class LibrarySearchViewModel @Inject constructor(
      */
     val query: StateFlow<String> = savedStateHandle.getStateFlow(QUERY_KEY, "")
     private val scope = MutableStateFlow(SearchScope.EVERYWHERE)
-    private val filters = MutableStateFlow(SearchFilters())
+    private val filters = MutableStateFlow(
+        when (val start = LibraryWideScope.fromKey(savedStateHandle.get<String>(LibrarySearchDestination.scopeArgument).orEmpty())) {
+            LibraryWideScope.All -> SearchFilters()
+            LibraryWideScope.Unfiled -> SearchFilters(folder = FolderFilter.None)
+            is LibraryWideScope.Folder -> SearchFilters(folder = FolderFilter.In(start.groupId))
+            is LibraryWideScope.Kind -> SearchFilters(kind = start.kind)
+        },
+    )
+
+    fun observePreviewPage(pageId: String): Flow<ScanPage?> = observePageUseCase(pageId)
 
     private val indexProgress = observeTextIndexProgressUseCase()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -147,8 +170,11 @@ class LibrarySearchViewModel @Inject constructor(
         observeDocumentsUseCase(),
         observeGroupsUseCase(),
         observeDocumentKindsUseCase(),
+        observeTagsUseCase(),
+        observeTagIdsByDocumentUseCase(),
         ::LibrarySnapshot,
-    )
+    ).flowOn(dispatchers.default)
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
     private val recentSearches = observeRecentSearchesUseCase()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -189,7 +215,7 @@ class LibrarySearchViewModel @Inject constructor(
             .onStart { emit(TextHitsState("", SearchScope.EVERYWHERE, emptyList())) }
     }
 
-    /** Words finishing the one being typed, from page text and document and folder names. */
+    /** Words finishing the one being typed, from page text and document, folder and tag names. */
     val completions: StateFlow<CompletionState> = combine(query, library) { text, snapshot -> text to snapshot }
         .flatMapLatest { (text, snapshot) ->
             flow {
@@ -199,7 +225,11 @@ class LibrarySearchViewModel @Inject constructor(
                     return@flow
                 }
                 delay(COMPLETION_DEBOUNCE_MILLIS)
-                val nameWords = (snapshot.documents.map { it.title } + snapshot.groups.map { it.title })
+                val nameWords = (
+                    snapshot.documents.map { it.title } +
+                        snapshot.groups.map { it.title } +
+                        snapshot.tags.map { it.name }
+                    )
                     .flatMap { title -> TextFolding.words(TextFolding.fold(title)).map { it.value }.toList() }
                 val words = SearchCompletion.merge(
                     prefix = typed.prefix,
@@ -233,6 +263,7 @@ class LibrarySearchViewModel @Inject constructor(
                 folder = chosen.folder.takeIf { folder ->
                     folder !is FolderFilter.In || snapshot.groups.any { it.id == folder.groupId }
                 } ?: FolderFilter.Any,
+                tagIds = chosen.tagIds.filterTo(mutableSetOf()) { id -> snapshot.tags.any { it.id == id } },
             )
         }
         LibrarySearchUiState(
@@ -241,6 +272,7 @@ class LibrarySearchViewModel @Inject constructor(
             filters = activeFilters,
             availableKinds = availableKinds,
             folders = snapshot.groups.sortedBy { it.title.lowercase() },
+            tags = snapshot.tags,
             kindCounts = snapshot.documents
                 .mapNotNull { snapshot.kinds[it.id] }
                 .groupingBy { it }
@@ -255,6 +287,8 @@ class LibrarySearchViewModel @Inject constructor(
                 scope = controls.scope,
                 filters = activeFilters,
                 closeTerms = hitsState.closeTerms.takeIf { hits != null }.orEmpty(),
+                documentTagIds = snapshot.tagIdsByDocument,
+                tagNames = snapshot.tags.associate { it.id to it.name },
             ),
             indexProgress = progress,
             suggestion = hitsState.suggestion.takeIf { hits != null },

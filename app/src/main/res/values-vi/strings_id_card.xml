@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_auto_capture_pill">AUTO</string>
+    <string name="id_card_orientation_title">Hướng thẻ</string>
+    <string name="id_card_orientation_auto">Tự động</string>
+    <string name="id_card_orientation_landscape">Ngang</string>
+    <string name="id_card_orientation_portrait">Dọc</string>
+    <string name="id_card_orientation_current">Hướng thẻ: %1$s</string>
+    <string name="id_card_copy_real_size_detail">Thẻ theo kích thước thật, sẵn sàng để in. Với các khổ giấy, nhiều thẻ nằm chung một tờ.</string>
+    <string name="id_card_copy_auto_fit_detail">Trang vừa khít từng thẻ</string>
+</resources>
