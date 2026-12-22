@@ -12,13 +12,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - **Auto uses AI** — with the switch on, Auto gives document pages the **AI No shadow** look (photos and screens keep their own looks), and pages scanned or imported in Document or Book mode are flattened. A page that already fills the image, such as a PDF page or a screenshot, is left as it is.
   - **AI looks in Filters** — **AI No shadow** removes shadows and uneven light and keeps the colours, **AI Clean** also turns the paper white and the ink dark, and **AI B&W** gives black text on white even under strong shadows. If the models can't run, the page gets the closest classic look instead.
   - **AI sharpen** — a switch in **Adjust** that fixes blurry or out-of-focus text. A sharp page is left unchanged, because sharpening it would only make it worse.
+- **Straighten text** — tilted printed text on new pages is levelled when they are saved. The page grows a little so nothing is cut off, and the new corners get the page's own paper color. Pages without clear lines of print (photos, most handwriting) and ID cards are left alone. Turn it off for new pages in **Settings › Document detection**, or change it for one page in **Adjust**. Pages you already have don't change unless you turn it on for them.
+- **Remove show-through** — a switch in **Adjust** that fades print from the back of a thin page. Highlighter, shaded cells and photos stay. It is off by default, because very faint pencil can fade too.
+- **Match page margins** — a switch on the **Export PDF** screen that gives similar pages the same shape and lines up their text, so the margins don't jump from page to page. Only the PDF changes.
 
 ### Changed
 
 - The screen stays awake while the scan camera is visible, including between pages.
+- **Faster AI looks** — the editor, **Filters** and **Adjust** now share the page they show, so moving between them no longer makes it again, and AI looks and flattening take much less time in previews and when saving. Pages look the same as before.
 - **Tidier document menu** — the ⋮ menu on a document is grouped into sharing, page tools, and name and tags, with **Delete document** on its own at the end. **Share page** is no longer repeated there; it stays with the page's own buttons.
 - **Smoother tabs** — switching between Home, Library, Tools and Settings no longer rebuilds the screen each time. Each tab stays as you left it and fades in straight away.
 - **New bottom bar** — larger labels and a soft highlight behind the active icon make tabs easier to read. The central Scan / Import button stays in place as pages scroll behind the floating bar.
+- **Simpler detection models** — the **Accurate** document-corner model is gone, which makes the app about 5 MB smaller. If you had chosen it, Scanly now uses **High**. Lite, Standard and High are unchanged.
+- **ML Kit is downloaded when needed** — the backup text reader no longer ships inside the app, which makes the app smaller. Google Play services download it once, and pages are still read on the phone. A page that needs ML Kit before it has arrived says so and is read by itself afterwards; **Settings › Text recognition** shows the download and can start it again. Phones without Google Play services read pages with Indra OCR only.
 
 ### Fixed
 
@@ -26,12 +32,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Technical
 
+- One page engine (`core/engine/`) now makes every page. `PageEngine` runs the same ordered steps for saving and the editor preview, `PageLocator` finds the page for the camera and for saved photos, and `DocumentEngine` replaces `PageImageProcessor`. See `docs/architecture/page-engine.md`.
+- ML Kit text recognition is now the unbundled `play-services-mlkit-text-recognition` 19.0.1, with `play-services-base` 18.5.0 for `ModuleInstallClient`; barcode scanning stays bundled. Pages waiting for it are stored with the new `OcrFallbackReason.ML_KIT_NOT_READY` (no schema change) and queued once by `MlKitWaitingPages`.
+- Room schema **16**: `scan_pages.straightenText` and `scan_pages.removeShowThrough` (`MIGRATION_15_16`, both default off for existing pages).
+- `PageSkew` (moved out of `IndraImageOps`, which still uses the same estimate) adds a stricter check before a saved page is turned: 0.3–10°, at least three rows of print, a clear peak, and top and bottom halves that agree. The page engine runs `PageStraightener` and `ShowThroughRemover` for both saving and editor previews.
+- `PageMarginMatcher` places pages from `PageContentFinder`'s text boxes; `PdfSheetPlanner` uses it for the export and its preview, and the searchable text follows the moved image.
+- AI looks: `RestorationLooks` draws them with per-row and per-column values worked out once and a table for `exp`; `PageRestorer.flatten` and its model input do the same. Every look, strength and thumbnail of a page is drawn from one run of the map model (`PreparedPage.restorationMaps`), outside the model lock. `EditorPreviewCache` keeps the last two clean pages and the last three looks of each. Against the old code at most 0.03% of pixels differ, by rounding.
 - Room schema **15**: `scan_pages.filterAiSharpen` (`MIGRATION_14_15`, default off). `PageFilterPreset` adds `ai_shadow_free`, `ai_clean` and `ai_black_and_white`; older versions read them as Original.
 - `core/ml/restore/`: `PageRestorer` (LiteRT, CPU, 4 threads) with models in `assets/models/restore/` (`doc_map`, `doc_warp`, `doc_sharp`); `PageRestoration` serializes access, falls back when the models are missing or fail, and frees them in `onTrimMemory`. `PageSharpness` measures blur without the models.
-- Order when saving and in editor previews: crop, flatten (Book mode, setting on), AI sharpen (blurry pages only), look, adjustments. Same inputs give the same page, so nothing extra is stored for Flatten.
-- Scanly's looks against the AI looks, rendered by the app on 146 real phone photos and read with OCR (two halves): AI No shadow alone +3.0% / -1.4% against Auto, Flatten + Auto +3.5% / +0.9%, Flatten + AI No shadow +6.2% / +3.5%; AI B&W against Scanly's B&W +35.8% / +35.9%. `PageRestoration.enabled` mirrors the setting so saving, previews and thumbnails choose the same look.
+- Order when saving and in editor previews: crop, flatten (setting on), straighten, show-through removal, AI sharpen (blurry pages only), look, adjustments. Same inputs give the same page, so nothing extra is stored for Flatten.
+- Scanly's looks against the AI looks, rendered by the app on 146 real phone photos and read with OCR (two halves): AI No shadow alone +3.0% / -1.4% against Auto, Flatten + Auto +3.5% / +0.9%, Flatten + AI No shadow +6.2% / +3.5%; AI B&W against Scanly's B&W +35.8% / +35.9%. The setting is part of each page's recipe, so saving, previews and thumbnails choose the same look.
 - `BookPageFlattening` straightens the page with 3% of its surroundings kept before flattening; the model then crops to the page. On 120 real photos this read +7.8% / +11.8% more text than the plain crop (two halves), against +2.3% / +9.6% for the tight crop.
 - The models come from the separate docres-mobile project. Measured there against DocRes on real phone photos (readable text): Flatten +8%, B&W +62%, Sharpen +16% on blurry photos, Shadow and Clean level. On a Snapdragon 865: looks about 0.3 s, Flatten 1.5 s and Sharpen 5 s for a 1280 px page.
+- Removed the YOLO-pose corner model (`document_corners_float16.tflite`, stored as `legacy`) and its decoder. `legacy`, missing and unknown values read as High. When the selected corner model fails, High is tried next, or Standard if High was the one selected.
 
 ## [1.0.26] - 2026-12-19
 

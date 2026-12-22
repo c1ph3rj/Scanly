@@ -602,6 +602,7 @@ fun DocumentDetailScreen(
             sheets = sheets,
             showIdCardLayout = hasIdCardPages,
             showBookLayout = hasBookPages,
+            showMatchMargins = uiState.pages.count { it.scanMode != ScanMode.ID_CARD } > 1,
             pageArrangements = pageArrangements(uiState.pages),
             onOptionsChanged = { pdfOptions = it },
             onDismiss = closePdfExport,

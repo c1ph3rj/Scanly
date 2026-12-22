@@ -5,7 +5,6 @@ import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.DocumentQuadPolicy
 import `in`.c1ph3rj.scanly.core.ml.LiveQuadRules
 import `in`.c1ph3rj.scanly.core.ml.ScanlyModelAssets
-import `in`.c1ph3rj.scanly.core.ml.ScanlyModelContract
 import `in`.c1ph3rj.scanly.domain.model.DocumentCornerModel
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.common.appString
@@ -28,7 +27,7 @@ data class LiveDetectionUiState(
     val statusMessage: String = appString(R.string.scan_session_point_your_camera_at_a_2),
     val countdownValue: Int? = null,
     val sceneIssue: CaptureSceneIssue? = null,
-    val model: DocumentCornerModel = DocumentCornerModel.ACCURATE,
+    val model: DocumentCornerModel = DocumentCornerModel.HIGH,
     val confidence: Float? = null,
     val inferenceMillis: Double? = null,
     val totalMillis: Double? = null,
@@ -51,7 +50,7 @@ data class StabilityEvaluation(
 class CaptureStabilityTracker(
     /**
      * Minimum confidence for a quad to count towards the stable window, per producing model.
-     * Model confidence scales differ (presence heads vs YOLO-pose), so one fixed value does not fit.
+     * Presence thresholds differ per model, so one fixed value does not fit.
      */
     private val stableConfidenceRequirement: (DocumentCornerModel) -> Float = ::defaultStableConfidence,
     private val jitterThreshold: Float = 0.028f,
@@ -313,17 +312,8 @@ class CaptureStabilityTracker(
         /** Presence-head models: never below the previous fixed gate of 0.72. */
         private const val PRESENCE_MODEL_STABLE_CONFIDENCE = 0.72f
 
-        /** YOLO-pose scores run ~0.4-0.9 on real pages; 0.5 drops the weakest without stalling. */
-        private const val LEGACY_POSE_STABLE_CONFIDENCE = 0.5f
-
         /** Never below the model's own presence threshold, so anything counted was also drawn. */
-        fun defaultStableConfidence(model: DocumentCornerModel): Float {
-            val contract = ScanlyModelAssets.contract(model)
-            val floor = when (contract.outputKind) {
-                ScanlyModelContract.OutputKind.LEGACY_POSE -> LEGACY_POSE_STABLE_CONFIDENCE
-                ScanlyModelContract.OutputKind.CORNERS_AND_PRESENCE -> PRESENCE_MODEL_STABLE_CONFIDENCE
-            }
-            return maxOf(contract.presenceThreshold, floor)
-        }
+        fun defaultStableConfidence(model: DocumentCornerModel): Float =
+            maxOf(ScanlyModelAssets.contract(model).presenceThreshold, PRESENCE_MODEL_STABLE_CONFIDENCE)
     }
 }

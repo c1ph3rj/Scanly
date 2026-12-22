@@ -32,7 +32,6 @@ class LiteRtDocumentGateDetector @Inject constructor(
             bitmap = bitmap,
             inputWidth = activeRuntime.inputWidth,
             inputHeight = activeRuntime.inputHeight,
-            normalizeToSignedRange = true,
         )
         val preprocessingNanos = System.nanoTime() - preprocessingStart
         val output = ByteBuffer.allocateDirect(activeRuntime.outputBytes).order(ByteOrder.nativeOrder())

@@ -7,7 +7,7 @@ One-page technical summary of Scanly **v1.0.26**. For detail see the full docs i
 | Field | Value |
 | --- | --- |
 | Version | `1.0.26` (code `26`) |
-| Room schema | `14` (`MIGRATION_7_8`–`MIGRATION_9_10` Recently deleted; `MIGRATION_10_11` OCR engine provenance; `MIGRATION_11_12` derived search text; `MIGRATION_12_13` scan modes; `MIGRATION_13_14` tags and naming templates) |
+| Room schema | `16` (`MIGRATION_14_15` AI sharpen; `MIGRATION_15_16` straighten text and show-through; `MIGRATION_7_8`–`MIGRATION_9_10` Recently deleted; `MIGRATION_10_11` OCR engine provenance; `MIGRATION_11_12` derived search text; `MIGRATION_12_13` scan modes; `MIGRATION_13_14` tags and naming templates) |
 | Released | `2026-12-19`, stable public release; replaces 1.0.25 |
 | Min SDK | 29 |
 | Target SDK | 36 |
@@ -53,7 +53,7 @@ Raw JPEG
   → processed JPEG (q94, max 2800px) + thumbnail
 ```
 
-Corner models: Lite (224) · Standard (288) · High (384) · Accurate (YOLO-pose). Gate: MobileNetV3-Small 160 px float16.
+Corner models: Lite (224) · Standard (288) · High (384). Gate: MobileNetV3-Small 160 px float16.
 
 Page-text recognition runs on-device with Indra OCR (the default when its models are bundled) and ML Kit Text Recognition v2 as the fallback; `TextIndexWorker` fills the FTS4 index in the background.
 

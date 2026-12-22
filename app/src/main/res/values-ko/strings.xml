@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">버전 정보 없음</string>
     <string name="settings_pick_the_detector_that_fits">이 기기와 사용 방식에 맞는 감지기를 선택하세요.</string>
     <string name="settings_choose">"%1$s 선택"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">최고 정확도 · 최대 호환성</string>
     <string name="settings_higher_accuracy_best_after_capture">높은 정확도 · 촬영 후 처리에 적합</string>
     <string name="settings_balanced_speed_and_accuracy">속도와 정확도의 균형</string>
     <string name="settings_fastest_ideal_for_live_camera">가장 빠름 · 실시간 카메라 미리보기에 적합</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">저장 위치 및 정리</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100개 이상 언어(실험용)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · 라틴 문자 언어</string>
+    <string name="settings_ml_kit_state_ready">사용할 수 있어요</string>
+    <string name="settings_ml_kit_state_not_downloaded">아직 다운로드하지 않았어요</string>
+    <string name="settings_ml_kit_state_downloading">다운로드 중…</string>
+    <string name="settings_ml_kit_state_failed">ML Kit를 준비하지 못했어요</string>
+    <string name="settings_ml_kit_state_unavailable">Google Play 서비스가 필요하지만 이 휴대전화에 없거나 오래된 버전이에요</string>
+    <string name="settings_ml_kit_download">ML Kit 다운로드</string>
+    <string name="settings_ml_kit_try_again">ML Kit 다시 다운로드</string>
+    <string name="settings_ml_kit_download_description">Google Play 서비스가 한 번만 다운로드해요. 페이지는 계속 이 휴대전화에서 읽어요.</string>
     <string name="settings_gate_off">"%1$s · 게이트 사용 안함"</string>
     <string name="settings_gate_on">"%1$s · 게이트 사용"</string>
     <string name="settings_manual_models">수동 모델</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"텍스트 영역이 %1$s개 있는 페이지 이미지"</string>
     <string name="page_text_read_with_indra_ocr">"Indra OCR로 읽음"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit로 읽음(Indra OCR이 이 페이지를 읽지 못함)</string>
+    <string name="page_text_waiting_for_ml_kit">ML Kit를 기다리는 중</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit 다운로드가 끝나면 이 페이지를 읽을게요. 인터넷 연결은 한 번만 필요해요.</string>
+    <string name="page_text_ml_kit_needs_play_services">이 페이지를 읽으려면 Google Play 서비스에서 제공하는 ML Kit가 필요해요. 이 휴대전화에는 Google Play 서비스가 없거나 오래된 버전이에요.</string>
     <string name="page_text_edited">수정됨</string>
     <string name="page_text_read_again">다시 읽기</string>
     <string name="page_text_photos_and_handwriting_may_not">사진이나 손글씨에는 읽을 수 있는 인쇄된 텍스트가 없을 수 있어요. 더 선명하고 밝게 스캔하면 대개 도움이 돼요.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"라이트"</string>
     <string name="document_corner_model_standard">"표준"</string>
     <string name="document_corner_model_high">"높음"</string>
-    <string name="document_corner_model_accurate">"정확함"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">날짜와 시간이 포함된 스캔</string>
     <string name="document_title_format_scan_date_time">"스캔 · 날짜 및 시간"</string>
@@ -2124,4 +2133,12 @@
     <string name="filter_ai_sharpen_title">AI 선명하게</string>
     <string name="filter_ai_sharpen_summary">흐리거나 초점이 맞지 않은 글자를 바로잡습니다. 저장이 몇 초 더 걸립니다.</string>
     <string name="filter_ai_sharpen_already_sharp">이 페이지는 이미 선명하므로 AI 선명하게가 변경하지 않습니다.</string>
+    <string name="page_straighten_title">텍스트 기울기 보정</string>
+    <string name="page_straighten_summary">기울어진 인쇄 텍스트를 수평으로 맞춥니다. 뚜렷한 인쇄 줄이 없는 페이지는 그대로 둡니다.</string>
+    <string name="settings_straighten_text_summary">새 페이지에서 기울어진 인쇄 텍스트를 수평으로 맞춥니다. 조정에서 페이지마다 변경할 수 있습니다.</string>
+    <string name="settings_could_not_update_straighten_text">텍스트 기울기 보정을 업데이트할 수 없습니다.</string>
+    <string name="page_show_through_title">뒷면 비침 제거</string>
+    <string name="page_show_through_summary">페이지 뒷면에서 비치는 인쇄를 흐리게 합니다. 아주 연한 연필 글씨도 흐려질 수 있습니다.</string>
+    <string name="pdf_match_margins_title">페이지 여백 맞추기</string>
+    <string name="pdf_match_margins_summary">비슷한 페이지의 텍스트 위치를 맞춥니다. 저장된 페이지는 바뀌지 않습니다.</string>
 </resources>

@@ -50,7 +50,7 @@ Choose a path based on your goal:
 | Understand code structure and layers | [architecture/overview.md](architecture/overview.md) |
 | Trace navigation and screen flows | [architecture/navigation.md](architecture/navigation.md) |
 | Understand persistence and storage | [data/database.md](data/database.md) → [data/file-storage.md](data/file-storage.md) |
-| Understand the scan/processing pipeline | [processing/capture-and-scan.md](processing/capture-and-scan.md) → [processing/image-processing.md](processing/image-processing.md) |
+| Understand the scan/processing pipeline | [architecture/page-engine.md](architecture/page-engine.md) → [processing/capture-and-scan.md](processing/capture-and-scan.md) → [processing/image-processing.md](processing/image-processing.md) |
 | Build, test, or contribute code | [development/setup.md](development/setup.md) → [development/running-and-testing.md](development/running-and-testing.md) → [development/conventions.md](development/conventions.md) |
 | Look up models, use cases, or dependencies | [reference/](reference/) |
 | See release history | [releases.md](releases.md) |
@@ -72,6 +72,7 @@ Choose a path based on your goal:
 | [overview.md](architecture/overview.md) | Layers, packages, DI, connection maps |
 | [navigation.md](architecture/navigation.md) | Routes, transitions, user flow diagrams |
 | [screens.md](architecture/screens.md) | Every screen, ViewModel, and responsibility |
+| [page-engine.md](architecture/page-engine.md) | How a photo becomes a page: layers, ordered steps, rules, adding a step |
 | [ocr-engines.md](architecture/ocr-engines.md) | Page text engines (ML Kit, Indra OCR), fallback ladder, crash guard, re-reading |
 
 ### Data — persistence and storage
@@ -152,7 +153,7 @@ These files live at the repository root for GitHub conventions and quick access:
 | Signing | `app/src/main/java/in/c1ph3rj/scanly/data/sign/` and `feature/sign/` |
 | Export storage | `app/src/main/java/in/c1ph3rj/scanly/data/export/DefaultExportStorageRepository.kt` |
 | Build config | `app/build.gradle.kts`, `gradle/libs.versions.toml` |
-| ML models | `app/src/main/assets/models/` (Lite/Standard/High/Accurate corners + document gate) |
+| ML models | `app/src/main/assets/models/` (Lite/Standard/High corners + document gate) |
 
 ## Screenshots
 

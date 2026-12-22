@@ -110,6 +110,7 @@ private val PdfOptionsSaver = listSaver(
             options.orientation.name, options.pageSize.name, options.margin.name,
             options.pageNumber.name, options.idCardLayout.name, options.searchableText,
             options.password != null, options.bookLayout.name, options.arrangePagesAs.name,
+            options.matchMargins,
         )
     },
     restore = { values ->
@@ -123,6 +124,7 @@ private val PdfOptionsSaver = listSaver(
             bookLayout = (values.getOrNull(7) as? String)?.let(BookExportLayout::valueOf)
                 ?: BookExportLayout.SEPARATE_PAGES,
             arrangePagesAs = (values.getOrNull(8) as? String)?.let(ScanMode::valueOf) ?: ScanMode.DOCUMENT,
+            matchMargins = values.getOrNull(9) as? Boolean ?: false,
             // Ask for the password again after recreation without disabling protection.
             password = if (values[6] as Boolean) "" else null,
         )
@@ -171,6 +173,8 @@ internal fun PdfExportFlow(
     onShare: (PdfExportOptions) -> Unit,
     showIdCardLayout: Boolean = false,
     showBookLayout: Boolean = false,
+    /** Off for documents with nothing to line up: a single page, or only ID cards. */
+    showMatchMargins: Boolean = true,
     /** Card and book layouts offered with the page size, for documents without their own row. */
     pageArrangements: List<ScanMode> = emptyList(),
     isArchive: Boolean = false,
@@ -298,6 +302,15 @@ internal fun PdfExportFlow(
                     icon = { ExportLayoutIcon(R.drawable.ic_export_margins) },
                     onClick = { picker = PdfLayoutPicker.MARGINS },
                 )
+                if (showMatchMargins) {
+                    PdfOptionToggle(
+                        title = stringResource(R.string.pdf_match_margins_title),
+                        summary = stringResource(R.string.pdf_match_margins_summary),
+                        enabled = options.matchMargins,
+                        icon = { ExportLayoutIcon(R.drawable.ic_export_margins) },
+                        onToggle = { onOptionsChanged(options.copy(matchMargins = it)) },
+                    )
+                }
                 ExportHeading(stringResource(R.string.pdf_export_text_and_security))
                 PdfOptionToggle(
                     title = stringResource(R.string.export_share_searchable_text),
@@ -607,6 +620,7 @@ private fun PdfOptionToggle(
     title: String,
     enabled: Boolean,
     icon: @Composable () -> Unit,
+    summary: String? = null,
     onToggle: (Boolean) -> Unit,
 ) {
     Row(
@@ -618,7 +632,16 @@ private fun PdfOptionToggle(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         icon()
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (summary != null) {
+                Text(
+                    summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Switch(checked = enabled, onCheckedChange = null)
     }
 }

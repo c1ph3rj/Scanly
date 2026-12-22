@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">ಆವೃತ್ತಿ ಲಭ್ಯವಿಲ್ಲ</string>
     <string name="settings_pick_the_detector_that_fits">ಈ ಸಾಧನ ಮತ್ತು ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಸೂಕ್ತವಾದ ಡಿಟೆಕ್ಟರ್ ಆಯ್ಕೆ ಮಾಡಿ.</string>
     <string name="settings_choose">"%1$s ಆಯ್ಕೆ ಮಾಡಿ"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">ಅತ್ಯಧಿಕ ನಿಖರತೆ · ಗರಿಷ್ಠ ಹೊಂದಾಣಿಕೆ</string>
     <string name="settings_higher_accuracy_best_after_capture">ಹೆಚ್ಚಿನ ನಿಖರತೆ · ಸೆರೆಹಿಡಿದ ನಂತರಕ್ಕೆ ಉತ್ತಮ</string>
     <string name="settings_balanced_speed_and_accuracy">ಸಮತೋಲಿತ ವೇಗ ಮತ್ತು ನಿಖರತೆ</string>
     <string name="settings_fastest_ideal_for_live_camera">ಅತಿ ವೇಗ · ಲೈವ್ ಕ್ಯಾಮರಾ ಪೂರ್ವವೀಕ್ಷಣೆಗೆ ಸೂಕ್ತ</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">ಸೇವ್ ಸ್ಥಳ ಮತ್ತು ಸ್ವಚ್ಛಗೊಳಿಸುವಿಕೆ</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ ಭಾಷೆಗಳು (ಪ್ರಾಯೋಗಿಕ)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · ಲ್ಯಾಟಿನ್ ಲಿಪಿಯ ಭಾಷೆಗಳು</string>
+    <string name="settings_ml_kit_state_ready">ಬಳಸಲು ಸಿದ್ಧವಾಗಿದೆ</string>
+    <string name="settings_ml_kit_state_not_downloaded">ಇನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ</string>
+    <string name="settings_ml_kit_state_downloading">ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
+    <string name="settings_ml_kit_state_failed">ML Kit ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
+    <string name="settings_ml_kit_state_unavailable">Google Play ಸೇವೆಗಳು ಅಗತ್ಯ, ಆದರೆ ಅವು ಈ ಫೋನ್‌ನಲ್ಲಿ ಇಲ್ಲ ಅಥವಾ ಹಳೆಯದಾಗಿವೆ</string>
+    <string name="settings_ml_kit_download">ML Kit ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="settings_ml_kit_try_again">ML Kit ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</string>
+    <string name="settings_ml_kit_download_description">Google Play ಸೇವೆಗಳು ಇದನ್ನು ಒಮ್ಮೆ ಮಾತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡುತ್ತವೆ. ಪುಟಗಳನ್ನು ಈ ಫೋನ್‌ನಲ್ಲೇ ಓದಲಾಗುತ್ತದೆ.</string>
     <string name="settings_gate_off">"%1$s · ಗೇಟ್ ಆಫ್"</string>
     <string name="settings_gate_on">"%1$s · ಗೇಟ್ ಆನ್"</string>
     <string name="settings_manual_models">ಹಸ್ತಚಾಲಿತ ಮಾಡೆಲ್‌ಗಳು</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"%1$s ಪಠ್ಯ ಪ್ರದೇಶಗಳಿರುವ ಪುಟದ ಚಿತ್ರ"</string>
     <string name="page_text_read_with_indra_ocr">"Indra OCR ನಿಂದ ಓದಲಾಗಿದೆ"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit ನಿಂದ ಓದಲಾಗಿದೆ (Indra OCR ಗೆ ಈ ಪುಟ ಓದಲಾಗಲಿಲ್ಲ)</string>
+    <string name="page_text_waiting_for_ml_kit">ML Kit ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit ಡೌನ್‌ಲೋಡ್ ಆದ ನಂತರ Scanly ಈ ಪುಟವನ್ನು ಓದುತ್ತದೆ. ಅದಕ್ಕೆ ಒಮ್ಮೆ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಬೇಕು.</string>
+    <string name="page_text_ml_kit_needs_play_services">ಈ ಪುಟವನ್ನು ಓದಲು ML Kit ಬೇಕು, ಅದು Google Play ಸೇವೆಗಳ ಮೂಲಕ ಬರುತ್ತದೆ. ಅವು ಈ ಫೋನ್‌ನಲ್ಲಿ ಇಲ್ಲ ಅಥವಾ ಹಳೆಯದಾಗಿವೆ.</string>
     <string name="page_text_edited">ಎಡಿಟ್ ಮಾಡಲಾಗಿದೆ</string>
     <string name="page_text_read_again">ಮತ್ತೆ ಓದಿ</string>
     <string name="page_text_photos_and_handwriting_may_not">ಫೋಟೋಗಳು ಮತ್ತು ಕೈಬರಹದಲ್ಲಿ ಓದಬಹುದಾದ ಮುದ್ರಿತ ಪಠ್ಯ ಇಲ್ಲದಿರಬಹುದು. ಸ್ಪಷ್ಟವಾದ, ಚೆನ್ನಾಗಿ ಬೆಳಕಿರುವ ಸ್ಕ್ಯಾನ್ ಸಾಮಾನ್ಯವಾಗಿ ಸಹಾಯ ಮಾಡುತ್ತದೆ.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"ಲೈಟ್"</string>
     <string name="document_corner_model_standard">"ಸ್ಟ್ಯಾಂಡರ್ಡ್"</string>
     <string name="document_corner_model_high">ಹೆಚ್ಚು</string>
-    <string name="document_corner_model_accurate">"ನಿಖರ"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">ದಿನಾಂಕ ಮತ್ತು ಸಮಯದೊಂದಿಗೆ ಸ್ಕ್ಯಾನ್</string>
     <string name="document_title_format_scan_date_time">"ಸ್ಕ್ಯಾನ್ · ದಿನಾಂಕ ಮತ್ತು ಸಮಯ"</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">AI ಶಾರ್ಪ್</string>
     <string name="filter_ai_sharpen_summary">ಮಸುಕಾದ ಅಥವಾ ಫೋಕಸ್ ತಪ್ಪಿದ ಪಠ್ಯವನ್ನು ಸರಿಪಡಿಸುತ್ತದೆ. ಉಳಿಸಲು ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಹೆಚ್ಚು ಬೇಕು.</string>
     <string name="filter_ai_sharpen_already_sharp">ಈ ಪುಟ ಈಗಾಗಲೇ ಸ್ಪಷ್ಟವಾಗಿದೆ, ಆದ್ದರಿಂದ AI ಶಾರ್ಪ್ ಅದನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ.</string>
+    <string name="page_straighten_title">ಪಠ್ಯವನ್ನು ನೇರಗೊಳಿಸಿ</string>
+    <string name="page_straighten_summary">ಓರೆಯಾದ ಮುದ್ರಿತ ಪಠ್ಯವನ್ನು ನೇರಗೊಳಿಸುತ್ತದೆ. ಸ್ಪಷ್ಟ ಮುದ್ರಿತ ಸಾಲುಗಳಿಲ್ಲದ ಪುಟಗಳು ಹಾಗೆಯೇ ಉಳಿಯುತ್ತವೆ.</string>
+    <string name="settings_straighten_text_summary">ಹೊಸ ಪುಟಗಳಲ್ಲಿ ಓರೆಯಾದ ಮುದ್ರಿತ ಪಠ್ಯವನ್ನು ನೇರಗೊಳಿಸುತ್ತದೆ. ಹೊಂದಿಸಿ ಎಂಬಲ್ಲಿ ಪ್ರತಿ ಪುಟಕ್ಕೂ ಇದನ್ನು ಬದಲಾಯಿಸಬಹುದು.</string>
+    <string name="settings_could_not_update_straighten_text">ಪಠ್ಯ ನೇರಗೊಳಿಸುವ ಸೆಟ್ಟಿಂಗ್ ನವೀಕರಿಸಲು ಆಗಲಿಲ್ಲ.</string>
+    <string name="page_show_through_title">ಹಿಂಬದಿಯ ಮುದ್ರಣ ತೆಗೆದುಹಾಕಿ</string>
+    <string name="page_show_through_summary">ಪುಟದ ಹಿಂಬದಿಯಿಂದ ಕಾಣುವ ಮುದ್ರಣವನ್ನು ಮಸುಕಾಗಿಸುತ್ತದೆ. ತುಂಬಾ ತೆಳುವಾದ ಪೆನ್ಸಿಲ್ ಬರಹವೂ ಮಸುಕಾಗಬಹುದು.</string>
+    <string name="pdf_match_margins_title">ಪುಟದ ಅಂಚುಗಳನ್ನು ಹೊಂದಿಸಿ</string>
+    <string name="pdf_match_margins_summary">ಒಂದೇ ರೀತಿಯ ಪುಟಗಳ ಪಠ್ಯವನ್ನು ಸಾಲಾಗಿ ಜೋಡಿಸುತ್ತದೆ. ನಿಮ್ಮ ಉಳಿಸಿದ ಪುಟಗಳು ಬದಲಾಗುವುದಿಲ್ಲ.</string>
 </resources>

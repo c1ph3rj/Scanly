@@ -79,6 +79,8 @@ The list layout joins compact rows on one shared card background with internal d
    - **Vivid** — punchy color for posters, covers, photos.
    - **Screen** — photos of monitors, laptops and phones: removes moiré, glare haze and screen color cast; keeps dark mode dark.
 2. Tap **Adjust** (next to Filters) to change the **Intensity** of the filter (0–150 %; 100 % is the default look, 0 only evens out lighting) and fine-tune brightness, contrast, saturation, and sharpness on a live cropped preview. Use reset in the adjust screen to clear customizations.
+   - **Straighten text** levels tilted print. New pages start with it on; pages without clear lines of print stay as they are.
+   - **Remove show-through** fades print from the back of a thin page. Check pages with very faint pencil, which can fade too.
 3. Tap **Crop** to open the crop screen. Use **AI Detect** to find the document automatically, rotate with **Left** / **Right**, drag the four corner handles, use **Reset** to restore the starting crop, then **Done** to apply crop and rotation.
 4. Back on the editor, tap the check mark to save filter and adjustment changes — processed image and thumbnail regenerate from the raw capture.
 5. **Retake** — opens camera in replacement mode; after capture, returns directly to the editor.
@@ -163,6 +165,7 @@ Before saving or sharing a PDF, choose:
 - auto orientation per scanned page, portrait, or landscape
 - auto fit, A3, A4, A5, B4, B5, Letter, Tabloid, Legal, Executive, Postcard, American foolscap, or European foolscap
 - no, small, or large margins
+- **Match page margins** to line up the text on similar pages; your saved pages stay as they are
 - for ID cards: **Large copy** (front and back enlarged on one sheet), **ID copy** (real card size), or **Separate pages**. With **Auto fit**, ID copy cuts the page to the card; on a paper size such as A4, cards start at the top and several share a sheet
 - for book pages: **Two side by side**, **Two stacked**, or separate pages
 - for other documents, the same layouts are under **Page size**: ID card layouts when there are exactly two pages, book layouts when there are two or more
@@ -235,10 +238,11 @@ The main Settings list is a short hub. Open a row for the full controls.
 ### Document detection
 
 1. Open **Settings → Document detection**.
-2. **Automatic model selection** is on by default: Scanly times Lite/Standard/High on this device and picks responsive live + accurate post models. Turn it off to choose **Live preview** and **Post-processing** models manually (Lite, Standard, High, Accurate).
+2. **Automatic model selection** is on by default: Scanly times Lite/Standard/High on this device and picks responsive live + accurate post models. Turn it off to choose **Live preview** and **Post-processing** models manually (Lite, Standard, High).
 3. Keep **Physical-document gate** on to reject screens and non-documents before edge detection (recommended). Turn it off only for troubleshooting.
-4. Open **Model benchmark** to run your own photos through the gate and all corner models and review timings (local-only; nothing is uploaded).
-5. Under **Text recognition (experimental)**, choose **Indra OCR** (default when the build includes its models; reads 100+ languages) or **ML Kit** (the fallback; fast and very accurate for Latin-script languages). Indra OCR is slower than ML Kit. If it can't read a page, ML Kit reads that page instead, and the page's text screen says so. If Indra stops unexpectedly twice, it is **paused** and a warning appears; select Indra OCR again to retry. **Re-read existing pages** appears under the selector when other pages were read with a different engine; tap it and confirm to re-read them in the background (switching engines offers it once). Text you edited is kept. When a page's text screen offers **Read again**, it re-reads that page with the selected engine.
+4. **Straighten text** levels tilted print on new pages. Turn it off to keep pages exactly as cropped.
+5. Open **Model benchmark** to run your own photos through the gate and all corner models and review timings (local-only; nothing is uploaded).
+6. Under **Text recognition (experimental)**, choose **Indra OCR** (default when the build includes its models; reads 100+ languages) or **ML Kit** (the fallback; fast and very accurate for Latin-script languages). Indra OCR is slower than ML Kit. If it can't read a page, ML Kit reads that page instead, and the page's text screen says so. Google Play services download ML Kit once; a page that needs it earlier waits and is read afterwards. ML Kit needs Google Play services. If Indra stops unexpectedly twice, it is **paused** and a warning appears; select Indra OCR again to retry. **Re-read existing pages** appears under the selector when other pages were read with a different engine; tap it and confirm to re-read them in the background (switching engines offers it once). Text you edited is kept. When a page's text screen offers **Read again**, it re-reads that page with the selected engine.
 
 ### Storage usage
 
@@ -340,7 +344,7 @@ To turn photos you already have into pages, select one or more images in Photos,
 | Permission | When needed |
 | --- | --- |
 | Camera | Scanning documents and QR codes. Scanly asks the system first; Settings is only after a permanent block |
-| Internet | Optional update check only |
+| Internet | Optional update check, and one download of ML Kit by Google Play services |
 
 Camera is optional at the hardware level — the app installs on devices without a camera but scanning requires one.
 

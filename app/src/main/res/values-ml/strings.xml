@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">"പതിപ്പ് ലഭ്യമല്ല"</string>
     <string name="settings_pick_the_detector_that_fits">"ഈ ഉപകരണത്തിനും വർക്ക്ഫ്ലോയ്ക്കും അനുയോജ്യമായ ഡിറ്റക്ടർ തിരഞ്ഞെടുക്കുക."</string>
     <string name="settings_choose">"%1$s തിരഞ്ഞെടുക്കുക"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">"ഏറ്റവും ഉയർന്ന കൃത്യത · പരമാവധി അനുയോജ്യത"</string>
     <string name="settings_higher_accuracy_best_after_capture">"ഉയർന്ന കൃത്യത · ക്യാപ്‌ചറിന് ശേഷം മികച്ചതാണ്"</string>
     <string name="settings_balanced_speed_and_accuracy">"സമതുലിതമായ വേഗതയും കൃത്യതയും"</string>
     <string name="settings_fastest_ideal_for_live_camera">ഏറ്റവും വേഗതയേറിയത് · തത്സമയ ക്യാമറ പ്രിവ്യൂവിന് അനുയോജ്യം</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">സംരക്ഷിക്കുന്ന സ്ഥലവും വൃത്തിയാക്കലും</string>
     <string name="settings_indra_ocr_100_languages_experimental">"Indra OCR · 100+ ഭാഷകൾ (പരീക്ഷണാത്മകം)"</string>
     <string name="settings_ml_kit_latin_script_languages">"ML Kit · ലാറ്റിൻ-ലിപി ഭാഷകൾ"</string>
+    <string name="settings_ml_kit_state_ready">ഉപയോഗിക്കാൻ തയ്യാറാണ്</string>
+    <string name="settings_ml_kit_state_not_downloaded">ഇതുവരെ ഡൗൺലോഡ് ചെയ്തിട്ടില്ല</string>
+    <string name="settings_ml_kit_state_downloading">ഡൗൺലോഡ് ചെയ്യുന്നു…</string>
+    <string name="settings_ml_kit_state_failed">ML Kit തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല</string>
+    <string name="settings_ml_kit_state_unavailable">Google Play സേവനങ്ങൾ ആവശ്യമാണ്, അവ ഈ ഫോണിൽ ഇല്ല അല്ലെങ്കിൽ പഴയതാണ്</string>
+    <string name="settings_ml_kit_download">ML Kit ഡൗൺലോഡ് ചെയ്യുക</string>
+    <string name="settings_ml_kit_try_again">ML Kit ഡൗൺലോഡ് ചെയ്യാൻ വീണ്ടും ശ്രമിക്കുക</string>
+    <string name="settings_ml_kit_download_description">Google Play സേവനങ്ങൾ ഇത് ഒരിക്കൽ മാത്രം ഡൗൺലോഡ് ചെയ്യുന്നു. പേജുകൾ ഈ ഫോണിൽ തന്നെയാണ് വായിക്കുന്നത്.</string>
     <string name="settings_gate_off">"%1$s · ഗേറ്റ് ഓഫ്"</string>
     <string name="settings_gate_on">"%1$s · ഗേറ്റ് ഓൺ"</string>
     <string name="settings_manual_models">"മാനുവൽ മോഡലുകൾ"</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"%1$s ടെക്സ്റ്റ് മേഖലകളുള്ള പേജ് ചിത്രം"</string>
     <string name="page_text_read_with_indra_ocr">"Indra OCR ഉപയോഗിച്ച് വായിച്ചത്"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit ഉപയോഗിച്ച് വായിച്ചത് (Indra OCR-ന് ഈ പേജ് വായിക്കാനായില്ല)</string>
+    <string name="page_text_waiting_for_ml_kit">ML Kit-നായി കാത്തിരിക്കുന്നു</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit ഡൗൺലോഡ് ചെയ്തുകഴിഞ്ഞാൽ Scanly ഈ പേജ് വായിക്കും. ഇതിന് ഒരിക്കൽ മാത്രം ഇന്റർനെറ്റ് കണക്ഷൻ വേണം.</string>
+    <string name="page_text_ml_kit_needs_play_services">ഈ പേജ് വായിക്കാൻ Google Play സേവനങ്ങൾ വഴി ലഭിക്കുന്ന ML Kit ആവശ്യമാണ്. അവ ഈ ഫോണിൽ ഇല്ല അല്ലെങ്കിൽ പഴയതാണ്.</string>
     <string name="page_text_edited">"എഡിറ്റുചെയ്തത്"</string>
     <string name="page_text_read_again">"വീണ്ടും വായിക്കുക"</string>
     <string name="page_text_photos_and_handwriting_may_not">ഫോട്ടോകളിലും കൈയെഴുത്തിലും വായിക്കാനാകുന്ന അച്ചടിച്ച ടെക്സ്റ്റ് ഉണ്ടാകണമെന്നില്ല. കൂടുതൽ വ്യക്തവും നല്ല വെളിച്ചവുമുള്ള സ്കാൻ സാധാരണയായി സഹായിക്കും.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"ലൈറ്റ്"</string>
     <string name="document_corner_model_standard">"സ്റ്റാൻഡേർഡ്"</string>
     <string name="document_corner_model_high">"ഉയർന്നത്"</string>
-    <string name="document_corner_model_accurate">കൃത്യം</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">തീയതിയും സമയവും ഉള്ള സ്കാൻ</string>
     <string name="document_title_format_scan_date_time">"സ്കാൻ · തീയതിയും സമയവും"</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">AI ഷാർപ്പ്</string>
     <string name="filter_ai_sharpen_summary">മങ്ങിയതോ ഫോക്കസ് തെറ്റിയതോ ആയ ടെക്സ്റ്റ് ശരിയാക്കുന്നു. സേവ് ചെയ്യാൻ കുറച്ച് സെക്കൻഡ് കൂടുതലെടുക്കും.</string>
     <string name="filter_ai_sharpen_already_sharp">ഈ പേജ് ഇതിനകം വ്യക്തമാണ്, അതിനാൽ AI ഷാർപ്പ് ഇതിൽ മാറ്റം വരുത്തില്ല.</string>
+    <string name="page_straighten_title">ടെക്സ്റ്റ് നേരെയാക്കുക</string>
+    <string name="page_straighten_summary">ചരിഞ്ഞ അച്ചടി ടെക്സ്റ്റ് നേരെയാക്കുന്നു. വ്യക്തമായ അച്ചടി വരികളില്ലാത്ത പേജുകൾ അതേപടി നിൽക്കും.</string>
+    <string name="settings_straighten_text_summary">പുതിയ പേജുകളിലെ ചരിഞ്ഞ അച്ചടി ടെക്സ്റ്റ് നേരെയാക്കുന്നു. ക്രമീകരിക്കുക എന്നതിൽ ഓരോ പേജിനും ഇത് മാറ്റാം.</string>
+    <string name="settings_could_not_update_straighten_text">ടെക്സ്റ്റ് നേരെയാക്കൽ ക്രമീകരണം അപ്ഡേറ്റ് ചെയ്യാനായില്ല.</string>
+    <string name="page_show_through_title">മറുപുറത്തെ അച്ചടി നീക്കുക</string>
+    <string name="page_show_through_summary">പേജിന്റെ മറുപുറത്തു നിന്ന് കാണുന്ന അച്ചടി മങ്ങിക്കുന്നു. വളരെ നേർത്ത പെൻസിൽ എഴുത്തും മങ്ങിയേക്കാം.</string>
+    <string name="pdf_match_margins_title">പേജ് മാർജിനുകൾ ഒരുപോലെയാക്കുക</string>
+    <string name="pdf_match_margins_summary">സമാനമായ പേജുകളിലെ ടെക്സ്റ്റ് ഒരേ നിരയിലാക്കുന്നു. നിങ്ങൾ സംരക്ഷിച്ച പേജുകൾ മാറില്ല.</string>
 </resources>

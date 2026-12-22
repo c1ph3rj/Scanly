@@ -14,23 +14,11 @@ internal data class PreparedImage(
     val padY: Float,
 )
 
-internal data class DecodedPosePrediction(
-    val confidence: Float,
-    val quad: DocumentCornerQuad?,
-)
-
-internal data class LiteRtModelContract(
-    val inputWidth: Int,
-    val inputHeight: Int,
-    val predictionCount: Int,
-    val modelName: String,
-)
-
+/** Letterboxes [bitmap] into the model input as RGB in [-1, 1]. */
 internal fun prepareInput(
     bitmap: Bitmap,
     inputWidth: Int,
     inputHeight: Int,
-    normalizeToSignedRange: Boolean = false,
 ): PreparedImage {
     val scale = minOf(inputWidth / bitmap.width.toFloat(), inputHeight / bitmap.height.toFloat())
     val scaledWidth = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
@@ -48,12 +36,10 @@ internal fun prepareInput(
     val inputBuffer = ByteBuffer.allocateDirect(inputWidth * inputHeight * LiteRtPoseConstants.INPUT_CHANNELS * LiteRtPoseConstants.FLOAT_BYTES)
         .order(ByteOrder.nativeOrder())
 
-    val divisor = if (normalizeToSignedRange) 127.5f else 255f
-    val offset = if (normalizeToSignedRange) 1f else 0f
     pixels.forEach { pixel ->
-        inputBuffer.putFloat(Color.red(pixel) / divisor - offset)
-        inputBuffer.putFloat(Color.green(pixel) / divisor - offset)
-        inputBuffer.putFloat(Color.blue(pixel) / divisor - offset)
+        inputBuffer.putFloat(Color.red(pixel) / 127.5f - 1f)
+        inputBuffer.putFloat(Color.green(pixel) / 127.5f - 1f)
+        inputBuffer.putFloat(Color.blue(pixel) / 127.5f - 1f)
     }
     inputBuffer.rewind()
 
@@ -70,82 +56,9 @@ internal fun prepareInput(
     )
 }
 
-internal fun decodeBestPrediction(
-    outputBuffer: ByteBuffer,
-    predictionCount: Int,
-    preparedImage: PreparedImage,
-    inputWidth: Int,
-    inputHeight: Int,
-    originalWidth: Int,
-    originalHeight: Int,
-    minConfidenceThreshold: Float = LiteRtPoseConstants.DETECTION_CONFIDENCE_THRESHOLD,
-): DecodedPosePrediction {
-    outputBuffer.rewind()
-    val floatBuffer = outputBuffer.asFloatBuffer()
-    val values = FloatArray(floatBuffer.remaining())
-    floatBuffer.get(values)
-
-    var bestIndex = 0
-    var bestConfidence = Float.NEGATIVE_INFINITY
-    for (anchorIndex in 0 until predictionCount) {
-        val confidence = values[(LiteRtPoseConstants.CLASS_CHANNEL * predictionCount) + anchorIndex]
-        if (confidence > bestConfidence) {
-            bestConfidence = confidence
-            bestIndex = anchorIndex
-        }
-    }
-
-    if (bestConfidence < minConfidenceThreshold) {
-        return DecodedPosePrediction(
-            confidence = bestConfidence,
-            quad = null,
-        )
-    }
-
-    val quad = DocumentCornerQuad(
-        topLeft = decodeKeypoint(values, bestIndex, LiteRtPoseConstants.KEYPOINT_START_CHANNEL + 0, predictionCount, preparedImage, inputWidth, inputHeight, originalWidth, originalHeight),
-        topRight = decodeKeypoint(values, bestIndex, LiteRtPoseConstants.KEYPOINT_START_CHANNEL + 3, predictionCount, preparedImage, inputWidth, inputHeight, originalWidth, originalHeight),
-        bottomRight = decodeKeypoint(values, bestIndex, LiteRtPoseConstants.KEYPOINT_START_CHANNEL + 6, predictionCount, preparedImage, inputWidth, inputHeight, originalWidth, originalHeight),
-        bottomLeft = decodeKeypoint(values, bestIndex, LiteRtPoseConstants.KEYPOINT_START_CHANNEL + 9, predictionCount, preparedImage, inputWidth, inputHeight, originalWidth, originalHeight),
-    )
-
-    return DecodedPosePrediction(
-        confidence = bestConfidence,
-        quad = quad.takeIf(DocumentCornerQuad::isValid),
-    )
-}
-
-private fun decodeKeypoint(
-    values: FloatArray,
-    anchorIndex: Int,
-    startChannel: Int,
-    predictionCount: Int,
-    preparedImage: PreparedImage,
-    inputWidth: Int,
-    inputHeight: Int,
-    originalWidth: Int,
-    originalHeight: Int,
-): NormalizedPoint {
-    val normalizedX = values[(startChannel * predictionCount) + anchorIndex]
-    val normalizedY = values[((startChannel + 1) * predictionCount) + anchorIndex]
-    val letterboxedX = normalizedX * inputWidth
-    val letterboxedY = normalizedY * inputHeight
-    val unpaddedX = ((letterboxedX - preparedImage.padX) / preparedImage.scale)
-        .coerceIn(0f, originalWidth.toFloat())
-    val unpaddedY = ((letterboxedY - preparedImage.padY) / preparedImage.scale)
-        .coerceIn(0f, originalHeight.toFloat())
-    return NormalizedPoint(
-        x = (unpaddedX / originalWidth).coerceIn(0f, 1f),
-        y = (unpaddedY / originalHeight).coerceIn(0f, 1f),
-    )
-}
-
 internal object LiteRtPoseConstants {
     const val DEFAULT_THREAD_COUNT = 4
     const val INPUT_CHANNELS = 3
     const val FLOAT_BYTES = 4
     const val LETTERBOX_COLOR = 114
-    const val CLASS_CHANNEL = 4
-    const val KEYPOINT_START_CHANNEL = 5
-    const val DETECTION_CONFIDENCE_THRESHOLD = 0.25f
 }

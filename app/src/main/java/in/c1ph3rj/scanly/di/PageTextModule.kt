@@ -7,10 +7,14 @@ import dagger.hilt.components.SingletonComponent
 import `in`.c1ph3rj.scanly.data.search.DefaultSearchHistoryRepository
 import `in`.c1ph3rj.scanly.data.text.DefaultOcrEngineStatusRepository
 import `in`.c1ph3rj.scanly.data.text.DefaultPageTextRepository
+import `in`.c1ph3rj.scanly.data.text.DefaultMlKitModule
 import `in`.c1ph3rj.scanly.data.text.IndraCrashGuard
+import `in`.c1ph3rj.scanly.data.text.MlKitModule
+import `in`.c1ph3rj.scanly.data.text.MlKitModuleInstaller
 import `in`.c1ph3rj.scanly.data.text.MlKitPageTextRecognizer
 import `in`.c1ph3rj.scanly.data.text.OcrEngineSource
 import `in`.c1ph3rj.scanly.data.text.PageTextRecognizer
+import `in`.c1ph3rj.scanly.data.text.PlayServicesMlKitInstaller
 import `in`.c1ph3rj.scanly.data.text.SelectablePageTextRecognizer
 import `in`.c1ph3rj.scanly.data.text.SettingsOcrEngineSource
 import `in`.c1ph3rj.scanly.data.text.SharedPreferencesIndraCrashGuard
@@ -47,6 +51,18 @@ abstract class PageTextModule {
     abstract fun bindIndraRecognizer(
         recognizer: IndraPageTextRecognizer,
     ): PageTextRecognizer
+
+    @Binds
+    @Singleton
+    abstract fun bindMlKitModule(
+        module: DefaultMlKitModule,
+    ): MlKitModule
+
+    @Binds
+    @Singleton
+    abstract fun bindMlKitModuleInstaller(
+        installer: PlayServicesMlKitInstaller,
+    ): MlKitModuleInstaller
 
     @Binds
     abstract fun bindOcrEngineSource(

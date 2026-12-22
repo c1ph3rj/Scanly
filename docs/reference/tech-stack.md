@@ -69,6 +69,9 @@ Dependencies and versions from `gradle/libs.versions.toml` as of **v1.0.26**.
 | OpenCV | 5.0.0.1 |
 | ExifInterface | 1.4.2 |
 | PDFBox Android | 2.0.27.0 |
+| ML Kit Barcode Scanning (bundled) | 17.3.0 |
+| ML Kit Text Recognition (unbundled, `play-services-mlkit-text-recognition`) | 19.0.1 |
+| Google Play services base (`ModuleInstallClient`) | 18.5.0 |
 
 ## Distribution updates
 
@@ -91,7 +94,7 @@ Dependencies and versions from `gradle/libs.versions.toml` as of **v1.0.26**.
 | Setting | Value |
 | --- | --- |
 | NDK ABI filters | `arm64-v8a`, `armeabi-v7a` |
-| TFLite assets (noCompress) | Corner: Lite / Standard / High / Accurate; gate: `scanly_document_gate_float16.tflite` |
+| TFLite assets (noCompress) | Corner: Lite / Standard / High; gate: `scanly_document_gate_float16.tflite` |
 
 ## License disclosures
 

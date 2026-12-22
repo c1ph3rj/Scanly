@@ -20,6 +20,7 @@ class TextIndexWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val repository: PageTextRepository,
     private val recognizer: PageTextRecognizer,
+    private val mlKitWaitingPages: MlKitWaitingPages,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -33,6 +34,7 @@ class TextIndexWorker @AssistedInject constructor(
                 }
                 if (derived == 0) break
             }
+            mlKitWaitingPages.check()
             while (!isStopped) {
                 val read = when (val result = repository.recognizePendingPages(BATCH_SIZE)) {
                     is ScanlyResult.Success -> result.value

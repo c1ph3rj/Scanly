@@ -4,14 +4,11 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import `in`.c1ph3rj.scanly.core.common.DefaultScanlyDispatchers
-import `in`.c1ph3rj.scanly.core.ml.AutomaticDocumentModelSelector
-import `in`.c1ph3rj.scanly.core.ml.BookAwareCornerResolver
-import `in`.c1ph3rj.scanly.core.ml.LiteRtDocumentCornerDetector
-import `in`.c1ph3rj.scanly.core.ml.LiteRtDocumentGateDetector
 import `in`.c1ph3rj.scanly.data.settings.DefaultSettingsRepository
-import `in`.c1ph3rj.scanly.data.storage.AppPrivateDocumentStorageManager
-import `in`.c1ph3rj.scanly.data.storage.DocumentCoverArtFactory
 import `in`.c1ph3rj.scanly.data.text.indra.IndraPageTextRecognizer
+import `in`.c1ph3rj.scanly.domain.processing.DocumentEngine
+import `in`.c1ph3rj.scanly.domain.processing.PageFiles
+import `in`.c1ph3rj.scanly.domain.processing.PageJob
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
@@ -21,11 +18,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * DEV HARNESS: re-runs capture finalize ([DefaultPageImageProcessor.processCapture], the import
- * path) on the raw photos of a document already on the phone, several rounds, with Indra OCR
- * running alongside like the background text indexer, and fails if any page's saved JPEG differs
- * between rounds. Uses the app's real detection settings; nothing in the document is modified
- * (outputs go to the cache directory).
+ * DEV HARNESS: re-runs capture finalize ([DocumentEngine.process], the import path) on the raw
+ * photos of a document already on the phone, several rounds, with Indra OCR running alongside like
+ * the background text indexer, and fails if any page's saved JPEG differs between rounds. Uses the
+ * app's real detection settings; nothing in the document is modified (outputs go to the cache
+ * directory).
  *
  * Skipped unless `importReproDocument` names a document id. The Gradle task clears app data, so
  * install the APKs and run it directly:
@@ -54,16 +51,7 @@ class ImportReproducibilityHarnessTest {
         check(rawPages.isNotEmpty()) { "No raw pages for document $documentId." }
 
         val dispatchers = DefaultScanlyDispatchers()
-        val detector = LiteRtDocumentCornerDetector(context, dispatchers)
-        val processor = DefaultPageImageProcessor(
-            bookAwareCornerResolver = BookAwareCornerResolver(detector),
-            documentCornerDetector = detector,
-            documentGateDetector = LiteRtDocumentGateDetector(context, dispatchers),
-            automaticDocumentModelSelector = AutomaticDocumentModelSelector(context, detector, dispatchers),
-            storageManager = AppPrivateDocumentStorageManager(context, DocumentCoverArtFactory(), dispatchers),
-            settingsRepository = DefaultSettingsRepository(context, dispatchers),
-            dispatchers = dispatchers,
-        )
+        val engine = documentEngine(context, DefaultSettingsRepository(context, dispatchers), dispatchers)
         val outputDir = File(context.cacheDir, "import_repro").apply { deleteRecursively(); mkdirs() }
 
         val stopOcr = AtomicBoolean(false)
@@ -83,15 +71,13 @@ class ImportReproducibilityHarnessTest {
                 for (raw in rawPages) {
                     val processed = File(outputDir, "r${round}_${raw.name}")
                     val started = System.nanoTime()
-                    val artifacts = processor.processCapture(
-                        rawImagePath = raw.path,
-                        processedImagePath = processed.path,
-                        thumbnailPath = File(outputDir, "r${round}_thumb_${raw.name}").path,
+                    val page = engine.process(
+                        PageJob(PageFiles(raw.path, processed.path, File(outputDir, "r${round}_thumb_${raw.name}").path)),
                     )
                     millis += (System.nanoTime() - started) / 1_000_000
                     val hash = sha256(processed.readBytes())
-                    hashes.getValue(raw.name) += "${artifacts.filterPreset} $hash"
-                    Log.i(TAG, "round=$round ${raw.name} ${artifacts.filterPreset} ${hash.take(16)} quad=${artifacts.cropQuad}")
+                    hashes.getValue(raw.name) += "${page.filterPreset} $hash"
+                    Log.i(TAG, "round=$round ${raw.name} ${page.filterPreset} ${hash.take(16)} quad=${page.cropQuad}")
                 }
             }
         } finally {
@@ -101,7 +87,7 @@ class ImportReproducibilityHarnessTest {
         }
 
         val sorted = millis.sorted()
-        Log.i(TAG, "processCapture ms: median=${sorted[sorted.size / 2]} min=${sorted.first()} max=${sorted.last()}")
+        Log.i(TAG, "process ms: median=${sorted[sorted.size / 2]} min=${sorted.first()} max=${sorted.last()}")
         val differing = hashes.filterValues { it.toSet().size > 1 }
         differing.forEach { (page, results) ->
             Log.i(TAG, "DIFFERS $page: ${results.groupingBy { it }.eachCount().values}")

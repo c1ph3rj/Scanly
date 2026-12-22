@@ -33,7 +33,7 @@ class SignatureInkExtractor @Inject constructor() {
      * fainter strokes. Returns null when no ink is found. Never mutates or recycles [source].
      */
     fun extract(source: Bitmap, sensitivity: Float = 0.5f, maxOutputEdge: Int = 1200): Bitmap? {
-        OpenCvPageFilterProcessor.ensureInitialized()
+        OpenCvRuntime.ensureLoaded()
         val flat = scaledArgbCopy(source, WORK_EDGE, flattenOnWhite = true)
         val width = flat.width
         val height = flat.height

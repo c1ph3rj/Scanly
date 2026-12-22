@@ -6,13 +6,6 @@
     "license": "AGPL-3.0-only"
   },
   {
-    "id": "ultralytics_model",
-    "name": "Ultralytics YOLO document-corner model",
-    "summary": "The corner detector is based on a YOLO11n pose model trained for document corner detection. Review the upstream model licensing terms before distributing derivatives.",
-    "license": "Ultralytics / AGPL-aligned workflow",
-    "websiteUrl": "https://www.ultralytics.com/license"
-  },
-  {
     "id": "scanly_document_gate",
     "name": "Scanly physical-document gate",
     "summary": "A custom MobileNetV3-Small classifier screens physical documents from digital screens and other rectangular objects. Its training bundle includes mixed-source research-use data, so this model is enabled for non-commercial evaluation only.",
@@ -63,7 +56,7 @@
   {
     "id": "mlkit_text_recognition",
     "name": "ML Kit Text Recognition v2",
-    "summary": "On-device text recognition (bundled Latin model) used for page text extraction and library search.",
+    "summary": "On-device text recognition (Latin model downloaded by Google Play services) used for page text extraction and library search.",
     "license": "ML Kit Terms of Service",
     "websiteUrl": "https://developers.google.com/ml-kit/vision/text-recognition/v2"
   },

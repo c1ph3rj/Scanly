@@ -264,7 +264,7 @@ fun PageEditorScreen(
                                 rotationDegrees = uiState.rotationDegrees,
                                 selectedFilter = uiState.selectedFilter,
                                 pageRestorationEnabled = uiState.pageRestorationEnabled,
-                                filterAdjustments = if (filterOnly) PageFilterAdjustments.Default else uiState.filterAdjustments,
+                                filterAdjustments = if (filterOnly) uiState.filterAdjustments.reset() else uiState.filterAdjustments,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
@@ -497,7 +497,8 @@ private fun PageEditorPreview(
         selectedFilter = selectedFilter,
         cropQuad = cropQuad,
         filterAdjustments = filterAdjustments,
-        flattenPage = page.flattensWhenSaved(pageRestorationEnabled, cropQuad),
+        restoreWithAi = pageRestorationEnabled,
+        scanMode = page.scanMode,
     )
 
     Box(

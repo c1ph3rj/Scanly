@@ -12,23 +12,23 @@ Raw JPEG (camera or import)
   → Corner detection (LiteRT post model + book-aware resolve) OR stored/manual crop quad
   → Perspective warp (`PerspectiveBitmapTransform`)
   → Decode/downscale to max 2800 px longest edge (processing path)
-  → Filter preset + intensity (`OpenCvPageFilterProcessor` → `PageFilterEngine`)
+  → Optional straighten text, show-through removal and AI sharpen (`PageSteps`)
+  → Filter preset + intensity (`PageLooks` → `OpenCvPageFilterProcessor` → `PageFilterEngine`, or the AI looks)
   → Optional post-filter adjustments (`PageFilterAdjustmentsApplier`)
   → Processed JPEG + thumbnail
   → Room record update
 ```
 
-Implemented via `PageImageProcessor` (`domain/processing/`) with implementation in `data/processing/DefaultPageImageProcessor`.
+Implemented by the page engine (`core/engine/`) behind `DocumentEngine` (`domain/processing/`). [../architecture/page-engine.md](../architecture/page-engine.md) explains its layers and rules; this page covers what each step does to the image.
 
 ## Entry points
 
 | Method | When |
 | --- | --- |
-| `processCapture()` | After camera capture or gallery import |
-| `reprocessPage()` | After editor / crop saves edits |
-| `detectDocumentCorners()` | Crop screen **AI Detect** — returns a quad without writing files |
+| `DocumentEngine.process()` | After camera capture, gallery import or retake, and when the editor or crop screen saves edits |
+| `DocumentEngine.findOutline()` | Crop screen **AI Detect** — returns a quad without writing files |
 
-All methods that read images start from the **raw** capture. `reprocessPage` never modifies the raw file.
+Both start from the **raw** capture and never modify it.
 
 ## Step 1: Rotation
 
@@ -38,7 +38,7 @@ All methods that read images start from the **raw** capture. `reprocessPage` nev
 
 ## Step 2: Semantic gate and corner detection
 
-When no crop quad is supplied (or detect-when-missing is requested):
+When the job asks for the page to be found (`PageOutline.Find`), `PageLocator` uses:
 
 | Component | Role |
 | --- | --- |
@@ -57,14 +57,13 @@ When no crop quad is supplied (or detect-when-missing is requested):
 | `document_corners_lite.tflite` | Lite — 224 px corner regression + presence |
 | `document_corners_standard.tflite` | Standard — 288 px corner regression + presence |
 | `document_corners_accurate.tflite` | High — 384 px corner regression + presence |
-| `document_corners_float16.tflite` | Accurate — YOLO-pose corner model (formerly Legacy) |
 | `scanly_document_gate_float16.tflite` | 160 px physical-document / screen / neither gate |
 
 Keep `noCompress += "tflite"` in Gradle. NDK ABI filters: `arm64-v8a`, `armeabi-v7a`.
 
 ### Model config
 
-- Accurate uses YOLO-pose output; Lite/Standard/High use TL/TR/BR/BL regression plus a presence score, RGB `[-1, 1]` input, and RGB-114 letterboxing
+- Lite/Standard/High use TL/TR/BR/BL regression plus a presence score, RGB `[-1, 1]` input, and RGB-114 letterboxing
 - Live-preview and post-processing model choices are independent DataStore settings
 - **Automatic selection** benchmarks Lite, Standard, and High on-device, then chooses under separate latency budgets for live vs post
 - Semantic gate: live and post thresholds differ; rejected frames skip corner inference on the camera path
@@ -86,7 +85,7 @@ The full frame is stored as `DocumentCornerQuad.FullFrame`, the same crop the PD
 
 ### Crop screen AI Detect
 
-`DetectDocumentCornersUseCase` → `PageImageProcessor.detectDocumentCorners(raw, rotation)`:
+`DetectDocumentCornersUseCase` → `DocumentEngine.findOutline(raw, rotation, scanMode)`:
 
 1. Decode raw, apply EXIF + current user rotation
 2. Run the same still-image detection path as finalize (`BookAwareCornerResolver` + raw-model fallback)
@@ -107,7 +106,7 @@ Maps the detected (or manual) quad to a flat rectangular output image.
 
 ## Step 4: Filter engine
 
-`OpenCvPageFilterProcessor` is the public facade. Internals live in `core/processing/filter/`. The paper presets render with one reflectance model, and Screen and Vivid use global color looks instead (see [Global color looks](#global-color-looks-screen-vivid)):
+`PageLooks` draws every look and chooses between the classic and the AI ones. `OpenCvPageFilterProcessor` is the facade for the classic looks. Internals live in `core/processing/filter/`. The paper presets render with one reflectance model, and Screen and Vivid use global color looks instead (see [Global color looks](#global-color-looks-screen-vivid)):
 
 ```
 Image ≈ Reflectance × Shading
@@ -249,7 +248,7 @@ Both looks measure their statistics on a 360 px copy of the page, the same worki
 | Text-like (text or edges present) | Grayscale |
 | Anything else, or no profile | Magic Color |
 
-The Screen check reads `PageImageProfile.screenLikely`. `DefaultPageImageProcessor` sets it only when all of these hold: the document gate is enabled in Settings, the page is captured or imported with no crop quad (`processCapture`), and the gate's top class is `DIGITAL_SCREEN` with probability at least 0.6 (`SCREEN_HINT_THRESHOLD`). Editor saves go through `reprocessPage` with a crop quad, so they do not set the hint.
+The Screen check reads `PageImageProfile.screenLikely`. `DefaultDocumentEngine` sets it (`PageRecipe.showsScreen`) only when all of these hold: the document gate is enabled in Settings, the job looks for the page itself (`PageOutline.Find`: captures and imports), and the gate's top class is `DIGITAL_SCREEN` with probability at least 0.6 (`PageLocator.showsScreen`). Editor saves pass a crop quad, so they do not set the hint.
 
 ### Legacy presets
 
@@ -265,7 +264,23 @@ Presets removed in the filter overhaul are remapped to their closest replacement
 
 ### Picker chips
 
-The filter picker thumbnails use `OpenCvPageFilterProcessor.applyAll`: one shared profile, every preset rendered at **intensity 1.0** (the designed look). The live preview and the saved JPEG use the page's own intensity.
+The filter picker thumbnails use `PageEngine.drawThumbnails`: one shared profile, every preset rendered at **intensity 1.0** (the designed look). The live preview and the saved JPEG use the page's own intensity.
+
+## Page cleanup: straighten and show-through
+
+`PageSteps` runs these after the crop (and flattening) and before AI sharpen and the look, for saving and the editor preview alike. Both steps are per-page choices in `PageFilterAdjustments`; a step that fails is skipped.
+
+**Straighten text** (`straighten`, `PageSkew` + `PageStraightener`)
+
+- New Document and Book pages start with the **Straighten text** setting (on by default). ID cards never straighten.
+- `PageSkew.confidentAngle` turns a page only between 0.3° and 10°, when it has at least three rows of print, the rows are much sharper at that angle than a few degrees away, and the top and bottom halves agree. Otherwise the page is left as it is. Text recognition uses the plain `PageSkew.estimate`.
+- The page grows so its corners stay. The new wedges are filled from `PageBackgroundModel`, so shading continues.
+- It does not count as an adjustment (`isDefault`), and **Reset** keeps it.
+
+**Remove show-through** (`removeShowThrough`, `ShowThroughRemover`)
+
+- Off by default. A pixel moves to the paper color only when it is much lighter than ink, not beside ink, the paper's own color, and outside solid areas and tint edges. Pixels are only ever made lighter.
+- Very faint pencil can look like show-through.
 
 ## Step 5: Post-filter adjustments
 
@@ -287,7 +302,7 @@ Identity (all tonal fields zero) skips extra work. Editor **Adjust** edits these
 
 | Output | Settings |
 | --- | --- |
-| Processing size | Longest edge capped at **2800 px** (`DefaultPageImageProcessor.MAX_PROCESSING_DIMENSION`). Decoding samples down by a power of two, then finishes with an exact filtered downscale to the cap |
+| Processing size | Longest edge capped at **2800 px** (`PagePhotos.SAVE_EDGE`). Decoding samples down by a power of two, then finishes with an exact filtered downscale to the cap |
 | Processed JPEG | Quality 94, max dimension 2800 px |
 | Thumbnail | Generated for list display |
 
@@ -323,7 +338,7 @@ Paths under `processed/` and `thumbs/` per document. `ThumbnailCache` is invalid
 
 | File | Role |
 | --- | --- |
-| `EditorImageSupport.kt` | Live preview decode / crop / filter / adjust |
+| `EditorImageSupport.kt` | Live previews and picker thumbnails, drawn phase by phase with `PageEngine` |
 | `EditorScrollbars.kt` | Material vertical scrollbar for control panes |
 | `PerspectiveBitmapTransform` | Shared warp for reprocess and previews |
 
@@ -331,11 +346,16 @@ Paths under `processed/` and `thumbs/` per document. `ThumbnailCache` is invalid
 
 | File | Package | Role |
 | --- | --- | --- |
-| `PageImageProcessor` | `domain/processing/` | Interface |
-| `DefaultPageImageProcessor` | `data/processing/` | Orchestrates full pipeline; 2800 px processing cap |
+| `DocumentEngine` | `domain/processing/` | Interface: photo file to saved page, and AI Detect |
+| `DefaultDocumentEngine` | `data/processing/` | Reads the photo and settings, calls the page engine, writes the page and thumbnail |
+| `PageEngine` | `core/engine/` | The three phases: prepare, draw, tone |
+| `PagePipeline` / `PageSteps` | `core/engine/` | Runs the ordered steps that clean a page before its look |
+| `PageLooks` | `core/engine/` | Classic or AI look, with the classic fallback |
+| `PageLocator` | `core/engine/` | Finds the page in live frames and saved photos |
+| `PagePhotos` | `core/engine/` | Upright decode, 2800 px processing cap, safe JPEG write |
 | `PerspectiveQuadMath` | `core/processing/` | Geometry math |
 | `PerspectiveBitmapTransform` | `core/processing/` | Bitmap warp |
-| `OpenCvPageFilterProcessor` | `core/processing/` | Filter facade (`apply`, `applyWithResolvedPreset`, `analyze`, `applyAll`) |
+| `OpenCvPageFilterProcessor` | `core/processing/` | Classic look facade (`apply`, `applyWithResolvedPreset`, `analyze`, `applyAll`) |
 | `PageImageProfile` | `core/processing/` | Page profile (content, paper, noise and tone stats, and the `screenLikely` hint) |
 | `PageImageAnalyzer` | `core/processing/filter/` | Canonical 720 px profile, including tone stats |
 | `PageBackgroundModel` | `core/processing/filter/` | 360 px paper-aware shading model; mask, multi-scale fill, per-channel division |
@@ -343,6 +363,9 @@ Paths under `processed/` and `thumbs/` per document. `ThumbnailCache` is invalid
 | `PageFilterEngine` | `core/processing/filter/` | Renders the Color, Natural, Gray and Binary modes; hands Screen and Vivid to `PageColorLooks` |
 | `PageColorLooks` | `core/processing/filter/` | Global Screen and Vivid looks: de-screening, dark-mode veil removal, white reference, levels, CLAHE |
 | `PageFilterOperators` | `core/processing/filter/` | Tone curve LUT, vibrance, unsharp mask, threshold, despeckle |
+| `PageStraightener` / `ShowThroughRemover` | `core/processing/` | The straighten and show-through steps |
+| `PageSkew` | `core/processing/` | Tilt of the text lines; also used by Indra OCR |
+| `PageContentFinder` | `core/processing/` | Text box and paper color of a saved page, for matching margins |
 | `PageFilterAdjustmentsApplier` | `core/processing/` | Brightness / contrast / saturation / sharpness on RGB |
 | `AdaptivePageFilterTuning` | `core/processing/` | Auto preset routing (Screen first, from the screen hint) |
 | `LiteRtDocumentCornerDetector` | `core/ml/` | Multi-model corner inference |
@@ -354,6 +377,7 @@ Paths under `processed/` and `thumbs/` per document. `ThumbnailCache` is invalid
 
 ## Related docs
 
+- [../architecture/page-engine.md](../architecture/page-engine.md) — engine layers, rules and how to add a step
 - [capture-and-scan.md](capture-and-scan.md) — camera session, capture resolution and finalize trigger
 - [export.md](export.md) — uses processed images for PDF/ZIP
 - [../data/file-storage.md](../data/file-storage.md) — output file layout

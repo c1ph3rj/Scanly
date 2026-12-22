@@ -1,6 +1,6 @@
 # Database (Room)
 
-Scanly persists document metadata in a **Room** database at schema version **14**.
+Scanly persists document metadata in a **Room** database at schema version **16**.
 
 ## Database file
 
@@ -8,7 +8,7 @@ Scanly persists document metadata in a **Room** database at schema version **14*
 | --- | --- |
 | Class | `ScanlyDatabase` |
 | Path | `databases/scanly.db` (+ `-wal`, `-shm`) under app internal storage |
-| Schema version | `14` |
+| Schema version | `16` |
 | `exportSchema` | `false` |
 
 Location: `app/src/main/java/in/c1ph3rj/scanly/data/local/db/ScanlyDatabase.kt`
@@ -50,6 +50,9 @@ Indexes: `updatedAtMillis`, `groupId`
 | `filterSaturation` | REAL | Post-filter saturation tweak (`-1..1`, default 0) |
 | `filterSharpness` | REAL | Post-filter sharpness (`0..1`, default 0) |
 | `filterIntensity` | REAL | Preset strength (`0..1.5`, default 1; `1` is the tuned look, `0` is lighting correction only). Added in schema 5 |
+| `filterAiSharpen` | INTEGER | AI sharpen switch (default 0). Added in schema 15 |
+| `straightenText` | INTEGER | Level tilted text (default 0; new pages start with the setting). Added in schema 16 |
+| `removeShowThrough` | INTEGER | Fade print from the back of the page (default 0). Added in schema 16 |
 | `scanMode` | TEXT | Mode the page was captured in (default `document`). Added in schema 13 |
 | `idCardPairId` | TEXT? | Links the front and back of one card. Added in schema 13 |
 | `idCardSide` | TEXT? | Which side of the card the page is. Added in schema 13 |
@@ -75,7 +78,7 @@ One row per scanned page, with recognized text, an optional user correction, the
 
 `page_texts_fts` is an FTS4 external-content index over `searchText`. Room-managed triggers keep it synchronized. Rows are replaced with delete + insert so the triggers run. `page_texts_terms` is an FTS4 vocabulary table created idempotently when the database opens.
 
-Schema 11 adds `engine`, `requestedEngine` and `fallbackReason`: which OCR engine read the page, which engine was selected, and why ML Kit stepped in. See [../architecture/ocr-engines.md](../architecture/ocr-engines.md).
+Schema 11 adds `engine`, `requestedEngine` and `fallbackReason`: which OCR engine read the page, which engine was selected, and why ML Kit stepped in or is still awaited. See [../architecture/ocr-engines.md](../architecture/ocr-engines.md).
 
 ### `signatures` (`SignatureEntity`)
 
@@ -185,6 +188,14 @@ Adds `documents.preferredScanMode`, and `scan_pages.scanMode`, `idCardPairId` an
 
 Creates `tags`, `document_tags` and `naming_templates`. Existing rows are untouched.
 
+### `MIGRATION_14_15`
+
+Adds `scan_pages.filterAiSharpen`, off for existing pages.
+
+### `MIGRATION_15_16`
+
+Adds `scan_pages.straightenText` and `scan_pages.removeShowThrough`, both off for existing pages, so nothing already saved changes.
+
 ## Repository mapping
 
 | Repository | DAOs used |
@@ -200,7 +211,7 @@ Creates `tags`, `document_tags` and `naming_templates`. Existing rows are untouc
 
 ## Upgrade notes
 
-- Upgrading from v1.0.0: Room migrates automatically from schema 1 or 2 through schema 14.
+- Upgrading from v1.0.0: Room migrates automatically from schema 1 or 2 through schema 16.
 - Existing documents remain; they appear ungrouped until moved into a collection.
 - Upgrading from schema 5: Room runs `MIGRATION_5_6` and `MIGRATION_6_7`; page-text indexing resumes in the background.
 - Upgrading from schema 6: `MIGRATION_6_7` adds saved signatures and editable page markups.

@@ -6,16 +6,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
+import `in`.c1ph3rj.scanly.core.engine.PageLocator
 import `in`.c1ph3rj.scanly.core.ml.DetectionFrame
 import `in`.c1ph3rj.scanly.core.ml.CornerDetectionResult
-import `in`.c1ph3rj.scanly.core.ml.BookAwareCornerResolver
 import `in`.c1ph3rj.scanly.core.ml.AutomaticDocumentModelSelector
 import `in`.c1ph3rj.scanly.core.ml.CardOrientation
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
-import `in`.c1ph3rj.scanly.core.ml.ScanGuide
 import `in`.c1ph3rj.scanly.core.ml.DocumentGateClass
-import `in`.c1ph3rj.scanly.core.ml.DocumentGateDetector
 import `in`.c1ph3rj.scanly.core.ml.DocumentGateResult
+import `in`.c1ph3rj.scanly.core.ml.CornerResolution
 import `in`.c1ph3rj.scanly.core.ml.CornerResolutionIssue
 import `in`.c1ph3rj.scanly.core.ml.toOrientedBitmap
 import `in`.c1ph3rj.scanly.domain.model.PageCaptureDraft
@@ -103,8 +102,7 @@ class ScanSessionViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observeDocumentUseCase: ObserveDocumentUseCase,
     observeDocumentPagesUseCase: ObserveDocumentPagesUseCase,
-    private val bookAwareCornerResolver: BookAwareCornerResolver,
-    private val documentGateDetector: DocumentGateDetector,
+    private val pageLocator: PageLocator,
     private val automaticDocumentModelSelector: AutomaticDocumentModelSelector,
     private val preparePageCaptureUseCase: PreparePageCaptureUseCase,
     private val prepareReplacementCaptureUseCase: PrepareReplacementCaptureUseCase,
@@ -137,7 +135,7 @@ class ScanSessionViewModel @Inject constructor(
     /** Bumped on every selector reset; a frame analyzed under an older value is discarded. */
     private val trackerGeneration = AtomicInteger(0)
     @Volatile
-    private var liveModel: DocumentCornerModel = DocumentCornerModel.ACCURATE
+    private var liveModel: DocumentCornerModel = DocumentCornerModel.HIGH
     @Volatile
     private var documentGateEnabled: Boolean = true
     private var pendingCaptureQuad: DocumentCornerQuad? = null
@@ -362,87 +360,7 @@ class ScanSessionViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val analysis = runCatching {
-                    withContext(Dispatchers.Default) {
-                        val selectedModel = liveModel
-                        val activeStrategy = strategy
-                        val cardOrientation = _uiState.value.cardGuide.orientation
-                        val bitmap = frame.toOrientedBitmap()
-                        try {
-                            val gate = if (documentGateEnabled) {
-                                val full = documentGateDetector.classify(bitmap)
-                                if (activeStrategy.mode == ScanMode.ID_CARD &&
-                                    full.predictedClass != DocumentGateClass.DIGITAL_SCREEN &&
-                                    !full.acceptsPhysicalDocument(activeStrategy.gate.entryThreshold)
-                                ) {
-                                    val focused = ScanGuide.card(bitmap.width.toFloat() / bitmap.height, cardOrientation)
-                                        .crop(bitmap)
-                                    try {
-                                        val card = documentGateDetector.classify(focused)
-                                        if (card.physicalDocumentProbability > full.physicalDocumentProbability) card else full
-                                    } finally {
-                                        if (focused !== bitmap) focused.recycle()
-                                    }
-                                } else full
-                            } else {
-                                null
-                            }
-                            val gateAccepted = synchronized(trackerLock) {
-                                if (gate == null) {
-                                    gateStabilityTracker.reset()
-                                    true
-                                } else {
-                                    gateStabilityTracker.evaluate(gate)
-                                }
-                            }
-                            val cornerResolution = if (gateAccepted) {
-                                bookAwareCornerResolver.detect(
-                                    bitmap = bitmap,
-                                    selectedModel = selectedModel,
-                                    bookAnalysis = activeStrategy.bookAnalysis,
-                                    liveRules = activeStrategy.quadRules,
-                                    cardOrientation = cardOrientation,
-                                )
-                            } else {
-                                synchronized(trackerLock) { stableCornerSelector.reset() }
-                                `in`.c1ph3rj.scanly.core.ml.CornerResolution(
-                                    result = CornerDetectionResult(
-                                        quad = null,
-                                        confidence = 0f,
-                                        inferenceTimeMillis = 0L,
-                                        modelName = selectedModel.displayName,
-                                        model = selectedModel,
-                                    ),
-                                )
-                            }
-                            // A reset (capture start, settings change) while this frame was in
-                            // flight makes it stale: do not feed it into the fresh selector.
-                            val selection = synchronized(trackerLock) {
-                                if (trackerGeneration.get() != generation) {
-                                    null
-                                } else {
-                                    stableCornerSelector.selectTracked(cornerResolution.result)
-                                }
-                            } ?: return@withContext null
-                            val detection = selection.result
-                            val quality = CaptureFrameQualityAnalyzer.analyze(
-                                frame, checkSharpness = detection.quad != null,
-                                card = detection.quad?.takeIf { activeStrategy.detectGlare },
-                            )
-                            FrameAnalysis(
-                                detection = detection,
-                                isFreshDetection = selection.isFresh,
-                                gate = gate,
-                                gateAccepted = gateAccepted,
-                                sceneIssue = quality.sceneIssue(
-                                    hasDocumentCandidate = detection.quad != null,
-                                    checkGlare = activeStrategy.detectGlare,
-                                ),
-                                cornerIssue = cornerResolution.issue,
-                            )
-                        } finally {
-                            bitmap.recycle()
-                        }
-                    }
+                    analyzeFrame(frame, generation)
                 }.getOrElse {
                     if (isStaleFrame(generation)) return@launch
                     resetCornerSelector()
@@ -520,6 +438,79 @@ class ScanSessionViewModel @Inject constructor(
             }
         }
         return true
+    }
+
+    /**
+     * The slow part of a preview frame: what it shows, where the page is and whether the scene is
+     * good enough to capture. Null when the trackers were reset meanwhile (see [trackerGeneration]).
+     */
+    private suspend fun analyzeFrame(
+        frame: DetectionFrame,
+        generation: Int,
+    ): FrameAnalysis? = withContext(Dispatchers.Default) {
+        val selectedModel = liveModel
+        val activeStrategy = strategy
+        val cardOrientation = _uiState.value.cardGuide.orientation
+        val bitmap = frame.toOrientedBitmap()
+        try {
+            val gate = if (documentGateEnabled) {
+                pageLocator.classifyFrame(
+                    frame = bitmap,
+                    scanMode = activeStrategy.mode,
+                    cardOrientation = cardOrientation,
+                    acceptAt = activeStrategy.gate.entryThreshold,
+                )
+            } else {
+                null
+            }
+            val gateAccepted = synchronized(trackerLock) {
+                if (gate == null) {
+                    gateStabilityTracker.reset()
+                    true
+                } else {
+                    gateStabilityTracker.evaluate(gate)
+                }
+            }
+            val cornerResolution = if (gateAccepted) {
+                pageLocator.findInFrame(
+                    frame = bitmap,
+                    model = selectedModel,
+                    bookAnalysis = activeStrategy.bookAnalysis,
+                    rules = activeStrategy.quadRules,
+                    cardOrientation = cardOrientation,
+                )
+            } else {
+                synchronized(trackerLock) { stableCornerSelector.reset() }
+                noPage(selectedModel)
+            }
+            // A reset (capture start, settings change) while this frame was in
+            // flight makes it stale: do not feed it into the fresh selector.
+            val selection = synchronized(trackerLock) {
+                if (trackerGeneration.get() != generation) {
+                    null
+                } else {
+                    stableCornerSelector.selectTracked(cornerResolution.result)
+                }
+            } ?: return@withContext null
+            val detection = selection.result
+            val quality = CaptureFrameQualityAnalyzer.analyze(
+                frame, checkSharpness = detection.quad != null,
+                card = detection.quad?.takeIf { activeStrategy.detectGlare },
+            )
+            FrameAnalysis(
+                detection = detection,
+                isFreshDetection = selection.isFresh,
+                gate = gate,
+                gateAccepted = gateAccepted,
+                sceneIssue = quality.sceneIssue(
+                    hasDocumentCandidate = detection.quad != null,
+                    checkGlare = activeStrategy.detectGlare,
+                ),
+                cornerIssue = cornerResolution.issue,
+            )
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     /**
@@ -804,6 +795,17 @@ private data class FrameAnalysis(
     val gateAccepted: Boolean,
     val sceneIssue: CaptureSceneIssue?,
     val cornerIssue: CornerResolutionIssue?,
+)
+
+/** The corner result for a frame the gate refused: [model] was never run. */
+private fun noPage(model: DocumentCornerModel) = CornerResolution(
+    result = CornerDetectionResult(
+        quad = null,
+        confidence = 0f,
+        inferenceTimeMillis = 0L,
+        modelName = model.displayName,
+        model = model,
+    ),
 )
 
 private fun gateGuidance(analysis: FrameAnalysis): String? = when {

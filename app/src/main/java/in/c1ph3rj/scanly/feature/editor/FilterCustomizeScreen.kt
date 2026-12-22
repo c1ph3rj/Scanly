@@ -61,6 +61,7 @@ import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
+import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import kotlin.math.roundToInt
 import `in`.c1ph3rj.scanly.R
@@ -95,13 +96,14 @@ fun FilterCustomizeScreen(
         fallbackImagePath = page.processedImagePath,
         rotationDegrees = rotationDegrees,
         cropQuad = cropQuad,
-        flattenPage = page.flattensWhenSaved(pageRestorationEnabled, cropQuad),
-        aiSharpen = filterAdjustments.aiSharpen,
+        restoreWithAi = pageRestorationEnabled,
+        adjustments = filterAdjustments,
+        scanMode = page.scanMode,
     )
-    val aiSharpen = aiSharpenControl(pageRestorationEnabled, filterAdjustments, source?.pageIsBlurry)
-    val baseFilter = rememberEditorFilteredBitmap(source, selectedFilter, intensity = 1f)
+    val aiSharpen = aiSharpenControl(pageRestorationEnabled, filterAdjustments, rememberPageIsBlurry(source))
+    val baseFilter = rememberEditorFilteredBitmap(source, selectedFilter, intensity = 1f, pageRestorationEnabled)
     val currentFilter = if (filterAdjustments.intensity == 1f) baseFilter else {
-        rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity)
+        rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity, pageRestorationEnabled)
     }
     val adjustedPreview = rememberEditorAdjustedPreview(
         source,
@@ -147,6 +149,7 @@ fun FilterCustomizeScreen(
                         selectedFilter = selectedFilter,
                         filterAdjustments = filterAdjustments,
                         aiSharpen = aiSharpen,
+                        scanMode = page.scanMode,
                         onAdjustmentsChange = onAdjustmentsChange,
                         layout = layout,
                     )
@@ -159,6 +162,7 @@ fun FilterCustomizeScreen(
                         selectedFilter = selectedFilter,
                         filterAdjustments = filterAdjustments,
                         aiSharpen = aiSharpen,
+                        scanMode = page.scanMode,
                         onAdjustmentsChange = onAdjustmentsChange,
                         layout = layout,
                     )
@@ -245,6 +249,7 @@ private fun TwoPaneCustomizeBody(
     selectedFilter: PageFilterPreset,
     filterAdjustments: PageFilterAdjustments,
     aiSharpen: AiSharpenControl?,
+    scanMode: ScanMode,
     onAdjustmentsChange: (PageFilterAdjustments) -> Unit,
     layout: CustomizeLayoutSpec,
 ) {
@@ -276,6 +281,7 @@ private fun TwoPaneCustomizeBody(
                 selectedFilter = selectedFilter,
                 filterAdjustments = filterAdjustments,
                 aiSharpen = aiSharpen,
+                scanMode = scanMode,
                 onAdjustmentsChange = onAdjustmentsChange,
                 useTwoColumnSliders = layout.useTwoColumnSliders,
                 fillHeight = true,
@@ -295,6 +301,7 @@ private fun StackedCustomizeBody(
     selectedFilter: PageFilterPreset,
     filterAdjustments: PageFilterAdjustments,
     aiSharpen: AiSharpenControl?,
+    scanMode: ScanMode,
     onAdjustmentsChange: (PageFilterAdjustments) -> Unit,
     layout: CustomizeLayoutSpec,
 ) {
@@ -327,6 +334,7 @@ private fun StackedCustomizeBody(
             selectedFilter = selectedFilter,
             filterAdjustments = filterAdjustments,
             aiSharpen = aiSharpen,
+            scanMode = scanMode,
             onAdjustmentsChange = onAdjustmentsChange,
             useTwoColumnSliders = false,
             fillHeight = false,
@@ -524,6 +532,7 @@ private fun CustomizeControlsPane(
     selectedFilter: PageFilterPreset,
     filterAdjustments: PageFilterAdjustments,
     aiSharpen: AiSharpenControl?,
+    scanMode: ScanMode,
     onAdjustmentsChange: (PageFilterAdjustments) -> Unit,
     useTwoColumnSliders: Boolean,
     fillHeight: Boolean,
@@ -691,6 +700,7 @@ private fun CustomizeControlsPane(
                             },
                         )
                     }
+                    CleanUpRows(scanMode, filterAdjustments, onAdjustmentsChange)
                     if (aiSharpen != null) {
                         AiSharpenRow(aiSharpen, filterAdjustments, onAdjustmentsChange)
                     }
@@ -719,6 +729,7 @@ internal fun FilterAdjustmentSliders(
     filterAdjustments: PageFilterAdjustments,
     onAdjustmentsChange: (PageFilterAdjustments) -> Unit,
     modifier: Modifier = Modifier,
+    scanMode: ScanMode,
     aiSharpen: AiSharpenControl? = null,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -759,13 +770,37 @@ internal fun FilterAdjustmentSliders(
                 onAdjustmentsChange(filterAdjustments.copy(sharpness = percent / 100f).sanitized())
             },
         )
+        CleanUpRows(scanMode, filterAdjustments, onAdjustmentsChange)
         if (aiSharpen != null) {
             AiSharpenRow(aiSharpen, filterAdjustments, onAdjustmentsChange)
         }
     }
 }
 
-/** The AI sharpen switch in Adjust. [pageIsBlurry] is measured on the page before sharpening; null if unknown. */
+/** Straighten and show-through switches in Adjust. ID cards are placed by their edges, so they never straighten. */
+@Composable
+private fun CleanUpRows(
+    scanMode: ScanMode,
+    filterAdjustments: PageFilterAdjustments,
+    onAdjustmentsChange: (PageFilterAdjustments) -> Unit,
+) {
+    if (scanMode != ScanMode.ID_CARD) {
+        AdjustSwitchRow(
+            title = stringResource(R.string.page_straighten_title),
+            summary = stringResource(R.string.page_straighten_summary),
+            checked = filterAdjustments.straighten,
+            onCheckedChange = { onAdjustmentsChange(filterAdjustments.copy(straighten = it)) },
+        )
+    }
+    AdjustSwitchRow(
+        title = stringResource(R.string.page_show_through_title),
+        summary = stringResource(R.string.page_show_through_summary),
+        checked = filterAdjustments.removeShowThrough,
+        onCheckedChange = { onAdjustmentsChange(filterAdjustments.copy(removeShowThrough = it)) },
+    )
+}
+
+/** The AI sharpen switch in Adjust. [pageIsBlurry] stays true once the page was sharpened; null if unknown. */
 internal data class AiSharpenControl(val pageIsBlurry: Boolean?)
 
 /**
@@ -793,29 +828,41 @@ private fun AiSharpenRow(
     val alreadySharp = control.pageIsBlurry == false
     // A sharp page is left unchanged, so the switch only stays usable to turn it back off.
     val enabled = checked || !alreadySharp
+    AdjustSwitchRow(
+        title = stringResource(R.string.filter_ai_sharpen_title),
+        summary = stringResource(
+            if (alreadySharp) R.string.filter_ai_sharpen_already_sharp else R.string.filter_ai_sharpen_summary,
+        ),
+        checked = checked,
+        enabled = enabled,
+        onCheckedChange = { onAdjustmentsChange(filterAdjustments.copy(aiSharpen = it)) },
+    )
+}
+
+@Composable
+private fun AdjustSwitchRow(
+    title: String,
+    summary: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                enabled = enabled,
-                role = Role.Switch,
-                onValueChange = { onAdjustmentsChange(filterAdjustments.copy(aiSharpen = it)) },
-            )
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = stringResource(R.string.filter_ai_sharpen_title),
+                text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = stringResource(
-                    if (alreadySharp) R.string.filter_ai_sharpen_already_sharp else R.string.filter_ai_sharpen_summary,
-                ),
+                text = summary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -115,6 +115,17 @@ class InMemorySettingsRepository : SettingsRepository {
 
     override suspend fun getPageRestorationEnabled(): Boolean = pageRestorationEnabled.value
 
+    private val straightenTextEnabled = MutableStateFlow(true)
+
+    override fun observeStraightenTextEnabled(): Flow<Boolean> = straightenTextEnabled.asStateFlow()
+
+    override suspend fun setStraightenTextEnabled(enabled: Boolean): ScanlyResult<Unit> =
+        runLibraryResult("Could not set text straightening.") {
+            straightenTextEnabled.value = enabled
+        }
+
+    override suspend fun getStraightenTextEnabled(): Boolean = straightenTextEnabled.value
+
     override fun observeOcrEngine(): Flow<OcrEngine> = ocrEngine.asStateFlow()
 
     override suspend fun setOcrEngine(engine: OcrEngine): ScanlyResult<Unit> =

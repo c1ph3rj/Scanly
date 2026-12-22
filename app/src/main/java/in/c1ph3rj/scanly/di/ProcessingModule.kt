@@ -1,7 +1,7 @@
 package `in`.c1ph3rj.scanly.di
 
-import `in`.c1ph3rj.scanly.data.processing.DefaultPageImageProcessor
-import `in`.c1ph3rj.scanly.domain.processing.PageImageProcessor
+import `in`.c1ph3rj.scanly.data.processing.DefaultDocumentEngine
+import `in`.c1ph3rj.scanly.domain.processing.DocumentEngine
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -13,7 +13,7 @@ import javax.inject.Singleton
 abstract class ProcessingModule {
     @Binds
     @Singleton
-    abstract fun bindPageImageProcessor(
-        processor: DefaultPageImageProcessor,
-    ): PageImageProcessor
+    abstract fun bindDocumentEngine(
+        engine: DefaultDocumentEngine,
+    ): DocumentEngine
 }

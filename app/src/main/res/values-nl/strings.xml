@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">Versie niet beschikbaar</string>
     <string name="settings_pick_the_detector_that_fits">Kies de detector die past bij dit apparaat en je manier van werken.</string>
     <string name="settings_choose">"%1$s kiezen"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">Hoogste nauwkeurigheid · maximale compatibiliteit</string>
     <string name="settings_higher_accuracy_best_after_capture">Hogere nauwkeurigheid · best na het vastleggen</string>
     <string name="settings_balanced_speed_and_accuracy">Evenwicht tussen snelheid en nauwkeurigheid</string>
     <string name="settings_fastest_ideal_for_live_camera">Snelst · ideaal voor live cameravoorbeeld</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">Opslaglocatie en opruimen</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ talen (experimenteel)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · talen met Latijns schrift</string>
+    <string name="settings_ml_kit_state_ready">Klaar voor gebruik</string>
+    <string name="settings_ml_kit_state_not_downloaded">Nog niet gedownload</string>
+    <string name="settings_ml_kit_state_downloading">Downloaden…</string>
+    <string name="settings_ml_kit_state_failed">Kan ML Kit niet gereedmaken</string>
+    <string name="settings_ml_kit_state_unavailable">Heeft Google Play-services nodig, die op deze telefoon ontbreken of verouderd zijn</string>
+    <string name="settings_ml_kit_download">ML Kit downloaden</string>
+    <string name="settings_ml_kit_try_again">Opnieuw proberen ML Kit te downloaden</string>
+    <string name="settings_ml_kit_download_description">Google Play-services downloaden het één keer. Pagina\'s worden nog steeds op deze telefoon gelezen.</string>
     <string name="settings_gate_off">"%1$s · Controle uit"</string>
     <string name="settings_gate_on">"%1$s · Controle aan"</string>
     <string name="settings_manual_models">Handmatige modellen</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"Pagina-afbeelding met %1$s tekstgebieden"</string>
     <string name="page_text_read_with_indra_ocr">"Gelezen met Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Gelezen met ML Kit (Indra OCR kon deze pagina niet lezen)</string>
+    <string name="page_text_waiting_for_ml_kit">Wachten op ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly leest deze pagina zodra ML Kit is gedownload. Daarvoor is één keer een internetverbinding nodig.</string>
+    <string name="page_text_ml_kit_needs_play_services">Om deze pagina te lezen is ML Kit nodig, dat via Google Play-services komt. Die ontbreken op deze telefoon of zijn verouderd.</string>
     <string name="page_text_edited">Bewerkt</string>
     <string name="page_text_read_again">Opnieuw lezen</string>
     <string name="page_text_photos_and_handwriting_may_not">Foto\'s en handschrift bevatten mogelijk geen leesbare gedrukte tekst. Een scherpere, goed belichte scan helpt meestal.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">Lite</string>
     <string name="document_corner_model_standard">Standaard</string>
     <string name="document_corner_model_high">Hoog</string>
-    <string name="document_corner_model_accurate">Nauwkeurig</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">Scan met datum en tijd</string>
     <string name="document_title_format_scan_date_time">Scan · datum en tijd</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">AI-verscherpen</string>
     <string name="filter_ai_sharpen_summary">Herstelt wazige of onscherpe tekst. Opslaan duurt een paar seconden langer.</string>
     <string name="filter_ai_sharpen_already_sharp">Deze pagina is al scherp, dus AI-verscherpen verandert er niets aan.</string>
+    <string name="page_straighten_title">Tekst rechtzetten</string>
+    <string name="page_straighten_summary">Zet scheve gedrukte tekst recht. Pagina\'s zonder duidelijke gedrukte regels blijven zoals ze zijn.</string>
+    <string name="settings_straighten_text_summary">Zet scheve gedrukte tekst op nieuwe pagina\'s recht. Je kunt dit per pagina wijzigen onder Aanpassen.</string>
+    <string name="settings_could_not_update_straighten_text">Kan het rechtzetten van tekst niet bijwerken.</string>
+    <string name="page_show_through_title">Doorschijnende tekst verwijderen</string>
+    <string name="page_show_through_summary">Vervaagt druk van de achterkant van de pagina. Zeer licht potlood kan ook vervagen.</string>
+    <string name="pdf_match_margins_title">Paginamarges gelijk maken</string>
+    <string name="pdf_match_margins_summary">Lijnt de tekst op vergelijkbare pagina\'s uit. Je opgeslagen pagina\'s veranderen niet.</string>
 </resources>

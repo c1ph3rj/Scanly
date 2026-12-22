@@ -322,6 +322,7 @@ class DefaultDocumentExportRepository @Inject constructor(
             idCardSide = IdCardSide.fromStorage(idCardSide)?.takeIf { isIdCard },
             text = texts[id],
             bookDocumentId = documentId.takeIf { ScanMode.fromStorage(scanMode) == ScanMode.BOOK },
+            documentId = documentId,
         )
     }
 
@@ -351,7 +352,7 @@ class DefaultDocumentExportRepository @Inject constructor(
         onProgress: ((current: Int, total: Int) -> Unit)?,
     ) {
         options.validationError()?.let(::error)
-        val sheets = PdfSheetPlanner.plan(pages, options, ::exportImageSize)
+        val sheets = PdfSheetPlanner.plan(pages, options, imageSize = ::exportImageSize)
         // Keyed by image: sheets only carry paths, and a path is one page's image.
         val textByImage = if (options.searchableText) {
             pages.mapNotNull { page -> page.text?.let { page.imagePath to it } }.toMap()
@@ -493,14 +494,19 @@ class DefaultDocumentExportRepository @Inject constructor(
             )
             val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
             // Decode one scan at a time, even for full-resolution book pages.
-            paths.zip(placement.cards).forEach { (path, slot) ->
+            paths.forEachIndexed { side, path ->
+                val slot = placement.cards[side].toRectF()
+                val match = sheet.matches[side]
                 val bitmap = decodeBitmapForExport(path)
                     ?: error(appString(R.string.error_could_not_read_the_page_image))
                 try {
-                    canvas.drawBitmap(
-                        bitmap, null, RectF(slot.left, slot.top, slot.left + slot.width, slot.top + slot.height),
-                        bitmapPaint,
-                    )
+                    canvas.save()
+                    if (match != null) {
+                        canvas.clipRect(slot)
+                        canvas.drawRect(slot, Paint().apply { color = match.paperColor })
+                    }
+                    canvas.drawBitmap(bitmap, null, sheet.imageRect(side).toRectF(), bitmapPaint)
+                    canvas.restore()
                 } finally {
                     bitmap.recycle()
                 }
@@ -524,7 +530,7 @@ class DefaultDocumentExportRepository @Inject constructor(
             val (width, height) = sheet.imageSizes[side]
             SearchableTextPlanner.place(
                 lines = text.linesFor(width.toFloat() / height),
-                target = placement.cards[side],
+                target = sheet.imageRect(side),
             )
         }
     }
@@ -665,6 +671,8 @@ class DefaultDocumentExportRepository @Inject constructor(
         }
         return sampleSize.coerceAtLeast(1)
     }
+
+    private fun PointRect.toRectF() = RectF(left, top, left + width, top + height)
 
     private fun fitRect(
         sourceWidth: Float,

@@ -69,7 +69,7 @@ Camera frame
 | Asset | `assets/models/scanly_document_gate_float16.tflite` (160 px) |
 | Classes | `physical_document`, `digital_screen`, `neither` |
 | Live policy | Accept physical document at **0.90** for **two consecutive** analyzed frames (`DocumentGateStabilityTracker`) |
-| Post-process policy | Accept physical document at **0.95** (stricter, no multi-frame) |
+| Saved photos | Never blocks a page. `digital_screen` at **0.6** or more lets Auto pick the Screen look (`PageLocator.showsScreen`) |
 
 Settings → **Physical-document gate** enables or bypasses gate inference for both live and post-processing. When the gate rejects a frame, corner inference is skipped (faster rejection of screens and non-documents). Quad geometry and stability checks remain active even when the gate is off.
 
@@ -82,9 +82,8 @@ Settings → **Physical-document gate** enables or bypasses gate inference for b
 | Lite | `document_corners_lite.tflite` | 224 px regression + presence |
 | Standard | `document_corners_standard.tflite` | 288 px regression + presence |
 | High | `document_corners_accurate.tflite` | 384 px regression + presence |
-| Accurate | `document_corners_float16.tflite` | YOLO-pose output; manual compatibility default (formerly Legacy) |
 
-Model choice is independent for live preview vs post-processing (DataStore). **Automatic model selection** calibrates Lite/Standard/High on-device and picks the highest-accuracy model under separate latency budgets (live ≈ 35 ms corner budget, post ≈ 120 ms). Accurate is manual-only for compatibility. Manual selectors lock while automatic selection is enabled.
+Model choice is independent for live preview vs post-processing (DataStore). **Automatic model selection** calibrates Lite/Standard/High on-device and picks the highest-accuracy model under separate latency budgets (live ≈ 35 ms corner budget, post ≈ 120 ms). Manual selectors lock while automatic selection is enabled.
 
 - `CameraOverlayMapper` maps normalized quads to overlay coordinates
 - Temporary model/latency/confidence HUD is **not** shown on the live camera; use **Settings → Model benchmark** for measurements
@@ -125,11 +124,11 @@ Each `ScanMode` has its own gate policy, gutter analysis, quad limits, hold time
 
 Measured with `IdCardDetectionDeviceTest` (224 generated photos per run, worst corner within 4 % of the card's diagonal):
 
-| | Accurate | Standard |
-| --- | --- | --- |
-| Live, landscape guide | 217 | 214 |
-| Live, matching guide | 218 | 214 |
-| Saved photos, matching guide | 216 | 212 |
+| | Standard |
+| --- | --- |
+| Live, landscape guide | 214 |
+| Live, matching guide | 214 |
+| Saved photos, matching guide | 212 |
 
 Cards on lined paper are the weakest case (20 to 24 of 28).
 
@@ -169,11 +168,11 @@ After CameraX writes the raw JPEG:
 ```
 FinalizeCapturedPageUseCase
   → DefaultPageRepository.finalizeCapture()
-    → PageImageProcessor.processCapture()
-      → optional document gate (post-processing threshold)
+    → DocumentEngine.process()
       → corner model (post-processing selection)
       → book-aware resolve + quad policy
-      → perspective warp + OpenCV filter
+      → optional document gate (lets Auto pick the Screen look)
+      → page engine: crop, cleanup, look, adjustments
       → (see image-processing.md)
     → ScanPageDao.insert/update
     → DocumentDao.update snapshot (pageCount, coverThumbnailPath)
@@ -201,6 +200,7 @@ v1.0.9 refined portrait and landscape capture layouts with theme-aligned control
 
 ## Related docs
 
+- [../architecture/page-engine.md](../architecture/page-engine.md) — the engine behind finalize
 - [image-processing.md](image-processing.md) — ML detection, warp, filters, model assets
 - [../data/settings-and-updates.md](../data/settings-and-updates.md) — model and gate preferences
 - [../architecture/navigation.md](../architecture/navigation.md) — scan session routes

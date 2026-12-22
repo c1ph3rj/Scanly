@@ -90,7 +90,7 @@ Hosted in `MainActivity`, not tied to a single screen:
 - `PreparePageCaptureUseCase`, `PrepareReplacementCaptureUseCase`
 - `FinalizeCapturedPageUseCase`
 - Observes live model / automatic selection / document gate preferences
-- Uses `DocumentGateDetector`, `DocumentCornerDetector`, `StableCornerSelector`, `DocumentGateStabilityTracker`, and `CaptureStabilityTracker` for live overlay and auto-capture
+- Uses `PageLocator` (gate and corners), `StableCornerSelector`, `DocumentGateStabilityTracker`, and `CaptureStabilityTracker` for live overlay and auto-capture
 
 ### PageEditorViewModel
 

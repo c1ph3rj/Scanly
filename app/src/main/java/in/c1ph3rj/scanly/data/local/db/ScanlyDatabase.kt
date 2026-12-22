@@ -38,7 +38,7 @@ import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
         DocumentTagEntity::class,
         NamingTemplateEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = false,
 )
 abstract class ScanlyDatabase : RoomDatabase() {
@@ -349,6 +349,14 @@ abstract class ScanlyDatabase : RoomDatabase() {
         val MIGRATION_14_15: Migration = object : Migration(14, 15) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `scan_pages` ADD COLUMN `filterAiSharpen` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** v16: per-page text straightening and show-through removal. Existing pages keep both off. */
+        val MIGRATION_15_16: Migration = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `scan_pages` ADD COLUMN `straightenText` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `scan_pages` ADD COLUMN `removeShowThrough` INTEGER NOT NULL DEFAULT 0")
             }
         }
 

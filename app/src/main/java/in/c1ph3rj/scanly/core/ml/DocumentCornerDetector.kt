@@ -6,7 +6,7 @@ import `in`.c1ph3rj.scanly.domain.model.DocumentCornerModel
 interface DocumentCornerDetector {
     suspend fun detect(
         frame: DetectionFrame,
-        model: DocumentCornerModel = DocumentCornerModel.ACCURATE,
+        model: DocumentCornerModel = DocumentCornerModel.HIGH,
     ): CornerDetectionResult
 
     /**
@@ -15,7 +15,7 @@ interface DocumentCornerDetector {
      */
     suspend fun detect(
         bitmap: Bitmap,
-        model: DocumentCornerModel = DocumentCornerModel.ACCURATE,
+        model: DocumentCornerModel = DocumentCornerModel.HIGH,
         reproducible: Boolean = false,
     ): CornerDetectionResult
 }
@@ -36,7 +36,7 @@ data class CornerDetectionResult(
     val confidence: Float,
     val inferenceTimeMillis: Long,
     val modelName: String,
-    val model: DocumentCornerModel = DocumentCornerModel.ACCURATE,
+    val model: DocumentCornerModel = DocumentCornerModel.HIGH,
     val timing: CornerDetectionTiming = CornerDetectionTiming(
         inferenceNanos = inferenceTimeMillis * 1_000_000,
         totalNanos = inferenceTimeMillis * 1_000_000,

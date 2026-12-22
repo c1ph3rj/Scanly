@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">无法获取版本信息</string>
     <string name="settings_pick_the_detector_that_fits">选择适合此设备和使用方式的检测器。</string>
     <string name="settings_choose">"选择 %1$s"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">准确度最高 · 兼容性最强</string>
     <string name="settings_higher_accuracy_best_after_capture">准确度较高 · 最适合拍摄后处理</string>
     <string name="settings_balanced_speed_and_accuracy">兼顾速度与准确度</string>
     <string name="settings_fastest_ideal_for_live_camera">速度最快 · 适合相机实时预览</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">保存位置和清理</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100 多种语言（实验性）</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · 拉丁字母语言</string>
+    <string name="settings_ml_kit_state_ready">可以使用</string>
+    <string name="settings_ml_kit_state_not_downloaded">尚未下载</string>
+    <string name="settings_ml_kit_state_downloading">正在下载…</string>
+    <string name="settings_ml_kit_state_failed">无法准备好 ML Kit</string>
+    <string name="settings_ml_kit_state_unavailable">需要 Google Play 服务，但此手机上没有该服务或版本过旧</string>
+    <string name="settings_ml_kit_download">下载 ML Kit</string>
+    <string name="settings_ml_kit_try_again">重新尝试下载 ML Kit</string>
+    <string name="settings_ml_kit_download_description">Google Play 服务只需下载一次。页面仍在此手机上识别。</string>
     <string name="settings_gate_off">"%1$s · 门控已关闭"</string>
     <string name="settings_gate_on">"%1$s · 门控已开启"</string>
     <string name="settings_manual_models">手动选择模型</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"带有 %1$s 文本区域的页面图像"</string>
     <string name="page_text_read_with_indra_ocr">"由 Indra OCR 识别"</string>
     <string name="page_text_read_with_ml_kit_indra">"用ML Kit读取（Indra OCR无法读取此页）"</string>
+    <string name="page_text_waiting_for_ml_kit">正在等待 ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit 下载完成后，Scanly 会识别此页。只需联网一次。</string>
+    <string name="page_text_ml_kit_needs_play_services">识别此页需要由 Google Play 服务提供的 ML Kit，但此手机上没有该服务或版本过旧。</string>
     <string name="page_text_edited">"编辑"</string>
     <string name="page_text_read_again">"再读一遍"</string>
     <string name="page_text_photos_and_handwriting_may_not">"照片和手写内容可能不包含可识别的印刷文字。更清晰、光线充足的扫描通常会有所帮助。"</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"精简版"</string>
     <string name="document_corner_model_standard">"标准"</string>
     <string name="document_corner_model_high">"高"</string>
-    <string name="document_corner_model_accurate">"准确"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"扫描日期和时间"</string>
     <string name="document_title_format_scan_date_time">"扫描件 · 日期和时间"</string>
@@ -2124,4 +2133,12 @@
     <string name="filter_ai_sharpen_title">AI 锐化</string>
     <string name="filter_ai_sharpen_summary">修复模糊或失焦的文字。保存会多花几秒钟。</string>
     <string name="filter_ai_sharpen_already_sharp">此页面已经很清晰，AI 锐化不会更改它。</string>
+    <string name="page_straighten_title">拉直文字</string>
+    <string name="page_straighten_summary">将倾斜的印刷文字调平。没有清晰印刷行的页面保持不变。</string>
+    <string name="settings_straighten_text_summary">将新页面上倾斜的印刷文字调平。您可以在“调整”中为每个页面更改此设置。</string>
+    <string name="settings_could_not_update_straighten_text">无法更新文字拉直设置。</string>
+    <string name="page_show_through_title">去除背面透印</string>
+    <string name="page_show_through_summary">淡化从页面背面透出的印刷内容。非常浅的铅笔字迹也可能变淡。</string>
+    <string name="pdf_match_margins_title">统一页边距</string>
+    <string name="pdf_match_margins_summary">对齐相似页面上的文字。已保存的页面不会改变。</string>
 </resources>

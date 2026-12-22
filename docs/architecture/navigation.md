@@ -232,7 +232,7 @@ settings
   ├─► settings/storage (usage, export destination, temporary-export cleanup, clear data)
   ├─► Document detection: automatic or manual live/post models
   ├─► Document detection: physical-document gate on/off
-  ├─► settings/model-benchmark (gate + four corner models on local images)
+  ├─► settings/model-benchmark (gate + three corner models on local images)
   ├─► settings/faq
   ├─► legal/{PRIVACY} or legal/{TERMS}
   ├─► settings/licenses

@@ -27,6 +27,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Scanly">
+        <!-- Google Play installs fetch the ML Kit text model up front; MlKitModule handles the rest. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="locale|layoutDirection|screenLayout"

@@ -1,8 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.editor
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
@@ -14,27 +12,32 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.exifinterface.media.ExifInterface
-import `in`.c1ph3rj.scanly.core.common.runCatchingCancellable
+import `in`.c1ph3rj.scanly.core.common.runCatchingImageWork
+import `in`.c1ph3rj.scanly.core.engine.PageEngine
+import `in`.c1ph3rj.scanly.core.engine.PagePhotos
+import `in`.c1ph3rj.scanly.core.engine.PageRecipe
+import `in`.c1ph3rj.scanly.core.engine.PreparedPage
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
-import `in`.c1ph3rj.scanly.core.ml.restore.PageSharpness
-import `in`.c1ph3rj.scanly.core.processing.BookPageFlattening
-import `in`.c1ph3rj.scanly.core.processing.OpenCvPageFilterProcessor
-import `in`.c1ph3rj.scanly.core.processing.PageFilterAdjustmentsApplier
-import `in`.c1ph3rj.scanly.core.processing.PerspectiveBitmapTransform
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
-import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
+import java.io.File
 
 /**
- * Live editor preview: raw → rotation → perspective crop → selected filter → adjustments.
- * When only a processed path is available, shows that image as-is (already rendered).
+ * Live editor preview, drawn by [PageEngine] so it matches the saved page. Each engine phase is
+ * remembered on its own, so a change redoes only its phase and the ones after it:
+ * [rememberEditorPreviewSource] (clean page), [rememberEditorFilteredBitmap] (look) and
+ * [rememberEditorAdjustedPreview] (tone).
+ *
+ * A page with only a processed image is already finished and is shown as it is.
  */
 @Composable
 internal fun rememberEditorPreview(
@@ -44,12 +47,13 @@ internal fun rememberEditorPreview(
     selectedFilter: PageFilterPreset,
     cropQuad: DocumentCornerQuad? = null,
     filterAdjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
-    flattenPage: Boolean = false,
+    restoreWithAi: Boolean,
+    scanMode: ScanMode = ScanMode.DOCUMENT,
 ): EditorPreview {
     val source by rememberEditorPreviewSource(
-        rawImagePath, fallbackImagePath, rotationDegrees, cropQuad, flattenPage, filterAdjustments.aiSharpen,
+        rawImagePath, fallbackImagePath, rotationDegrees, cropQuad, restoreWithAi, filterAdjustments, scanMode,
     )
-    val filtered = rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity)
+    val filtered = rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity, restoreWithAi)
     return rememberEditorAdjustedPreview(source, selectedFilter, filtered, filterAdjustments)
 }
 
@@ -59,76 +63,194 @@ internal sealed interface EditorPreview {
     data class Ready(val image: ImageBitmap) : EditorPreview
 }
 
+/** The clean page every look is drawn from; [page] is null when the image could not be read. */
 internal class EditorPreviewSource(
-    val bitmap: Bitmap?,
+    val page: PreparedPage?,
     val isProcessedFallback: Boolean,
-    /** Whether the page (before any AI sharpen) is blurry enough for AI sharpen to help; null if unknown. */
-    val pageIsBlurry: Boolean? = null,
 ) {
-    val profile by lazy {
-        bitmap?.let { runCatchingCancellable { OpenCvPageFilterProcessor.analyze(it) }.getOrNull() }
+    private val drawing = Mutex()
+    private val drawn = RecentlyUsed<Triple<PageFilterPreset, Float, Boolean>, Bitmap>(MAX_LOOKS)
+
+    /** The page in [look], kept for a while so going back to it is instant. Do not recycle it. */
+    suspend fun draw(look: PageFilterPreset, intensity: Float, restoreWithAi: Boolean): Bitmap? {
+        val page = page ?: return null
+        val key = Triple(look, intensity, restoreWithAi)
+        return drawing.withLock {
+            drawn[key] ?: page.drawnIn(look, intensity, restoreWithAi).also { image ->
+                // The page itself means the look could not be drawn: try again next time.
+                if (image !== page.bitmap) drawn[key] = image
+            }
+        }
+    }
+
+    private companion object {
+        const val MAX_LOOKS = 3
     }
 }
 
+/**
+ * The clean pages the editor made last. The editor, Filters and Adjust each show the same page, and
+ * flattening it takes the models a while, so it is made once and shared.
+ */
+internal object EditorPreviewCache {
+    /** The page as it is, and with one cleanup switch flipped or without adjustments (Compare). */
+    private const val MAX_PAGES = 2
+
+    private val making = Mutex()
+    private val pages = RecentlyUsed<PageKey, EditorPreviewSource>(MAX_PAGES)
+
+    /** One page is made at a time, so a second screen asking for the same page waits for it. */
+    suspend fun page(
+        path: String,
+        rotationDegrees: Int,
+        recipe: PageRecipe,
+        make: suspend () -> EditorPreviewSource,
+    ): EditorPreviewSource {
+        // A retake can put a new photo behind the same path.
+        val file = File(path)
+        val key = PageKey(path, file.lastModified(), file.length(), rotationDegrees, recipe)
+        return making.withLock {
+            pages[key] ?: make().also {
+                currentCoroutineContext().ensureActive()
+                if (it.page != null) pages[key] = it
+            }
+        }
+    }
+
+    /** Lets go of the images; screens that show one keep it. */
+    fun clear() = pages.clear()
+
+    private data class PageKey(
+        val path: String,
+        val modifiedAt: Long,
+        val bytes: Long,
+        val rotationDegrees: Int,
+        val recipe: PageRecipe,
+    )
+}
+
+/** Keeps the [limit] entries used last. */
+private class RecentlyUsed<Key, Value>(private val limit: Int) {
+    private val entries = LinkedHashMap<Key, Value>()
+
+    @Synchronized
+    operator fun get(key: Key): Value? = entries.remove(key)?.also { entries[key] = it }
+
+    @Synchronized
+    operator fun set(key: Key, value: Value) {
+        entries.remove(key)
+        entries[key] = value
+        while (entries.size > limit) entries.remove(entries.keys.first())
+    }
+
+    @Synchronized
+    fun clear() = entries.clear()
+}
+
+/** Whether AI sharpen helps this page; null until it is measured, or if unknown. Only Adjust asks. */
+@Composable
+internal fun rememberPageIsBlurry(source: EditorPreviewSource?): Boolean? = key(source) {
+    produceState<Boolean?>(initialValue = null) {
+        if (source == null || source.isProcessedFallback) return@produceState
+        value = withContext(Dispatchers.Default) { source.page?.isBlurry }
+    }.value
+}
+
+/** Phase 1, the clean page. Null while it is being made. */
 @Composable
 internal fun rememberEditorPreviewSource(
     rawImagePath: String?,
     fallbackImagePath: String?,
     rotationDegrees: Int,
     cropQuad: DocumentCornerQuad?,
-    flattenPage: Boolean = false,
-    aiSharpen: Boolean = false,
-): State<EditorPreviewSource?> = key(rawImagePath, fallbackImagePath, rotationDegrees, cropQuad, flattenPage, aiSharpen) {
-    produceState<EditorPreviewSource?>(initialValue = null) {
-        value = withContext(Dispatchers.Default) {
-            val page = buildCroppedUnfilteredPreview(
-                rawImagePath = rawImagePath,
-                fallbackImagePath = fallbackImagePath,
-                rotationDegrees = rotationDegrees,
-                cropQuad = cropQuad,
-                flattenPage = flattenPage,
-            )
-            val pageIsBlurry = if (page != null && rawImagePath != null && PageRestoration.isAvailable) {
-                runCatchingCancellable { PageSharpness.isBlurry(page) }.getOrNull()
-            } else {
-                null
+    restoreWithAi: Boolean,
+    /** Only what changes the page before its look matters here: straighten, show-through and AI sharpen. */
+    adjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
+    scanMode: ScanMode = ScanMode.DOCUMENT,
+): State<EditorPreviewSource?> {
+    val recipe = cleanPageRecipe(cropQuad, adjustments, scanMode, restoreWithAi)
+    return key(rawImagePath, fallbackImagePath, rotationDegrees, recipe) {
+        produceState<EditorPreviewSource?>(initialValue = null) {
+            value = withContext(Dispatchers.Default) {
+                if (rawImagePath != null) {
+                    EditorPreviewCache.page(rawImagePath, rotationDegrees, recipe) {
+                        EditorPreviewSource(preparePreview(rawImagePath, rotationDegrees, recipe), isProcessedFallback = false)
+                    }
+                } else {
+                    // Already cropped, turned and cleaned when it was saved.
+                    val page = fallbackImagePath?.let { preparePreview(it, rotationDegrees = 0, PageRecipe()) }
+                    EditorPreviewSource(page, isProcessedFallback = true)
+                }
             }
-            // Same order as saving: crop, flatten, AI sharpen (blurry pages only), then the look.
-            val bitmap = if (page != null && aiSharpen && pageIsBlurry == true) {
-                PageRestoration.sharpenIfBlurry(page)?.also { page.recycle() } ?: page
-            } else {
-                page
-            }
-            EditorPreviewSource(bitmap, isProcessedFallback = rawImagePath == null, pageIsBlurry = pageIsBlurry)
         }
     }
 }
 
-private data class FilterRenderRequest(
+/**
+ * Only the parts of the recipe that change the clean page, so it can be the key for making it again.
+ * The AI setting counts only when it flattens this page: otherwise it changes nothing before the look.
+ */
+private fun cleanPageRecipe(
+    cropQuad: DocumentCornerQuad?,
+    adjustments: PageFilterAdjustments,
+    scanMode: ScanMode,
+    restoreWithAi: Boolean,
+): PageRecipe {
+    val recipe = PageRecipe(
+        outline = cropQuad,
+        adjustments = PageFilterAdjustments(
+            aiSharpen = adjustments.aiSharpen,
+            removeShowThrough = adjustments.removeShowThrough,
+            straighten = adjustments.straighten,
+        ),
+        scanMode = scanMode,
+        restoreWithAi = restoreWithAi,
+    )
+    return recipe.copy(restoreWithAi = recipe.flattens)
+}
+
+/** The clean page at preview size, uncropped when it cannot be cut out; null if the file is unreadable. */
+private suspend fun preparePreview(path: String, rotationDegrees: Int, recipe: PageRecipe): PreparedPage? {
+    val photo = PagePhotos.readPreview(path, rotationDegrees) ?: return null
+    return runCatchingImageWork { PageEngine.prepare(photo, recipe) }.getOrElse {
+        // The engine took the photo over, so it has to be read again.
+        val uncropped = PagePhotos.readPreview(path, rotationDegrees) ?: return null
+        PageEngine.prepare(uncropped, recipe.copy(outline = null))
+    }
+}
+
+/** The page in this look, or the clean page itself when there is no look or it cannot be drawn. */
+private fun PreparedPage.drawnIn(look: PageFilterPreset, intensity: Float, restoreWithAi: Boolean): Bitmap =
+    if (look == PageFilterPreset.ORIGINAL) bitmap else {
+        runCatchingImageWork { PageEngine.draw(this, look, intensity, restoreWithAi).bitmap }.getOrElse { bitmap }
+    }
+
+private data class LookRequest(
     val source: EditorPreviewSource,
-    val preset: PageFilterPreset,
+    val look: PageFilterPreset,
     val intensity: Float,
+    val restoreWithAi: Boolean,
 )
 
+/** Phase 2, the look. Null while it is being drawn. */
 @Composable
 internal fun rememberEditorFilteredBitmap(
     source: EditorPreviewSource?,
     selectedFilter: PageFilterPreset,
     intensity: Float,
+    restoreWithAi: Boolean,
 ): Bitmap? {
-    val bitmap = source?.bitmap ?: return null
-    if (source.isProcessedFallback || selectedFilter == PageFilterPreset.ORIGINAL) return bitmap
-    return rememberRenderedPreview(FilterRenderRequest(source, selectedFilter, intensity)) { (input, preset, strength) ->
-        val image = checkNotNull(input.bitmap)
-        runCatchingCancellable {
-            OpenCvPageFilterProcessor.apply(image, preset, input.profile, strength)
-        }.getOrElse { image }
+    val page = source?.page ?: return null
+    if (source.isProcessedFallback || selectedFilter == PageFilterPreset.ORIGINAL) return page.bitmap
+    return rememberRenderedPreview(LookRequest(source, selectedFilter, intensity, restoreWithAi)) {
+        it.source.draw(it.look, it.intensity, it.restoreWithAi)
     }
 }
 
 /**
- * Final preview for [selectedFilter] on [source]. While a slider moves, the last finished image
- * stays on screen until the next render lands; a new page, crop or preset starts from Loading.
+ * Phase 3, the tone: the final preview for [selectedFilter] on [source]. While a slider moves, the
+ * last finished image stays on screen until the next render lands; a new page, crop or preset
+ * starts from Loading.
  */
 @Composable
 internal fun rememberEditorAdjustedPreview(
@@ -166,20 +288,25 @@ private fun rememberEditorAdjustedPreviewNow(
     adjustments: PageFilterAdjustments,
 ): EditorPreview {
     if (source == null) return EditorPreview.Loading
-    if (source.bitmap == null) return EditorPreview.Unavailable
+    if (source.page == null) return EditorPreview.Unavailable
     if (filtered == null) return EditorPreview.Loading
 
-    val tonalAdjustments = adjustments.copy(intensity = 1f)
-    val adjusted = if (source.isProcessedFallback || tonalAdjustments.isDefault) filtered else {
-        rememberRenderedPreview(filtered to tonalAdjustments) { (bitmap, tonal) ->
-            runCatchingCancellable { PageFilterAdjustmentsApplier.apply(bitmap, tonal) }.getOrElse { bitmap }
-        } ?: return EditorPreview.Loading
+    // Everything else in the adjustments is already in [filtered].
+    val tone = PageFilterAdjustments(
+        brightness = adjustments.brightness,
+        contrast = adjustments.contrast,
+        saturation = adjustments.saturation,
+        sharpness = adjustments.sharpness,
+    )
+    val adjusted = if (source.isProcessedFallback || tone.isDefault) filtered else {
+        rememberRenderedPreview(filtered to tone) { (drawn, tonal) -> PageEngine.tone(drawn, tonal) }
+            ?: return EditorPreview.Loading
     }
     return remember(adjusted) { EditorPreview.Ready(adjusted.asImageBitmap()) }
 }
 
 @Composable
-private fun <Request, Output> rememberRenderedPreview(request: Request, render: (Request) -> Output): Output? {
+private fun <Request, Output> rememberRenderedPreview(request: Request, render: suspend (Request) -> Output): Output? {
     val latestRequest by rememberUpdatedState(request)
     val latestRender by rememberUpdatedState(render)
     val result by produceState<Pair<Request, Output>?>(initialValue = null) {
@@ -193,8 +320,8 @@ private fun <Request, Output> rememberRenderedPreview(request: Request, render: 
 }
 
 /**
- * Uncropped rotated (+ optional filter) preview for the crop canvas, where the quad
- * overlay must sit on the full frame.
+ * The whole upright photo in the page's look for the crop canvas, where the outline must sit on the
+ * full frame: no crop, cleanup or tone.
  */
 @Composable
 internal fun rememberCropCanvasPreviewBitmap(
@@ -202,26 +329,22 @@ internal fun rememberCropCanvasPreviewBitmap(
     fallbackImagePath: String?,
     rotationDegrees: Int,
     selectedFilter: PageFilterPreset,
+    restoreWithAi: Boolean,
 ): State<ImageBitmap?> = produceState<ImageBitmap?>(
     initialValue = null,
     rawImagePath,
     fallbackImagePath,
     rotationDegrees,
     selectedFilter,
+    restoreWithAi,
 ) {
     value = withContext(Dispatchers.Default) {
         val sourcePath = rawImagePath ?: fallbackImagePath ?: return@withContext null
-        val rotatedBitmap = decodeEditorBitmap(
-            path = sourcePath,
-            userRotationDegrees = if (rawImagePath != null) rotationDegrees else 0,
-        ) ?: return@withContext null
-        val filteredBitmap = if (selectedFilter == PageFilterPreset.ORIGINAL) rotatedBitmap else
-            runCatchingCancellable { OpenCvPageFilterProcessor.apply(rotatedBitmap, selectedFilter) }
-                .getOrElse { rotatedBitmap }
-        if (filteredBitmap !== rotatedBitmap) {
-            rotatedBitmap.recycle()
-        }
-        filteredBitmap.asImageBitmap()
+        val rotation = if (rawImagePath != null) rotationDegrees else 0
+        val page = preparePreview(sourcePath, rotation, PageRecipe()) ?: return@withContext null
+        val drawn = page.drawnIn(selectedFilter, intensity = 1f, restoreWithAi)
+        if (drawn !== page.bitmap) page.bitmap.recycle()
+        drawn.asImageBitmap()
     }
 }
 
@@ -230,149 +353,24 @@ internal data class FilterPreviewState(
     val previews: Map<PageFilterPreset, ImageBitmap>,
 )
 
+/** Every look in [presets] as a small picture of the page. */
 @Composable
 internal fun rememberFilterPreviewBitmaps(
     source: EditorPreviewSource?,
     presets: List<PageFilterPreset> = PageFilterPreset.entries,
-): State<FilterPreviewState> = key(source, presets) {
+    restoreWithAi: Boolean,
+): State<FilterPreviewState> = key(source, presets, restoreWithAi) {
     produceState(initialValue = FilterPreviewState(isLoading = true, previews = emptyMap())) {
         if (source == null) return@produceState
-        val bitmap = source.bitmap
-        if (bitmap == null) {
-            value = FilterPreviewState(isLoading = false, previews = emptyMap())
-            return@produceState
-        }
         val previews = withContext(Dispatchers.Default) {
-            val previewBitmap = createFilterPreviewSource(bitmap)
-            try {
-                runCatchingCancellable { OpenCvPageFilterProcessor.applyAll(previewBitmap, presets, profile = source.profile) }
-                    .getOrDefault(emptyMap())
-                    .mapValues { (_, image) -> image.asImageBitmap() }
-            } finally {
-                if (previewBitmap !== bitmap) previewBitmap.recycle()
-            }
+            val page = source.page ?: return@withContext emptyMap<PageFilterPreset, ImageBitmap>()
+            runCatchingImageWork { PageEngine.drawThumbnails(page, presets, restoreWithAi) }
+                .getOrDefault(emptyMap())
+                .mapValues { (_, image) -> image.asImageBitmap() }
         }
         value = FilterPreviewState(isLoading = false, previews = previews)
     }
 }
-
-/**
- * Decodes raw (or processed fallback), applies user rotation and optional perspective crop.
- * Processed-only fallback is returned without re-cropping (pixels are already warped).
- * [flattenPage] flattens the cropped page the way saving does for book pages with AI page
- * restoration on, so the preview matches the saved page.
- */
-private fun buildCroppedUnfilteredPreview(
-    rawImagePath: String?,
-    fallbackImagePath: String?,
-    rotationDegrees: Int,
-    cropQuad: DocumentCornerQuad?,
-    flattenPage: Boolean = false,
-    maxDimension: Int = 1_600,
-): Bitmap? {
-    if (flattenPage && rawImagePath != null && cropQuad != null) {
-        val rotated = decodeEditorBitmap(rawImagePath, rotationDegrees, maxDimension) ?: return null
-        BookPageFlattening.flatten(rotated, cropQuad)?.let { flattened ->
-            rotated.recycle()
-            return flattened
-        }
-        rotated.recycle()
-    }
-    if (rawImagePath != null) {
-        val rotatedBitmap = decodeEditorBitmap(
-            path = rawImagePath,
-            userRotationDegrees = rotationDegrees,
-            maxDimension = maxDimension,
-        ) ?: return null
-        if (cropQuad == null) {
-            return rotatedBitmap
-        }
-        return runCatching {
-            PerspectiveBitmapTransform.correct(rotatedBitmap, cropQuad)
-        }.getOrElse {
-            rotatedBitmap
-        }.also { corrected ->
-            if (corrected !== rotatedBitmap) {
-                rotatedBitmap.recycle()
-            }
-        }
-    }
-
-    val fallbackPath = fallbackImagePath ?: return null
-    // Processed images already include crop + rotation; do not re-apply either.
-    return decodeEditorBitmap(
-        path = fallbackPath,
-        userRotationDegrees = 0,
-        maxDimension = maxDimension,
-    )
-}
-
-internal fun decodeEditorBitmap(
-    path: String,
-    userRotationDegrees: Int,
-    maxDimension: Int = 1_600,
-): Bitmap? {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeFile(path, bounds)
-    val sampleSize = calculatePreviewSampleSize(bounds.outWidth, bounds.outHeight, maxDimension)
-    val options = BitmapFactory.Options().apply {
-        inSampleSize = sampleSize
-        inPreferredConfig = Bitmap.Config.ARGB_8888
-    }
-    val decoded = BitmapFactory.decodeFile(path, options) ?: return null
-    val exifRotation = runCatching { ExifInterface(path).rotationDegrees }.getOrDefault(0)
-    val oriented = rotateBitmap(decoded, exifRotation + normalizeEditorRotation(userRotationDegrees))
-    if (oriented !== decoded) {
-        decoded.recycle()
-    }
-    return oriented
-}
-
-internal fun normalizeEditorRotation(rotationDegrees: Int): Int {
-    val normalized = rotationDegrees % 360
-    return if (normalized < 0) normalized + 360 else normalized
-}
-
-private fun calculatePreviewSampleSize(
-    width: Int,
-    height: Int,
-    maxDimension: Int,
-): Int {
-    var sampleSize = 1
-    var currentWidth = width
-    var currentHeight = height
-    while (currentWidth > maxDimension || currentHeight > maxDimension) {
-        currentWidth /= 2
-        currentHeight /= 2
-        sampleSize *= 2
-    }
-    return sampleSize.coerceAtLeast(1)
-}
-
-private fun createFilterPreviewSource(bitmap: Bitmap): Bitmap {
-    val longestEdge = maxOf(bitmap.width, bitmap.height)
-    if (longestEdge <= 320) {
-        return bitmap
-    }
-    val scale = 320f / longestEdge.toFloat()
-    val targetWidth = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
-    val targetHeight = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
-    return Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
-}
-
-private fun rotateBitmap(
-    bitmap: Bitmap,
-    rotationDegrees: Int,
-): Bitmap {
-    val normalizedRotation = normalizeEditorRotation(rotationDegrees)
-    if (normalizedRotation == 0) return bitmap
-    val matrix = Matrix().apply { postRotate(normalizedRotation.toFloat()) }
-    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
-}
-
-/** Saving flattens Book and Document pages when AI page restoration is on; previews do the same. */
-internal fun ScanPage.flattensWhenSaved(pageRestorationEnabled: Boolean, cropQuad: DocumentCornerQuad?): Boolean =
-    pageRestorationEnabled && BookPageFlattening.appliesTo(scanMode, cropQuad)
 
 /** Looks the filter pickers offer: AI looks only with AI page restoration on, plus the page's current look. */
 internal fun visibleFilterPresets(

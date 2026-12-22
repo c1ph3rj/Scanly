@@ -9,9 +9,8 @@ import kotlin.concurrent.withLock
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 
 /**
- * Process-wide access to the one [PageRestorer]. The filter code that renders looks is a plain
- * object used from the save pipeline and from editor previews, so the restorer lives here rather
- * than in Hilt. Calls are serialized: the restorer is not thread safe and its models are loaded once.
+ * Process-wide access to the one [PageRestorer], used by the page engine for saving and previews
+ * alike. It holds no settings: whether to restore a page is part of its recipe. Calls are serialized: the restorer is not thread safe and its models are loaded once.
  *
  * Every entry point returns null when the models are missing or rendering fails, and the caller
  * falls back to the classic look, so a page is never lost to a restoration error.
@@ -32,23 +31,11 @@ object PageRestoration {
     private var restorer: PageRestorer? = null
 
     /**
-     * The "Restore pages with AI" setting, mirrored here so the filter code (a plain object used by
-     * saving and by editor previews alike) makes the same choice everywhere. Kept in step by the
-     * Application and set again by the save pipeline before each page.
-     */
-    @Volatile
-    var enabled: Boolean = false
-
-    /** True when Auto and Document-mode pages should use the restoration models. */
-    val active: Boolean
-        get() = enabled && isAvailable
-
-    /**
-     * What Auto shows when restoration is active: document looks become [AUTO_AI_LOOK]; photos,
+     * What Auto shows with AI page restoration on: document looks become [AUTO_AI_LOOK]; photos,
      * screens and vivid prints keep the classic look Auto picked for them.
      */
     fun autoLook(classic: PageFilterPreset): PageFilterPreset =
-        if (active && classic in AI_REPLACES) AUTO_AI_LOOK else classic
+        if (isAvailable && classic in AI_REPLACES) AUTO_AI_LOOK else classic
 
     /** Called once from the Application; loads nothing until a page needs it. */
     fun install(context: Context) {
@@ -73,17 +60,18 @@ object PageRestoration {
         val context = appContext ?: return null
         if (!isAvailable) return null
         return lock.withLock {
-            try {
-                val active = restorer ?: PageRestorer(context).also { restorer = it }
-                block(active)
-            } catch (error: OutOfMemoryError) {
-                Log.w(TAG, "Page restoration ran out of memory", error)
-                null
-            } catch (error: Exception) {
-                Log.w(TAG, "Page restoration failed", error)
-                null
-            }
+            orNull { block(restorer ?: PageRestorer(context).also { restorer = it }) }
         }
+    }
+
+    private inline fun <T> orNull(work: () -> T): T? = try {
+        work()
+    } catch (error: OutOfMemoryError) {
+        Log.w(TAG, "Page restoration ran out of memory", error)
+        null
+    } catch (error: Exception) {
+        Log.w(TAG, "Page restoration failed", error)
+        null
     }
 
     /** Closes the models when no page is being restored; they load again on the next use. Never blocks. */
@@ -97,19 +85,36 @@ object PageRestoration {
         }
     }
 
+    /**
+     * The model's answer for a page. Every AI look, strength and size of that page is drawn from it,
+     * so callers that draw more than once keep it.
+     */
+    fun predictMaps(source: Bitmap): FloatArray? = withRestorer { it.predictMaps(source) }
+
     /** Renders an AI look, blended with the page by [intensity] (1 = as designed, 0 = unchanged). */
-    fun renderLook(source: Bitmap, preset: PageFilterPreset, intensity: Float = 1f): Bitmap? {
+    fun renderLook(
+        source: Bitmap,
+        preset: PageFilterPreset,
+        intensity: Float = 1f,
+        maps: () -> FloatArray? = { predictMaps(source) },
+    ): Bitmap? {
         val look = preset.restorationLook ?: return null
-        return withRestorer { it.look(source, look) }?.let { blendIntensity(source, it, intensity) }
+        val prediction = maps() ?: return null
+        // Drawing needs no model, so other pages can use them meanwhile.
+        return orNull { blendIntensity(source, RestorationLooks.draw(source, prediction, look), intensity) }
     }
 
-    /** Renders several AI looks of one page with a single pass of the map model (filter thumbnails). */
-    fun renderLooks(source: Bitmap, presets: List<PageFilterPreset>): Map<PageFilterPreset, Bitmap> {
+    /** Renders several AI looks of one page from the same [maps] (filter thumbnails). */
+    fun renderLooks(
+        source: Bitmap,
+        presets: List<PageFilterPreset>,
+        maps: () -> FloatArray? = { predictMaps(source) },
+    ): Map<PageFilterPreset, Bitmap> {
         val looks = presets.mapNotNull { preset -> preset.restorationLook?.let { preset to it } }
         if (looks.isEmpty()) return emptyMap()
-        return withRestorer { restorer ->
-            val maps = restorer.predictMaps(source)
-            looks.associate { (preset, look) -> preset to restorer.renderLook(source, maps, look) }
+        val prediction = maps() ?: return emptyMap()
+        return orNull {
+            looks.associate { (preset, look) -> preset to RestorationLooks.draw(source, prediction, look) }
         }.orEmpty()
     }
 
@@ -143,20 +148,23 @@ object PageRestoration {
         if (t == 1f || source.width != rendered.width || source.height != rendered.height) return rendered
         val w = rendered.width
         val h = rendered.height
-        val a = IntArray(w * h).also { source.getPixels(it, 0, w, 0, 0, w, h) }
-        val b = IntArray(w * h).also { rendered.getPixels(it, 0, w, 0, 0, w, h) }
-        for (i in b.indices) {
-            val p = a[i]
-            val q = b[i]
-            fun mix(shift: Int): Int {
-                val s = p shr shift and 255
-                val r = q shr shift and 255
-                return (s + (r - s) * t).toInt().coerceIn(0, 255)
+        val a = source.pixels()
+        val b = rendered.pixels()
+        rows(h) { y ->
+            for (i in y * w until (y + 1) * w) {
+                val p = a[i]
+                val q = b[i]
+                b[i] = (255 shl 24) or (mix(p, q, 16, t) shl 16) or (mix(p, q, 8, t) shl 8) or mix(p, q, 0, t)
             }
-            b[i] = (255 shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
         }
         rendered.recycle()
-        return Bitmap.createBitmap(b, w, h, Bitmap.Config.ARGB_8888)
+        return bitmapOf(b, w, h)
+    }
+
+    private fun mix(from: Int, to: Int, shift: Int, t: Float): Int {
+        val s = from shr shift and 255
+        val r = to shr shift and 255
+        return (s + (r - s) * t).toInt().coerceIn(0, 255)
     }
 }
 

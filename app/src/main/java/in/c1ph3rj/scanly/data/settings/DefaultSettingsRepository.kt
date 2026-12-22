@@ -99,6 +99,15 @@ class DefaultSettingsRepository @Inject constructor(
     override suspend fun getPageRestorationEnabled(): Boolean =
         safeData.first()[pageRestorationEnabledKey] ?: false
 
+    override fun observeStraightenTextEnabled(): Flow<Boolean> =
+        safeData.map { preferences -> preferences[straightenTextEnabledKey] ?: true }
+
+    override suspend fun setStraightenTextEnabled(enabled: Boolean): ScanlyResult<Unit> =
+        updateBooleanPreference(straightenTextEnabledKey, enabled)
+
+    override suspend fun getStraightenTextEnabled(): Boolean =
+        safeData.first()[straightenTextEnabledKey] ?: true
+
     override fun observeOcrEngine(): Flow<OcrEngine> =
         safeData.map { preferences -> ocrEngineFromStorage(preferences[ocrEngineKey]) }
 
@@ -330,6 +339,7 @@ class DefaultSettingsRepository @Inject constructor(
         val automaticModelSelectionKey = booleanPreferencesKey("automatic_document_model_selection")
         val documentGateEnabledKey = booleanPreferencesKey("document_gate_enabled")
         val pageRestorationEnabledKey = booleanPreferencesKey("page_restoration_enabled")
+        val straightenTextEnabledKey = booleanPreferencesKey("straighten_text_enabled")
         val ocrEngineKey = stringPreferencesKey("ocr_engine")
         const val licensesAssetPath = "settings/licenses.json"
         const val developerWebsite = ""

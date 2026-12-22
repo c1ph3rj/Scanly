@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">ไม่มีข้อมูลเวอร์ชัน</string>
     <string name="settings_pick_the_detector_that_fits">เลือกตัวตรวจจับที่เหมาะกับอุปกรณ์และการใช้งานของคุณ</string>
     <string name="settings_choose">เลือก %1$s</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">แม่นยำที่สุด · รองรับได้กว้างที่สุด</string>
     <string name="settings_higher_accuracy_best_after_capture">แม่นยำกว่า · เหมาะกับหลังถ่าย</string>
     <string name="settings_balanced_speed_and_accuracy">สมดุลระหว่างความเร็วและความแม่นยำ</string>
     <string name="settings_fastest_ideal_for_live_camera">เร็วที่สุด · เหมาะกับการดูตัวอย่างกล้องแบบสด</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">ตำแหน่งบันทึกและการล้างข้อมูล</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · มากกว่า 100 ภาษา (ทดลอง)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · ภาษาที่ใช้อักษรละติน</string>
+    <string name="settings_ml_kit_state_ready">พร้อมใช้งาน</string>
+    <string name="settings_ml_kit_state_not_downloaded">ยังไม่ได้ดาวน์โหลด</string>
+    <string name="settings_ml_kit_state_downloading">กำลังดาวน์โหลด…</string>
+    <string name="settings_ml_kit_state_failed">เตรียม ML Kit ไม่สำเร็จ</string>
+    <string name="settings_ml_kit_state_unavailable">ต้องใช้บริการ Google Play ซึ่งไม่มีหรือเป็นเวอร์ชันเก่าในโทรศัพท์เครื่องนี้</string>
+    <string name="settings_ml_kit_download">ดาวน์โหลด ML Kit</string>
+    <string name="settings_ml_kit_try_again">ลองดาวน์โหลด ML Kit อีกครั้ง</string>
+    <string name="settings_ml_kit_download_description">บริการ Google Play จะดาวน์โหลดเพียงครั้งเดียว และยังคงอ่านหน้าในโทรศัพท์เครื่องนี้</string>
     <string name="settings_gate_off">%1$s · ปิดตัวคัดกรอง</string>
     <string name="settings_gate_on">%1$s · เปิดตัวคัดกรอง</string>
     <string name="settings_manual_models">เลือกโมเดลเอง</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"รูปภาพหน้าพร้อมขอบเขตข้อความ %1$s"</string>
     <string name="page_text_read_with_indra_ocr">"อ่านด้วย Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">"อ่านด้วย ML Kit (Indra OCR ไม่สามารถอ่านหน้านี้ได้)"</string>
+    <string name="page_text_waiting_for_ml_kit">กำลังรอ ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly จะอ่านหน้านี้เมื่อดาวน์โหลด ML Kit เสร็จแล้ว โดยต้องเชื่อมต่ออินเทอร์เน็ตเพียงครั้งเดียว</string>
+    <string name="page_text_ml_kit_needs_play_services">การอ่านหน้านี้ต้องใช้ ML Kit ซึ่งมาจากบริการ Google Play แต่โทรศัพท์เครื่องนี้ไม่มีบริการดังกล่าวหรือเป็นเวอร์ชันเก่า</string>
     <string name="page_text_edited">"แก้ไข"</string>
     <string name="page_text_read_again">"อ่านอีกครั้ง"</string>
     <string name="page_text_photos_and_handwriting_may_not">"ภาพถ่ายและลายมือต้องไม่มีข้อความที่พิมพ์ให้อ่านได้ การสแกนที่คมชัดกว่าและมีแสงสว่างเพียงพอมักจะช่วยได้"</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"ย่อ"</string>
     <string name="document_corner_model_standard">"มาตรฐาน"</string>
     <string name="document_corner_model_high">"สูง"</string>
-    <string name="document_corner_model_accurate">"แม่น"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"สแกนด้วยวันที่และเวลา"</string>
     <string name="document_title_format_scan_date_time">"สแกน · วันที่และเวลา"</string>
@@ -2124,4 +2133,12 @@
     <string name="filter_ai_sharpen_title">AI เพิ่มความคมชัด</string>
     <string name="filter_ai_sharpen_summary">แก้ไขข้อความที่เบลอหรือไม่โฟกัส การบันทึกจะใช้เวลานานขึ้นไม่กี่วินาที</string>
     <string name="filter_ai_sharpen_already_sharp">หน้านี้คมชัดอยู่แล้ว AI เพิ่มความคมชัดจึงไม่เปลี่ยนแปลงหน้านี้</string>
+    <string name="page_straighten_title">ปรับข้อความให้ตรง</string>
+    <string name="page_straighten_summary">ปรับข้อความพิมพ์ที่เอียงให้ตรง หน้าที่ไม่มีบรรทัดพิมพ์ชัดเจนจะคงเดิม</string>
+    <string name="settings_straighten_text_summary">ปรับข้อความพิมพ์ที่เอียงในหน้าใหม่ให้ตรง คุณเปลี่ยนค่านี้สำหรับแต่ละหน้าได้ในปรับ</string>
+    <string name="settings_could_not_update_straighten_text">อัปเดตการปรับข้อความให้ตรงไม่ได้</string>
+    <string name="page_show_through_title">ลบรอยพิมพ์ทะลุหลัง</string>
+    <string name="page_show_through_summary">ทำให้รอยพิมพ์จากด้านหลังของหน้าจางลง ลายดินสอที่จางมากอาจจางลงด้วย</string>
+    <string name="pdf_match_margins_title">ปรับขอบหน้าให้ตรงกัน</string>
+    <string name="pdf_match_margins_summary">จัดข้อความในหน้าที่คล้ายกันให้ตรงกัน หน้าที่บันทึกไว้จะไม่เปลี่ยนแปลง</string>
 </resources>

@@ -4,7 +4,7 @@ Scanly reads the text on each page on the phone and stores it for search, the Te
 
 | Engine | Code | Notes |
 | --- | --- | --- |
-| ML Kit (fallback) | `data/text/MlKitPageTextRecognizer.kt` | Google ML Kit text recognition, bundled with the app. |
+| ML Kit (fallback) | `data/text/MlKitPageTextRecognizer.kt` | Google ML Kit text recognition. Not in the APK: Google Play services download its Latin model once, then it runs on the phone. |
 | Indra OCR (default when its models are in the build) | `data/text/indra/` | LiteRT detection, orientation, script and recognition models with OpenCV preprocessing, from `assets/models/indra/`. Multi-script (base, CJK, right-to-left and world recognizers). Slower than ML Kit. |
 
 The engine is chosen in Settings (`ocr_engine` DataStore key; with no choice saved, `INDRA` when the build ships its models, otherwise `ML_KIT`). `SelectablePageTextRecognizer` is the only recognizer the repository sees. It reads the selected engine for every page, so a change applies to the next page read, and it runs the fallback rules below. `DefaultPageTextRepository.recognizeSource` stores the result and its provenance.
@@ -25,7 +25,17 @@ Reading a page never fails because of Indra. When Indra is selected, the first m
 7. **Indra returns text:** store it as an Indra read.
 8. **ML Kit fails on a fallback path:** the error propagates, the repository stores the page as "no text", and Indra is not retried for that page.
 
+9. **ML Kit is needed but not downloaded** (rules 1 to 6): the page is stored as waiting, reason `ML_KIT_NOT_READY`; see below. Rule 7 never touches ML Kit or starts its download.
+
 A cancelled read (the worker stops, or the screen goes away) is not a failure. It clears the in-flight mark and is rethrown.
+
+## ML Kit download
+
+- `MlKitModule` follows the model through Google Play services' `ModuleInstallClient`: ready, not downloaded, downloading, failed, or unavailable (no usable Google Play services). The manifest's `com.google.mlkit.vision.DEPENDENCIES` = `ocr` lets Google Play fetch it at install. Otherwise the first page that needs ML Kit, or choosing ML Kit in Settings, starts the download.
+- Checks and requests are time-limited, only one download runs at a time, and after a failure pages ask again only after 10 minutes. Settings and **Try again** on the Text screen retry at once.
+- A waiting row counts as up to date, so the indexer does not loop on it. A page whose image did not change keeps the text it had. If Indra found nothing, that empty result is kept and still waits.
+- `MlKitWaitingPages` marks the waiting rows stale once and enqueues indexing when the download finishes. It also checks at app start and at the start of an indexing run, only if a page waits.
+- Without Google Play services, pages are read with Indra only.
 
 ## Crash guard
 
@@ -61,9 +71,9 @@ Each `page_texts` row records how its text was read (Room schema v11):
 
 | Column | Meaning |
 | --- | --- |
-| `engine` | Engine whose text is stored: `ML_KIT` or `INDRA`. NULL when recognition threw or the page had no image. |
+| `engine` | Engine whose text is stored: `ML_KIT` or `INDRA`. NULL when recognition threw, the page had no image, or it only waits for ML Kit. |
 | `requestedEngine` | Engine selected when the page was read. |
-| `fallbackReason` | Why ML Kit read a page that asked for Indra (`INDRA_FAILED`, `INDRA_EMPTY`, `INDRA_TIMEOUT`, `INDRA_UNAVAILABLE`, `INDRA_SUSPENDED`). NULL when the requested engine read the page. |
+| `fallbackReason` | Why ML Kit read a page that asked for Indra (`INDRA_FAILED`, `INDRA_EMPTY`, `INDRA_TIMEOUT`, `INDRA_UNAVAILABLE`, `INDRA_SUSPENDED`), or that ML Kit is awaited (`ML_KIT_NOT_READY`). NULL when the requested engine read the page. |
 
 `MIGRATION_10_11` adds the columns and marks existing non-blank rows as ML Kit reads, since every earlier read used ML Kit. Blank rows stay NULL.
 
@@ -76,7 +86,7 @@ The Text screen maps folded word-prefix matches back to the original OCR text. `
 ## Re-reading existing pages
 
 - **Re-read existing pages** appears under the engine selector in Settings when live pages have a text row that the selected engine did not produce (read by the other engine, or nothing recognized). It is disabled while the indexer is working ("Reading text… N pages left").
-- Pages that the selected engine already failed on or found empty (`INDRA_FAILED`, `INDRA_EMPTY`) are skipped, because reading them again would fall back again. Pages skipped because of a pause or time limit are still offered.
+- Pages that the selected engine already failed on or found empty (`INDRA_FAILED`, `INDRA_EMPTY`) are skipped, because reading them again would fall back again. Pages skipped because of a pause or time limit are still offered. Pages waiting for ML Kit are not offered for ML Kit, which reads them by itself.
 - Tapping it asks for confirmation. Confirming runs `rereadPagesNotReadWith`, which marks the matching rows stale (`sourceUpdatedAtMillis = -1`) and enqueues `TextIndexWorker` through `TextIndexScheduler`. The worker runs only while the battery is not low.
 - Switching the engine shows the same confirmation once. Nothing is re-read without confirmation.
 - The re-read uses the normal indexing pipeline: text the user edited (`userText`) is kept, and the action is one-shot, so a page that falls back to ML Kit is not retried automatically.
@@ -93,6 +103,9 @@ The Text screen maps folded word-prefix matches back to the original OCR text. `
 | --- | --- |
 | `data/text/PageTextRecognizer.kt` | Recognizer interface |
 | `data/text/MlKitPageTextRecognizer.kt` | ML Kit engine; `RecognizedPage` is defined alongside it |
+| `data/text/MlKitModule.kt`, `PlayServicesMlKitInstaller.kt` | State and download of the ML Kit model |
+| `data/text/MlKitWaitingPages.kt` | Queues waiting pages when ML Kit is ready |
+| `data/text/PageTextRow.kt` | Builds the stored row; keeps text and edits |
 | `data/text/indra/IndraPageTextRecognizer.kt` | Indra pipeline and model loading |
 | `data/text/SelectablePageTextRecognizer.kt` | Engine choice, fallback ladder, breaker, time limit, idle release |
 | `data/text/IndraCrashGuard.kt` | Crash guard rules and SharedPreferences store |

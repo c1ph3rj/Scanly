@@ -10,10 +10,11 @@ import `in`.c1ph3rj.scanly.core.common.AppStrings
 import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
 import `in`.c1ph3rj.scanly.core.ui.ThumbnailCache
 import `in`.c1ph3rj.scanly.data.text.IcuRomanizer
+import `in`.c1ph3rj.scanly.data.text.MlKitWaitingPages
 import `in`.c1ph3rj.scanly.data.text.TextIndexScheduler
 import `in`.c1ph3rj.scanly.domain.search.SearchTextDeriver
-import `in`.c1ph3rj.scanly.domain.repository.SettingsRepository
 import `in`.c1ph3rj.scanly.domain.usecase.PurgeExpiredTrashUseCase
+import `in`.c1ph3rj.scanly.feature.editor.EditorPreviewCache
 import `in`.c1ph3rj.scanly.feature.tools.ToolArtCache
 import `in`.c1ph3rj.scanly.feature.widget.ScanlyWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
@@ -27,10 +28,10 @@ import javax.inject.Inject
 class ScanlyApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var textIndexScheduler: Lazy<TextIndexScheduler>
+    @Inject lateinit var mlKitWaitingPages: Lazy<MlKitWaitingPages>
     @Inject lateinit var purgeExpiredTrash: Lazy<PurgeExpiredTrashUseCase>
     @Inject lateinit var thumbnailCache: Lazy<ThumbnailCache>
     @Inject lateinit var widgetUpdater: Lazy<ScanlyWidgetUpdater>
-    @Inject lateinit var settingsRepository: Lazy<SettingsRepository>
 
     override fun onCreate() {
         super.onCreate()
@@ -39,10 +40,6 @@ class ScanlyApplication : Application(), Configuration.Provider {
         AppStrings.init(this)
         // Only records the context; the page restoration models load when a page first needs them.
         PageRestoration.install(this)
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            // Auto's look and previews follow the AI page restoration setting as it changes.
-            settingsRepository.get().observePageRestorationEnabled().collect { PageRestoration.enabled = it }
-        }
         // Before the indexer runs, so derived text gets English-spelling keys from the start.
         SearchTextDeriver.romanizer = IcuRomanizer()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -50,6 +47,7 @@ class ScanlyApplication : Application(), Configuration.Provider {
             delay(StartupMaintenanceDelayMillis)
             widgetUpdater.get().start()
             textIndexScheduler.get().start()
+            mlKitWaitingPages.get().start()
             purgeExpiredTrash.get().invoke()
         }
     }
@@ -64,6 +62,7 @@ class ScanlyApplication : Application(), Configuration.Provider {
         // The UI is no longer visible: let go of decoded tool pictures; they reload on demand.
         if (level >= TRIM_MEMORY_UI_HIDDEN) {
             ToolArtCache.clear()
+            EditorPreviewCache.clear()
             // Frees the restoration models' working memory unless a page is being restored right now.
             PageRestoration.releaseIfIdle()
         }

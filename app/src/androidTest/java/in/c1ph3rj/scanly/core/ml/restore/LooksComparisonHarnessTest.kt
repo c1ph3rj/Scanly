@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import `in`.c1ph3rj.scanly.core.engine.PageLooks
 import `in`.c1ph3rj.scanly.core.processing.OpenCvPageFilterProcessor
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import org.junit.Assume.assumeTrue
@@ -14,7 +15,7 @@ import java.io.File
 
 /**
  * DEV HARNESS: renders every page in `<app external files>/looks_in/` with Scanly's classic looks and
- * the AI looks (also after Flatten), through the app's real filter code, into `looks_out/`, so the
+ * the AI looks (also after Flatten), through the page engine's looks, into `looks_out/`, so the
  * pages can be scored off the device (OCR). Skipped unless `-e looksHarness 1`:
  *
  * ```
@@ -45,10 +46,11 @@ class LooksComparisonHarnessTest {
             for ((tag, source) in listOf("" to page, "flat_" to flat)) {
                 if (source == null) continue
                 if (tag.isNotEmpty()) save(source, File(output, "${file.nameWithoutExtension}__flat_ORIGINAL.jpg"))
+                val profile = OpenCvPageFilterProcessor.analyze(source)
                 for (preset in presets) {
-                    val applied = OpenCvPageFilterProcessor.applyWithResolvedPreset(source, preset)
-                    save(applied.bitmap, File(output, "${file.nameWithoutExtension}__$tag${preset.name}.jpg"))
-                    applied.bitmap.recycle()
+                    val drawn = PageLooks.draw(source, preset) { profile }
+                    save(drawn.bitmap, File(output, "${file.nameWithoutExtension}__$tag${preset.name}.jpg"))
+                    drawn.bitmap.recycle()
                 }
             }
             Log.i(TAG, "${index + 1}/${files.size} ${file.name}")

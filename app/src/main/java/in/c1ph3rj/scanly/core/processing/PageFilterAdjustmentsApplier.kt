@@ -2,7 +2,6 @@ package `in`.c1ph3rj.scanly.core.processing
 
 import android.graphics.Bitmap
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
-import org.opencv.android.OpenCVLoader
 import org.opencv.android.Utils
 import org.opencv.core.Core
 import org.opencv.core.Mat
@@ -15,23 +14,20 @@ import kotlin.math.abs
  * Applies user filter customizations after a [PageFilterPreset] has been rendered.
  */
 object PageFilterAdjustmentsApplier {
-    @Volatile
-    private var initialized = false
+    /** Whether [adjustments] change the page here. Intensity belongs to the look, not to these. */
+    fun changesTone(adjustments: PageFilterAdjustments): Boolean = with(adjustments.sanitized()) {
+        abs(brightness) > 0.001f || abs(contrast) > 0.001f || abs(saturation) > 0.001f || sharpness > 0.001f
+    }
 
     fun apply(
         sourceBitmap: Bitmap,
         adjustments: PageFilterAdjustments,
     ): Bitmap {
         val sanitized = adjustments.sanitized()
-        // Intensity is consumed by the filter engine; only tonal tweaks are applied here.
-        val hasTonalChanges = abs(sanitized.brightness) > 0.001f ||
-            abs(sanitized.contrast) > 0.001f ||
-            abs(sanitized.saturation) > 0.001f ||
-            sanitized.sharpness > 0.001f
-        if (!hasTonalChanges) {
+        if (!changesTone(sanitized)) {
             return sourceBitmap.copy(Bitmap.Config.ARGB_8888, false)
         }
-        ensureInitialized()
+        OpenCvRuntime.ensureLoaded()
 
         val sourceRgba = Mat()
         val working = Mat()
@@ -123,13 +119,4 @@ object PageFilterAdjustmentsApplier {
     }
 
     private const val MID_GRAY = 128.0
-
-    private fun ensureInitialized() {
-        if (initialized) return
-        synchronized(this) {
-            if (initialized) return
-            check(OpenCVLoader.initLocal()) { "OpenCV could not be initialized." }
-            initialized = true
-        }
-    }
 }

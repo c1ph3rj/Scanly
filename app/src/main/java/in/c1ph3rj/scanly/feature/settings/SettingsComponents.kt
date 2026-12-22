@@ -101,7 +101,6 @@ private val DocumentCornerModel.description: String
         DocumentCornerModel.LITE -> appString(R.string.settings_fastest_ideal_for_live_camera)
         DocumentCornerModel.STANDARD -> appString(R.string.settings_balanced_speed_and_accuracy)
         DocumentCornerModel.HIGH -> appString(R.string.settings_higher_accuracy_best_after_capture)
-        DocumentCornerModel.ACCURATE -> appString(R.string.settings_highest_accuracy_maximum_compatibility)
     }
 
 @Composable

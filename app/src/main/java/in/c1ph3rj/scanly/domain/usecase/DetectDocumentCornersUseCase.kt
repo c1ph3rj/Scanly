@@ -4,7 +4,7 @@ import `in`.c1ph3rj.scanly.core.common.ScanlyError
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
-import `in`.c1ph3rj.scanly.domain.processing.PageImageProcessor
+import `in`.c1ph3rj.scanly.domain.processing.DocumentEngine
 import javax.inject.Inject
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.common.appString
@@ -13,7 +13,7 @@ import `in`.c1ph3rj.scanly.core.common.appString
  * Runs still-image AI document detection and returns a crop quad in rotated image space.
  */
 class DetectDocumentCornersUseCase @Inject constructor(
-    private val pageImageProcessor: PageImageProcessor,
+    private val documentEngine: DocumentEngine,
 ) {
     suspend operator fun invoke(
         rawImagePath: String,
@@ -21,7 +21,7 @@ class DetectDocumentCornersUseCase @Inject constructor(
         scanMode: ScanMode = ScanMode.DOCUMENT,
     ): ScanlyResult<DocumentCornerQuad> {
         return runCatching {
-            pageImageProcessor.detectDocumentCorners(
+            documentEngine.findOutline(
                 rawImagePath = rawImagePath,
                 rotationDegrees = rotationDegrees,
                 scanMode = scanMode,

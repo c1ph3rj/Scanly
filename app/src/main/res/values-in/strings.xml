@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">Versi tidak tersedia</string>
     <string name="settings_pick_the_detector_that_fits">Pilih detektor yang sesuai dengan perangkat dan alur kerja ini.</string>
     <string name="settings_choose">"Pilih %1$s"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">Akurasi tertinggi · kompatibilitas maksimal</string>
     <string name="settings_higher_accuracy_best_after_capture">Akurasi lebih tinggi · terbaik setelah pengambilan</string>
     <string name="settings_balanced_speed_and_accuracy">Kecepatan dan akurasi seimbang</string>
     <string name="settings_fastest_ideal_for_live_camera">Tercepat · ideal untuk pratinjau kamera langsung</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">Lokasi simpan &amp; pembersihan</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ bahasa (eksperimental)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · bahasa beraksara Latin</string>
+    <string name="settings_ml_kit_state_ready">Siap digunakan</string>
+    <string name="settings_ml_kit_state_not_downloaded">Belum didownload</string>
+    <string name="settings_ml_kit_state_downloading">Mendownload…</string>
+    <string name="settings_ml_kit_state_failed">Tidak dapat menyiapkan ML Kit</string>
+    <string name="settings_ml_kit_state_unavailable">Memerlukan layanan Google Play, yang tidak ada atau sudah usang di ponsel ini</string>
+    <string name="settings_ml_kit_download">Download ML Kit</string>
+    <string name="settings_ml_kit_try_again">Coba download ML Kit lagi</string>
+    <string name="settings_ml_kit_download_description">Layanan Google Play mendownloadnya satu kali saja. Halaman tetap dibaca di ponsel ini.</string>
     <string name="settings_gate_off">%1$s · Pemeriksaan nonaktif</string>
     <string name="settings_gate_on">%1$s · Pemeriksaan aktif</string>
     <string name="settings_manual_models">Model manual</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"Gambar halaman dengan %1$s area teks"</string>
     <string name="page_text_read_with_indra_ocr">"Dibaca dengan Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Dibaca dengan ML Kit (Indra OCR tidak dapat membaca halaman ini)</string>
+    <string name="page_text_waiting_for_ml_kit">Menunggu ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly akan membaca halaman ini setelah ML Kit selesai didownload. Koneksi internet hanya diperlukan satu kali.</string>
+    <string name="page_text_ml_kit_needs_play_services">Membaca halaman ini memerlukan ML Kit, yang disediakan oleh layanan Google Play. Layanan itu tidak ada atau sudah usang di ponsel ini.</string>
     <string name="page_text_edited">Diedit</string>
     <string name="page_text_read_again">Baca ulang</string>
     <string name="page_text_photos_and_handwriting_may_not">Foto dan tulisan tangan mungkin tidak berisi teks cetak yang terbaca. Pindaian yang lebih tajam dan terang biasanya membantu.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">Ringan</string>
     <string name="document_corner_model_standard">Standar</string>
     <string name="document_corner_model_high">Tinggi</string>
-    <string name="document_corner_model_accurate">Akurat</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">Pindaian dengan tanggal dan waktu</string>
     <string name="document_title_format_scan_date_time">Pindaian · tanggal &amp; waktu</string>
@@ -2124,4 +2133,12 @@
     <string name="filter_ai_sharpen_title">Pertajam AI</string>
     <string name="filter_ai_sharpen_summary">Memperbaiki teks yang buram atau tidak fokus. Penyimpanan beberapa detik lebih lama.</string>
     <string name="filter_ai_sharpen_already_sharp">Halaman ini sudah tajam, jadi Pertajam AI tidak mengubahnya.</string>
+    <string name="page_straighten_title">Luruskan teks</string>
+    <string name="page_straighten_summary">Meluruskan teks cetak yang miring. Halaman tanpa baris cetak yang jelas tidak diubah.</string>
+    <string name="settings_straighten_text_summary">Meluruskan teks cetak yang miring pada halaman baru. Anda dapat mengubahnya untuk tiap halaman di Sesuaikan.</string>
+    <string name="settings_could_not_update_straighten_text">Tidak dapat memperbarui pelurusan teks.</string>
+    <string name="page_show_through_title">Hapus bayangan sisi belakang</string>
+    <string name="page_show_through_summary">Memudarkan cetakan dari sisi belakang halaman. Pensil yang sangat tipis mungkin ikut memudar.</string>
+    <string name="pdf_match_margins_title">Samakan margin halaman</string>
+    <string name="pdf_match_margins_summary">Menyejajarkan teks pada halaman yang serupa. Halaman tersimpan Anda tidak berubah.</string>
 </resources>

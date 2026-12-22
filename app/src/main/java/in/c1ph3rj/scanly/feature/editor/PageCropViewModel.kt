@@ -7,12 +7,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.core.editing.CropHandle
 import `in`.c1ph3rj.scanly.core.editing.CropQuadEditor
+import `in`.c1ph3rj.scanly.core.engine.PagePhotos
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.NormalizedPoint
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.usecase.DetectDocumentCornersUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObservePageRestorationEnabledUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObservePageUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.UpdatePageEditsUseCase
 import kotlinx.coroutines.channels.Channel
@@ -38,6 +40,8 @@ data class PageCropUiState(
     val isDetecting: Boolean = false,
     val hasUnsavedChanges: Boolean = false,
     val missingPage: Boolean = false,
+    /** AI page restoration (beta) setting: Auto may show the AI look. */
+    val pageRestorationEnabled: Boolean = false,
 )
 
 sealed interface PageCropEvent {
@@ -58,6 +62,7 @@ class PageCropViewModel @Inject constructor(
     private val observePageUseCase: ObservePageUseCase,
     private val updatePageEditsUseCase: UpdatePageEditsUseCase,
     private val detectDocumentCornersUseCase: DetectDocumentCornersUseCase,
+    observePageRestorationEnabledUseCase: ObservePageRestorationEnabledUseCase,
 ) : ViewModel() {
     private val pageId: String = checkNotNull(savedStateHandle[PageCropDestination.pageIdArgument])
 
@@ -69,6 +74,11 @@ class PageCropViewModel @Inject constructor(
     val events: Flow<PageCropEvent> = _events.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            observePageRestorationEnabledUseCase().collectLatest { enabled ->
+                _uiState.update { it.copy(pageRestorationEnabled = enabled) }
+            }
+        }
         viewModelScope.launch {
             observePageUseCase(pageId).collectLatest { page ->
                 _uiState.update { current ->
@@ -216,14 +226,14 @@ class PageCropViewModel @Inject constructor(
             current.copy(
                 cropQuad = rotatedCurrentQuad,
                 referenceCropQuad = rotatedReferenceQuad,
-                rotationDegrees = normalizeEditorRotation(current.rotationDegrees + rotationDelta),
+                rotationDegrees = PagePhotos.normalizeRotation(current.rotationDegrees + rotationDelta),
                 hasUnsavedChanges = true,
             )
         }
     }
 
     private fun resolveInitialRotation(page: ScanPage): Int {
-        val normalizedRotation = normalizeEditorRotation(page.rotationDegrees)
+        val normalizedRotation = PagePhotos.normalizeRotation(page.rotationDegrees)
         return if (page.processingState == PageProcessingState.CAPTURED && normalizedRotation % 180 != 0) {
             0
         } else {

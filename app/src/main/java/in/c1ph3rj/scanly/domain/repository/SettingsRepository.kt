@@ -58,6 +58,13 @@ interface SettingsRepository {
 
     suspend fun getPageRestorationEnabled(): Boolean
 
+    /** Whether new pages get their tilted text levelled. On by default; each page can change it in Adjust. */
+    fun observeStraightenTextEnabled(): Flow<Boolean>
+
+    suspend fun setStraightenTextEnabled(enabled: Boolean): ScanlyResult<Unit>
+
+    suspend fun getStraightenTextEnabled(): Boolean
+
     fun observeOcrEngine(): Flow<OcrEngine>
 
     suspend fun setOcrEngine(engine: OcrEngine): ScanlyResult<Unit>

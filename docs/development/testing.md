@@ -22,11 +22,12 @@ For edge-to-edge changes, check Welcome, Settings › Language, and the full-scr
 
 ## Unit tests (`app/src/test/`)
 
-**150 JVM test source files** (137 test classes; the rest are in-memory fakes and helpers) cover core logic:
+**163 JVM test source files** (150 test classes; the rest are in-memory fakes and helpers) cover core logic:
 
 | Area | Test files |
 | --- | --- |
 | ML / geometry | `DocumentCornerQuadTest`, `DocumentQuadPolicyTest`, `DocumentGatePolicyTest`, `CornerRegressionDecoderTest`, `BookPageQuadAnalyzerTest`, `AutomaticDocumentModelSelectionPolicyTest`, `PerspectiveQuadMathTest`, `CropQuadEditorTest` |
+| Page engine | `PagePipelineTest` (step order, failures, cancellation, who releases which image), `PageRecipeTest`, `PagePhotosTest` |
 | Processing | `AdaptivePageFilterTuningTest`, `PageFilterPresetTest`, `PageFilterAdjustmentsTest` |
 | Camera | `CaptureStabilityTrackerTest`, `DocumentGateStabilityTrackerTest`, `StableCornerSelectorTest`, `CaptureFrameQualityAnalyzerTest`, `CameraOverlayMapperTest`, `CameraPermissionSupportTest`, `ScanSessionScreenTest` |
 | UI / layout | `AdaptiveLayoutTest`, `PreviewImageSizerTest`, `ZoomableImageStateTest`, `ToolArtDecodeWidthTest`, `OnboardingLayoutModeTest`, `WelcomeLanguageMatchTest` (welcome-screen language search) |
@@ -62,6 +63,8 @@ app/src/test/java/in/c1ph3rj/scanly/{matching/package}/YourTest.kt
 | `WelcomeScreenTest.kt` | Welcome screen: logo and phone-language default, language pick and search, one- and two-pane layouts at phone, small-phone, landscape and tablet sizes, flow order and Back |
 | `OnboardingScreenTest.kt` | Compose UI test for onboarding screen |
 | `OpenCvPageFilterProcessorTest.kt` | Device-side OpenCV filter engine checks (flatten, color marks, preview/save parity) |
+| `PageEngineTest.kt` | The page engine on generated photos: the editor's phase-by-phase preview equals the saved page pixel for pixel, bitmap ownership, Auto, AI fallback, thumbnails |
+| `PageCleanupTest.kt` | Straighten, show-through removal and text box finding on generated pages |
 | `ExampleInstrumentedTest.kt` | Package name smoke test |
 | `LibraryRedesignTest.kt` | Library screen layout and key actions |
 | `ScanModeMigrationTest.kt`, `TagsAndNamingTemplatesMigrationTest.kt`, `PageTextMigrationTest.kt` | Room migrations for scan modes, tags and naming templates, and page text |
@@ -106,7 +109,7 @@ Still not covered by unit or instrumented tests on-device or with real I/O (prio
 
 1. **Persistence integration** — repository round-trips
 2. **Export end-to-end** — ZIP bytes from the real exporter and save-to-destination
-3. **Page-text recognition integration** — bundled ML Kit recognition and background indexing on representative scans
+3. **Page-text recognition integration** — ML Kit recognition, its download through Google Play services, and background indexing on representative scans
 4. **Capture instrumented** — Camera session on device (gate + multi-model path)
 5. **Settings DataStore** — preference round-trips against real DataStore (JVM tests cover use-case persistence against an in-memory settings store)
 

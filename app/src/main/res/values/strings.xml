@@ -801,7 +801,6 @@
     <string name="settings_version_unavailable">Version unavailable</string>
     <string name="settings_pick_the_detector_that_fits">Pick the detector that fits this device and workflow.</string>
     <string name="settings_choose">"Choose %1$s"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">Highest accuracy · maximum compatibility</string>
     <string name="settings_higher_accuracy_best_after_capture">Higher accuracy · best after capture</string>
     <string name="settings_balanced_speed_and_accuracy">Balanced speed and accuracy</string>
     <string name="settings_fastest_ideal_for_live_camera">Fastest · ideal for live camera preview</string>
@@ -873,6 +872,14 @@
     <string name="settings_save_location_cleanup">Save location &amp; cleanup</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ languages (experimental)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · Latin-script languages</string>
+    <string name="settings_ml_kit_state_ready">Ready to use</string>
+    <string name="settings_ml_kit_state_not_downloaded">Not downloaded yet</string>
+    <string name="settings_ml_kit_state_downloading">Downloading…</string>
+    <string name="settings_ml_kit_state_failed">Couldn\'t get ML Kit ready</string>
+    <string name="settings_ml_kit_state_unavailable">Needs Google Play services, which are missing or out of date on this phone</string>
+    <string name="settings_ml_kit_download">Download ML Kit</string>
+    <string name="settings_ml_kit_try_again">Try downloading ML Kit again</string>
+    <string name="settings_ml_kit_download_description">Google Play services download it once. Pages are still read on this phone.</string>
     <string name="settings_gate_off">"%1$s · Gate off"</string>
     <string name="settings_gate_on">"%1$s · Gate on"</string>
     <string name="settings_manual_models">Manual models</string>
@@ -1067,6 +1074,9 @@
     <string name="page_text_page_image_with_text_regions">"Page image with %1$s text regions"</string>
     <string name="page_text_read_with_indra_ocr">"Read with Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Read with ML Kit (Indra OCR couldn\'t read this page)</string>
+    <string name="page_text_waiting_for_ml_kit">Waiting for ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly will read this page once ML Kit has downloaded. That needs an internet connection once.</string>
+    <string name="page_text_ml_kit_needs_play_services">Reading this page needs ML Kit, which comes with Google Play services. They are missing or out of date on this phone.</string>
     <string name="page_text_edited">Edited</string>
     <string name="page_text_read_again">Read again</string>
     <string name="page_text_photos_and_handwriting_may_not">Photos and handwriting may not contain readable printed text. A sharper, well-lit scan usually helps.</string>
@@ -1650,7 +1660,6 @@
     <string name="document_corner_model_lite">Lite</string>
     <string name="document_corner_model_standard">Standard</string>
     <string name="document_corner_model_high">High</string>
-    <string name="document_corner_model_accurate">Accurate</string>
 
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">Scan with date and time</string>
@@ -2349,4 +2358,12 @@
     <string name="filter_ai_sharpen_title">AI sharpen</string>
     <string name="filter_ai_sharpen_summary">Fixes blurry or out-of-focus text. Saving takes a few seconds longer.</string>
     <string name="filter_ai_sharpen_already_sharp">This page is already sharp, so AI sharpen leaves it unchanged.</string>
+    <string name="page_straighten_title">Straighten text</string>
+    <string name="page_straighten_summary">Levels tilted printed text. Pages without clear lines of print stay as they are.</string>
+    <string name="settings_straighten_text_summary">Levels tilted printed text on new pages. You can change it for each page in Adjust.</string>
+    <string name="settings_could_not_update_straighten_text">Could not update text straightening.</string>
+    <string name="page_show_through_title">Remove show-through</string>
+    <string name="page_show_through_summary">Fades print from the back of the page. Very faint pencil may fade too.</string>
+    <string name="pdf_match_margins_title">Match page margins</string>
+    <string name="pdf_match_margins_summary">Lines up the text on similar pages. Your saved pages do not change.</string>
 </resources>

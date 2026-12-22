@@ -19,13 +19,16 @@ import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.ScanMode
 import `in`.c1ph3rj.scanly.domain.model.PageCaptureDraft
-import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
-import `in`.c1ph3rj.scanly.domain.processing.PageImageProcessor
+import `in`.c1ph3rj.scanly.domain.processing.DocumentEngine
+import `in`.c1ph3rj.scanly.domain.processing.PageFiles
+import `in`.c1ph3rj.scanly.domain.processing.PageJob
+import `in`.c1ph3rj.scanly.domain.processing.PageOutline
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.domain.model.TrashedPage
 import `in`.c1ph3rj.scanly.domain.repository.FlatPageSetup
 import `in`.c1ph3rj.scanly.domain.repository.PageRepository
+import `in`.c1ph3rj.scanly.domain.repository.SettingsRepository
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -46,11 +49,12 @@ class DefaultPageRepository @Inject constructor(
     private val scanPageDao: ScanPageDao,
     private val pageTextDao: PageTextDao,
     private val storageManager: DocumentStorageManager,
-    private val pageImageProcessor: PageImageProcessor,
+    private val documentEngine: DocumentEngine,
     private val thumbnailCache: ThumbnailCache,
     private val dispatchers: ScanlyDispatchers,
     private val operationCoordinator: LibraryOperationCoordinator,
     private val markupStore: PageMarkupStore,
+    private val settingsRepository: SettingsRepository,
 ) : PageRepository {
 
     override fun observePages(documentId: String): Flow<List<ScanPage>> =
@@ -160,76 +164,53 @@ class DefaultPageRepository @Inject constructor(
                         val captureFilterPreset = document.preferredFilterPreset
                             ?.let(PageFilterPreset::fromStorage)
                             ?: draft.scanMode.defaultFilterPreset
-                        val processedArtifacts = runCatchingCancellable {
-                            if (flatPage != null) {
-                                pageImageProcessor.reprocessPage(
-                                    rawImagePath = draft.rawImagePath,
-                                    processedImagePath = draft.processedImagePath,
-                                    thumbnailPath = draft.thumbnailPath,
-                                    cropQuad = DocumentCornerQuad.FullFrame,
-                                    rotationDegrees = 0,
-                                    filterPreset = flatPage.filterPreset,
-                                    detectDocumentWhenCropQuadMissing = false,
-                                )
-                            } else {
-                                pageImageProcessor.processCapture(
-                                    rawImagePath = draft.rawImagePath,
-                                    processedImagePath = draft.processedImagePath,
-                                    thumbnailPath = draft.thumbnailPath,
-                                    filterPreset = captureFilterPreset,
-                                    scanMode = draft.scanMode,
-                                    cardOrientation = draft.cardOrientation,
-                                )
-                            }.toPersistedArtifacts()
+                        // The setting only decides how new pages start; each page keeps its own choice.
+                        val adjustments = PageFilterAdjustments(
+                            straighten = draft.scanMode != ScanMode.ID_CARD &&
+                                settingsRepository.getStraightenTextEnabled(),
+                        )
+                        val files = PageFiles(
+                            raw = draft.rawImagePath,
+                            processed = draft.processedImagePath,
+                            thumbnail = draft.thumbnailPath,
+                        )
+                        val job = if (flatPage != null) {
+                            PageJob(
+                                files = files,
+                                outline = PageOutline.At(DocumentCornerQuad.FullFrame),
+                                look = flatPage.filterPreset,
+                                adjustments = adjustments,
+                            )
+                        } else {
+                            PageJob(
+                                files = files,
+                                outline = PageOutline.Find(draft.cardOrientation),
+                                look = captureFilterPreset,
+                                adjustments = adjustments,
+                                scanMode = draft.scanMode,
+                            )
+                        }
+                        val unprocessedPage = draft.toUnprocessedEntity(
+                            adjustments = adjustments,
+                            createdAtMillis = existingPage?.createdAtMillis ?: timestamp,
+                            updatedAtMillis = timestamp,
+                        )
+                        val page = runCatchingCancellable {
+                            unprocessedPage.withPage(documentEngine.process(job), adjustments, timestamp)
                         }.getOrElse {
-                            val fallbackThumbnail = storageManager.generatePageThumbnail(
+                            // Keep the photo even when no page could be made from it.
+                            val rawThumbnail = storageManager.generatePageThumbnail(
                                 rawImagePath = draft.rawImagePath,
                                 thumbnailPath = draft.thumbnailPath,
                             )
-                            FallbackProcessedArtifacts(
-                                processedImagePath = null,
-                                thumbnailPath = fallbackThumbnail.thumbnailPath,
-                                rotationDegrees = fallbackThumbnail.rotationDegrees,
-                            ).toPersistedArtifacts()
+                            unprocessedPage.copy(thumbnailPath = rawThumbnail.thumbnailPath)
                         }
-                        invalidateImageCache(
-                            processedArtifacts.thumbnailPath,
-                            processedArtifacts.processedImagePath,
-                        )
-                        val page = ScanPageEntity(
-                            id = draft.pageId,
-                            documentId = draft.documentId,
-                            pageIndex = draft.pageIndex,
-                            rawImagePath = draft.rawImagePath,
-                            processedImagePath = processedArtifacts.processedImagePath,
-                            thumbnailPath = processedArtifacts.thumbnailPath,
-                            rotationDegrees = processedArtifacts.rotationDegrees,
-                            cropTopLeftX = processedArtifacts.cropTopLeftX,
-                            cropTopLeftY = processedArtifacts.cropTopLeftY,
-                            cropTopRightX = processedArtifacts.cropTopRightX,
-                            cropTopRightY = processedArtifacts.cropTopRightY,
-                            cropBottomRightX = processedArtifacts.cropBottomRightX,
-                            cropBottomRightY = processedArtifacts.cropBottomRightY,
-                            cropBottomLeftX = processedArtifacts.cropBottomLeftX,
-                            cropBottomLeftY = processedArtifacts.cropBottomLeftY,
-                            filterPreset = processedArtifacts.filterPreset,
-                            processingState = processedArtifacts.processingState,
-                            createdAtMillis = existingPage?.createdAtMillis ?: timestamp,
-                            updatedAtMillis = timestamp,
-                            scanMode = draft.scanMode.storageValue,
-                            idCardPairId = draft.idCardPairId,
-                            idCardSide = draft.idCardSide?.storageValue,
-                        )
+                        invalidateImageCache(page.thumbnailPath, page.processedImagePath)
 
                         withContext(NonCancellable) {
                             if (existingPage != null) {
                                 // Retake keeps the page's signatures: stamp them onto the new capture.
-                                markupStore.reapplyAfterReprocess(
-                                    existingPage.copy(
-                                        processedImagePath = processedArtifacts.processedImagePath,
-                                        thumbnailPath = processedArtifacts.thumbnailPath,
-                                    ),
-                                )
+                                markupStore.reapplyAfterReprocess(page)
                             }
                             database.withTransaction {
                                 if (existingPage == null) {
@@ -478,7 +459,7 @@ class DefaultPageRepository @Inject constructor(
 
     override suspend fun updatePageEdits(
         pageId: String,
-        cropQuad: `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad,
+        cropQuad: DocumentCornerQuad,
         rotationDegrees: Int,
         filterPreset: PageFilterPreset,
         filterAdjustments: PageFilterAdjustments,
@@ -509,7 +490,7 @@ class DefaultPageRepository @Inject constructor(
                 val targetCropQuad = if (isEditedPage) {
                     cropQuad
                 } else {
-                    existingPage.toDomain().cropQuad
+                    existingPage.cropQuad
                 }
                 val targetRotation = if (isEditedPage) {
                     rotationDegrees
@@ -520,7 +501,7 @@ class DefaultPageRepository @Inject constructor(
                 val targetAdjustments = if (isEditedPage) {
                     sanitizedAdjustments
                 } else {
-                    existingPage.toDomain().filterAdjustments
+                    existingPage.filterAdjustments
                 }
                 val needsReprocess = isEditedPage ||
                     existingPage.filterPreset != filterPreset.storageValue
@@ -530,12 +511,13 @@ class DefaultPageRepository @Inject constructor(
                 } else {
                     runCatchingCancellable {
                         existingPage.reprocessWith(
-                            cropQuad = targetCropQuad,
+                            // Only the other pages of a bulk change can have no corners. A new look
+                            // must not crop them, so nothing is searched for.
+                            outline = targetCropQuad?.let(PageOutline::At) ?: PageOutline.WholePhoto,
                             rotationDegrees = targetRotation,
                             filterPreset = filterPreset,
                             filterAdjustments = targetAdjustments,
                             updatedAtMillis = timestamp,
-                            detectDocumentWhenCropQuadMissing = isEditedPage || !applyFilterToAllPages,
                         )
                     }.getOrElse { failure ->
                         if (isEditedPage) throw failure
@@ -572,177 +554,33 @@ class DefaultPageRepository @Inject constructor(
         }
     }
 
-    private fun ScanPageEntity.toDomain(): ScanPage = ScanPage(
-        id = id,
-        documentId = documentId,
-        pageIndex = pageIndex,
-        rawImagePath = rawImagePath,
-        processedImagePath = processedImagePath,
-        thumbnailPath = thumbnailPath,
-        rotationDegrees = rotationDegrees,
-        cropQuad = cropTopLeftX?.let { topLeftX ->
-            cropTopLeftY?.let { topLeftY ->
-                cropTopRightX?.let { topRightX ->
-                    cropTopRightY?.let { topRightY ->
-                        cropBottomRightX?.let { bottomRightX ->
-                            cropBottomRightY?.let { bottomRightY ->
-                                cropBottomLeftX?.let { bottomLeftX ->
-                                    cropBottomLeftY?.let { bottomLeftY ->
-                                        `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad(
-                                            topLeft = `in`.c1ph3rj.scanly.core.ml.NormalizedPoint(topLeftX, topLeftY),
-                                            topRight = `in`.c1ph3rj.scanly.core.ml.NormalizedPoint(topRightX, topRightY),
-                                            bottomRight = `in`.c1ph3rj.scanly.core.ml.NormalizedPoint(bottomRightX, bottomRightY),
-                                            bottomLeft = `in`.c1ph3rj.scanly.core.ml.NormalizedPoint(bottomLeftX, bottomLeftY),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        filterPreset = PageFilterPreset.fromStorage(filterPreset),
-        filterAdjustments = PageFilterAdjustments(
-            brightness = filterBrightness,
-            contrast = filterContrast,
-            saturation = filterSaturation,
-            sharpness = filterSharpness,
-            intensity = filterIntensity,
-            aiSharpen = filterAiSharpen,
-        ).sanitized(),
-        processingState = PageProcessingState.fromStorage(processingState),
-        createdAtMillis = createdAtMillis,
-        updatedAtMillis = updatedAtMillis,
-        scanMode = ScanMode.fromStorage(scanMode),
-        idCardPairId = idCardPairId,
-        idCardSide = IdCardSide.fromStorage(idCardSide),
-    )
-
     private suspend fun ScanPageEntity.reprocessWith(
-        cropQuad: `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad?,
+        outline: PageOutline,
         rotationDegrees: Int,
         filterPreset: PageFilterPreset,
         filterAdjustments: PageFilterAdjustments,
         updatedAtMillis: Long,
-        detectDocumentWhenCropQuadMissing: Boolean,
     ): ScanPageEntity {
         val rawImagePath = rawImagePath ?: error(appString(R.string.error_could_not_read_the_page_image))
-        val resolvedProcessedImagePath = processedImagePath
-            ?: deriveSiblingAssetPath(
-                rawImagePath = rawImagePath,
-                targetDirectoryName = PROCESSED_DIRECTORY,
-            )
-        val resolvedThumbnailPath = thumbnailPath
-            ?: deriveSiblingAssetPath(
-                rawImagePath = rawImagePath,
-                targetDirectoryName = THUMBNAILS_DIRECTORY,
-            )
-        val sanitizedAdjustments = filterAdjustments.sanitized()
-
-        val processedArtifacts = pageImageProcessor.reprocessPage(
-            rawImagePath = rawImagePath,
-            processedImagePath = resolvedProcessedImagePath,
-            thumbnailPath = resolvedThumbnailPath,
-            cropQuad = cropQuad,
-            rotationDegrees = rotationDegrees,
-            filterPreset = filterPreset,
-            filterAdjustments = sanitizedAdjustments,
-            detectDocumentWhenCropQuadMissing = detectDocumentWhenCropQuadMissing,
-            scanMode = ScanMode.fromStorage(scanMode),
-        ).toPersistedArtifacts()
-
-        invalidateImageCache(
-            processedArtifacts.thumbnailPath,
-            processedArtifacts.processedImagePath,
-        )
-        // The pipeline rewrote a clean image; stamp any signatures onto it again.
-        markupStore.reapplyAfterReprocess(
-            copy(
-                processedImagePath = processedArtifacts.processedImagePath,
-                thumbnailPath = processedArtifacts.thumbnailPath,
+        val job = PageJob(
+            files = PageFiles(
+                raw = rawImagePath,
+                processed = processedImagePath ?: deriveSiblingAssetPath(rawImagePath, PROCESSED_DIRECTORY),
+                thumbnail = thumbnailPath ?: deriveSiblingAssetPath(rawImagePath, THUMBNAILS_DIRECTORY),
             ),
-        )
-
-        return copy(
-            processedImagePath = processedArtifacts.processedImagePath,
-            thumbnailPath = processedArtifacts.thumbnailPath,
-            rotationDegrees = processedArtifacts.rotationDegrees,
-            cropTopLeftX = processedArtifacts.cropTopLeftX,
-            cropTopLeftY = processedArtifacts.cropTopLeftY,
-            cropTopRightX = processedArtifacts.cropTopRightX,
-            cropTopRightY = processedArtifacts.cropTopRightY,
-            cropBottomRightX = processedArtifacts.cropBottomRightX,
-            cropBottomRightY = processedArtifacts.cropBottomRightY,
-            cropBottomLeftX = processedArtifacts.cropBottomLeftX,
-            cropBottomLeftY = processedArtifacts.cropBottomLeftY,
-            filterPreset = processedArtifacts.filterPreset,
-            filterBrightness = sanitizedAdjustments.brightness,
-            filterContrast = sanitizedAdjustments.contrast,
-            filterSaturation = sanitizedAdjustments.saturation,
-            filterSharpness = sanitizedAdjustments.sharpness,
-            filterIntensity = sanitizedAdjustments.intensity,
-            filterAiSharpen = sanitizedAdjustments.aiSharpen,
-            processingState = processedArtifacts.processingState,
-            updatedAtMillis = updatedAtMillis,
-        )
-    }
-
-    private data class PersistedProcessedArtifacts(
-        val processedImagePath: String?,
-        val thumbnailPath: String,
-        val rotationDegrees: Int,
-        val cropTopLeftX: Float?,
-        val cropTopLeftY: Float?,
-        val cropTopRightX: Float?,
-        val cropTopRightY: Float?,
-        val cropBottomRightX: Float?,
-        val cropBottomRightY: Float?,
-        val cropBottomLeftX: Float?,
-        val cropBottomLeftY: Float?,
-        val filterPreset: String,
-        val processingState: String,
-    )
-
-    private data class FallbackProcessedArtifacts(
-        val processedImagePath: String?,
-        val thumbnailPath: String,
-        val rotationDegrees: Int,
-    )
-
-    private fun `in`.c1ph3rj.scanly.domain.processing.ProcessedPageArtifacts.toPersistedArtifacts(): PersistedProcessedArtifacts =
-        PersistedProcessedArtifacts(
-            processedImagePath = processedImagePath,
-            thumbnailPath = thumbnailPath,
+            outline = outline,
             rotationDegrees = rotationDegrees,
-            cropTopLeftX = cropQuad?.topLeft?.x,
-            cropTopLeftY = cropQuad?.topLeft?.y,
-            cropTopRightX = cropQuad?.topRight?.x,
-            cropTopRightY = cropQuad?.topRight?.y,
-            cropBottomRightX = cropQuad?.bottomRight?.x,
-            cropBottomRightY = cropQuad?.bottomRight?.y,
-            cropBottomLeftX = cropQuad?.bottomLeft?.x,
-            cropBottomLeftY = cropQuad?.bottomLeft?.y,
-            filterPreset = filterPreset.storageValue,
-            processingState = processingState.storageValue,
+            look = filterPreset,
+            adjustments = filterAdjustments,
+            scanMode = ScanMode.fromStorage(scanMode),
         )
+        val updatedPage = withPage(documentEngine.process(job), filterAdjustments, updatedAtMillis)
 
-    private fun FallbackProcessedArtifacts.toPersistedArtifacts(): PersistedProcessedArtifacts =
-        PersistedProcessedArtifacts(
-            processedImagePath = processedImagePath,
-            thumbnailPath = thumbnailPath,
-            rotationDegrees = 0,
-            cropTopLeftX = null,
-            cropTopLeftY = null,
-            cropTopRightX = null,
-            cropTopRightY = null,
-            cropBottomRightX = null,
-            cropBottomRightY = null,
-            cropBottomLeftX = null,
-            cropBottomLeftY = null,
-            filterPreset = PageFilterPreset.ORIGINAL.storageValue,
-            processingState = PageProcessingState.CAPTURED.storageValue,
-        )
+        invalidateImageCache(updatedPage.thumbnailPath, updatedPage.processedImagePath)
+        // The engine wrote a clean image; stamp any signatures onto it again.
+        markupStore.reapplyAfterReprocess(updatedPage)
+        return updatedPage
+    }
 
     private fun invalidateImageCache(vararg paths: String?) {
         paths.filterNotNull().forEach(thumbnailCache::invalidate)

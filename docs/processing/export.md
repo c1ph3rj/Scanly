@@ -42,6 +42,7 @@ Uses Android `PdfDocument` for page rendering. When the PDF is searchable or pas
 | Margins | None, small, large |
 | ID card layout | Large copy, ID copy (real card size), separate pages; see [ID card and book sheets](#id-card-and-book-sheets) |
 | Book layout | Two side by side, two stacked, separate pages |
+| Match page margins | Off (default) or on; see [Matching margins](#matching-margins) |
 
 For documents scanned in the ordinary mode, the page size sheet offers these layouts too (`PdfExportOptions.arrangePagesAs`): ID card layouts for exactly two pages, book layouts for two or more. `pageArrangements` decides what is offered, and `PdfSheetPlanner` then treats the pages as one card or one book.
 
@@ -60,6 +61,17 @@ Fixed paper sizes are encoded in PostScript points (72 points per inch), so expo
   - Only cards that follow each other share a sheet. A normal page between them starts a new one, so the page order stays.
   - A photo shows a card's shape but not its size. Each card is scaled until it covers an ID-1 card, in its own proportions, with a longest side of at most 125 mm.
 - **Book pages** — two to a sheet, side by side or stacked.
+
+### Matching margins
+
+With `PdfExportOptions.matchMargins`, `PageMarginMatcher` lines up similar pages of the same document. Saved pages are not changed.
+
+- `PageContentFinder` finds the text block on each saved page, without a detached page number, header or footer.
+- Pages of nearly the same shape get one shared shape. Each page is shifted so its text meets the usual side and top margins, and resized by up to 8% when its text is nearly the usual width.
+- Left and right book pages have their own side margins.
+- A page moves by up to 9% of its width in each direction. One that differs more, such as a chapter opening lower down, keeps its own place. Ink is never pushed off the page.
+- ID cards are left alone. Blank pages and photos are centred in the shared shape.
+- Bare strips get the page's paper color, and the searchable text moves with the image.
 
 ### Page source
 

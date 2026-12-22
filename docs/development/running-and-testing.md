@@ -61,7 +61,7 @@ If `adb devices` is empty, Android Studio did not start a device, USB debugging 
 | Permission | When |
 | --- | --- |
 | Camera | Scan session / QR scan |
-| Internet | Optional update check only |
+| Internet | Optional update check, and one download of ML Kit by Google Play services |
 
 Grant camera when you want to scan. Gallery import uses the system image picker (`GetMultipleContents`, `image/*`; no storage permission needed): the Android photo picker where available, whose "Browse…" lists Files, Drive, Gallery and Photos.
 

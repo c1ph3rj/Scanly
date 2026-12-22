@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">Wersja niedostępna</string>
     <string name="settings_pick_the_detector_that_fits">Wybierz detektor pasujący do tego urządzenia i sposobu pracy.</string>
     <string name="settings_choose">"Wybierz: %1$s"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">Najwyższa dokładność · maksymalna zgodność</string>
     <string name="settings_higher_accuracy_best_after_capture">Wyższa dokładność · najlepszy po zrobieniu zdjęcia</string>
     <string name="settings_balanced_speed_and_accuracy">Równowaga szybkości i dokładności</string>
     <string name="settings_fastest_ideal_for_live_camera">Najszybszy · idealny do podglądu na żywo</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">Miejsce zapisu i porządki</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · ponad 100 języków (eksperymentalny)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · języki w alfabecie łacińskim</string>
+    <string name="settings_ml_kit_state_ready">Gotowy do użycia</string>
+    <string name="settings_ml_kit_state_not_downloaded">Jeszcze nie pobrano</string>
+    <string name="settings_ml_kit_state_downloading">Pobieranie…</string>
+    <string name="settings_ml_kit_state_failed">Nie udało się przygotować ML Kit</string>
+    <string name="settings_ml_kit_state_unavailable">Wymaga Usług Google Play, których brakuje na tym telefonie lub są nieaktualne</string>
+    <string name="settings_ml_kit_download">Pobierz ML Kit</string>
+    <string name="settings_ml_kit_try_again">Spróbuj ponownie pobrać ML Kit</string>
+    <string name="settings_ml_kit_download_description">Usługi Google Play pobierają go tylko raz. Strony są nadal odczytywane na tym telefonie.</string>
     <string name="settings_gate_off">"%1$s · Weryfikacja wył."</string>
     <string name="settings_gate_on">"%1$s · Weryfikacja wł."</string>
     <string name="settings_manual_models">Modele ręczne</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"Obraz strony z obszarami tekstu: %1$s"</string>
     <string name="page_text_read_with_indra_ocr">"Odczytano przez Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Odczytano przez ML Kit (Indra OCR nie odczytał tej strony)</string>
+    <string name="page_text_waiting_for_ml_kit">Oczekiwanie na ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly odczyta tę stronę po pobraniu ML Kit. Połączenie z internetem jest potrzebne tylko raz.</string>
+    <string name="page_text_ml_kit_needs_play_services">Do odczytania tej strony potrzebny jest ML Kit dostarczany przez Usługi Google Play. Na tym telefonie ich brakuje lub są nieaktualne.</string>
     <string name="page_text_edited">Edytowano</string>
     <string name="page_text_read_again">Odczytaj ponownie</string>
     <string name="page_text_photos_and_handwriting_may_not">Zdjęcia i pismo odręczne mogą nie zawierać czytelnego tekstu drukowanego. Zwykle pomaga ostrzejszy skan w dobrym świetle.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"Lite"</string>
     <string name="document_corner_model_standard">"Standard"</string>
     <string name="document_corner_model_high">"Wysoki"</string>
-    <string name="document_corner_model_accurate">"Dokładny"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"Skan z datą i godziną"</string>
     <string name="document_title_format_scan_date_time">"Skan · data i godzina"</string>
@@ -2226,4 +2235,12 @@
     <string name="filter_ai_sharpen_title">Wyostrzanie AI</string>
     <string name="filter_ai_sharpen_summary">Poprawia rozmyty lub nieostry tekst. Zapisywanie trwa kilka sekund dłużej.</string>
     <string name="filter_ai_sharpen_already_sharp">Ta strona jest już ostra, więc wyostrzanie AI jej nie zmienia.</string>
+    <string name="page_straighten_title">Wyprostuj tekst</string>
+    <string name="page_straighten_summary">Prostuje przekrzywiony tekst drukowany. Strony bez wyraźnych wierszy druku pozostają bez zmian.</string>
+    <string name="settings_straighten_text_summary">Prostuje przekrzywiony tekst drukowany na nowych stronach. Możesz to zmienić dla każdej strony w sekcji Dostosuj.</string>
+    <string name="settings_could_not_update_straighten_text">Nie udało się zaktualizować prostowania tekstu.</string>
+    <string name="page_show_through_title">Usuń przebijanie druku</string>
+    <string name="page_show_through_summary">Rozjaśnia druk przebijający z drugiej strony kartki. Bardzo słaby ołówek też może zblednąć.</string>
+    <string name="pdf_match_margins_title">Wyrównaj marginesy stron</string>
+    <string name="pdf_match_margins_summary">Wyrównuje tekst na podobnych stronach. Zapisane strony się nie zmieniają.</string>
 </resources>

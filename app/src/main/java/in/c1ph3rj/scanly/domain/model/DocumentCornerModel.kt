@@ -9,8 +9,7 @@ import `in`.c1ph3rj.scanly.R
  *
  * Storage values stay tied to the underlying asset identity so existing
  * preferences continue to resolve to the same weights after renames:
- * - [HIGH] was previously labelled "Accurate" (`accurate` → 384 px regression)
- * - [ACCURATE] was previously labelled "Legacy" (`legacy` → YOLO-pose float16)
+ * [HIGH] was previously labelled "Accurate" (`accurate` → 384 px regression).
  */
 enum class DocumentCornerModel(
     val storageValue: String,
@@ -19,7 +18,6 @@ enum class DocumentCornerModel(
     LITE("lite", R.string.document_corner_model_lite),
     STANDARD("standard", R.string.document_corner_model_standard),
     HIGH("accurate", R.string.document_corner_model_high),
-    ACCURATE("legacy", R.string.document_corner_model_accurate),
     ;
 
     val displayName: String get() = appString(displayNameRes)
@@ -28,10 +26,7 @@ enum class DocumentCornerModel(
     companion object {
         fun fromStorage(value: String?): DocumentCornerModel =
             entries.firstOrNull { it.storageValue == value }
-                ?: when (value) {
-                    // Accept the product-name storage key if written by newer code paths.
-                    "high" -> HIGH
-                    else -> ACCURATE
-                }
+                // Also covers "high" and "legacy", the removed YOLO-pose model once labelled "Accurate".
+                ?: HIGH
     }
 }

@@ -96,13 +96,14 @@ fun FilterPickerScreen(
         fallbackImagePath = page.processedImagePath,
         rotationDegrees = rotationDegrees,
         cropQuad = cropQuad,
-        flattenPage = page.flattensWhenSaved(pageRestorationEnabled, cropQuad),
-        aiSharpen = filterAdjustments.aiSharpen,
+        restoreWithAi = pageRestorationEnabled,
+        adjustments = filterAdjustments,
+        scanMode = page.scanMode,
     )
-    val filtered = rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity)
+    val filtered = rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity, pageRestorationEnabled)
     val livePreview = rememberEditorAdjustedPreview(source, selectedFilter, filtered, filterAdjustments)
     val presets = visibleFilterPresets(pageRestorationEnabled, selectedFilter)
-    val previewState by rememberFilterPreviewBitmaps(source, presets)
+    val previewState by rememberFilterPreviewBitmaps(source, presets, pageRestorationEnabled)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

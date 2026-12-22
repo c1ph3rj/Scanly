@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">Sürüm bilgisi yok</string>
     <string name="settings_pick_the_detector_that_fits">Bu cihaza ve çalışma şeklinize uyan algılayıcıyı seçin.</string>
     <string name="settings_choose">"Seç: %1$s"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">En yüksek doğruluk · en geniş uyumluluk</string>
     <string name="settings_higher_accuracy_best_after_capture">Daha yüksek doğruluk · çekimden sonrası için ideal</string>
     <string name="settings_balanced_speed_and_accuracy">Dengeli hız ve doğruluk</string>
     <string name="settings_fastest_ideal_for_live_camera">En hızlı · canlı kamera önizlemesi için ideal</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">Kayıt konumu ve temizlik</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ dil (deneysel)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · Latin alfabeli diller</string>
+    <string name="settings_ml_kit_state_ready">Kullanıma hazır</string>
+    <string name="settings_ml_kit_state_not_downloaded">Henüz indirilmedi</string>
+    <string name="settings_ml_kit_state_downloading">İndiriliyor…</string>
+    <string name="settings_ml_kit_state_failed">ML Kit hazırlanamadı</string>
+    <string name="settings_ml_kit_state_unavailable">Google Play Hizmetleri gerekiyor, ancak bu telefonda yok veya güncel değil</string>
+    <string name="settings_ml_kit_download">ML Kit\'i indir</string>
+    <string name="settings_ml_kit_try_again">ML Kit\'i yeniden indirmeyi dene</string>
+    <string name="settings_ml_kit_download_description">Google Play Hizmetleri bunu yalnızca bir kez indirir. Sayfalar yine bu telefonda okunur.</string>
     <string name="settings_gate_off">"%1$s · Kontrol kapalı"</string>
     <string name="settings_gate_on">"%1$s · Kontrol açık"</string>
     <string name="settings_manual_models">Manuel modeller</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"%1$s metin bölgesi içeren sayfa görseli"</string>
     <string name="page_text_read_with_indra_ocr">"Indra OCR ile okundu"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit ile okundu (Indra OCR bu sayfayı okuyamadı)</string>
+    <string name="page_text_waiting_for_ml_kit">ML Kit bekleniyor</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit indirildikten sonra Scanly bu sayfayı okuyacak. Bunun için yalnızca bir kez internet bağlantısı gerekir.</string>
+    <string name="page_text_ml_kit_needs_play_services">Bu sayfayı okumak için Google Play Hizmetleri ile gelen ML Kit gerekiyor. Bu hizmetler bu telefonda yok veya güncel değil.</string>
     <string name="page_text_edited">Düzenlendi</string>
     <string name="page_text_read_again">Yeniden oku</string>
     <string name="page_text_photos_and_handwriting_may_not">Fotoğraflarda ve el yazısında okunabilir basılı metin olmayabilir. Daha net ve iyi aydınlatılmış bir tarama genellikle işe yarar.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"Hafif"</string>
     <string name="document_corner_model_standard">"Standart"</string>
     <string name="document_corner_model_high">"Yüksek"</string>
-    <string name="document_corner_model_accurate">"Doğru"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"Tarih ve saatle tarayın"</string>
     <string name="document_title_format_scan_date_time">"Tarama · tarih ve saat"</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">YZ ile keskinleştir</string>
     <string name="filter_ai_sharpen_summary">Bulanık veya odak dışı metni düzeltir. Kaydetme birkaç saniye daha uzun sürer.</string>
     <string name="filter_ai_sharpen_already_sharp">Bu sayfa zaten net, bu nedenle YZ ile keskinleştirme onu değiştirmez.</string>
+    <string name="page_straighten_title">Metni düzelt</string>
+    <string name="page_straighten_summary">Eğik basılı metni düzeltir. Belirgin baskı satırı olmayan sayfalar olduğu gibi kalır.</string>
+    <string name="settings_straighten_text_summary">Yeni sayfalardaki eğik basılı metni düzeltir. Her sayfa için Ayarla bölümünden değiştirebilirsiniz.</string>
+    <string name="settings_could_not_update_straighten_text">Metin düzeltme güncellenemedi.</string>
+    <string name="page_show_through_title">Arka yüz izini kaldır</string>
+    <string name="page_show_through_summary">Sayfanın arkasından görünen baskıyı soldurur. Çok silik kurşun kalem de solabilir.</string>
+    <string name="pdf_match_margins_title">Kenar boşluklarını eşitle</string>
+    <string name="pdf_match_margins_summary">Benzer sayfalardaki metni hizalar. Kayıtlı sayfalarınız değişmez.</string>
 </resources>

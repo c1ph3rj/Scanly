@@ -39,13 +39,16 @@ data class PageText(
     val engine: OcrEngine? = null,
     /** Engine the user had selected when the page was read. */
     val requestedEngine: OcrEngine? = null,
-    /** Set when [requestedEngine] was Indra but ML Kit read the page. */
+    /** Set when [requestedEngine] was Indra but ML Kit read the page, or when ML Kit is awaited. */
     val fallbackReason: OcrFallbackReason? = null,
 ) {
     /** What the user reads, copies, shares and searches. */
     val text: String get() = userText ?: recognizedText
 
     val isEdited: Boolean get() = userText != null
+
+    /** The page will be read (again) once ML Kit has been downloaded. */
+    val isWaitingForMlKit: Boolean get() = fallbackReason == OcrFallbackReason.ML_KIT_NOT_READY
 
     val hasText: Boolean get() = text.isNotBlank()
 

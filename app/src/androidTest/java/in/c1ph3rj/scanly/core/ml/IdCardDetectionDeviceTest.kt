@@ -41,7 +41,7 @@ class IdCardDetectionDeviceTest {
 
     private fun measureAll(readiness: QuadReadiness, guide: (CardScene) -> CardOrientation?) = runBlocking {
         val scenes = CardScenes.all() + CardScenes.all(frameWidth = 640, frameHeight = 480).filterIndexed { i, _ -> i % 3 == 0 }
-        for (model in listOf(DocumentCornerModel.ACCURATE, DocumentCornerModel.STANDARD)) {
+        for (model in listOf(DocumentCornerModel.HIGH, DocumentCornerModel.STANDARD)) {
             val hits = sortedMapOf<String, Pair<Int, Int>>()
             var total = 0
             for (scene in scenes) {
@@ -77,7 +77,7 @@ class IdCardDetectionDeviceTest {
                     ).render()
                     val bitmap = photo.toBitmap()
                     val result = resolver.detect(
-                        bitmap, DocumentCornerModel.ACCURATE, QuadReadiness.LIVE_CAPTURE, BookAnalysis.OFF,
+                        bitmap, DocumentCornerModel.HIGH, QuadReadiness.LIVE_CAPTURE, BookAnalysis.OFF,
                         strategy.quadRules, guide,
                     ).result
                     bitmap.recycle()

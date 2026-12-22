@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">Version nicht verfügbar</string>
     <string name="settings_pick_the_detector_that_fits">Wähle den Detektor, der zu diesem Gerät und deiner Arbeitsweise passt.</string>
     <string name="settings_choose">"%1$s auswählen"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">Höchste Genauigkeit · maximale Kompatibilität</string>
     <string name="settings_higher_accuracy_best_after_capture">Höhere Genauigkeit · ideal nach der Aufnahme</string>
     <string name="settings_balanced_speed_and_accuracy">Ausgewogen zwischen Tempo und Genauigkeit</string>
     <string name="settings_fastest_ideal_for_live_camera">Am schnellsten · ideal für die Live-Kameravorschau</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">Speicherort &amp; Aufräumen</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · über 100 Sprachen (experimentell)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · Sprachen mit lateinischer Schrift</string>
+    <string name="settings_ml_kit_state_ready">Einsatzbereit</string>
+    <string name="settings_ml_kit_state_not_downloaded">Noch nicht heruntergeladen</string>
+    <string name="settings_ml_kit_state_downloading">Wird heruntergeladen…</string>
+    <string name="settings_ml_kit_state_failed">ML Kit konnte nicht bereitgestellt werden</string>
+    <string name="settings_ml_kit_state_unavailable">Benötigt die Google Play-Dienste, die auf diesem Smartphone fehlen oder veraltet sind</string>
+    <string name="settings_ml_kit_download">ML Kit herunterladen</string>
+    <string name="settings_ml_kit_try_again">ML Kit erneut herunterladen</string>
+    <string name="settings_ml_kit_download_description">Die Google Play-Dienste laden es einmalig herunter. Seiten werden weiterhin auf diesem Smartphone gelesen.</string>
     <string name="settings_gate_off">"%1$s · Prüfung aus"</string>
     <string name="settings_gate_on">"%1$s · Prüfung an"</string>
     <string name="settings_manual_models">Manuelle Modelle</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"Seitenbild mit %1$s Textbereichen"</string>
     <string name="page_text_read_with_indra_ocr">"Mit Indra OCR gelesen"</string>
     <string name="page_text_read_with_ml_kit_indra">Mit ML Kit gelesen (Indra OCR konnte diese Seite nicht lesen)</string>
+    <string name="page_text_waiting_for_ml_kit">Warten auf ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly liest diese Seite, sobald ML Kit heruntergeladen ist. Dafür ist einmalig eine Internetverbindung nötig.</string>
+    <string name="page_text_ml_kit_needs_play_services">Zum Lesen dieser Seite wird ML Kit benötigt, das über die Google Play-Dienste kommt. Sie fehlen auf diesem Smartphone oder sind veraltet.</string>
     <string name="page_text_edited">Bearbeitet</string>
     <string name="page_text_read_again">Neu lesen</string>
     <string name="page_text_photos_and_handwriting_may_not">Fotos und Handschrift enthalten oft keinen lesbaren gedruckten Text. Ein schärferer, gut beleuchteter Scan hilft meistens.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"Lite"</string>
     <string name="document_corner_model_standard">"Standard"</string>
     <string name="document_corner_model_high">"Hoch"</string>
-    <string name="document_corner_model_accurate">"Präzise"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"Scan mit Datum und Uhrzeit"</string>
     <string name="document_title_format_scan_date_time">"Scan · Datum und Uhrzeit"</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">KI-Schärfen</string>
     <string name="filter_ai_sharpen_summary">Korrigiert unscharfen oder verschwommenen Text. Das Speichern dauert einige Sekunden länger.</string>
     <string name="filter_ai_sharpen_already_sharp">Diese Seite ist bereits scharf, KI-Schärfen ändert sie daher nicht.</string>
+    <string name="page_straighten_title">Text gerade ausrichten</string>
+    <string name="page_straighten_summary">Richtet schief gedruckten Text gerade aus. Seiten ohne klare Druckzeilen bleiben unverändert.</string>
+    <string name="settings_straighten_text_summary">Richtet schief gedruckten Text auf neuen Seiten gerade aus. Unter „Anpassen“ lässt sich das für jede Seite ändern.</string>
+    <string name="settings_could_not_update_straighten_text">Die Textausrichtung konnte nicht aktualisiert werden.</string>
+    <string name="page_show_through_title">Durchscheinen entfernen</string>
+    <string name="page_show_through_summary">Blendet Druck von der Rückseite der Seite aus. Sehr schwacher Bleistift kann ebenfalls verblassen.</string>
+    <string name="pdf_match_margins_title">Seitenränder angleichen</string>
+    <string name="pdf_match_margins_summary">Richtet den Text ähnlicher Seiten aneinander aus. Deine gespeicherten Seiten ändern sich nicht.</string>
 </resources>

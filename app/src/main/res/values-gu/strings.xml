@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">"સંસ્કરણ અનુપલબ્ધ"</string>
     <string name="settings_pick_the_detector_that_fits">"આ ઉપકરણ અને વર્કફ્લોને બંધબેસતું ડિટેક્ટર પસંદ કરો."</string>
     <string name="settings_choose">"%1$s પસંદ કરો"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">"ઉચ્ચતમ ચોકસાઈ · મહત્તમ સુસંગતતા"</string>
     <string name="settings_higher_accuracy_best_after_capture">"ઉચ્ચ સચોટતા · કેપ્ચર પછી શ્રેષ્ઠ"</string>
     <string name="settings_balanced_speed_and_accuracy">"સંતુલિત ઝડપ અને ચોકસાઈ"</string>
     <string name="settings_fastest_ideal_for_live_camera">"લાઇવ કેમેરા પૂર્વાવલોકન માટે સૌથી ઝડપી · આદર્શ"</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">"સ્થાન અને સફાઈ સાચવો"</string>
     <string name="settings_indra_ocr_100_languages_experimental">"Indra OCR · 100+ ભાષાઓ (પ્રાયોગિક)"</string>
     <string name="settings_ml_kit_latin_script_languages">"ML Kit · લેટિન-સ્ક્રીપ્ટ ભાષાઓ"</string>
+    <string name="settings_ml_kit_state_ready">વાપરવા માટે તૈયાર</string>
+    <string name="settings_ml_kit_state_not_downloaded">હજી ડાઉનલોડ થયું નથી</string>
+    <string name="settings_ml_kit_state_downloading">ડાઉનલોડ થઈ રહ્યું છે…</string>
+    <string name="settings_ml_kit_state_failed">ML Kit તૈયાર કરી શકાયું નથી</string>
+    <string name="settings_ml_kit_state_unavailable">Google Play સેવાઓ જરૂરી છે, જે આ ફોનમાં નથી અથવા જૂની છે</string>
+    <string name="settings_ml_kit_download">ML Kit ડાઉનલોડ કરો</string>
+    <string name="settings_ml_kit_try_again">ML Kit ડાઉનલોડ કરવાનો ફરી પ્રયાસ કરો</string>
+    <string name="settings_ml_kit_download_description">Google Play સેવાઓ તેને એક જ વાર ડાઉનલોડ કરે છે. પૃષ્ઠો આ ફોન પર જ વંચાય છે.</string>
     <string name="settings_gate_off">"%1$s · ગેટ બંધ"</string>
     <string name="settings_gate_on">"%1$s · ગેટ ચાલુ"</string>
     <string name="settings_manual_models">"મેન્યુઅલ મોડલ"</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"%1$s ટેક્સ્ટ પ્રદેશો સાથે પૃષ્ઠ છબી"</string>
     <string name="page_text_read_with_indra_ocr">"Indra OCR વડે વાંચેલું"</string>
     <string name="page_text_read_with_ml_kit_indra">"ML Kit સાથે વાંચો (Indra OCR આ પૃષ્ઠ વાંચી શક્યું નથી)"</string>
+    <string name="page_text_waiting_for_ml_kit">ML Kitની રાહ જોવાઈ રહી છે</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit ડાઉનલોડ થયા પછી Scanly આ પૃષ્ઠ વાંચશે. તે માટે એક વાર ઇન્ટરનેટ કનેક્શન જરૂરી છે.</string>
+    <string name="page_text_ml_kit_needs_play_services">આ પૃષ્ઠ વાંચવા માટે ML Kit જરૂરી છે, જે Google Play સેવાઓ સાથે આવે છે. આ ફોનમાં તે નથી અથવા જૂની છે.</string>
     <string name="page_text_edited">"સંપાદિત"</string>
     <string name="page_text_read_again">"ફરીથી વાંચો"</string>
     <string name="page_text_photos_and_handwriting_may_not">"ફોટા અને હસ્તલેખનમાં વાંચી શકાય તેવું મુદ્રિત લખાણ ન હોઈ શકે. એક તીક્ષ્ણ, સારી રીતે પ્રકાશિત સ્કેન સામાન્ય રીતે મદદ કરે છે."</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"લાઇટ"</string>
     <string name="document_corner_model_standard">"ધોરણ"</string>
     <string name="document_corner_model_high">"ઉચ્ચ"</string>
-    <string name="document_corner_model_accurate">"સચોટ"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"તારીખ અને સમય સાથે સ્કેન કરો"</string>
     <string name="document_title_format_scan_date_time">"સ્કૅન · તારીખ અને સમય"</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">AI શાર્પ</string>
     <string name="filter_ai_sharpen_summary">ઝાંખું અથવા ફોકસ બહારનું લખાણ સુધારે છે. સેવ થવામાં થોડી સેકન્ડ વધુ લાગે છે.</string>
     <string name="filter_ai_sharpen_already_sharp">આ પેજ પહેલેથી સ્પષ્ટ છે, તેથી AI શાર્પ તેને બદલતું નથી.</string>
+    <string name="page_straighten_title">લખાણ સીધું કરો</string>
+    <string name="page_straighten_summary">ત્રાંસું છાપેલું લખાણ સીધું કરે છે. છાપેલી સ્પષ્ટ લીટીઓ વગરનાં પેજ જેમ છે તેમ રહે છે.</string>
+    <string name="settings_straighten_text_summary">નવાં પેજ પર ત્રાંસું છાપેલું લખાણ સીધું કરે છે. સમાયોજિત કરોમાં તમે દરેક પેજ માટે આ બદલી શકો છો.</string>
+    <string name="settings_could_not_update_straighten_text">લખાણ સીધું કરવાનું સેટિંગ અપડેટ કરી શકાયું નથી.</string>
+    <string name="page_show_through_title">પાછળની છાપ દૂર કરો</string>
+    <string name="page_show_through_summary">પેજની પાછળથી દેખાતી છાપને ઝાંખી કરે છે. ખૂબ આછું પેન્સિલનું લખાણ પણ ઝાંખું થઈ શકે છે.</string>
+    <string name="pdf_match_margins_title">પેજના માર્જિન સરખા કરો</string>
+    <string name="pdf_match_margins_summary">સરખાં પેજનું લખાણ એક હરોળમાં લાવે છે. તમારાં સાચવેલાં પેજ બદલાતાં નથી.</string>
 </resources>

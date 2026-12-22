@@ -44,7 +44,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.text.Normalizer
 import javax.inject.Inject
 import javax.inject.Singleton
 import `in`.c1ph3rj.scanly.R
@@ -56,6 +55,7 @@ class DefaultPageTextRepository @Inject constructor(
     private val database: ScanlyDatabase,
     private val recognizer: PageTextRecognizer,
     private val scheduler: TextIndexScheduler,
+    private val mlKitWaitingPages: MlKitWaitingPages,
     private val dispatchers: ScanlyDispatchers,
 ) : PageTextRepository {
 
@@ -436,35 +436,15 @@ class DefaultPageTextRepository @Inject constructor(
                 Log.w(TAG, "Text recognition failed for page ${source.pageId}", exception)
                 null
             }
-            val recognizedText = recognized?.text.orEmpty()
-            val userText = existing?.userText
-            val searchText = indexable(userText ?: recognizedText)
             vocabularyCache.clear()
+            val row = pageTextRow(source, existing, recognized, System.currentTimeMillis())
             try {
-                dao.replace(
-                    PageTextEntity(
-                        pageId = source.pageId,
-                        documentId = source.documentId,
-                        recognizedText = recognizedText,
-                        userText = userText,
-                        searchText = searchText,
-                        derivedText = SearchTextDeriver.derivedText(searchText),
-                        derivedVersion = SearchTextDeriver.VERSION,
-                        blocksJson = PageTextLayoutCodec.encode(recognized?.blocks.orEmpty()),
-                        imageWidth = recognized?.imageWidth ?: 0,
-                        imageHeight = recognized?.imageHeight ?: 0,
-                        sourceUpdatedAtMillis = source.updatedAtMillis,
-                        recognizedAtMillis = System.currentTimeMillis(),
-                        kind = DocumentKindClassifier.classify(searchText)?.storageValue,
-                        engine = recognized?.engine?.name,
-                        requestedEngine = recognized?.requestedEngine?.name,
-                        fallbackReason = recognized?.fallbackReason?.name,
-                    ),
-                )
+                dao.replace(row)
             } catch (_: SQLiteConstraintException) {
                 // The page was deleted while it was being read; nothing to store.
                 return@withLock false
             }
+            if (row.fallbackReason == OcrFallbackReason.ML_KIT_NOT_READY.name) mlKitWaitingPages.onPageStored()
             true
         }
 
@@ -516,11 +496,5 @@ class DefaultPageTextRepository @Inject constructor(
 
         /** OCR-variant pages get at most this fraction (1/n) of the page budget. */
         const val OCR_VARIANT_SHARE = 4
-
-        /**
-         * Indexed text in NFC, the form queries are folded to, so "क़" read as one code point
-         * and typed as क + ़ is the same word to the index.
-         */
-        fun indexable(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
     }
 }

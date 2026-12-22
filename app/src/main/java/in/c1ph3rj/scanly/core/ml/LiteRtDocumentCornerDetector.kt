@@ -60,19 +60,13 @@ class LiteRtDocumentCornerDetector @Inject constructor(
         )
         interpreter.allocateTensors()
         val inputShape = interpreter.getInputTensor(0).shape()
-        val legacyPredictionCount = if (modelContract.outputKind == ScanlyModelContract.OutputKind.LEGACY_POSE) {
-            interpreter.getOutputTensor(0).shape().getOrElse(2) { error("Legacy output shape is invalid.") }
-        } else {
-            require(interpreter.outputTensorCount == 2) { "Corner model must have corners and presence outputs." }
-            0
-        }
+        require(interpreter.outputTensorCount == 2) { "Corner model must have corners and presence outputs." }
         return Runtime(
             interpreter = interpreter,
             model = model,
             modelContract = modelContract,
             inputWidth = inputShape.getOrElse(2) { error("LiteRT input width is missing.") },
             inputHeight = inputShape.getOrElse(1) { error("LiteRT input height is missing.") },
-            legacyPredictionCount = legacyPredictionCount,
             reproducible = reproducible,
         )
     }
@@ -84,17 +78,11 @@ class LiteRtDocumentCornerDetector @Inject constructor(
             bitmap = bitmap,
             inputWidth = runtime.inputWidth,
             inputHeight = runtime.inputHeight,
-            normalizeToSignedRange = runtime.modelContract.outputKind == ScanlyModelContract.OutputKind.CORNERS_AND_PRESENCE,
         )
         val preprocessingNanos = System.nanoTime() - preprocessingStart
         val inferenceStart = System.nanoTime()
         val decoded = synchronized(runtime.lock) {
-            runtime.onCores {
-                when (runtime.modelContract.outputKind) {
-                    ScanlyModelContract.OutputKind.LEGACY_POSE -> runLegacy(runtime, prepared, bitmap)
-                    ScanlyModelContract.OutputKind.CORNERS_AND_PRESENCE -> runCornerRegression(runtime, prepared, bitmap)
-                }
-            }
+            runtime.onCores { runCornerRegression(runtime, prepared, bitmap) }
         }
         val inferenceAndRunNanos = System.nanoTime() - inferenceStart
         val inferenceNanos = (inferenceAndRunNanos - decoded.postprocessingNanos).coerceAtLeast(0)
@@ -113,22 +101,6 @@ class LiteRtDocumentCornerDetector @Inject constructor(
             timing = timing,
             frameAspectRatio = bitmap.frameAspectRatio,
         )
-    }
-
-    private fun runLegacy(runtime: Runtime, prepared: PreparedImage, bitmap: Bitmap): Decoded {
-        val output = runtime.allocateOutput(0)
-        runtime.interpreter.run(prepared.inputBuffer, output)
-        val postStart = System.nanoTime()
-        val prediction = decodeBestPrediction(
-            outputBuffer = output,
-            predictionCount = runtime.legacyPredictionCount,
-            preparedImage = prepared,
-            inputWidth = runtime.inputWidth,
-            inputHeight = runtime.inputHeight,
-            originalWidth = bitmap.width,
-            originalHeight = bitmap.height,
-        )
-        return Decoded(prediction.confidence, prediction.quad, System.nanoTime() - postStart)
     }
 
     private fun runCornerRegression(runtime: Runtime, prepared: PreparedImage, bitmap: Bitmap): Decoded {
@@ -177,7 +149,6 @@ class LiteRtDocumentCornerDetector @Inject constructor(
         val modelContract: ScanlyModelContract,
         val inputWidth: Int,
         val inputHeight: Int,
-        val legacyPredictionCount: Int,
         val reproducible: Boolean,
         val lock: Any = Any(),
     ) {

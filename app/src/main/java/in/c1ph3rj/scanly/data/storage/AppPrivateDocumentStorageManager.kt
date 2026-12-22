@@ -9,9 +9,9 @@ import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.c1ph3rj.scanly.core.common.ScanlyDispatchers
+import `in`.c1ph3rj.scanly.core.engine.PagePhotos
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -93,7 +93,7 @@ class AppPrivateDocumentStorageManager @Inject constructor(
         try {
             rotatedBitmap = rotateBitmapIfNeeded(bitmap, rotationDegrees)
             outputFile.parentFile?.let(::ensureDirectory)
-            writeJpegAtomically(rotatedBitmap, outputFile, THUMBNAIL_JPEG_QUALITY)
+            PagePhotos.writeJpeg(rotatedBitmap, outputFile, THUMBNAIL_JPEG_QUALITY)
         } finally {
             if (rotatedBitmap !== bitmap) {
                 rotatedBitmap.recycle()
@@ -136,36 +136,9 @@ class AppPrivateDocumentStorageManager @Inject constructor(
         outputFile.parentFile?.let(::ensureDirectory)
         val coverBitmap = coverArtFactory.create(title)
         try {
-            writeJpegAtomically(coverBitmap, outputFile, JPEG_QUALITY)
+            PagePhotos.writeJpeg(coverBitmap, outputFile, JPEG_QUALITY)
         } finally {
             coverBitmap.recycle()
-        }
-    }
-
-    /**
-     * Encodes to `<path>.tmp` and swaps it in, so a failed or interrupted write never
-     * truncates the file that is already there.
-     */
-    private fun writeJpegAtomically(
-        bitmap: Bitmap,
-        outputFile: File,
-        quality: Int,
-    ) {
-        val tempFile = File("${outputFile.path}.tmp")
-        try {
-            val compressed = FileOutputStream(tempFile).use { outputStream ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, quality, outputStream).also {
-                    outputStream.flush()
-                }
-            }
-            check(compressed) { appString(R.string.default_signature_repository_could_not_save_the_image) }
-            if (!tempFile.renameTo(outputFile)) {
-                tempFile.copyTo(outputFile, overwrite = true)
-            }
-        } finally {
-            if (tempFile.exists()) {
-                tempFile.delete()
-            }
         }
     }
 

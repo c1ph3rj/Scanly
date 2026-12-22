@@ -66,6 +66,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ImageSearch
@@ -128,6 +129,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.c1ph3rj.scanly.core.ui.PreviewDisplaySize
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
+import `in`.c1ph3rj.scanly.domain.model.MlKitState
 import `in`.c1ph3rj.scanly.domain.model.OcrEngine
 import `in`.c1ph3rj.scanly.domain.model.PageText
 import `in`.c1ph3rj.scanly.domain.model.PageTextBlock
@@ -514,6 +516,7 @@ internal fun PageTextScreen(
                                 pageCount = pageCount,
                                 highlightWords = uiState.highlightWords,
                                 recognition = uiState.recognition,
+                                mlKitState = uiState.mlKitState,
                                 editing = editingPageId == item.page.id,
                                 editValue = editValue,
                                 onEditValueChange = { value ->
@@ -690,6 +693,7 @@ private fun TextModePage(
     pageCount: Int,
     highlightWords: List<String>,
     recognition: RecognitionStatus,
+    mlKitState: MlKitState,
     editing: Boolean,
     editValue: String,
     onEditValueChange: (String) -> Unit,
@@ -700,6 +704,8 @@ private fun TextModePage(
     findInDocument: Boolean = false,
 ) {
     val text = item.text
+    // An empty edit is the user's own choice, not a page that still has to be read.
+    val waitsForMlKit = text != null && !text.hasText && !text.isEdited && text.showsAsWaitingForMlKit(mlKitState)
     val highlight = matchHighlightStyle()
     val activeHighlight = highlight.copy(
         background = MaterialTheme.colorScheme.primaryContainer,
@@ -725,7 +731,8 @@ private fun TextModePage(
         item(key = "header") {
             PageHeader(item, pageCount)
         }
-        if (item.isStale && !editing) {
+        // A waiting page queued for reading is stale too, but it did not change.
+        if (item.isStale && !editing && !waitsForMlKit) {
             item(key = "stale") {
                 InlineNotice(
                     icon = Icons.Outlined.Update,
@@ -771,6 +778,20 @@ private fun TextModePage(
                         onAction = onReadPage,
                     )
                 }
+            }
+            waitsForMlKit -> item(key = "waiting") {
+                PageMessage(
+                    icon = Icons.Outlined.Download,
+                    title = if (mlKitState == MlKitState.UNAVAILABLE) {
+                        stringResource(R.string.page_text_couldn_t_read_this_page)
+                    } else {
+                        stringResource(R.string.page_text_waiting_for_ml_kit)
+                    },
+                    body = mlKitWaitingMessage(mlKitState),
+                    actionLabel = stringResource(R.string.page_text_try_again),
+                    onAction = onReadPage,
+                    actionEnabled = recognition !is RecognitionStatus.Running,
+                )
             }
             !text.hasText -> item(key = "empty") {
                 PageMessage(
@@ -864,7 +885,7 @@ private fun PageHeader(item: PageTextItem, pageCount: Int) {
 
 /** Which engine read the page, when that is worth saying; plain ML Kit pages need no note. */
 internal fun ocrEngineCaption(text: PageText): String? = when {
-    text.fallbackReason != null -> appString(R.string.page_text_read_with_ml_kit_indra)
+    text.fallbackReason != null && !text.isWaitingForMlKit -> appString(R.string.page_text_read_with_ml_kit_indra)
     text.engine == OcrEngine.INDRA -> appString(R.string.page_text_read_with_indra_ocr)
     else -> null
 }

@@ -132,6 +132,7 @@ fun SettingsDetectionRoute(
         onAutomaticModelSelectionChanged = viewModel::setAutomaticModelSelection,
         onDocumentGateEnabledChanged = viewModel::setDocumentGateEnabled,
         onPageRestorationEnabledChanged = viewModel::setPageRestorationEnabled,
+        onStraightenTextEnabledChanged = viewModel::setStraightenTextEnabled,
         onOpenModelBenchmark = onOpenModelBenchmark,
     )
 }
@@ -146,6 +147,7 @@ fun SettingsDetectionScreen(
     onAutomaticModelSelectionChanged: (Boolean) -> Unit,
     onDocumentGateEnabledChanged: (Boolean) -> Unit,
     onPageRestorationEnabledChanged: (Boolean) -> Unit,
+    onStraightenTextEnabledChanged: (Boolean) -> Unit,
     onOpenModelBenchmark: () -> Unit,
 ) {
     val window = rememberWindowSizeInfo()
@@ -212,6 +214,13 @@ fun SettingsDetectionScreen(
                         subtitle = stringResource(R.string.settings_hub_sub_screens_reject_screens_and_non_documents),
                         checked = uiState.documentGateEnabled,
                         onCheckedChange = onDocumentGateEnabledChanged,
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    SettingsToggleRow(
+                        title = stringResource(R.string.page_straighten_title),
+                        subtitle = stringResource(R.string.settings_straighten_text_summary),
+                        checked = uiState.straightenTextEnabled,
+                        onCheckedChange = onStraightenTextEnabledChanged,
                     )
                 }
             }

@@ -62,7 +62,7 @@ Legacy storage values are read through `PageFilterPreset.fromStorage` and remapp
 | Model | File | Purpose |
 | --- | --- | --- |
 | `ThemeMode` | `ThemeMode.kt` | `SYSTEM`, `LIGHT`, `DARK` |
-| `DocumentCornerModel` | `DocumentCornerModel.kt` | `LITE`, `STANDARD`, `HIGH`, `ACCURATE` with storage values and display names |
+| `DocumentCornerModel` | `DocumentCornerModel.kt` | `LITE`, `STANDARD`, `HIGH` with storage values and display names |
 | `SettingsContent` | `SettingsContent.kt` | Licenses, website and version label for Settings |
 | `ToolUsage` / `FavoriteToolsState` | `domain/tools/FavoriteToolsPolicy.kt` | Opens and score per tool, and the three tools shown |
 | `LicenseInfo` | `LicenseInfo.kt` | Third-party license entry |

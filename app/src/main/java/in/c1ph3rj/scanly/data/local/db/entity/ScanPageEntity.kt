@@ -46,6 +46,12 @@ data class ScanPageEntity(
     /** [PageFilterAdjustments.aiSharpen]; added in schema 15. */
     @ColumnInfo(defaultValue = "0")
     val filterAiSharpen: Boolean = false,
+    /** [PageFilterAdjustments.straighten]; added in schema 16. */
+    @ColumnInfo(defaultValue = "0")
+    val straightenText: Boolean = false,
+    /** [PageFilterAdjustments.removeShowThrough]; added in schema 16. */
+    @ColumnInfo(defaultValue = "0")
+    val removeShowThrough: Boolean = false,
     val processingState: String,
     val createdAtMillis: Long,
     val updatedAtMillis: Long,

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
+import `in`.c1ph3rj.scanly.core.engine.PagePhotos
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
@@ -13,7 +14,6 @@ import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.usecase.MovePageToTrashUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObservePageUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObservePageRestorationEnabledUseCase
-import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
 import `in`.c1ph3rj.scanly.domain.usecase.UpdatePageEditsUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -75,7 +75,6 @@ class PageEditorViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             observePageRestorationEnabledUseCase().collectLatest { enabled ->
-                PageRestoration.enabled = enabled
                 _uiState.update { it.copy(pageRestorationEnabled = enabled) }
             }
         }
@@ -115,6 +114,10 @@ class PageEditorViewModel @Inject constructor(
         }
     }
 
+    override fun onCleared() {
+        EditorPreviewCache.clear()
+    }
+
     fun selectFilter(filterPreset: PageFilterPreset) {
         _uiState.update { current ->
             current.copy(
@@ -144,7 +147,7 @@ class PageEditorViewModel @Inject constructor(
     fun resetFilterAdjustments() {
         _uiState.update { current ->
             current.copy(
-                filterAdjustments = PageFilterAdjustments.Default,
+                filterAdjustments = current.filterAdjustments.reset(),
                 hasUnsavedChanges = true,
             )
         }
@@ -218,7 +221,7 @@ class PageEditorViewModel @Inject constructor(
     }
 
     private fun resolveInitialRotation(page: ScanPage): Int {
-        val normalizedRotation = normalizeEditorRotation(page.rotationDegrees)
+        val normalizedRotation = PagePhotos.normalizeRotation(page.rotationDegrees)
         return if (page.processingState == PageProcessingState.CAPTURED && normalizedRotation % 180 != 0) {
             0
         } else {

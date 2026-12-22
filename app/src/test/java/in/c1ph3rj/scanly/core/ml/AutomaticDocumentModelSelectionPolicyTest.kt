@@ -48,15 +48,12 @@ class AutomaticDocumentModelSelectionPolicyTest {
     }
 
     @Test
-    fun `never selects accurate automatically`() {
+    fun `falls back to lite when no model could be measured`() {
         val selected = AutomaticDocumentModelSelectionPolicy.choose(
-            medianLatencyMillis = mapOf(
-                DocumentCornerModel.ACCURATE to 1.0,
-                DocumentCornerModel.STANDARD to 18.0,
-            ),
+            medianLatencyMillis = emptyMap(),
             latencyBudgetMillis = 35.0,
         )
 
-        assertEquals(DocumentCornerModel.STANDARD, selected)
+        assertEquals(DocumentCornerModel.LITE, selected)
     }
 }

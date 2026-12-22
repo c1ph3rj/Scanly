@@ -28,6 +28,10 @@ import javax.inject.Singleton
  * results all fall back). A native crash cannot be caught, so the guard marks the page in flight
  * first; see [IndraCrashGuard]. If ML Kit also throws on a fallback path, that exception
  * propagates and the caller stores "no text"; Indra is never retried for the same page.
+ *
+ * ML Kit may still have to be downloaded. A page that needs it then comes back marked
+ * [OcrFallbackReason.ML_KIT_NOT_READY] instead of failing; see [MlKitWaitingPages]. A page Indra
+ * read never touches ML Kit, so it never starts that download.
  */
 @Singleton
 class SelectablePageTextRecognizer internal constructor(
@@ -66,7 +70,13 @@ class SelectablePageTextRecognizer internal constructor(
     private var activeIndraCalls = 0
 
     override suspend fun recognize(imagePath: String): RecognizedPage {
-        if (engineSource.selectedEngine() != OcrEngine.INDRA) return mlKit.recognize(imagePath)
+        if (engineSource.selectedEngine() != OcrEngine.INDRA) {
+            return try {
+                mlKit.recognize(imagePath)
+            } catch (_: MlKitNotReadyException) {
+                waitingForMlKit(requestedEngine = OcrEngine.ML_KIT)
+            }
+        }
 
         val skipReason = when {
             guard.isSuspended() -> OcrFallbackReason.INDRA_SUSPENDED
@@ -89,7 +99,15 @@ class SelectablePageTextRecognizer internal constructor(
                 } else {
                     // Indra found nothing; ML Kit may still see text it missed.
                     val backup = readWithMlKit(imagePath, OcrFallbackReason.INDRA_EMPTY)
-                    if (backup.text.isNotBlank()) backup else page
+                    when {
+                        backup.text.isNotBlank() -> backup
+                        backup.fallbackReason == OcrFallbackReason.ML_KIT_NOT_READY -> page.copy(
+                            engine = OcrEngine.INDRA,
+                            requestedEngine = OcrEngine.INDRA,
+                            fallbackReason = OcrFallbackReason.ML_KIT_NOT_READY,
+                        )
+                        else -> page
+                    }
                 }
             }
         }
@@ -114,11 +132,25 @@ class SelectablePageTextRecognizer internal constructor(
     }
 
     private suspend fun readWithMlKit(imagePath: String, reason: OcrFallbackReason): RecognizedPage =
-        mlKit.recognize(imagePath).copy(
-            engine = OcrEngine.ML_KIT,
-            requestedEngine = OcrEngine.INDRA,
-            fallbackReason = reason,
-        )
+        try {
+            mlKit.recognize(imagePath).copy(
+                engine = OcrEngine.ML_KIT,
+                requestedEngine = OcrEngine.INDRA,
+                fallbackReason = reason,
+            )
+        } catch (_: MlKitNotReadyException) {
+            waitingForMlKit(requestedEngine = OcrEngine.INDRA)
+        }
+
+    private fun waitingForMlKit(requestedEngine: OcrEngine) = RecognizedPage(
+        text = "",
+        blocks = emptyList(),
+        imageWidth = 0,
+        imageHeight = 0,
+        engine = null,
+        requestedEngine = requestedEngine,
+        fallbackReason = OcrFallbackReason.ML_KIT_NOT_READY,
+    )
 
     private suspend fun attemptIndra(imagePath: String): IndraAttempt {
         beginIndraUse()

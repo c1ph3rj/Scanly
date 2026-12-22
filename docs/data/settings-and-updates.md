@@ -13,10 +13,11 @@ Managed by `DefaultSettingsRepository` (`data/settings/`).
 | `onboarding_completed` | Boolean | `false` | First-run gate flag |
 | `export_tree_uri` | String? | null | Persisted SAF tree URI for custom export base |
 | `export_tree_label` | String? | null | Display name for custom export folder |
-| `live_detection_model` | String | `"legacy"` | Manual live-preview corner model (`lite` / `standard` / `accurate`=High / `legacy`=Accurate) |
-| `post_processing_model` | String | `"legacy"` | Manual captured-image corner model (same storage values) |
+| `live_detection_model` | String | `"accurate"` | Manual live-preview corner model (`lite` / `standard` / `accurate`=High; the retired `legacy` value and unknown values read as High) |
+| `post_processing_model` | String | `"accurate"` | Manual captured-image corner model (same storage values) |
 | `automatic_document_model_selection` | Boolean | `true` | Calibrate Lite/Standard/High on device; lock manual selectors |
 | `document_gate_enabled` | Boolean | `true` | Run or bypass the physical-document semantic gate in both pipelines |
+| `straighten_text_enabled` | Boolean | `true` | Whether new pages get tilted printed text levelled; each page keeps its own choice |
 
 When `export_tree_uri` and `export_tree_label` are both set, `ExportDestination.CustomTree` is used; otherwise `ExportDestination.DefaultDownloadsScanly` (`Downloads/Scanly`).
 
@@ -42,8 +43,9 @@ Pure black only changes surface colors when dark theme is active (Dark mode, or 
 | Live preview model | Manual pick when automatic is off; chip + bottom-sheet picker in Settings |
 | Post-processing model | Independent manual pick for capture/import finalize |
 | Physical-document gate | Enable/bypass gate inference for live + post pipelines |
+| Straighten text | How new Document and Book pages start; change a single page in Adjust |
 | Model benchmark | Temporary local image run; does not persist results |
-| Text recognition (experimental) | `ocr_engine` DataStore key: `INDRA` (default when the build ships its models) or `ML_KIT`. Indra OCR is multi-script; a page it cannot read is read with ML Kit instead. If Indra stops unexpectedly twice it is paused (warning shown) until it is selected again. **Re-read existing pages** (under the selector) re-reads pages the other engine read, after confirmation. See [../architecture/ocr-engines.md](../architecture/ocr-engines.md) |
+| Text recognition (experimental) | `ocr_engine` DataStore key: `INDRA` (default when the build ships its models) or `ML_KIT`. Indra OCR is multi-script; a page it cannot read is read with ML Kit instead (downloaded once by Google Play services; its state is shown here). If Indra stops unexpectedly twice it is paused (warning shown) until it is selected again. **Re-read existing pages** (under the selector) re-reads pages the other engine read, after confirmation. See [../architecture/ocr-engines.md](../architecture/ocr-engines.md) |
 
 The Indra OCR models live under `assets/models/indra/` (`det`, `orient`, `script`, `rec`, `rec_cjk`, `rec_rtl`, `rec_world` `.tflite` plus `vocab_*.json`). `order.tflite` is not bundled.
 
@@ -55,7 +57,6 @@ The Indra OCR models live under `assets/models/indra/` (`det`, `orient`, `script
 | `assets/models/document_corners_lite.tflite` | Lite corner model (224) |
 | `assets/models/document_corners_standard.tflite` | Standard corner model (288) |
 | `assets/models/document_corners_accurate.tflite` | High corner model (384 regression) |
-| `assets/models/document_corners_float16.tflite` | Accurate corner model (YOLO-pose; formerly Legacy) |
 | `assets/models/scanly_document_gate_float16.tflite` | Physical-document semantic gate |
 | `assets/models/README.txt` | Model placement and contract notes |
 | `assets/adi-registration.properties` | Model registration metadata |

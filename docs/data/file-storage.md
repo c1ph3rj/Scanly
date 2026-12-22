@@ -32,7 +32,7 @@ Reusable signature ink masks are stored separately under `files/signatures/{sign
 
 ## Design rules
 
-1. **Never overwrite raw files.** Edits call `reprocessPage`, which reads from `raw/` and writes new `processed/` and `thumbs/` paths.
+1. **Never overwrite raw files.** Edits call `DocumentEngine.process`, which reads from `raw/` and writes new `processed/` and `thumbs/` paths.
 2. **Paths in Room are authoritative.** Repositories update entity path columns after every write.
 3. **Document root is stored** in `DocumentEntity.rootDirectoryPath` for cleanup and migration.
 
@@ -85,7 +85,7 @@ Before capture or import:
 
 ## Image format settings
 
-Processed JPEG output (from `PageImageProcessor`):
+Processed JPEG output (from `DefaultDocumentEngine`):
 
 - Quality: 94
 - Max dimension: 2800 px (longer edge; processing is capped at the same size, see [../processing/image-processing.md](../processing/image-processing.md))

@@ -6,13 +6,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
+import `in`.c1ph3rj.scanly.domain.model.MlKitState
+import `in`.c1ph3rj.scanly.domain.model.OcrEngine
 import `in`.c1ph3rj.scanly.domain.model.PageText
 import `in`.c1ph3rj.scanly.domain.model.ScanDocument
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.search.SearchQuery
+import `in`.c1ph3rj.scanly.domain.usecase.DownloadMlKitUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentPagesUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentTextsUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveDocumentUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveMlKitStateUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecognizeDocumentTextUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecognizePageTextUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RecordPositiveMomentUseCase
@@ -66,6 +70,7 @@ data class PageTextUiState(
     val query: String = "",
     val initialPageIndex: Int = 0,
     val isLoading: Boolean = true,
+    val mlKitState: MlKitState = MlKitState.UNKNOWN,
 ) {
     val highlightWords: List<String> get() = SearchQuery.parse(query).allWords
 
@@ -77,6 +82,20 @@ data class PageTextUiState(
     val hasAnyText: Boolean get() = pages.any { it.text?.hasText == true }
 }
 
+/**
+ * Whether to say that this page waits for ML Kit. On a phone that can't get ML Kit, a page Indra
+ * found empty is simply a page without text.
+ */
+internal fun PageText.showsAsWaitingForMlKit(state: MlKitState): Boolean =
+    isWaitingForMlKit && !(state == MlKitState.UNAVAILABLE && engine == OcrEngine.INDRA && recognizedText.isBlank())
+
+internal fun mlKitWaitingMessage(state: MlKitState): String =
+    if (state == MlKitState.UNAVAILABLE) {
+        appString(R.string.page_text_ml_kit_needs_play_services)
+    } else {
+        appString(R.string.page_text_waiting_for_ml_kit_body)
+    }
+
 sealed interface PageTextEvent {
     data class ShowMessage(val message: String) : PageTextEvent
 }
@@ -86,7 +105,9 @@ class PageTextViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     observeDocumentUseCase: ObserveDocumentUseCase,
     observeDocumentPagesUseCase: ObserveDocumentPagesUseCase,
-    observeDocumentTextsUseCase: ObserveDocumentTextsUseCase,
+    private val observeDocumentTextsUseCase: ObserveDocumentTextsUseCase,
+    private val observeMlKitStateUseCase: ObserveMlKitStateUseCase,
+    private val downloadMlKitUseCase: DownloadMlKitUseCase,
     private val recognizeDocumentTextUseCase: RecognizeDocumentTextUseCase,
     private val recognizePageTextUseCase: RecognizePageTextUseCase,
     private val updatePageTextUseCase: UpdatePageTextUseCase,
@@ -138,6 +159,8 @@ class PageTextViewModel @Inject constructor(
             initialPageIndex = initialPage,
             isLoading = false,
         )
+    }.combine(observeMlKitStateUseCase()) { state, mlKit ->
+        state.copy(mlKitState = mlKit)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PageTextUiState(initialPageIndex = initialPage))
 
     init {
@@ -166,10 +189,19 @@ class PageTextViewModel @Inject constructor(
         if (recognitionJob?.isActive == true) return
         recognitionJob = viewModelScope.launch {
             recognition.value = RecognitionStatus.Running(0, 1)
+            // Asking for a waiting page again is also how to retry a download that failed.
+            if (storedText(pageId)?.isWaitingForMlKit == true) downloadMlKitUseCase()
             when (val result = recognizePageTextUseCase(pageId, force = true)) {
                 is ScanlyResult.Success -> {
                     recognition.value = RecognitionStatus.Idle
-                    _events.emit(PageTextEvent.ShowMessage(appString(R.string.page_text_page_text_read_again)))
+                    val mlKitState = observeMlKitStateUseCase().first()
+                    val isWaiting = storedText(pageId)?.showsAsWaitingForMlKit(mlKitState) == true
+                    val message = if (isWaiting) {
+                        mlKitWaitingMessage(mlKitState)
+                    } else {
+                        appString(R.string.page_text_page_text_read_again)
+                    }
+                    _events.emit(PageTextEvent.ShowMessage(message))
                 }
                 is ScanlyResult.Failure -> {
                     recognition.value = RecognitionStatus.Idle
@@ -178,6 +210,9 @@ class PageTextViewModel @Inject constructor(
             }
         }
     }
+
+    private suspend fun storedText(pageId: String): PageText? =
+        observeDocumentTextsUseCase(documentId).first().firstOrNull { it.pageId == pageId }
 
     fun saveEdit(pageId: String, text: String) {
         viewModelScope.launch {

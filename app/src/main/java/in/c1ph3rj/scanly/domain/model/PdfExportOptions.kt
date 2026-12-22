@@ -105,6 +105,11 @@ data class PdfExportOptions(
      * pages were the sides of one card or the pages of a book. See [pageArrangements].
      */
     val arrangePagesAs: ScanMode = ScanMode.DOCUMENT,
+    /**
+     * Gives similar pages the same shape and lines up their text, so margins do not jump from page
+     * to page. Only the PDF changes; the saved pages stay as they are. ID cards are left alone.
+     */
+    val matchMargins: Boolean = false,
 )
 
 /**

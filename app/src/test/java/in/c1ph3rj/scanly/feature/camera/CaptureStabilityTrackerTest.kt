@@ -239,19 +239,18 @@ class CaptureStabilityTrackerTest {
 
     @Test
     fun defaultStableConfidenceFollowsEachModelsScale() {
-        assertEquals(0.5f, CaptureStabilityTracker.defaultStableConfidence(DocumentCornerModel.ACCURATE), 0.0001f)
         assertEquals(0.875f, CaptureStabilityTracker.defaultStableConfidence(DocumentCornerModel.LITE), 0.0001f)
         assertEquals(0.95f, CaptureStabilityTracker.defaultStableConfidence(DocumentCornerModel.STANDARD), 0.0001f)
         assertEquals(0.725f, CaptureStabilityTracker.defaultStableConfidence(DocumentCornerModel.HIGH), 0.0001f)
     }
 
     @Test
-    fun legacyPoseConfidenceBelowOldFixedGateStillAutoCaptures() {
+    fun highModelConfidenceJustAboveItsThresholdAutoCaptures() {
         val tracker = CaptureStabilityTracker()
 
         val frames = feed(
             tracker,
-            detection(standardQuad(), confidence = 0.6f, model = DocumentCornerModel.ACCURATE),
+            detection(standardQuad(), confidence = 0.74f, model = DocumentCornerModel.HIGH),
             from = 0L,
             until = 3_000L,
         )
@@ -364,7 +363,7 @@ class CaptureStabilityTrackerTest {
     private fun detection(
         quad: DocumentCornerQuad,
         confidence: Float = 0.92f,
-        model: DocumentCornerModel = DocumentCornerModel.ACCURATE,
+        model: DocumentCornerModel = DocumentCornerModel.HIGH,
         aspect: Float = 1f,
     ) = CornerDetectionResult(
         quad = quad,

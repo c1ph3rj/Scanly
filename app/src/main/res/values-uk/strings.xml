@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">"Версія недоступна"</string>
     <string name="settings_pick_the_detector_that_fits">"Виберіть детектор, який підходить для цього пристрою та робочого процесу."</string>
     <string name="settings_choose">Вибрати: %1$s</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">"Найвища точність · максимальна сумісність"</string>
     <string name="settings_higher_accuracy_best_after_capture">Вища точність · найкраще після зйомки</string>
     <string name="settings_balanced_speed_and_accuracy">"Збалансована швидкість і точність"</string>
     <string name="settings_fastest_ideal_for_live_camera">"Найшвидший · ідеальний для попереднього перегляду з камери"</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">"Місце збереження та очищення"</string>
     <string name="settings_indra_ocr_100_languages_experimental">"Indra OCR · 100+ мов (експериментально)"</string>
     <string name="settings_ml_kit_latin_script_languages">"ML Kit · Мови з латиницею"</string>
+    <string name="settings_ml_kit_state_ready">Готово до роботи</string>
+    <string name="settings_ml_kit_state_not_downloaded">Ще не завантажено</string>
+    <string name="settings_ml_kit_state_downloading">Завантаження…</string>
+    <string name="settings_ml_kit_state_failed">Не вдалося підготувати ML Kit</string>
+    <string name="settings_ml_kit_state_unavailable">Потрібні сервіси Google Play, але на цьому телефоні їх немає або вони застаріли</string>
+    <string name="settings_ml_kit_download">Завантажити ML Kit</string>
+    <string name="settings_ml_kit_try_again">Спробувати завантажити ML Kit ще раз</string>
+    <string name="settings_ml_kit_download_description">Сервіси Google Play завантажують його один раз. Сторінки й надалі розпізнаються на цьому телефоні.</string>
     <string name="settings_gate_off">%1$s · перевірку вимкнено</string>
     <string name="settings_gate_on">%1$s · перевірку ввімкнено</string>
     <string name="settings_manual_models">Моделі вибрано вручну</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"Зображення сторінки з областями тексту %1$s"</string>
     <string name="page_text_read_with_indra_ocr">"Прочитано за допомогою Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Прочитано за допомогою ML Kit (Indra OCR не вдалося прочитати цю сторінку)</string>
+    <string name="page_text_waiting_for_ml_kit">Очікування ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly розпізнає цю сторінку, коли ML Kit завантажиться. Підключення до інтернету потрібне лише один раз.</string>
+    <string name="page_text_ml_kit_needs_play_services">Щоб розпізнати цю сторінку, потрібен ML Kit із сервісів Google Play. На цьому телефоні їх немає або вони застаріли.</string>
     <string name="page_text_edited">"Відредаговано"</string>
     <string name="page_text_read_again">Розпізнати ще раз</string>
     <string name="page_text_photos_and_handwriting_may_not">Фотографії та рукописний текст можуть не містити читабельного друкованого тексту. Зазвичай допомагає чіткіший скан за хорошого освітлення.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"Лайт"</string>
     <string name="document_corner_model_standard">"Стандарт"</string>
     <string name="document_corner_model_high">"Високий"</string>
-    <string name="document_corner_model_accurate">"Точний"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"Сканування з датою та часом"</string>
     <string name="document_title_format_scan_date_time">"Скан · дата й час"</string>
@@ -2226,4 +2235,12 @@
     <string name="filter_ai_sharpen_title">Різкість ШІ</string>
     <string name="filter_ai_sharpen_summary">Виправляє розмитий або нечіткий текст. Збереження триває на кілька секунд довше.</string>
     <string name="filter_ai_sharpen_already_sharp">Ця сторінка вже різка, тому різкість ШІ її не змінює.</string>
+    <string name="page_straighten_title">Вирівняти текст</string>
+    <string name="page_straighten_summary">Вирівнює нахилений друкований текст. Сторінки без чітких друкованих рядків не змінюються.</string>
+    <string name="settings_straighten_text_summary">Вирівнює нахилений друкований текст на нових сторінках. Для кожної сторінки це можна змінити в розділі «Налаштувати».</string>
+    <string name="settings_could_not_update_straighten_text">Не вдалося оновити вирівнювання тексту.</string>
+    <string name="page_show_through_title">Прибрати просвічування</string>
+    <string name="page_show_through_summary">Освітлює текст, що просвічує зі зворотного боку сторінки. Дуже блідий олівець також може зникнути.</string>
+    <string name="pdf_match_margins_title">Вирівняти поля сторінок</string>
+    <string name="pdf_match_margins_summary">Вирівнює текст на схожих сторінках. Збережені сторінки не змінюються.</string>
 </resources>

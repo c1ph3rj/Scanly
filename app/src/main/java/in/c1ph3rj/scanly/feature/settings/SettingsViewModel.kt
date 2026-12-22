@@ -21,14 +21,20 @@ import `in`.c1ph3rj.scanly.domain.usecase.SetDocumentGateEnabledUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObservePageRestorationEnabledUseCase
 import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
 import `in`.c1ph3rj.scanly.domain.usecase.SetPageRestorationEnabledUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveStraightenTextEnabledUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.SetStraightenTextEnabledUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveOcrEngineUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.SetOcrEngineUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveIndraSuspendedUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObservePagesNotReadWithUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObserveTextIndexProgressUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.GetDefaultOcrEngineUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.ObserveMlKitStateUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.RefreshMlKitStateUseCase
+import `in`.c1ph3rj.scanly.domain.usecase.DownloadMlKitUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ResetIndraUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.RereadPagesNotReadWithUseCase
+import `in`.c1ph3rj.scanly.domain.model.MlKitState
 import `in`.c1ph3rj.scanly.domain.model.OcrEngine
 import `in`.c1ph3rj.scanly.domain.usecase.ClearAllAppDataUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ClearExportCacheUseCase
@@ -74,11 +80,12 @@ data class SettingsUiState(
     val isCleaningEmptyDocuments: Boolean = false,
     val isCleaningEmptyFolders: Boolean = false,
     val exportDestination: ExportDestination = ExportDestination.DefaultDownloadsScanly,
-    val liveDetectionModel: DocumentCornerModel = DocumentCornerModel.ACCURATE,
-    val postProcessingModel: DocumentCornerModel = DocumentCornerModel.ACCURATE,
+    val liveDetectionModel: DocumentCornerModel = DocumentCornerModel.HIGH,
+    val postProcessingModel: DocumentCornerModel = DocumentCornerModel.HIGH,
     val automaticModelSelectionEnabled: Boolean = true,
     val documentGateEnabled: Boolean = true,
     val pageRestorationEnabled: Boolean = false,
+    val straightenTextEnabled: Boolean = true,
     /** False when this build has no restoration models; the setting is then hidden. */
     val pageRestorationAvailable: Boolean = false,
     val ocrEngine: OcrEngine = OcrEngine.ML_KIT,
@@ -89,6 +96,7 @@ data class SettingsUiState(
     /** Pages still waiting for the background indexer, including ones queued for a re-read. */
     val indexPendingPages: Int = 0,
     val indraSuspended: Boolean = false,
+    val mlKitState: MlKitState = MlKitState.UNKNOWN,
     val showRereadPrompt: Boolean = false,
     val isCalibratingModels: Boolean = false,
     val automaticLiveModel: DocumentCornerModel? = null,
@@ -132,6 +140,8 @@ class SettingsViewModel @Inject constructor(
     private val setDocumentGateEnabledUseCase: SetDocumentGateEnabledUseCase,
     observePageRestorationEnabledUseCase: ObservePageRestorationEnabledUseCase,
     private val setPageRestorationEnabledUseCase: SetPageRestorationEnabledUseCase,
+    observeStraightenTextEnabledUseCase: ObserveStraightenTextEnabledUseCase,
+    private val setStraightenTextEnabledUseCase: SetStraightenTextEnabledUseCase,
     observeOcrEngineUseCase: ObserveOcrEngineUseCase,
     private val setOcrEngineUseCase: SetOcrEngineUseCase,
     observePagesNotReadWithUseCase: ObservePagesNotReadWithUseCase,
@@ -140,6 +150,9 @@ class SettingsViewModel @Inject constructor(
     observeIndraSuspendedUseCase: ObserveIndraSuspendedUseCase,
     private val resetIndraUseCase: ResetIndraUseCase,
     getDefaultOcrEngineUseCase: GetDefaultOcrEngineUseCase,
+    observeMlKitStateUseCase: ObserveMlKitStateUseCase,
+    private val refreshMlKitStateUseCase: RefreshMlKitStateUseCase,
+    private val downloadMlKitUseCase: DownloadMlKitUseCase,
     private val automaticDocumentModelSelector: AutomaticDocumentModelSelector,
     private val markAppRatedUseCase: MarkAppRatedUseCase,
     observeRatingPromptStateUseCase: ObserveRatingPromptStateUseCase,
@@ -208,11 +221,19 @@ class SettingsViewModel @Inject constructor(
                 _uiState.update { it.copy(pageRestorationEnabled = enabled) }
             }
         }
+        viewModelScope.launch {
+            observeStraightenTextEnabledUseCase().collectLatest { enabled ->
+                _uiState.update { it.copy(straightenTextEnabled = enabled) }
+            }
+        }
         _uiState.update { it.copy(defaultOcrEngine = getDefaultOcrEngineUseCase()) }
         viewModelScope.launch {
             observeOcrEngineUseCase().collectLatest { engine ->
                 _uiState.update { it.copy(ocrEngine = engine) }
             }
+        }
+        viewModelScope.launch {
+            observeMlKitStateUseCase().collect { state -> _uiState.update { it.copy(mlKitState = state) } }
         }
         viewModelScope.launch {
             observeOcrEngineUseCase()
@@ -475,8 +496,17 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setStraightenTextEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            if (setStraightenTextEnabledUseCase(enabled) is `in`.c1ph3rj.scanly.core.common.ScanlyResult.Failure) {
+                _events.emit(SettingsEvent.ShowMessage(appString(R.string.settings_could_not_update_straighten_text)))
+            }
+        }
+    }
+
     fun setOcrEngine(engine: OcrEngine) {
         val switching = _uiState.value.ocrEngine != engine
+        if (engine == OcrEngine.ML_KIT) downloadMlKit()
         if (!switching && engine != OcrEngine.INDRA) return
         viewModelScope.launch {
             // Choosing Indra, even when it is already chosen, is the way to retry after a pause.
@@ -488,6 +518,15 @@ class SettingsViewModel @Inject constructor(
                 _events.emit(SettingsEvent.ShowMessage(appString(R.string.settings_could_not_update_the_text)))
             }
         }
+    }
+
+    /** Shows whether ML Kit is on the phone when Text recognition opens; downloads nothing. */
+    fun refreshMlKitState() {
+        viewModelScope.launch { refreshMlKitStateUseCase() }
+    }
+
+    fun downloadMlKit() {
+        viewModelScope.launch { downloadMlKitUseCase() }
     }
 
     fun requestReread() {

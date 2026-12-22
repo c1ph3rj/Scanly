@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">Không có thông tin phiên bản</string>
     <string name="settings_pick_the_detector_that_fits">Chọn bộ phát hiện phù hợp với thiết bị và cách bạn làm việc.</string>
     <string name="settings_choose">"Chọn %1$s"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">Chính xác nhất · tương thích tối đa</string>
     <string name="settings_higher_accuracy_best_after_capture">Chính xác hơn · tốt nhất sau khi chụp</string>
     <string name="settings_balanced_speed_and_accuracy">Cân bằng tốc độ và độ chính xác</string>
     <string name="settings_fastest_ideal_for_live_camera">Nhanh nhất · lý tưởng khi xem trực tiếp</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">Vị trí lưu và dọn dẹp</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · hơn 100 ngôn ngữ (thử nghiệm)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · ngôn ngữ dùng chữ Latinh</string>
+    <string name="settings_ml_kit_state_ready">Sẵn sàng sử dụng</string>
+    <string name="settings_ml_kit_state_not_downloaded">Chưa tải xuống</string>
+    <string name="settings_ml_kit_state_downloading">Đang tải xuống…</string>
+    <string name="settings_ml_kit_state_failed">Không chuẩn bị được ML Kit</string>
+    <string name="settings_ml_kit_state_unavailable">Cần Dịch vụ Google Play, nhưng điện thoại này không có hoặc bản đã cũ</string>
+    <string name="settings_ml_kit_download">Tải ML Kit xuống</string>
+    <string name="settings_ml_kit_try_again">Thử tải lại ML Kit</string>
+    <string name="settings_ml_kit_download_description">Dịch vụ Google Play chỉ tải xuống một lần. Trang vẫn được đọc ngay trên điện thoại này.</string>
     <string name="settings_gate_off">"%1$s · Tắt bộ lọc"</string>
     <string name="settings_gate_on">"%1$s · Bật bộ lọc"</string>
     <string name="settings_manual_models">Chọn mô hình thủ công</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"Ảnh trang có %1$s vùng văn bản"</string>
     <string name="page_text_read_with_indra_ocr">"Đọc bằng Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Đọc bằng ML Kit (Indra OCR không đọc được trang này)</string>
+    <string name="page_text_waiting_for_ml_kit">Đang chờ ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly sẽ đọc trang này sau khi tải xong ML Kit. Chỉ cần kết nối Internet một lần.</string>
+    <string name="page_text_ml_kit_needs_play_services">Để đọc trang này cần có ML Kit do Dịch vụ Google Play cung cấp. Điện thoại này không có dịch vụ đó hoặc bản đã cũ.</string>
     <string name="page_text_edited">Đã sửa</string>
     <string name="page_text_read_again">Đọc lại</string>
     <string name="page_text_photos_and_handwriting_may_not">Ảnh chụp và chữ viết tay có thể không chứa chữ in đọc được. Bản quét rõ nét, đủ sáng thường sẽ giúp ích.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">Nhẹ</string>
     <string name="document_corner_model_standard">Tiêu chuẩn</string>
     <string name="document_corner_model_high">Cao</string>
-    <string name="document_corner_model_accurate">Chính xác</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">Bản quét kèm ngày và giờ</string>
     <string name="document_title_format_scan_date_time">Bản quét · ngày và giờ</string>
@@ -2124,4 +2133,12 @@
     <string name="filter_ai_sharpen_title">Làm nét bằng AI</string>
     <string name="filter_ai_sharpen_summary">Sửa chữ bị mờ hoặc lệch nét. Lưu sẽ lâu hơn vài giây.</string>
     <string name="filter_ai_sharpen_already_sharp">Trang này đã nét nên Làm nét bằng AI không thay đổi trang.</string>
+    <string name="page_straighten_title">Chỉnh thẳng văn bản</string>
+    <string name="page_straighten_summary">Chỉnh thẳng chữ in bị nghiêng. Các trang không có dòng in rõ ràng sẽ giữ nguyên.</string>
+    <string name="settings_straighten_text_summary">Chỉnh thẳng chữ in bị nghiêng trên trang mới. Bạn có thể thay đổi cho từng trang trong Điều chỉnh.</string>
+    <string name="settings_could_not_update_straighten_text">Không thể cập nhật tính năng chỉnh thẳng văn bản.</string>
+    <string name="page_show_through_title">Xóa chữ hằn từ mặt sau</string>
+    <string name="page_show_through_summary">Làm mờ chữ in lộ từ mặt sau của trang. Nét bút chì rất nhạt cũng có thể mờ đi.</string>
+    <string name="pdf_match_margins_title">Khớp lề trang</string>
+    <string name="pdf_match_margins_summary">Căn thẳng văn bản trên các trang tương tự. Các trang đã lưu không thay đổi.</string>
 </resources>

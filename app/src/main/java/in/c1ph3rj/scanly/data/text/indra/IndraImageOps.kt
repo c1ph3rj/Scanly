@@ -1,7 +1,8 @@
 package `in`.c1ph3rj.scanly.data.text.indra
 
 import android.graphics.Bitmap
-import org.opencv.android.OpenCVLoader
+import `in`.c1ph3rj.scanly.core.processing.PageSkew
+import `in`.c1ph3rj.scanly.core.processing.OpenCvRuntime
 import org.opencv.android.Utils
 import org.opencv.core.Core
 import org.opencv.core.CvType
@@ -24,17 +25,7 @@ internal object IndraImageOps {
     private const val ORIENT_SIDE = 768
     private val inkTable = FloatArray(256) { 1f - it / 255f }
 
-    @Volatile
-    private var initialized = false
-
-    fun ensureInitialized() {
-        if (initialized) return
-        synchronized(this) {
-            if (initialized) return
-            check(OpenCVLoader.initLocal()) { appString(R.string.error_opencv_could_not_be_initialized) }
-            initialized = true
-        }
-    }
+    fun ensureInitialized() = OpenCvRuntime.ensureLoaded { appString(R.string.error_opencv_could_not_be_initialized) }
 
     /** Y = 0.299R + 0.587G + 0.114B, rounded. */
     fun grayFromBitmap(bitmap: Bitmap): Mat {
@@ -92,92 +83,7 @@ internal object IndraImageOps {
     // ---- skew -------------------------------------------------------------------------------
 
     /** Tilt (degrees, OpenCV rotation convention) whose horizontal ink profile changes most sharply. */
-    fun estimateSkew(small: Mat): Double {
-        val fine = inkThumbnail(small, 800)
-        val coarse = inkThumbnail(small, 400)
-        try {
-            if (Core.mean(fine).`val`[0] < 0.003 * 255) return 0.0
-            val coarseScores = ArrayList<Pair<Double, Double>>()
-            var angle = -45.0
-            while (angle <= 45.0 + 1e-9) {
-                coarseScores += angle to profileScore(coarse, angle)
-                angle += 2.0
-            }
-            val starts = LinkedHashSet<Double>()
-            starts += coarseScores.sortedByDescending { it.second }.take(2).map { it.first }
-            starts += 0.0
-            var bestAngle = 0.0
-            var bestScore = Double.NEGATIVE_INFINITY
-            val tried = HashMap<Double, Double>()
-            fun score(angle: Double): Double = tried.getOrPut(angle) { profileScore(fine, angle) }
-            for (start in starts) {
-                for (step in -4..4) {
-                    val candidate = start + step * 0.5
-                    val value = score(candidate)
-                    if (value > bestScore) {
-                        bestScore = value
-                        bestAngle = candidate
-                    }
-                }
-            }
-            val center = bestAngle
-            for (step in -5..5) {
-                val candidate = center + step * 0.1
-                val value = score(candidate)
-                if (value > bestScore) {
-                    bestScore = value
-                    bestAngle = candidate
-                }
-            }
-            return bestAngle
-        } finally {
-            fine.release()
-            coarse.release()
-        }
-    }
-
-    private fun inkThumbnail(small: Mat, side: Int): Mat {
-        val longSide = max(small.cols(), small.rows())
-        val scale = side.toDouble() / longSide
-        val thumb = resize(
-            small,
-            (small.cols() * scale).roundToInt(),
-            (small.rows() * scale).roundToInt(),
-            Imgproc.INTER_AREA,
-        )
-        val ink = Mat()
-        thumb.convertTo(ink, CvType.CV_32F, -1.0, 255.0)
-        thumb.release()
-        return ink
-    }
-
-    private fun profileScore(ink: Mat, angle: Double): Double {
-        val rotated = if (angle == 0.0) ink else {
-            val out = Mat()
-            val matrix = Geometry.getRotationMatrix2D(Point(ink.cols() / 2.0, ink.rows() / 2.0), angle, 1.0)
-            Imgproc.warpAffine(
-                ink, out, matrix, ink.size(), Imgproc.INTER_LINEAR, Core.BORDER_CONSTANT, Scalar(0.0),
-            )
-            matrix.release()
-            out
-        }
-        val sums = Mat()
-        try {
-            Core.reduce(rotated, sums, 1, Core.REDUCE_SUM, CvType.CV_64F)
-            val rows = sums.rows()
-            val profile = DoubleArray(rows)
-            sums.get(0, 0, profile)
-            var total = 0.0
-            for (i in 0 until rows - 1) {
-                val d = profile[i + 1] - profile[i]
-                total += d * d
-            }
-            return total
-        } finally {
-            sums.release()
-            if (rotated !== ink) rotated.release()
-        }
-    }
+    fun estimateSkew(small: Mat): Double = PageSkew.estimate(small)
 
     /** Rotates the page about its centre by [angle] degrees, replicating the border. */
     fun rotatePage(gray: Mat, angle: Double): Mat {

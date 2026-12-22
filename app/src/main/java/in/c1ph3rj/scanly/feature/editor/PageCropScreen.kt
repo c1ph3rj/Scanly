@@ -207,6 +207,7 @@ fun PageCropScreen(
                                 cropQuad = uiState.cropQuad,
                                 rotationDegrees = uiState.rotationDegrees,
                                 selectedFilter = uiState.selectedFilter,
+                                pageRestorationEnabled = uiState.pageRestorationEnabled,
                                 onHandleMoved = if (actionsEnabled) onHandleMoved else { _, _ -> },
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -289,6 +290,7 @@ fun PageCropScreen(
                                 cropQuad = uiState.cropQuad,
                                 rotationDegrees = uiState.rotationDegrees,
                                 selectedFilter = uiState.selectedFilter,
+                                pageRestorationEnabled = uiState.pageRestorationEnabled,
                                 onHandleMoved = if (actionsEnabled) onHandleMoved else { _, _ -> },
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -542,6 +544,7 @@ internal fun PageCropEditor(
     cropQuad: DocumentCornerQuad,
     rotationDegrees: Int,
     selectedFilter: PageFilterPreset,
+    pageRestorationEnabled: Boolean,
     onHandleMoved: (CropHandle, NormalizedPoint) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -552,6 +555,7 @@ internal fun PageCropEditor(
         fallbackImagePath = page.processedImagePath,
         rotationDegrees = rotationDegrees,
         selectedFilter = selectedFilter,
+        restoreWithAi = pageRestorationEnabled,
     )
     val handleSelectionRadiusPx = with(LocalDensity.current) { 24.dp.toPx() }
     val magnifierSizePx = with(LocalDensity.current) { 96.dp.toPx() }

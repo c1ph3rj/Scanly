@@ -33,7 +33,7 @@ On tablets, the Library uses a sidebar or filter chips for document types and fo
 
 ### Search inside scans
 
-- Indra OCR reads pages on-device, with the bundled ML Kit model as the fallback (or the engine you pick in **Settings › Text recognition**); page images and recognized text are not uploaded
+- Indra OCR reads pages on-device, with ML Kit, downloaded once by Google Play services, as the fallback (or the engine you pick in **Settings › Text recognition**); page images and recognized text are not uploaded
 - Library search can match recognized or corrected page text as well as document and folder names
 - Results include highlighted excerpts and page numbers; documents with page-text matches rank above name-only matches
 - Search launched from a folder, unfiled scans or a document type starts with that filter. Expanded search previews a document cover or the selected page hit and opens the matching page in the reader.
@@ -48,7 +48,7 @@ On tablets, the Library uses a sidebar or filter chips for document types and fo
 - **Done** — once a page is captured, a teal **Done** button opens the document
 - **CameraX**-based manual capture with live preview
 - **Physical-document semantic gate** — rejects digital screens and non-documents before corner inference (optional; Settings toggle)
-- **ML corner overlay** — LiteRT multi-model detection (Lite / Standard / High / Accurate) with independent live vs post-processing selection
+- **ML corner overlay** — LiteRT multi-model detection (Lite / Standard / High) with independent live vs post-processing selection
 - **Automatic model selection** — on by default; on-device calibration picks the best models within latency budgets
 - **Stable outlines** — temporal confirmation, High verification for ambiguous quads, and worst-corner stability against nearby false edges
 - **Book-page isolation** — gutter-aware trim for off-centre adjacent pages; ambiguous two-page spreads ask the user to move closer
@@ -146,6 +146,7 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
 - **NEEDS_REVIEW** indicator when corner detection fails
 - **Export and share:**
   - **Export PDF** previews the scan and lets you set searchable text (on by default), an open password, footer page numbers, orientation, page size, and margins
+  - **Match page margins** lines up the text on similar pages in the PDF (off by default)
   - **ID cards** can be exported as **Large copy** (front and back enlarged on one sheet, the default), **ID copy** (real card size: a sheet cut to the card with Auto fit, or several cards from the top of a paper size) or **Separate pages**. The preview shows the finished sheet
   - **Book pages** can go **Two side by side** (the default), **Two stacked**, or on separate pages
   - **Other documents** get the same layouts under **Page size**: the ID card ones with exactly two pages, the book ones with two or more. The sheet draws each paper size to scale, common sizes first
@@ -174,6 +175,8 @@ Operate on **device PDFs** (system document picker) or **Scanly library document
   - Screen — photos of monitors, laptops and phones: removes moiré, glare haze and screen color cast; keeps dark mode dark
   - Pages saved with the earlier presets (Enhanced Color, Shadow Reduction, Clean, Soft B&W, Receipt) are remapped to the closest new preset when the app upgrades
 - **Filter adjust** (full-screen) — **Intensity** (0–150 %, default 100 %) first, then brightness, contrast, saturation, sharpness; hold **Compare** for filter-only; scrollbar beside sliders
+- **Straighten text** — levels tilted print on new pages (Settings toggle, on by default; per page in Adjust)
+- **Remove show-through** — fades print from the back of thin pages (per page in Adjust, off by default)
 - **Retake** — opens camera session in replacement mode
 - **Delete page** from the editor
 - Non-destructive: edits reprocess from the raw capture; raw files are never overwritten

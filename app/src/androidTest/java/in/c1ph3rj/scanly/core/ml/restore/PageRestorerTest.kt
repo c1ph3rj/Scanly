@@ -5,10 +5,10 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import `in`.c1ph3rj.scanly.core.engine.PageLooks
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.NormalizedPoint
 import `in`.c1ph3rj.scanly.core.processing.BookPageFlattening
-import `in`.c1ph3rj.scanly.core.processing.OpenCvPageFilterProcessor
 import `in`.c1ph3rj.scanly.core.processing.expandedBy
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import org.json.JSONObject
@@ -107,17 +107,17 @@ class PageRestorerTest {
     }
 
     @Test
-    fun aiLooksRenderThroughTheFilterProcessor() {
+    fun aiLooksAreDrawnByThePageEngine() {
         PageRestoration.install(app)
         assertTrue("restoration models are missing from the app", PageRestoration.isAvailable)
         val page = fixture("page.png")
         for (preset in PageFilterPreset.entries.filter { it.isAiRestoration }) {
-            val applied = OpenCvPageFilterProcessor.applyWithResolvedPreset(page, preset)
-            assertEquals(preset, applied.appliedPreset)
-            assertEquals(page.width, applied.bitmap.width)
+            val drawn = PageLooks.draw(page, preset) { null }
+            assertEquals(preset, drawn.look)
+            assertEquals(page.width, drawn.bitmap.width)
         }
         val want = fixture("page_shadow.png")
-        val got = OpenCvPageFilterProcessor.apply(page, PageFilterPreset.AI_SHADOW_FREE)
+        val got = PageLooks.draw(page, PageFilterPreset.AI_SHADOW_FREE) { null }.bitmap
         assertTrue(meanDifference(got, want) <= 1.0)
     }
 

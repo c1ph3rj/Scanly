@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">Versão indisponível</string>
     <string name="settings_pick_the_detector_that_fits">Escolha o detector ideal para este dispositivo e seu uso.</string>
     <string name="settings_choose">"Escolher %1$s"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">Máxima precisão · máxima compatibilidade</string>
     <string name="settings_higher_accuracy_best_after_capture">Mais precisão · melhor após a captura</string>
     <string name="settings_balanced_speed_and_accuracy">Equilíbrio entre velocidade e precisão</string>
     <string name="settings_fastest_ideal_for_live_camera">Mais rápido · ideal para a visualização ao vivo da câmera</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">Local de salvamento e limpeza</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · mais de 100 idiomas (experimental)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · idiomas de escrita latina</string>
+    <string name="settings_ml_kit_state_ready">Pronto para usar</string>
+    <string name="settings_ml_kit_state_not_downloaded">Ainda não baixado</string>
+    <string name="settings_ml_kit_state_downloading">Baixando…</string>
+    <string name="settings_ml_kit_state_failed">Não foi possível preparar o ML Kit</string>
+    <string name="settings_ml_kit_state_unavailable">Precisa do Google Play Services, que não existe ou está desatualizado neste telefone</string>
+    <string name="settings_ml_kit_download">Baixar o ML Kit</string>
+    <string name="settings_ml_kit_try_again">Tentar baixar o ML Kit de novo</string>
+    <string name="settings_ml_kit_download_description">O Google Play Services baixa uma única vez. As páginas continuam sendo lidas neste telefone.</string>
     <string name="settings_gate_off">"%1$s · Filtro desativado"</string>
     <string name="settings_gate_on">"%1$s · Filtro ativado"</string>
     <string name="settings_manual_models">Modelos manuais</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"Imagem da página com %1$s áreas de texto"</string>
     <string name="page_text_read_with_indra_ocr">"Lido com o Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Lido com o ML Kit (o Indra OCR não conseguiu ler esta página)</string>
+    <string name="page_text_waiting_for_ml_kit">Aguardando o ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">O Scanly vai ler esta página quando o ML Kit terminar de baixar. É preciso ter conexão com a internet uma única vez.</string>
+    <string name="page_text_ml_kit_needs_play_services">Para ler esta página, é preciso ter o ML Kit, fornecido pelo Google Play Services, que não existe ou está desatualizado neste telefone.</string>
     <string name="page_text_edited">Editado</string>
     <string name="page_text_read_again">Ler de novo</string>
     <string name="page_text_photos_and_handwriting_may_not">Fotos e textos à mão podem não ter texto impresso legível. Uma digitalização mais nítida e bem iluminada costuma ajudar.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">Leve</string>
     <string name="document_corner_model_standard">Padrão</string>
     <string name="document_corner_model_high">Alto</string>
-    <string name="document_corner_model_accurate">Preciso</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">Digitalização com data e hora</string>
     <string name="document_title_format_scan_date_time">Digitalização · data e hora</string>
@@ -2192,4 +2201,12 @@
     <string name="filter_ai_sharpen_title">Nitidez com IA</string>
     <string name="filter_ai_sharpen_summary">Corrige texto borrado ou fora de foco. Salvar demora alguns segundos a mais.</string>
     <string name="filter_ai_sharpen_already_sharp">Esta página já está nítida, então a nitidez com IA não a altera.</string>
+    <string name="page_straighten_title">Endireitar texto</string>
+    <string name="page_straighten_summary">Nivela o texto impresso inclinado. Páginas sem linhas impressas nítidas ficam como estão.</string>
+    <string name="settings_straighten_text_summary">Nivela o texto impresso inclinado em novas páginas. Você pode mudar isso em cada página em Ajustar.</string>
+    <string name="settings_could_not_update_straighten_text">Não foi possível atualizar o ajuste de inclinação do texto.</string>
+    <string name="page_show_through_title">Remover transparência do verso</string>
+    <string name="page_show_through_summary">Atenua a impressão do verso da página. Lápis muito claro também pode sumir.</string>
+    <string name="pdf_match_margins_title">Igualar margens das páginas</string>
+    <string name="pdf_match_margins_summary">Alinha o texto de páginas parecidas. Suas páginas salvas não mudam.</string>
 </resources>

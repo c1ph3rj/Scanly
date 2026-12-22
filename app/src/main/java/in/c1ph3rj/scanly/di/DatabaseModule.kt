@@ -46,6 +46,7 @@ object DatabaseModule {
         ScanlyDatabase.MIGRATION_12_13,
         ScanlyDatabase.MIGRATION_13_14,
         ScanlyDatabase.MIGRATION_14_15,
+        ScanlyDatabase.MIGRATION_15_16,
     ).addCallback(object : RoomDatabase.Callback() {
         override fun onOpen(db: SupportSQLiteDatabase) {
             db.execSQL("PRAGMA foreign_keys=ON")

@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">Версия недоступна</string>
     <string name="settings_pick_the_detector_that_fits">Выберите детектор, который подходит для этого устройства и ваших задач.</string>
     <string name="settings_choose">Выбрать: %1$s</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">Высочайшая точность · максимальная совместимость</string>
     <string name="settings_higher_accuracy_best_after_capture">Более высокая точность · лучше всего после съёмки</string>
     <string name="settings_balanced_speed_and_accuracy">Баланс скорости и точности</string>
     <string name="settings_fastest_ideal_for_live_camera">Самый быстрый · идеален для предпросмотра с камеры</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">Место сохранения и очистка</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · более 100 языков (экспериментально)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · языки на латинице</string>
+    <string name="settings_ml_kit_state_ready">Готово к работе</string>
+    <string name="settings_ml_kit_state_not_downloaded">Ещё не загружено</string>
+    <string name="settings_ml_kit_state_downloading">Загрузка…</string>
+    <string name="settings_ml_kit_state_failed">Не удалось подготовить ML Kit</string>
+    <string name="settings_ml_kit_state_unavailable">Нужны сервисы Google Play, но на этом телефоне их нет или они устарели</string>
+    <string name="settings_ml_kit_download">Загрузить ML Kit</string>
+    <string name="settings_ml_kit_try_again">Попробовать загрузить ML Kit ещё раз</string>
+    <string name="settings_ml_kit_download_description">Сервисы Google Play загружают его один раз. Страницы по-прежнему распознаются на этом телефоне.</string>
     <string name="settings_gate_off">%1$s · проверка выкл.</string>
     <string name="settings_gate_on">%1$s · проверка вкл.</string>
     <string name="settings_manual_models">Модели выбраны вручную</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">Изображение страницы, областей с текстом: %1$s</string>
     <string name="page_text_read_with_indra_ocr">"Прочитано с помощью Indra OCR"</string>
     <string name="page_text_read_with_ml_kit_indra">Прочитано с помощью ML Kit (Indra OCR не смог прочитать эту страницу)</string>
+    <string name="page_text_waiting_for_ml_kit">Ожидание ML Kit</string>
+    <string name="page_text_waiting_for_ml_kit_body">Scanly распознает эту страницу, когда ML Kit загрузится. Подключение к интернету нужно только один раз.</string>
+    <string name="page_text_ml_kit_needs_play_services">Чтобы распознать эту страницу, нужен ML Kit из сервисов Google Play. На этом телефоне их нет или они устарели.</string>
     <string name="page_text_edited">Изменено</string>
     <string name="page_text_read_again">Распознать ещё раз</string>
     <string name="page_text_photos_and_handwriting_may_not">На фотографиях и в рукописном тексте может не быть читаемого печатного текста. Обычно помогает более чёткий скан при хорошем освещении.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"Лайт"</string>
     <string name="document_corner_model_standard">"Стандартный"</string>
     <string name="document_corner_model_high">"Высокий"</string>
-    <string name="document_corner_model_accurate">"Точный"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">Скан с датой и временем</string>
     <string name="document_title_format_scan_date_time">"Скан · дата и время"</string>
@@ -2226,4 +2235,12 @@
     <string name="filter_ai_sharpen_title">Резкость ИИ</string>
     <string name="filter_ai_sharpen_summary">Исправляет размытый или нерезкий текст. Сохранение занимает на несколько секунд больше.</string>
     <string name="filter_ai_sharpen_already_sharp">Эта страница уже резкая, поэтому резкость ИИ её не меняет.</string>
+    <string name="page_straighten_title">Выровнять текст</string>
+    <string name="page_straighten_summary">Выравнивает наклонённый печатный текст. Страницы без чётких печатных строк не меняются.</string>
+    <string name="settings_straighten_text_summary">Выравнивает наклонённый печатный текст на новых страницах. Для каждой страницы это можно изменить в разделе «Настроить».</string>
+    <string name="settings_could_not_update_straighten_text">Не удалось обновить выравнивание текста.</string>
+    <string name="page_show_through_title">Убрать просвечивание</string>
+    <string name="page_show_through_summary">Осветляет текст, просвечивающий с обратной стороны страницы. Очень бледный карандаш тоже может исчезнуть.</string>
+    <string name="pdf_match_margins_title">Выровнять поля страниц</string>
+    <string name="pdf_match_margins_summary">Выравнивает текст на похожих страницах. Сохранённые страницы не меняются.</string>
 </resources>

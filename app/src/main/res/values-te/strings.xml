@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">వెర్షన్ అందుబాటులో లేదు</string>
     <string name="settings_pick_the_detector_that_fits">ఈ పరికరానికి, మీ పని తీరుకు సరిపోయే డిటెక్టర్‌ను ఎంచుకోండి.</string>
     <string name="settings_choose">"%1$sను ఎంచుకోండి"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">అత్యధిక కచ్చితత్వం · గరిష్ఠ అనుకూలత</string>
     <string name="settings_higher_accuracy_best_after_capture">ఎక్కువ కచ్చితత్వం · క్యాప్చర్ తర్వాతకు ఉత్తమం</string>
     <string name="settings_balanced_speed_and_accuracy">వేగం, కచ్చితత్వం సమతుల్యంగా</string>
     <string name="settings_fastest_ideal_for_live_camera">అత్యంత వేగం · లైవ్ కెమెరా ప్రివ్యూకు అనుకూలం</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">సేవ్ లొకేషన్ &amp; క్లీనప్</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ భాషలు (ప్రయోగాత్మకం)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · లాటిన్ లిపి భాషలు</string>
+    <string name="settings_ml_kit_state_ready">ఉపయోగించడానికి సిద్ధంగా ఉంది</string>
+    <string name="settings_ml_kit_state_not_downloaded">ఇంకా డౌన్‌లోడ్ కాలేదు</string>
+    <string name="settings_ml_kit_state_downloading">డౌన్‌లోడ్ అవుతోంది…</string>
+    <string name="settings_ml_kit_state_failed">ML Kitను సిద్ధం చేయడం సాధ్యం కాలేదు</string>
+    <string name="settings_ml_kit_state_unavailable">Google Play సేవలు అవసరం, అవి ఈ ఫోన్‌లో లేవు లేదా పాతవి</string>
+    <string name="settings_ml_kit_download">ML Kitను డౌన్‌లోడ్ చేయండి</string>
+    <string name="settings_ml_kit_try_again">ML Kitను మళ్లీ డౌన్‌లోడ్ చేయడానికి ప్రయత్నించండి</string>
+    <string name="settings_ml_kit_download_description">Google Play సేవలు దీన్ని ఒక్కసారే డౌన్‌లోడ్ చేస్తాయి. పేజీలను ఈ ఫోన్‌లోనే చదువుతుంది.</string>
     <string name="settings_gate_off">"%1$s · గేట్ ఆఫ్"</string>
     <string name="settings_gate_on">"%1$s · గేట్ ఆన్"</string>
     <string name="settings_manual_models">మాన్యువల్ మోడల్‌లు</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"%1$s టెక్స్ట్ ప్రాంతాలతో పేజీ చిత్రం"</string>
     <string name="page_text_read_with_indra_ocr">"Indra OCRతో చదవబడింది"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kitతో చదవబడింది (Indra OCR ఈ పేజీని చదవలేకపోయింది)</string>
+    <string name="page_text_waiting_for_ml_kit">ML Kit కోసం వేచి ఉంది</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit డౌన్‌లోడ్ అయిన తర్వాత Scanly ఈ పేజీని చదువుతుంది. దీనికి ఒక్కసారి ఇంటర్నెట్ కనెక్షన్ అవసరం.</string>
+    <string name="page_text_ml_kit_needs_play_services">ఈ పేజీని చదవడానికి Google Play సేవల ద్వారా వచ్చే ML Kit అవసరం. అవి ఈ ఫోన్‌లో లేవు లేదా పాతవి.</string>
     <string name="page_text_edited">ఎడిట్ చేయబడింది</string>
     <string name="page_text_read_again">మళ్లీ చదవండి</string>
     <string name="page_text_photos_and_handwriting_may_not">ఫోటోలు, చేతిరాతలో చదవగలిగే ప్రింటెడ్ టెక్స్ట్ ఉండకపోవచ్చు. స్పష్టంగా, మంచి వెలుతురులో తీసిన స్కాన్ సాధారణంగా సహాయపడుతుంది.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"లైట్"</string>
     <string name="document_corner_model_standard">"ప్రమాణం"</string>
     <string name="document_corner_model_high">"అధిక"</string>
-    <string name="document_corner_model_accurate">"ఖచ్చితమైన"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"తేదీ మరియు సమయంతో స్కాన్ చేయండి"</string>
     <string name="document_title_format_scan_date_time">"స్కాన్ · తేదీ, సమయం"</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">AI షార్ప్</string>
     <string name="filter_ai_sharpen_summary">మసకబారిన లేదా ఫోకస్ తప్పిన వచనాన్ని సరిచేస్తుంది. సేవ్ చేయడానికి కొన్ని సెకన్లు ఎక్కువ పడుతుంది.</string>
     <string name="filter_ai_sharpen_already_sharp">ఈ పేజీ ఇప్పటికే స్పష్టంగా ఉంది, కాబట్టి AI షార్ప్ దీన్ని మార్చదు.</string>
+    <string name="page_straighten_title">టెక్స్ట్‌ను నిటారుగా చేయండి</string>
+    <string name="page_straighten_summary">వంగిన ముద్రిత టెక్స్ట్‌ను నిటారుగా చేస్తుంది. స్పష్టమైన ముద్రిత పంక్తులు లేని పేజీలు అలాగే ఉంటాయి.</string>
+    <string name="settings_straighten_text_summary">కొత్త పేజీలలో వంగిన ముద్రిత టెక్స్ట్‌ను నిటారుగా చేస్తుంది. సర్దుబాటులో ప్రతి పేజీకి దీన్ని మార్చవచ్చు.</string>
+    <string name="settings_could_not_update_straighten_text">టెక్స్ట్ నిటారు సెట్టింగ్‌ను అప్‌డేట్ చేయడం సాధ్యపడలేదు.</string>
+    <string name="page_show_through_title">వెనుక ముద్రణను తొలగించండి</string>
+    <string name="page_show_through_summary">పేజీ వెనుక నుండి కనిపించే ముద్రణను మసకబారుస్తుంది. చాలా లేత పెన్సిల్ రాత కూడా మసకబారవచ్చు.</string>
+    <string name="pdf_match_margins_title">పేజీ మార్జిన్‌లను సరిపోల్చండి</string>
+    <string name="pdf_match_margins_summary">ఒకే రకమైన పేజీలలోని టెక్స్ట్‌ను ఒకే వరుసలో ఉంచుతుంది. మీరు సేవ్ చేసిన పేజీలు మారవు.</string>
 </resources>

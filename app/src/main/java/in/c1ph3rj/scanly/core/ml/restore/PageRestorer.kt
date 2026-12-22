@@ -10,10 +10,8 @@ import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.channels.FileChannel
-import java.util.stream.IntStream
 import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
@@ -25,7 +23,7 @@ import kotlin.math.roundToInt
  * replacement for DocRes. Developed and measured in the separate docres-mobile project, where the
  * same code is checked against its Python reference.
  *
- * - [MAP]: one pass predicts smooth correction maps on a 512 px copy; [applyMaps] applies them to the
+ * - [MAP]: one pass predicts smooth correction maps on a 512 px copy; [RestorationLooks] applies them to the
  *   full-size page for the shadow-free, clean and black-and-white looks, so text is never redrawn.
  * - [WARP]: a 48 x 48 grid of where each point of the flat page lies in the photo ([flatten]).
  * - [SHARP]: deblurs 256 px tiles ([sharpen]).
@@ -43,97 +41,17 @@ class PageRestorer(
     /** Renders [look]. For several looks of one page, call [predictMaps] once and [renderLook] per look. */
     fun look(src: Bitmap, look: Look): Bitmap = renderLook(src, predictMaps(src), look)
 
-    fun renderLook(src: Bitmap, maps: FloatArray, look: Look): Bitmap = when (look) {
-        // Clean = the shadow-free page plus one levels stretch for the whole page.
-        Look.CLEAN -> applyMaps(src, maps, Look.SHADOW_FREE).let { shadowFree ->
-            gentleClean(shadowFree).also { shadowFree.recycle() }
-        }
-        else -> applyMaps(src, maps, look)
-    }
+    fun renderLook(src: Bitmap, maps: FloatArray, look: Look): Bitmap = RestorationLooks.draw(src, maps, look)
 
     /** Correction maps for [renderLook]. */
     fun predictMaps(src: Bitmap): FloatArray =
         infer(MAP, toInput(src, MAP_IN, MAP_IN), MAP_CH * MAP_OUT * MAP_OUT)
 
-    private fun applyMaps(src: Bitmap, maps: FloatArray, look: Look): Bitmap {
-        val w = src.width
-        val h = src.height
-        val px = pixels(src)
-        val n = MAP_OUT * MAP_OUT
-        rows(h) { y ->
-            val m = FloatArray(MAP_CH)
-            val fy = ((y + .5f) * MAP_OUT / h - .5f).coerceIn(0f, MAP_OUT - 1f)
-            val y0 = fy.toInt()
-            val y1 = min(y0 + 1, MAP_OUT - 1)
-            val wy = fy - y0
-            for (x in 0 until w) {
-                val fx = ((x + .5f) * MAP_OUT / w - .5f).coerceIn(0f, MAP_OUT - 1f)
-                val x0 = fx.toInt()
-                val x1 = min(x0 + 1, MAP_OUT - 1)
-                val wx = fx - x0
-                for (c in 0 until MAP_CH) {
-                    val o = c * n
-                    val a = maps[o + y0 * MAP_OUT + x0] * (1 - wx) + maps[o + y0 * MAP_OUT + x1] * wx
-                    val b = maps[o + y1 * MAP_OUT + x0] * (1 - wx) + maps[o + y1 * MAP_OUT + x1] * wx
-                    m[c] = a * (1 - wy) + b * wy
-                }
-                val p = px[y * w + x]
-                val r = (p shr 16 and 255) / 255f
-                val g = (p shr 8 and 255) / 255f
-                val b = (p and 255) / 255f
-                px[y * w + x] = when (look) {
-                    Look.SHADOW_FREE -> argb(r * exp(m[0]), g * exp(m[1]), b * exp(m[2]))
-                    Look.CLEAN -> {
-                        val k = m[6] * .8f
-                        argb((r - k) / max(m[3] - k, .04f), (g - k) / max(m[4] - k, .04f), (b - k) / max(m[5] - k, .04f))
-                    }
-                    Look.BLACK_AND_WHITE -> {
-                        val white = m[3] * .299f + m[4] * .587f + m[5] * .114f
-                        val v = 1f / (1f + exp(-((r * .299f + g * .587f + b * .114f) - m[7]) * 24f / (white + .1f)))
-                        val s = (v - .5f) * 2.2f + .5f // steep but still smooth edges
-                        argb(s, s, s)
-                    }
-                }
-            }
-        }
-        return bitmap(px, w, h)
-    }
-
-    /**
-     * Clean look: one levels stretch per channel for the whole page (paper to white at the 90th
-     * percentile, ink to black at the 1st). Kept 6% more readable text than local levels.
-     */
+    /** The Clean look's last step on its own: see [RestorationLooks.stretchLevels]. */
     internal fun gentleClean(shadowFree: Bitmap): Bitmap {
-        val w = shadowFree.width
-        val h = shadowFree.height
-        val px = pixels(shadowFree)
-        val n = px.size
-        val lo = IntArray(3)
-        val hi = IntArray(3)
-        for ((k, shift) in intArrayOf(16, 8, 0).withIndex()) {
-            val hist = IntArray(256)
-            for (p in px) hist[p shr shift and 255]++
-            fun pct(q: Double): Int {
-                val target = (q * (n - 1)).toLong()
-                var acc = 0L
-                for (v in 0..255) {
-                    acc += hist[v]
-                    if (acc > target) return v
-                }
-                return 255
-            }
-            lo[k] = pct(.01)
-            hi[k] = pct(.90)
-        }
-        val lut = Array(3) { k -> FloatArray(256) { v -> (v - lo[k]) / max(hi[k] - lo[k], 1).toFloat() } }
-        rows(h) { y ->
-            for (x in 0 until w) {
-                val i = y * w + x
-                val p = px[i]
-                px[i] = argb(lut[0][p shr 16 and 255], lut[1][p shr 8 and 255], lut[2][p and 255])
-            }
-        }
-        return bitmap(px, w, h)
+        val px = shadowFree.pixels()
+        RestorationLooks.stretchLevels(px, shadowFree.width, shadowFree.height)
+        return bitmapOf(px, shadowFree.width, shadowFree.height)
     }
 
     /**
@@ -170,7 +88,7 @@ class PageRestorer(
     fun flatten(src: Bitmap, grid: FloatArray = predictGrid(src)): Bitmap {
         val sw = src.width
         val sh = src.height
-        val px = pixels(src)
+        val px = src.pixels()
         fun gx(i: Int, j: Int) = (grid[i * GRID + j] * TRIM + 1) / 2 * (sw - 1)
         fun gy(i: Int, j: Int) = (grid[GRID * GRID + i * GRID + j] * TRIM + 1) / 2 * (sh - 1)
         // Page size measured along the middle of the page.
@@ -185,26 +103,35 @@ class PageRestorer(
         val w = (lw * k).roundToInt().coerceIn(16, sw * 3)
         val h = (lh * k).roundToInt().coerceIn(16, sh * 3)
         val out = IntArray(w * h)
-        val wxs = Array(w) { cubic(it * (GRID - 1f) / (w - 1)) }
+        // The grid in photo pixels, with one extra point past each edge.
+        val gridX = extended(::gx)
+        val gridY = extended(::gy)
+        val columns = GridPositions(w)
+        val lines = GridPositions(h)
         rows(h) { y ->
-            val cy = cubic(y * (GRID - 1f) / (h - 1))
-            val cols = FloatArray(GRID * 2)
-            for (j in 0 until GRID) for (t in cy.w.indices) {
-                cols[j] += cy.w[t] * gx(cy.i[t], j)
-                cols[GRID + j] += cy.w[t] * gy(cy.i[t], j)
+            val top = lines.first[y] * GRID_EXT
+            val rowX = FloatArray(GRID_EXT)
+            val rowY = FloatArray(GRID_EXT)
+            for (j in 0 until GRID_EXT) for (t in 0..3) {
+                val share = lines.weight[y * 4 + t]
+                rowX[j] += share * gridX[top + t * GRID_EXT + j]
+                rowY[j] += share * gridY[top + t * GRID_EXT + j]
             }
+            val start = y * w
             for (x in 0 until w) {
-                val cx = wxs[x]
-                var u = 0f
-                var v = 0f
-                for (t in cx.w.indices) {
-                    u += cx.w[t] * cols[cx.i[t]]
-                    v += cx.w[t] * cols[GRID + cx.i[t]]
-                }
-                out[y * w + x] = bicubic(px, sw, sh, u, v)
+                val j = columns.first[x]
+                val k0 = columns.weight[x * 4]
+                val k1 = columns.weight[x * 4 + 1]
+                val k2 = columns.weight[x * 4 + 2]
+                val k3 = columns.weight[x * 4 + 3]
+                out[start + x] = bicubic(
+                    px, sw, sh,
+                    k0 * rowX[j] + k1 * rowX[j + 1] + k2 * rowX[j + 2] + k3 * rowX[j + 3],
+                    k0 * rowY[j] + k1 * rowY[j + 1] + k2 * rowY[j + 2] + k3 * rowY[j + 3],
+                )
             }
         }
-        return bitmap(out, w, h)
+        return bitmapOf(out, w, h)
     }
 
     /** See [PageSharpness.measure]. */
@@ -218,7 +145,7 @@ class PageRestorer(
         val s = if (k < 1f) src.scale((src.width * k).roundToInt(), (src.height * k).roundToInt()) else src
         val w = s.width
         val h = s.height
-        val px = pixels(s)
+        val px = s.pixels()
         if (s !== src) s.recycle()
         val acc = FloatArray(w * h * 3)
         val wt = FloatArray(w * h)
@@ -228,17 +155,19 @@ class PageRestorer(
         val ramp = FloatArray(TILE) { min(1f, (min(it, TILE - 1 - it) + 1f) / OVERLAP) }
         val buf = ByteBuffer.allocateDirect(TILE * TILE * 12).order(ByteOrder.nativeOrder())
         val n = TILE * TILE
+        val tile = FloatArray(n * 3)
         for (ty in 0 until ny) for (tx in 0 until nx) {
             val x0 = min(tx * step, max(0, w - TILE))
             val y0 = min(ty * step, max(0, h - TILE))
-            buf.clear()
             for (y in 0 until TILE) for (x in 0 until TILE) {
                 val p = px[min(y0 + y, h - 1) * w + min(x0 + x, w - 1)]
-                buf.putFloat((p shr 16 and 255) / 255f)
-                buf.putFloat((p shr 8 and 255) / 255f)
-                buf.putFloat((p and 255) / 255f)
+                val i = (y * TILE + x) * 3
+                tile[i] = (p shr 16 and 255) / 255f
+                tile[i + 1] = (p shr 8 and 255) / 255f
+                tile[i + 2] = (p and 255) / 255f
             }
             buf.rewind()
+            buf.asFloatBuffer().put(tile)
             val o = infer(SHARP, buf, 3 * n)
             for (y in 0 until min(TILE, h - y0)) for (x in 0 until min(TILE, w - x0)) {
                 val i = (y0 + y) * w + x0 + x
@@ -253,7 +182,7 @@ class PageRestorer(
                 px[i] = argb(acc[i * 3] / wt[i], acc[i * 3 + 1] / wt[i], acc[i * 3 + 2] / wt[i])
             }
         }
-        return bitmap(px, w, h)
+        return bitmapOf(px, w, h)
     }
 
     override fun close() {
@@ -281,80 +210,85 @@ class PageRestorer(
     private fun toInput(src: Bitmap, w: Int, h: Int): ByteBuffer {
         val sw = src.width
         val sh = src.height
-        val px = pixels(src)
+        val px = src.pixels()
         val res = FloatArray(w * h * 3)
+        val columns = AreaWeights(sw, w)
+        val lines = AreaWeights(sh, h)
         rows(h) { y ->
-            val a = y * sh / h.toFloat()
-            val b = (y + 1) * sh / h.toFloat()
-            for (x in 0 until w) {
-                val c = x * sw / w.toFloat()
-                val d = (x + 1) * sw / w.toFloat()
-                var r = 0f
-                var g = 0f
-                var bl = 0f
-                var t = 0f
-                for (yy in a.toInt()..min(sh - 1, ceil(b).toInt() - 1)) {
-                    val wy = min(b, yy + 1f) - max(a, yy.toFloat())
-                    for (xx in c.toInt()..min(sw - 1, ceil(d).toInt() - 1)) {
-                        val q = wy * (min(d, xx + 1f) - max(c, xx.toFloat()))
-                        val p = px[yy * sw + xx]
+            val row = y * w * 3
+            for (yy in lines.start[y]..lines.end[y]) {
+                val wy = lines.weight[y * lines.stride + yy - lines.start[y]]
+                val line = yy * sw
+                for (x in 0 until w) {
+                    var r = 0f
+                    var g = 0f
+                    var b = 0f
+                    var k = x * columns.stride
+                    for (i in line + columns.start[x]..line + columns.end[x]) {
+                        val q = columns.weight[k++]
+                        val p = px[i]
                         r += q * (p shr 16 and 255)
                         g += q * (p shr 8 and 255)
-                        bl += q * (p and 255)
-                        t += q
+                        b += q * (p and 255)
                     }
+                    val o = row + x * 3
+                    res[o] += wy * r
+                    res[o + 1] += wy * g
+                    res[o + 2] += wy * b
                 }
-                val i = (y * w + x) * 3
-                res[i] = r / t / 255f
-                res[i + 1] = g / t / 255f
-                res[i + 2] = bl / t / 255f
+            }
+            for (x in 0 until w) {
+                val area = lines.total[y] * columns.total[x] * 255f
+                val o = row + x * 3
+                res[o] /= area
+                res[o + 1] /= area
+                res[o + 2] /= area
             }
         }
         return ByteBuffer.allocateDirect(res.size * 4).order(ByteOrder.nativeOrder()).also { it.asFloatBuffer().put(res) }
     }
 
-    private class Cubic(val i: IntArray, val w: FloatArray)
-
     /**
-     * Catmull-Rom weights for the page grid, with the grid extended linearly past its edges, so a
-     * straight, evenly spaced grid stays exactly straight (a clamped a = -0.75 kernel moved pixels by
-     * up to 1.3 px and cost 14-20% of readable text).
+     * Catmull-Rom weights of the four [extended] grid points around each output pixel. Together with
+     * the straight extension past the edges, an evenly spaced grid stays exactly straight (a clamped
+     * a = -0.75 kernel moved pixels by up to 1.3 px and cost 14-20% of readable text).
      */
-    private fun cubic(p: Float): Cubic {
-        val f = floor(p).toInt().coerceIn(0, GRID - 2)
-        val t = p - f
-        val w = floatArrayOf(
-            ((-t + 2) * t - 1) * t / 2,
-            ((3 * t - 5) * t * t + 2) / 2,
-            ((-3 * t + 4) * t + 1) * t / 2,
-            (t - 1) * t * t / 2,
-        )
-        val ii = ArrayList<Int>(6)
-        val ww = ArrayList<Float>(6)
-        for (k in 0..3) {
-            val m = f - 1 + k
-            when {
-                m < 0 -> {
-                    ii += 0; ww += 2 * w[k]
-                    ii += 1; ww += -w[k]
-                }
-                m > GRID - 1 -> {
-                    ii += GRID - 1; ww += 2 * w[k]
-                    ii += GRID - 2; ww += -w[k]
-                }
-                else -> {
-                    ii += m; ww += w[k]
-                }
+    private class GridPositions(size: Int) {
+        val first = IntArray(size)
+        val weight = FloatArray(size * 4)
+
+        init {
+            for (i in 0 until size) {
+                val p = i * (GRID - 1f) / (size - 1)
+                val f = floor(p).toInt().coerceIn(0, GRID - 2)
+                val t = p - f
+                first[i] = f // The extra point in front moves every index by one, and the first tap is f - 1.
+                weight[i * 4] = ((-t + 2) * t - 1) * t / 2
+                weight[i * 4 + 1] = ((3 * t - 5) * t * t + 2) / 2
+                weight[i * 4 + 2] = ((-3 * t + 4) * t + 1) * t / 2
+                weight[i * 4 + 3] = (t - 1) * t * t / 2
             }
         }
-        return Cubic(ii.toIntArray(), ww.toFloatArray())
     }
 
-    private fun weight(d: Float): Float {
-        val a = -.75f
-        return if (d <= 1) ((a + 2) * d - (a + 3)) * d * d + 1 else ((a * d - 5 * a) * d + 8 * a) * d - 4 * a
+    /** The page grid with one more point on every side, continued in a straight line. */
+    private inline fun extended(at: (Int, Int) -> Float): FloatArray {
+        val n = GRID_EXT
+        val out = FloatArray(n * n)
+        for (i in 0 until GRID) {
+            val row = (i + 1) * n
+            for (j in 0 until GRID) out[row + j + 1] = at(i, j)
+            out[row] = 2 * out[row + 1] - out[row + 2]
+            out[row + n - 1] = 2 * out[row + n - 2] - out[row + n - 3]
+        }
+        for (j in 0 until n) {
+            out[j] = 2 * out[n + j] - out[2 * n + j]
+            out[(n - 1) * n + j] = 2 * out[(n - 2) * n + j] - out[(n - 3) * n + j]
+        }
+        return out
     }
 
+    /** The photo at ([u], [v]), from the 4 x 4 pixels around it (cubic, a = -0.75). */
     private fun bicubic(px: IntArray, w: Int, h: Int, u: Float, v: Float): Int {
         val x = u.coerceIn(0f, w - 1f)
         val y = v.coerceIn(0f, h - 1f)
@@ -362,34 +296,40 @@ class PageRestorer(
         val y0 = y.toInt()
         val a = x - x0
         val b = y - y0
+        val w0 = far(1 + a)
+        val w1 = near(a)
+        val w2 = near(1 - a)
+        val w3 = far(2 - a)
+        val i0 = max(x0 - 1, 0)
+        val i2 = min(x0 + 1, w - 1)
+        val i3 = min(x0 + 2, w - 1)
         var r = 0f
         var g = 0f
         var bl = 0f
         for (j in -1..2) {
-            val wy = weight(abs(j - b))
-            val row = (y0 + j).coerceIn(0, h - 1) * w
-            for (i in -1..2) {
-                val q = wy * weight(abs(i - a))
-                val p = px[row + (x0 + i).coerceIn(0, w - 1)]
-                r += q * (p shr 16 and 255)
-                g += q * (p shr 8 and 255)
-                bl += q * (p and 255)
+            val wy = when (j) {
+                -1 -> far(1 + b)
+                0 -> near(b)
+                1 -> near(1 - b)
+                else -> far(2 - b)
             }
+            val row = min(max(y0 + j, 0), h - 1) * w
+            val p0 = px[row + i0]
+            val p1 = px[row + x0]
+            val p2 = px[row + i2]
+            val p3 = px[row + i3]
+            r += wy * (w0 * (p0 shr 16 and 255) + w1 * (p1 shr 16 and 255) + w2 * (p2 shr 16 and 255) + w3 * (p3 shr 16 and 255))
+            g += wy * (w0 * (p0 shr 8 and 255) + w1 * (p1 shr 8 and 255) + w2 * (p2 shr 8 and 255) + w3 * (p3 shr 8 and 255))
+            bl += wy * (w0 * (p0 and 255) + w1 * (p1 and 255) + w2 * (p2 and 255) + w3 * (p3 and 255))
         }
         return argb(r / 255f, g / 255f, bl / 255f)
     }
 
-    private fun argb(r: Float, g: Float, b: Float): Int {
-        fun q(v: Float) = (v.coerceIn(0f, 1f) * 255f + .5f).toInt()
-        return (255 shl 24) or (q(r) shl 16) or (q(g) shl 8) or q(b)
-    }
+    /** Cubic weight of a pixel at most one away. */
+    private fun near(d: Float): Float = (1.25f * d - 2.25f) * d * d + 1
 
-    private fun pixels(b: Bitmap): IntArray =
-        IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
-
-    private fun bitmap(px: IntArray, w: Int, h: Int): Bitmap = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
-
-    private inline fun rows(h: Int, crossinline f: (Int) -> Unit) = IntStream.range(0, h).parallel().forEach { f(it) }
+    /** Cubic weight of a pixel one to two away. */
+    private fun far(d: Float): Float = ((-.75f * d + 3.75f) * d - 6f) * d + 3f
 
     companion object {
         const val ASSET_DIR = "models/restore"
@@ -400,10 +340,11 @@ class PageRestorer(
 
         private const val DEFAULT_THREADS = 4
         private const val MAP_IN = 512
-        private const val MAP_OUT = 256
+        internal const val MAP_OUT = 256
         private const val MAP_CH = 8
         private const val WARP_IN = 384
         private const val GRID = 48
+        private const val GRID_EXT = GRID + 2
         private const val FLAT_TARGET_EDGE = 2_000f
 
         /** Pulls the predicted page edge in by 0.75% per side, so no sliver of table shows. */
@@ -453,32 +394,28 @@ object PageSharpness {
     /** Gray copy resized by area averaging (like OpenCV INTER_AREA), matching the reference measurement. */
     private fun grayArea(src: Bitmap, w: Int, h: Int): FloatArray {
         val sw = src.width
-        val sh = src.height
-        val px = IntArray(sw * sh).also { src.getPixels(it, 0, sw, 0, 0, sw, sh) }
-        val gray = FloatArray(sw * sh) { i ->
-            val p = px[i]
-            (p shr 16 and 255) * .299f + (p shr 8 and 255) * .587f + (p and 255) * .114f
-        }
-        if (w == sw && h == sh) return gray
+        val px = src.pixels()
+        fun gray(p: Int) = (p shr 16 and 255) * .299f + (p shr 8 and 255) * .587f + (p and 255) * .114f
         val out = FloatArray(w * h)
-        IntStream.range(0, h).parallel().forEach { y ->
-            val a = y * sh / h.toFloat()
-            val b = (y + 1) * sh / h.toFloat()
-            for (x in 0 until w) {
-                val c = x * sw / w.toFloat()
-                val d = (x + 1) * sw / w.toFloat()
-                var s = 0f
-                var t = 0f
-                for (yy in a.toInt()..min(sh - 1, ceil(b).toInt() - 1)) {
-                    val wy = min(b, yy + 1f) - max(a, yy.toFloat())
-                    for (xx in c.toInt()..min(sw - 1, ceil(d).toInt() - 1)) {
-                        val q = wy * (min(d, xx + 1f) - max(c, xx.toFloat()))
-                        s += q * gray[yy * sw + xx]
-                        t += q
-                    }
+        if (w == sw && h == src.height) {
+            for (i in out.indices) out[i] = gray(px[i])
+            return out
+        }
+        val columns = AreaWeights(sw, w)
+        val lines = AreaWeights(src.height, h)
+        rows(h) { y ->
+            val row = y * w
+            for (yy in lines.start[y]..lines.end[y]) {
+                val wy = lines.weight[y * lines.stride + yy - lines.start[y]]
+                val line = yy * sw
+                for (x in 0 until w) {
+                    var sum = 0f
+                    var k = x * columns.stride
+                    for (i in line + columns.start[x]..line + columns.end[x]) sum += columns.weight[k++] * gray(px[i])
+                    out[row + x] += wy * sum
                 }
-                out[y * w + x] = s / t
             }
+            for (x in 0 until w) out[row + x] /= lines.total[y] * columns.total[x]
         }
         return out
     }

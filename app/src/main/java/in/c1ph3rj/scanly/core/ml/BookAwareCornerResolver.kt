@@ -156,12 +156,16 @@ class BookAwareCornerResolver @Inject constructor(
         selectedModel: DocumentCornerModel,
         reproducible: Boolean,
     ) = runCatching { detector.detect(bitmap, selectedModel, reproducible) }
-            .recoverCatching { error ->
-                // Fall back to Accurate (YOLO-pose) for maximum compatibility.
-                if (selectedModel == DocumentCornerModel.ACCURATE) throw error
-                detector.detect(bitmap, DocumentCornerModel.ACCURATE, reproducible)
+        .getOrElse { error ->
+            // One retry with High, or with Standard when High is the one that failed.
+            val fallback = if (selectedModel == DocumentCornerModel.HIGH) {
+                DocumentCornerModel.STANDARD
+            } else {
+                DocumentCornerModel.HIGH
             }
-            .getOrThrow()
+            runCatching { detector.detect(bitmap, fallback, reproducible) }
+                .getOrElse { throw error }
+        }
 
     private fun prepareCandidate(
         frame: FrameContext,

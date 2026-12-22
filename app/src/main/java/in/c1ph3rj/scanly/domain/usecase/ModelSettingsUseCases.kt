@@ -46,6 +46,14 @@ class SetPageRestorationEnabledUseCase @Inject constructor(private val repositor
     suspend operator fun invoke(enabled: Boolean) = repository.setPageRestorationEnabled(enabled)
 }
 
+class ObserveStraightenTextEnabledUseCase @Inject constructor(private val repository: SettingsRepository) {
+    operator fun invoke() = repository.observeStraightenTextEnabled()
+}
+
+class SetStraightenTextEnabledUseCase @Inject constructor(private val repository: SettingsRepository) {
+    suspend operator fun invoke(enabled: Boolean) = repository.setStraightenTextEnabled(enabled)
+}
+
 class ObserveOcrEngineUseCase @Inject constructor(private val repository: SettingsRepository) {
     operator fun invoke() = repository.observeOcrEngine()
 }
@@ -64,4 +72,16 @@ class GetDefaultOcrEngineUseCase @Inject constructor(private val repository: Ocr
 
 class ResetIndraUseCase @Inject constructor(private val repository: OcrEngineStatusRepository) {
     suspend operator fun invoke() = repository.resetIndra()
+}
+
+class ObserveMlKitStateUseCase @Inject constructor(private val repository: OcrEngineStatusRepository) {
+    operator fun invoke() = repository.observeMlKitState()
+}
+
+class RefreshMlKitStateUseCase @Inject constructor(private val repository: OcrEngineStatusRepository) {
+    suspend operator fun invoke() = repository.refreshMlKitState()
+}
+
+class DownloadMlKitUseCase @Inject constructor(private val repository: OcrEngineStatusRepository) {
+    suspend operator fun invoke() = repository.downloadMlKit()
 }

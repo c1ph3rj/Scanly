@@ -1,6 +1,7 @@
 package `in`.c1ph3rj.scanly.feature.settings
 
 import `in`.c1ph3rj.scanly.ui.ScanlyIcons
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.TextFields
@@ -64,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
+import `in`.c1ph3rj.scanly.domain.model.MlKitState
 import `in`.c1ph3rj.scanly.domain.model.OcrEngine
 import `in`.c1ph3rj.scanly.feature.components.ScanlyConfirmDialog
 import `in`.c1ph3rj.scanly.feature.components.ScanlyDetailScaffold
@@ -138,11 +140,14 @@ fun SettingsTextRecognitionRoute(
         }
     }
 
+    LaunchedEffect(viewModel) { viewModel.refreshMlKitState() }
+
     SettingsTextRecognitionScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onNavigateUp = onNavigateUp,
         onOcrEngineSelected = viewModel::setOcrEngine,
+        onDownloadMlKit = viewModel::downloadMlKit,
         onRereadClick = viewModel::requestReread,
         onRereadConfirm = viewModel::confirmReread,
         onRereadDismiss = viewModel::dismissRereadPrompt,
@@ -157,6 +162,7 @@ fun SettingsTextRecognitionScreen(
     snackbarHostState: SnackbarHostState,
     onNavigateUp: () -> Unit,
     onOcrEngineSelected: (OcrEngine) -> Unit,
+    onDownloadMlKit: () -> Unit,
     onRereadClick: () -> Unit,
     onRereadConfirm: () -> Unit,
     onRereadDismiss: () -> Unit,
@@ -193,8 +199,10 @@ fun SettingsTextRecognitionScreen(
                     OcrEngineSelector(
                         selected = uiState.ocrEngine,
                         defaultEngine = uiState.defaultOcrEngine,
+                        mlKitState = uiState.mlKitState,
                         onSelected = onOcrEngineSelected,
                     )
+                    MlKitDownloadRow(state = uiState.mlKitState, onDownload = onDownloadMlKit)
                     OcrEngineStatusRows(
                         uiState = uiState,
                         onRereadClick = onRereadClick,
@@ -347,9 +355,16 @@ private fun HelpSection(title: String, body: String) {
 internal fun OcrEngineSelector(
     selected: OcrEngine,
     defaultEngine: OcrEngine,
+    mlKitState: MlKitState,
     onSelected: (OcrEngine) -> Unit,
 ) {
-    data class Option(val engine: OcrEngine, val title: String, val badge: String, val subtitle: String)
+    data class Option(
+        val engine: OcrEngine,
+        val title: String,
+        val badge: String,
+        val subtitle: String,
+        val status: String? = null,
+    )
     // The default engine is listed first. With Indra as the default, ML Kit is its fallback;
     // without Indra's models in the build, ML Kit is the default and Indra stays experimental.
     val defaultBadge = stringResource(R.string.settings_text_recognition_default)
@@ -358,6 +373,7 @@ internal fun OcrEngineSelector(
         stringResource(R.string.settings_ml_kit),
         if (defaultEngine == OcrEngine.ML_KIT) defaultBadge else stringResource(R.string.settings_text_recognition_fallback),
         stringResource(R.string.settings_text_recognition_google_s_fast_on_device),
+        status = mlKitStatusLabel(mlKitState),
     )
     val indra = Option(
         OcrEngine.INDRA,
@@ -413,6 +429,18 @@ internal fun OcrEngineSelector(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    option.status?.let { status ->
+                        Text(
+                            text = status,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                            color = if (mlKitState == MlKitState.FAILED || mlKitState == MlKitState.UNAVAILABLE) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                        )
+                    }
                 }
                 SelectionDot(selected = isSelected)
             }
@@ -421,6 +449,36 @@ internal fun OcrEngineSelector(
             }
         }
     }
+}
+
+@Composable
+private fun mlKitStatusLabel(state: MlKitState): String? = when (state) {
+    MlKitState.UNKNOWN -> null
+    MlKitState.READY -> stringResource(R.string.settings_ml_kit_state_ready)
+    MlKitState.NOT_DOWNLOADED -> stringResource(R.string.settings_ml_kit_state_not_downloaded)
+    MlKitState.DOWNLOADING -> stringResource(R.string.settings_ml_kit_state_downloading)
+    MlKitState.FAILED -> stringResource(R.string.settings_ml_kit_state_failed)
+    MlKitState.UNAVAILABLE -> stringResource(R.string.settings_ml_kit_state_unavailable)
+}
+
+/** Offers the download, or another try, whichever engine is selected. */
+@Composable
+private fun MlKitDownloadRow(state: MlKitState, onDownload: () -> Unit) {
+    if (state != MlKitState.NOT_DOWNLOADED && state != MlKitState.FAILED && state != MlKitState.DOWNLOADING) return
+    val downloading = state == MlKitState.DOWNLOADING
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    SettingsActionRow(
+        icon = Icons.Outlined.Download,
+        title = if (state == MlKitState.FAILED) {
+            stringResource(R.string.settings_ml_kit_try_again)
+        } else {
+            stringResource(R.string.settings_ml_kit_download)
+        },
+        subtitle = stringResource(R.string.settings_ml_kit_download_description),
+        enabled = !downloading,
+        isBusy = downloading,
+        onClick = onDownload,
+    )
 }
 
 @Composable

@@ -25,7 +25,8 @@ playReview = "2.0.2"
 pdfBoxAndroid = "2.0.27.0"
 work = "2.11.2"
 mlkitBarcode = "17.3.0"
-mlkitTextRecognition = "16.0.1"
+mlkitTextRecognition = "19.0.1"
+playServicesBase = "18.5.0"
 zxing = "3.5.4"
 orgJson = "20240303"
 icu4j = "77.1"
@@ -73,7 +74,8 @@ google-play-review = { group = "com.google.android.play", name = "review", versi
 google-play-review-ktx = { group = "com.google.android.play", name = "review-ktx", version.ref = "playReview" }
 pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfBoxAndroid" }
 mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "mlkitBarcode" }
-mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
+mlkit-text-recognition = { group = "com.google.android.gms", name = "play-services-mlkit-text-recognition", version.ref = "mlkitTextRecognition" }
+play-services-base = { group = "com.google.android.gms", name = "play-services-base", version.ref = "playServicesBase" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 icu4j = { group = "com.ibm.icu", name = "icu4j", version.ref = "icu4j" }

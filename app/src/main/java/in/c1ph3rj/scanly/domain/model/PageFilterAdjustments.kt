@@ -15,6 +15,14 @@ data class PageFilterAdjustments(
     val intensity: Float = 1f,
     /** AI sharpen (page restoration): deblurs the page before its look, when the page is blurry. */
     val aiSharpen: Boolean = false,
+    /** Fades faint print showing through from the back of the page, before its look. */
+    val removeShowThrough: Boolean = false,
+    /**
+     * Levels tilted lines of text after the crop. New pages start with the user's setting, so this
+     * is part of how the page was scanned rather than a tweak: it does not count in [isDefault],
+     * and [reset] keeps it.
+     */
+    val straighten: Boolean = false,
 ) {
     val isDefault: Boolean
         get() = brightness == 0f &&
@@ -22,7 +30,11 @@ data class PageFilterAdjustments(
             saturation == 0f &&
             sharpness == 0f &&
             intensity == 1f &&
-            !aiSharpen
+            !aiSharpen &&
+            !removeShowThrough
+
+    /** Everything back to the look as designed; the page keeps its straightening. */
+    fun reset(): PageFilterAdjustments = Default.copy(straighten = straighten)
 
     fun sanitized(): PageFilterAdjustments = copy(
         brightness = brightness.coerceIn(MIN_DELTA, MAX_DELTA),

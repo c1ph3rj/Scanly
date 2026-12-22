@@ -48,8 +48,8 @@ app/
     ├── debug/                         # Local debug update binding
     ├── githubRelease/                 # GitHub release update binding
     ├── playStoreRelease/              # Google Play release update binding
-    ├── test/                          # JVM tests (150 Kotlin files)
-    ├── androidTest/                   # Instrumented tests (33 Kotlin files)
+    ├── test/                          # JVM tests (163 Kotlin files)
+    ├── androidTest/                   # Instrumented tests (45 Kotlin files)
     └── sharedTest/                    # Generated card photos used by both
 ```
 
@@ -60,7 +60,7 @@ app/
 | `MainActivity.kt` | App shell |
 | `ScanlyApplication.kt` | Hilt application |
 | `navigation/ScanlyNavHost.kt` | Navigation |
-| `data/local/db/ScanlyDatabase.kt` | Room schema (v14) + migrations |
+| `data/local/db/ScanlyDatabase.kt` | Room schema (v16) + migrations |
 | `data/page/DefaultPageRepository.kt` | Capture finalize and page edits |
 | `feature/editor/` | Page editor, Filters/Adjust overlays, crop route |
 | `data/export/DefaultDocumentExportRepository.kt` | Export |
@@ -69,6 +69,7 @@ app/
 | `data/sign/` | Reusable signatures and editable page markups |
 | `data/export/DefaultExportStorageRepository.kt` | Save exports to configured destination |
 | `core/ml/` | Corner detector, document gate, book/quad policies, automatic model selector |
+| `core/engine/` | Page engine: photo to finished page, for saving and previews |
 | `core/processing/` | Filters, adjustments, perspective warp |
 
 ## `docs/` documentation map

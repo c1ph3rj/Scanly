@@ -63,7 +63,7 @@ All code under `app/src/main/java/in/c1ph3rj/scanly/`:
 | `domain/repository/` | Repository contracts |
 | `domain/usecase/` | Business operations |
 | `domain/tools/` | `FavoriteToolsPolicy`: which three tools Home and the Tools widget show |
-| `domain/processing/` | `PageImageProcessor` interface |
+| `domain/processing/` | `DocumentEngine` interface and its job and result types |
 | `data/local/db/` | Room database, entities, DAOs |
 | `data/document/` | Document repository |
 | `data/page/` | Page repository and capture finalize |
@@ -74,8 +74,9 @@ All code under `app/src/main/java/in/c1ph3rj/scanly/`:
 | `data/storage/` | App-private file manager |
 | `data/settings/` | DataStore and bundled assets |
 | `data/update/` | Build-selected GitHub or Google Play update checks |
-| `data/processing/` | `PageImageProcessor` implementation |
+| `data/processing/` | `DefaultDocumentEngine`: files and settings around the page engine |
 | `core/ml/` | LiteRT corner models, document gate, book/quad policies, auto model selection |
+| `core/engine/` | The page engine: finds the page, runs the ordered steps, draws the look. See [page-engine.md](page-engine.md) |
 | `core/processing/` | Perspective warp, OpenCV filter engine (`filter/`), filter adjustments |
 | `core/editing/` | Crop quad editor and signature ink stroke processing |
 | `core/ui/` | Thumbnail cache, adaptive layout helpers |
@@ -94,7 +95,7 @@ All code under `app/src/main/java/in/c1ph3rj/scanly/`:
 
 | Layer | May call | Must not call |
 | --- | --- | --- |
-| `feature/` | `domain/usecase/`, `core/ui/` | Room DAOs, DataStore, filesystem |
+| `feature/` | `domain/usecase/`, `core/ui/`, `core/engine/` (previews and live detection) | Room DAOs, DataStore, filesystem |
 | `domain/` | Repository interfaces | Android framework, Room, Compose |
 | `data/` | Room, files, network, `core/` | Compose, ViewModels |
 | `core/` | Other `core/` utilities | Feature screens, ViewModels |
@@ -114,7 +115,7 @@ Hilt modules in `di/` install into `SingletonComponent`:
 | `PipModule` | `PipRepository` → `DefaultPipRepository` (DataStore `pip_*` keys) |
 | `SettingsModule` | `SettingsRepository` |
 | `AppDataModule` | `AppDataRepository` |
-| `ProcessingModule` | `PageImageProcessor` |
+| `ProcessingModule` | `DocumentEngine` → `DefaultDocumentEngine` |
 | `PdfToolkitModule` | PDF toolkit repository |
 | `MlModule` | `DocumentCornerDetector` → `LiteRtDocumentCornerDetector`; `DocumentGateDetector` → `LiteRtDocumentGateDetector` |
 | `AppUpdateModule` | Shared update notes, Play coordinator, and prompt storage |
@@ -127,12 +128,12 @@ Hilt modules in `di/` install into `SingletonComponent`:
 
 ```
 ScanSessionViewModel
-  → live path: DocumentGateDetector → DocumentCornerDetector(live model)
+  → live path: PageLocator → DocumentGateDetector → DocumentCornerDetector(live model)
     → DocumentQuadPolicy / StableCornerSelector → overlay + auto-capture
   → PreparePageCaptureUseCase → PageRepository.prepareCapture
   → CameraX writes raw JPEG
   → FinalizeCapturedPageUseCase → PageRepository.finalizeCapture
-    → PageImageProcessor → gate + corner (post model) + warp + OpenCV filter (+ adjustments if any)
+    → DocumentEngine.process → PageLocator (corners with the post model, gate) → PageEngine (crop, clean, look, adjustments)
     → Room + file storage
 ```
 
@@ -142,11 +143,11 @@ ScanSessionViewModel
 PageEditorViewModel
   ├─ Filters / Adjust overlays (same ViewModel drafts)
   └─ UpdatePageEditsUseCase → PageRepository.updatePageEdits
-        → PageImageProcessor.reprocessPage (crop + rotation + filter + adjustments)
+        → DocumentEngine.process (crop + rotation + filter + adjustments)
         → Room update + thumbnail invalidation
 
 PageCropViewModel
-  ├─ DetectDocumentCornersUseCase → PageImageProcessor.detectDocumentCorners
+  ├─ DetectDocumentCornersUseCase → DocumentEngine.findOutline
   └─ UpdatePageEditsUseCase (apply crop + rotation; keep filter/adjustments)
 ```
 
@@ -188,7 +189,7 @@ SettingsViewModel
 | Permission | Purpose |
 | --- | --- |
 | `CAMERA` | Document capture |
-| `INTERNET` | Google Play update check, GitHub release notes |
+| `INTERNET` | Google Play update check, GitHub release notes. Google Play services also download the ML Kit text model once |
 
 Camera hardware is optional (`android:required="false"`). No `REQUEST_INSTALL_PACKAGES`.
 
@@ -197,6 +198,7 @@ FileProvider: `${applicationId}.fileprovider` for export/share URIs.
 ## Related docs
 
 - [navigation.md](navigation.md) — routes and user flows
+- [page-engine.md](page-engine.md) — how a photo becomes a finished page
 - [ocr-engines.md](ocr-engines.md) — page text engines, fallback ladder and crash guard
 - [screens.md](screens.md) — screen and ViewModel table
 - [../data/database.md](../data/database.md) — Room schema

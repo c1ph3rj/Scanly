@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">பதிப்பு கிடைக்கவில்லை</string>
     <string name="settings_pick_the_detector_that_fits">இந்தச் சாதனத்துக்கும் உங்கள் பணிமுறைக்கும் ஏற்ற டிடெக்டரைத் தேர்ந்தெடுங்கள்.</string>
     <string name="settings_choose">"%1$s-ஐத் தேர்ந்தெடு"</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">மிக அதிகத் துல்லியம் · அதிகபட்ச இணக்கம்</string>
     <string name="settings_higher_accuracy_best_after_capture">அதிகத் துல்லியம் · படமெடுத்த பிறகு சிறந்தது</string>
     <string name="settings_balanced_speed_and_accuracy">வேகமும் துல்லியமும் சமநிலையில்</string>
     <string name="settings_fastest_ideal_for_live_camera">மிக வேகமானது · நேரலைக் கேமரா மாதிரிக்காட்சிக்கு ஏற்றது</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">சேமிக்கும் இடம் &amp; சுத்தம் செய்தல்</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ மொழிகள் (சோதனை நிலை)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · லத்தீன் எழுத்து மொழிகள்</string>
+    <string name="settings_ml_kit_state_ready">பயன்படுத்தத் தயார்</string>
+    <string name="settings_ml_kit_state_not_downloaded">இன்னும் பதிவிறக்கப்படவில்லை</string>
+    <string name="settings_ml_kit_state_downloading">பதிவிறக்கப்படுகிறது…</string>
+    <string name="settings_ml_kit_state_failed">ML Kit-ஐத் தயார் செய்ய முடியவில்லை</string>
+    <string name="settings_ml_kit_state_unavailable">Google Play சேவைகள் தேவை, அவை இந்த மொபைலில் இல்லை அல்லது பழையதாக உள்ளன</string>
+    <string name="settings_ml_kit_download">ML Kit-ஐப் பதிவிறக்கு</string>
+    <string name="settings_ml_kit_try_again">ML Kit-ஐ மீண்டும் பதிவிறக்க முயற்சி செய்</string>
+    <string name="settings_ml_kit_download_description">Google Play சேவைகள் இதை ஒருமுறை மட்டும் பதிவிறக்கும். பக்கங்கள் இந்த மொபைலிலேயே படிக்கப்படும்.</string>
     <string name="settings_gate_off">"%1$s · கேட் முடக்கம்"</string>
     <string name="settings_gate_on">"%1$s · கேட் இயக்கம்"</string>
     <string name="settings_manual_models">நீங்கள் தேர்ந்த மாடல்கள்</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">"%1$s உரைப் பகுதிகளுடன் பக்கப் படம்"</string>
     <string name="page_text_read_with_indra_ocr">"Indra OCR மூலம் படிக்கப்பட்டது"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit மூலம் படிக்கப்பட்டது (Indra OCR-ஆல் இந்தப் பக்கத்தைப் படிக்க முடியவில்லை)</string>
+    <string name="page_text_waiting_for_ml_kit">ML Kit-க்காகக் காத்திருக்கிறது</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit பதிவிறக்கப்பட்டதும் Scanly இந்தப் பக்கத்தைப் படிக்கும். இதற்கு ஒருமுறை மட்டும் இணைய இணைப்பு தேவை.</string>
+    <string name="page_text_ml_kit_needs_play_services">இந்தப் பக்கத்தைப் படிக்க, Google Play சேவைகள் மூலம் கிடைக்கும் ML Kit தேவை. அவை இந்த மொபைலில் இல்லை அல்லது பழையதாக உள்ளன.</string>
     <string name="page_text_edited">திருத்தப்பட்டது</string>
     <string name="page_text_read_again">மீண்டும் படி</string>
     <string name="page_text_photos_and_handwriting_may_not">புகைப்படங்களிலும் கையெழுத்திலும் படிக்கக்கூடிய அச்சு உரை இல்லாமல் இருக்கலாம். தெளிவான, நல்ல வெளிச்சத்தில் எடுத்த ஸ்கேன் பொதுவாக உதவும்.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"லைட்"</string>
     <string name="document_corner_model_standard">"தரநிலை"</string>
     <string name="document_corner_model_high">"உயர்"</string>
-    <string name="document_corner_model_accurate">"துல்லியமானது"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"தேதி மற்றும் நேரத்துடன் ஸ்கேன் செய்யவும்"</string>
     <string name="document_title_format_scan_date_time">"ஸ்கேன் · தேதி மற்றும் நேரம்"</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">AI கூர்மை</string>
     <string name="filter_ai_sharpen_summary">மங்கலான அல்லது கவனம் தவறிய எழுத்துகளைச் சரிசெய்யும். சேமிக்கச் சில வினாடிகள் அதிகமாகும்.</string>
     <string name="filter_ai_sharpen_already_sharp">இந்தப் பக்கம் ஏற்கெனவே தெளிவாக உள்ளது, எனவே AI கூர்மை இதை மாற்றாது.</string>
+    <string name="page_straighten_title">உரையை நேராக்கு</string>
+    <string name="page_straighten_summary">சாய்ந்த அச்சு உரையை நேராக்கும். தெளிவான அச்சு வரிகள் இல்லாத பக்கங்கள் அப்படியே இருக்கும்.</string>
+    <string name="settings_straighten_text_summary">புதிய பக்கங்களில் சாய்ந்த அச்சு உரையை நேராக்கும். சரிசெய் பகுதியில் ஒவ்வொரு பக்கத்திற்கும் இதை மாற்றலாம்.</string>
+    <string name="settings_could_not_update_straighten_text">உரை நேராக்கும் அமைப்பைப் புதுப்பிக்க முடியவில்லை.</string>
+    <string name="page_show_through_title">பின்பக்க அச்சை நீக்கு</string>
+    <string name="page_show_through_summary">பக்கத்தின் பின்புறத்திலிருந்து தெரியும் அச்சை மங்கலாக்கும். மிக மெல்லிய பென்சில் எழுத்தும் மங்கலாம்.</string>
+    <string name="pdf_match_margins_title">பக்க ஓரங்களைப் பொருத்து</string>
+    <string name="pdf_match_margins_summary">ஒத்த பக்கங்களின் உரையை ஒரே சீராக வரிசைப்படுத்தும். நீங்கள் சேமித்த பக்கங்கள் மாறாது.</string>
 </resources>

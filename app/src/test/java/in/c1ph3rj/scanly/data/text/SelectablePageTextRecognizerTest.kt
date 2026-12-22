@@ -236,6 +236,83 @@ class SelectablePageTextRecognizerTest {
     }
 
     @Test
+    fun indraSuccess_neverAsksForMlKit() = runBlocking {
+        mlKit.behavior = { throw MlKitNotReadyException() }
+
+        val result = recognizer().recognize("a.jpg")
+
+        assertEquals("indra text", result.text)
+        assertNull(result.fallbackReason)
+        assertEquals(0, mlKit.calls)
+    }
+
+    @Test
+    fun mlKitSelectedButNotReady_waits() = runBlocking {
+        source.engine = OcrEngine.ML_KIT
+        mlKit.behavior = { throw MlKitNotReadyException() }
+
+        assertWaiting(recognizer().recognize("a.jpg"), requested = OcrEngine.ML_KIT)
+        assertEquals(0, indra.calls)
+    }
+
+    @Test
+    fun indraThrows_waitsWhenMlKitIsNotReady() = runBlocking {
+        indra.behavior = { throw IllegalStateException("boom") }
+        mlKit.behavior = { throw MlKitNotReadyException() }
+
+        assertWaiting(recognizer().recognize("a.jpg"))
+        assertNull(guard.inFlight)
+        assertEquals(1, indra.calls)
+    }
+
+    @Test
+    fun indraTimeout_waitsWhenMlKitIsNotReady() = runBlocking {
+        indra.behavior = {
+            delay(10_000)
+            page("late", OcrEngine.INDRA)
+        }
+        mlKit.behavior = { throw MlKitNotReadyException() }
+
+        assertWaiting(recognizer(timeoutMillis = 50).recognize("a.jpg"))
+    }
+
+    @Test
+    fun indraUnavailableAndOpenBreaker_waitWhenMlKitIsNotReady() = runBlocking {
+        indra.behavior = { throw IndraUnavailableException("no models") }
+        mlKit.behavior = { throw MlKitNotReadyException() }
+        val recognizer = recognizer()
+
+        assertWaiting(recognizer.recognize("a.jpg"))
+        assertWaiting(recognizer.recognize("b.jpg"))
+        assertEquals(1, indra.calls)
+    }
+
+    @Test
+    fun suspendedOrPoisoned_waitWhenMlKitIsNotReady() = runBlocking {
+        mlKit.behavior = { throw MlKitNotReadyException() }
+        guard.poisoned += "bad.jpg"
+        assertWaiting(recognizer().recognize("bad.jpg"))
+
+        guard.suspended = true
+        assertWaiting(recognizer().recognize("a.jpg"))
+        assertEquals(0, indra.calls)
+    }
+
+    @Test
+    fun indraBlank_keepsItsResultButWaitsWhenMlKitIsNotReady() = runBlocking {
+        indra.behavior = { page("", OcrEngine.INDRA) }
+        mlKit.behavior = { throw MlKitNotReadyException() }
+
+        val result = recognizer().recognize("a.jpg")
+
+        assertEquals("", result.text)
+        assertEquals(10, result.imageWidth)
+        assertEquals(OcrEngine.INDRA, result.engine)
+        assertEquals(OcrEngine.INDRA, result.requestedEngine)
+        assertEquals(OcrFallbackReason.ML_KIT_NOT_READY, result.fallbackReason)
+    }
+
+    @Test
     fun indraIsReleasedAfterIdleDelay() = runBlocking {
         val recognizer = recognizer(idleMillis = 50)
 
@@ -264,6 +341,13 @@ class SelectablePageTextRecognizerTest {
 
         assertEquals(1, indra.releases)
         assertEquals(1, mlKit.releases)
+    }
+
+    private fun assertWaiting(result: RecognizedPage, requested: OcrEngine = OcrEngine.INDRA) {
+        assertEquals("", result.text)
+        assertNull(result.engine)
+        assertEquals(requested, result.requestedEngine)
+        assertEquals(OcrFallbackReason.ML_KIT_NOT_READY, result.fallbackReason)
     }
 
     private fun assertFallback(result: RecognizedPage, reason: OcrFallbackReason) {

@@ -165,6 +165,16 @@ android {
     androidResources {
         noCompress += "tflite"
     }
+    packaging {
+        resources {
+            // PDFBox pulls in all of BouncyCastle. These are lookup tables for its post-quantum
+            // Picnic and SIKE algorithms, which PDF encryption never uses (about 4 MB in the APK).
+            excludes += listOf(
+                "org/bouncycastle/pqc/crypto/picnic/*.properties",
+                "org/bouncycastle/pqc/crypto/sike/*.properties",
+            )
+        }
+    }
     bundle {
         language {
             // Welcome and Settings must be able to switch to any supported language offline.
@@ -241,7 +251,9 @@ dependencies {
     implementation(libs.google.play.review.ktx)
     implementation(libs.pdfbox.android)
     implementation(libs.mlkit.barcode.scanning)
+    // Unbundled: Google Play services downloads the model, and play-services-base asks it to.
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.play.services.base)
     implementation(libs.zxing.core)
     implementation(libs.androidx.webkit)
     // Applies the bundled baseline profile on installs that do not come from Play (GitHub APKs).

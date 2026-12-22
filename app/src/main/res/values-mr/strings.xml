@@ -727,7 +727,6 @@
     <string name="settings_version_unavailable">आवृत्ती उपलब्ध नाही</string>
     <string name="settings_pick_the_detector_that_fits">या डिव्हाइस आणि कामाच्या पद्धतीला योग्य डिटेक्टर निवडा.</string>
     <string name="settings_choose">%1$s निवडा</string>
-    <string name="settings_highest_accuracy_maximum_compatibility">सर्वाधिक अचूकता · सर्वाधिक सुसंगतता</string>
     <string name="settings_higher_accuracy_best_after_capture">जास्त अचूकता · कॅप्चरनंतर सर्वोत्तम</string>
     <string name="settings_balanced_speed_and_accuracy">वेग आणि अचूकता यांचा समतोल</string>
     <string name="settings_fastest_ideal_for_live_camera">सर्वात वेगवान · लाइव्ह कॅमेरा पूर्वावलोकनासाठी योग्य</string>
@@ -796,6 +795,14 @@
     <string name="settings_save_location_cleanup">सेव्ह करण्याचे ठिकाण आणि साफसफाई</string>
     <string name="settings_indra_ocr_100_languages_experimental">Indra OCR · 100+ भाषा (प्रायोगिक)</string>
     <string name="settings_ml_kit_latin_script_languages">ML Kit · लॅटिन लिपीतील भाषा</string>
+    <string name="settings_ml_kit_state_ready">वापरण्यासाठी तयार</string>
+    <string name="settings_ml_kit_state_not_downloaded">अजून डाउनलोड झालेले नाही</string>
+    <string name="settings_ml_kit_state_downloading">डाउनलोड होत आहे…</string>
+    <string name="settings_ml_kit_state_failed">ML Kit तयार करता आले नाही</string>
+    <string name="settings_ml_kit_state_unavailable">Google Play services आवश्यक आहे, पण ती या फोनवर नाही किंवा जुनी आहे</string>
+    <string name="settings_ml_kit_download">ML Kit डाउनलोड करा</string>
+    <string name="settings_ml_kit_try_again">ML Kit पुन्हा डाउनलोड करून पहा</string>
+    <string name="settings_ml_kit_download_description">Google Play services हे एकदाच डाउनलोड करते. पेज याच फोनवर वाचली जातात.</string>
     <string name="settings_gate_off">%1$s · गेट बंद</string>
     <string name="settings_gate_on">%1$s · गेट सुरू</string>
     <string name="settings_manual_models">मॅन्युअल मॉडेल</string>
@@ -976,6 +983,9 @@
     <string name="page_text_page_image_with_text_regions">%1$s मजकूर भाग असलेली पेजची इमेज</string>
     <string name="page_text_read_with_indra_ocr">"Indra OCR ने वाचले"</string>
     <string name="page_text_read_with_ml_kit_indra">ML Kit ने वाचले (Indra OCR ला हे पेज वाचता आले नाही)</string>
+    <string name="page_text_waiting_for_ml_kit">ML Kit ची वाट पाहत आहे</string>
+    <string name="page_text_waiting_for_ml_kit_body">ML Kit डाउनलोड झाल्यावर Scanly हे पेज वाचेल. त्यासाठी एकदा इंटरनेट कनेक्शन लागेल.</string>
+    <string name="page_text_ml_kit_needs_play_services">हे पेज वाचण्यासाठी ML Kit लागते, जे Google Play services मधून मिळते. ती या फोनवर नाही किंवा जुनी आहे.</string>
     <string name="page_text_edited">संपादित</string>
     <string name="page_text_read_again">पुन्हा वाचा</string>
     <string name="page_text_photos_and_handwriting_may_not">फोटो आणि हस्ताक्षरात वाचता येईल असा छापील मजकूर नसू शकतो. अधिक स्पष्ट, चांगल्या प्रकाशातील स्कॅन सहसा मदत करते.</string>
@@ -1503,7 +1513,6 @@
     <string name="document_corner_model_lite">"लाइट"</string>
     <string name="document_corner_model_standard">"मानक"</string>
     <string name="document_corner_model_high">"उच्च"</string>
-    <string name="document_corner_model_accurate">"अचूक"</string>
     <!-- document_title_format -->
     <string name="document_title_format_scan_with_date_and_time">"तारीख आणि वेळेसह स्कॅन करा"</string>
     <string name="document_title_format_scan_date_time">"स्कॅन · तारीख आणि वेळ"</string>
@@ -2158,4 +2167,12 @@
     <string name="filter_ai_sharpen_title">AI शार्प</string>
     <string name="filter_ai_sharpen_summary">अस्पष्ट किंवा फोकसबाहेरचा मजकूर दुरुस्त करते. सेव्ह होण्यास काही सेकंद जास्त लागतात.</string>
     <string name="filter_ai_sharpen_already_sharp">हे पेज आधीच स्पष्ट आहे, त्यामुळे AI शार्प त्यात बदल करत नाही.</string>
+    <string name="page_straighten_title">मजकूर सरळ करा</string>
+    <string name="page_straighten_summary">तिरका छापील मजकूर सरळ करते. छपाईच्या स्पष्ट ओळी नसलेली पेज तशीच राहतात.</string>
+    <string name="settings_straighten_text_summary">नवीन पेजवरील तिरका छापील मजकूर सरळ करते. ॲडजस्ट करा मध्ये तुम्ही प्रत्येक पेजसाठी हे बदलू शकता.</string>
+    <string name="settings_could_not_update_straighten_text">मजकूर सरळ करण्याचे सेटिंग अपडेट करता आले नाही.</string>
+    <string name="page_show_through_title">मागील छपाई काढा</string>
+    <string name="page_show_through_summary">पेजच्या मागून दिसणारी छपाई फिकट करते. खूप फिकट पेन्सिलचे लिखाणही पुसट होऊ शकते.</string>
+    <string name="pdf_match_margins_title">पेजचे मार्जिन जुळवा</string>
+    <string name="pdf_match_margins_summary">सारख्या पेजवरील मजकूर एका रेषेत आणते. तुमची सेव्ह केलेली पेज बदलत नाहीत.</string>
 </resources>
