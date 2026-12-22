@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI നിഴലില്ലാതെ</string>
     <string name="filter_ai_clean">AI വൃത്തിയായി</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI പേജ് പുനഃസ്ഥാപനം</string>
-    <string name="settings_page_restoration_title">AI ഉപയോഗിച്ച് പേജുകൾ ശരിയാക്കുക (ബീറ്റ)</string>
-    <string name="settings_page_restoration_summary">ഓട്ടോ ഡോക്യുമെന്റുകളിൽ AI ലുക്ക് ഉപയോഗിക്കുന്നു, വളഞ്ഞ പേജുകൾ നിരപ്പാക്കുന്നു, ഫിൽട്ടറുകളിൽ AI ലുക്കുകൾ ചേർക്കുന്നു. ഈ ഉപകരണത്തിൽ തന്നെ പ്രവർത്തിക്കുന്നു; സേവ് ചെയ്യാൻ അൽപ്പം കൂടുതൽ സമയമെടുക്കും.</string>
-    <string name="settings_could_not_update_page_restoration">AI പേജ് പുനഃസ്ഥാപനം അപ്ഡേറ്റ് ചെയ്യാനായില്ല.</string>
+    <string name="settings_page_restoration_title">പുതിയ പേജുകളിൽ AI ടൂളുകൾ ഉപയോഗിക്കുക (ബീറ്റ)</string>
+    <string name="settings_page_restoration_summary">നിഴലുകൾ നീക്കുകയും വളഞ്ഞ പേജുകൾ പരത്തുകയും ചെയ്യുന്നു. ഈ ഉപകരണത്തിൽ തന്നെ പ്രവർത്തിക്കുന്നു; സംരക്ഷിക്കാൻ അൽപ്പം കൂടുതൽ സമയമെടുക്കും. ഓരോ പേജിനും AI ടൂളുകളിൽ ഇത് മാറ്റാം.</string>
+    <string name="settings_could_not_update_page_restoration">AI ടൂളുകളുടെ ക്രമീകരണം അപ്‌ഡേറ്റ് ചെയ്യാനായില്ല.</string>
     <string name="filter_ai_sharpen_title">AI ഷാർപ്പ്</string>
     <string name="filter_ai_sharpen_summary">മങ്ങിയതോ ഫോക്കസ് തെറ്റിയതോ ആയ ടെക്സ്റ്റ് ശരിയാക്കുന്നു. സേവ് ചെയ്യാൻ കുറച്ച് സെക്കൻഡ് കൂടുതലെടുക്കും.</string>
     <string name="filter_ai_sharpen_already_sharp">ഈ പേജ് ഇതിനകം വ്യക്തമാണ്, അതിനാൽ AI ഷാർപ്പ് ഇതിൽ മാറ്റം വരുത്തില്ല.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">പേജിന്റെ മറുപുറത്തു നിന്ന് കാണുന്ന അച്ചടി മങ്ങിക്കുന്നു. വളരെ നേർത്ത പെൻസിൽ എഴുത്തും മങ്ങിയേക്കാം.</string>
     <string name="pdf_match_margins_title">പേജ് മാർജിനുകൾ ഒരുപോലെയാക്കുക</string>
     <string name="pdf_match_margins_summary">സമാനമായ പേജുകളിലെ ടെക്സ്റ്റ് ഒരേ നിരയിലാക്കുന്നു. നിങ്ങൾ സംരക്ഷിച്ച പേജുകൾ മാറില്ല.</string>
+    <string name="ai_tools_title">AI ടൂളുകൾ</string>
+    <string name="ai_tools_summary">ഈ ഉപകരണത്തിൽ തന്നെ പ്രവർത്തിക്കുന്നു. ഫിൽട്ടറുകൾ ഇതിന് മുകളിൽ വരും.</string>
+    <string name="ai_tools_could_not_run">AI വൃത്തിയാക്കൽ പ്രവർത്തിപ്പിക്കാനായില്ല. നിങ്ങളുടെ പേജ് മാറിയിട്ടില്ല.</string>
+    <string name="ai_tools_flatten">പേജ് പരത്തുക</string>
+    <string name="ai_tools_flatten_summary">വളഞ്ഞതോ മടങ്ങിയതോ ആയ പേജ് നേരെയാക്കുന്നു.</string>
+    <string name="ai_tools_all_pages">എല്ലാ പേജുകളിലും AI ടൂളുകൾ പ്രയോഗിക്കുക</string>
+    <string name="ai_tools_all_pages_summary">ഓരോ പേജും സ്വന്തം ഫിൽട്ടർ നിലനിർത്തും.</string>
+    <string name="ai_tools_applied_to_all_pages">എല്ലാ പേജുകളിലും AI ടൂളുകൾ പ്രയോഗിച്ചു.</string>
+    <string name="filter_none">ഫിൽട്ടർ ഇല്ല</string>
+    <string name="filter_picker_on_top_of">ഇതിന് മുകളിൽ: %1$s</string>
 </resources>

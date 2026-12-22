@@ -2228,10 +2228,9 @@
     <string name="filter_ai_shadow_free">AI Bez cienia</string>
     <string name="filter_ai_clean">AI Czysty</string>
     <string name="filter_ai_black_and_white">AI Cz-B</string>
-    <string name="settings_page_restoration_group">Przywracanie stron AI</string>
-    <string name="settings_page_restoration_title">Przywracaj strony za pomocą AI (beta)</string>
-    <string name="settings_page_restoration_summary">Auto używa stylów AI w dokumentach, zakrzywione strony są prostowane, a do filtrów dochodzą style AI. Działa na tym urządzeniu; zapisywanie trwa nieco dłużej.</string>
-    <string name="settings_could_not_update_page_restoration">Nie udało się zaktualizować przywracania stron AI.</string>
+    <string name="settings_page_restoration_title">Używaj narzędzi AI na nowych stronach (beta)</string>
+    <string name="settings_page_restoration_summary">Usuwa cienie i spłaszcza wygięte strony. Działa na tym urządzeniu; zapisywanie trwa nieco dłużej. Możesz to zmienić dla każdej strony w Narzędziach AI.</string>
+    <string name="settings_could_not_update_page_restoration">Nie udało się zaktualizować ustawienia narzędzi AI.</string>
     <string name="filter_ai_sharpen_title">Wyostrzanie AI</string>
     <string name="filter_ai_sharpen_summary">Poprawia rozmyty lub nieostry tekst. Zapisywanie trwa kilka sekund dłużej.</string>
     <string name="filter_ai_sharpen_already_sharp">Ta strona jest już ostra, więc wyostrzanie AI jej nie zmienia.</string>
@@ -2243,4 +2242,14 @@
     <string name="page_show_through_summary">Rozjaśnia druk przebijający z drugiej strony kartki. Bardzo słaby ołówek też może zblednąć.</string>
     <string name="pdf_match_margins_title">Wyrównaj marginesy stron</string>
     <string name="pdf_match_margins_summary">Wyrównuje tekst na podobnych stronach. Zapisane strony się nie zmieniają.</string>
+    <string name="ai_tools_title">Narzędzia AI</string>
+    <string name="ai_tools_summary">Działa na tym urządzeniu. Filtry są nakładane na wierzch.</string>
+    <string name="ai_tools_could_not_run">Nie udało się uruchomić czyszczenia AI. Strona pozostała bez zmian.</string>
+    <string name="ai_tools_flatten">Spłaszcz stronę</string>
+    <string name="ai_tools_flatten_summary">Prostuje wygiętą lub zagiętą stronę.</string>
+    <string name="ai_tools_all_pages">Zastosuj narzędzia AI do wszystkich stron</string>
+    <string name="ai_tools_all_pages_summary">Każda strona zachowuje swój filtr.</string>
+    <string name="ai_tools_applied_to_all_pages">Zastosowano narzędzia AI do wszystkich stron.</string>
+    <string name="filter_none">Bez filtra</string>
+    <string name="filter_picker_on_top_of">Nałożono na: %1$s</string>
 </resources>

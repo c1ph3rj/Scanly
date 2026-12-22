@@ -2351,10 +2351,9 @@
     <string name="filter_ai_shadow_free">AI No shadow</string>
     <string name="filter_ai_clean">AI Clean</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI page restoration</string>
-    <string name="settings_page_restoration_title">Restore pages with AI (beta)</string>
-    <string name="settings_page_restoration_summary">Auto uses AI looks on documents, curved pages are flattened, and AI looks are added to Filters. Runs on this device; saving takes a little longer.</string>
-    <string name="settings_could_not_update_page_restoration">Could not update AI page restoration.</string>
+    <string name="settings_page_restoration_title">Use AI tools on new pages (beta)</string>
+    <string name="settings_page_restoration_summary">Removes shadows and flattens curved pages. Runs on this device; saving takes a little longer. You can change it for each page in AI tools.</string>
+    <string name="settings_could_not_update_page_restoration">Could not update the AI tools setting.</string>
     <string name="filter_ai_sharpen_title">AI sharpen</string>
     <string name="filter_ai_sharpen_summary">Fixes blurry or out-of-focus text. Saving takes a few seconds longer.</string>
     <string name="filter_ai_sharpen_already_sharp">This page is already sharp, so AI sharpen leaves it unchanged.</string>
@@ -2366,4 +2365,14 @@
     <string name="page_show_through_summary">Fades print from the back of the page. Very faint pencil may fade too.</string>
     <string name="pdf_match_margins_title">Match page margins</string>
     <string name="pdf_match_margins_summary">Lines up the text on similar pages. Your saved pages do not change.</string>
+    <string name="ai_tools_title">AI tools</string>
+    <string name="ai_tools_summary">Runs on this device. Filters are drawn on top.</string>
+    <string name="ai_tools_could_not_run">The AI cleanup could not run. Your page is unchanged.</string>
+    <string name="ai_tools_flatten">Flatten page</string>
+    <string name="ai_tools_flatten_summary">Straightens a curved or folded page.</string>
+    <string name="ai_tools_all_pages">Apply AI tools to all pages</string>
+    <string name="ai_tools_all_pages_summary">Each page keeps its own filter.</string>
+    <string name="ai_tools_applied_to_all_pages">AI tools applied to all pages.</string>
+    <string name="filter_none">No filter</string>
+    <string name="filter_picker_on_top_of">On top of %1$s</string>
 </resources>

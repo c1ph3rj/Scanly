@@ -166,6 +166,7 @@ document/{docId}
   └─► preview/page/{pageId}
         ├─► overflow: Share / Edit / Retake / Delete
         └─► editor/page/{pageId}
+              ├─► AI tools → full-screen AiToolsScreen (clean up, flatten, sharpen; also opened by Change in Filters)
               ├─► Filters  → full-screen FilterPickerScreen (live preview + presets; Done → editor)
               ├─► Adjust   → full-screen FilterCustomizeScreen (sliders + compare; Done → editor)
               ├─► crop/page/{pageId}

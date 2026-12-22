@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
 import `in`.c1ph3rj.scanly.core.engine.PageLooks
 import `in`.c1ph3rj.scanly.core.processing.OpenCvPageFilterProcessor
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
@@ -37,7 +38,6 @@ class LooksComparisonHarnessTest {
         val presets = listOf(
             PageFilterPreset.AUTO, PageFilterPreset.MAGIC_COLOR, PageFilterPreset.NATURAL_COLOR,
             PageFilterPreset.GRAYSCALE, PageFilterPreset.BLACK_AND_WHITE,
-            PageFilterPreset.AI_SHADOW_FREE, PageFilterPreset.AI_CLEAN, PageFilterPreset.AI_BLACK_AND_WHITE,
         )
         val files = input.listFiles().orEmpty().filter { it.extension == "png" }.sortedBy { it.name }
         files.forEachIndexed { index, file ->
@@ -51,6 +51,11 @@ class LooksComparisonHarnessTest {
                     val drawn = PageLooks.draw(source, preset) { profile }
                     save(drawn.bitmap, File(output, "${file.nameWithoutExtension}__$tag${preset.name}.jpg"))
                     drawn.bitmap.recycle()
+                }
+                for (cleanup in AiCleanup.entries - AiCleanup.OFF) {
+                    val cleaned = checkNotNull(PageRestoration.cleanUp(source, cleanup))
+                    save(cleaned, File(output, "${file.nameWithoutExtension}__${tag}AI_${cleanup.name}.jpg"))
+                    cleaned.recycle()
                 }
             }
             Log.i(TAG, "${index + 1}/${files.size} ${file.name}")

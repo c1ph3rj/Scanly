@@ -14,6 +14,7 @@ import `in`.c1ph3rj.scanly.data.local.db.entity.ScanPageEntity
 import `in`.c1ph3rj.scanly.data.common.LibraryOperationCoordinator
 import `in`.c1ph3rj.scanly.data.sign.PageMarkupStore
 import `in`.c1ph3rj.scanly.data.storage.DocumentStorageManager
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
@@ -164,10 +165,18 @@ class DefaultPageRepository @Inject constructor(
                         val captureFilterPreset = document.preferredFilterPreset
                             ?.let(PageFilterPreset::fromStorage)
                             ?: draft.scanMode.defaultFilterPreset
-                        // The setting only decides how new pages start; each page keeps its own choice.
+                        // Cards, and flat pages with a look of their own such as PDF pages, start without AI.
+                        val mayUseAi = draft.scanMode != ScanMode.ID_CARD &&
+                            (flatPage == null || flatPage.filterPreset == PageFilterPreset.AUTO)
+                        // The settings only decide how new pages start; each page keeps its own choice.
                         val adjustments = PageFilterAdjustments(
                             straighten = draft.scanMode != ScanMode.ID_CARD &&
                                 settingsRepository.getStraightenTextEnabled(),
+                            ai = if (mayUseAi && settingsRepository.getPageRestorationEnabled()) {
+                                AiPageTools.NewPage
+                            } else {
+                                AiPageTools.Off
+                            },
                         )
                         val files = PageFiles(
                             raw = draft.rawImagePath,
@@ -180,6 +189,7 @@ class DefaultPageRepository @Inject constructor(
                                 outline = PageOutline.At(DocumentCornerQuad.FullFrame),
                                 look = flatPage.filterPreset,
                                 adjustments = adjustments,
+                                cleanUpDocumentsOnly = true,
                             )
                         } else {
                             PageJob(
@@ -188,6 +198,7 @@ class DefaultPageRepository @Inject constructor(
                                 look = captureFilterPreset,
                                 adjustments = adjustments,
                                 scanMode = draft.scanMode,
+                                cleanUpDocumentsOnly = true,
                             )
                         }
                         val unprocessedPage = draft.toUnprocessedEntity(
@@ -464,6 +475,7 @@ class DefaultPageRepository @Inject constructor(
         filterPreset: PageFilterPreset,
         filterAdjustments: PageFilterAdjustments,
         applyFilterToAllPages: Boolean,
+        applyAiToAllPages: Boolean,
     ): ScanlyResult<Unit> = withContext(dispatchers.io) {
         operationCoordinator.withMutation {
         runCatching {
@@ -478,7 +490,7 @@ class DefaultPageRepository @Inject constructor(
             } else {
                 document
             }
-            val pagesToUpdate = if (applyFilterToAllPages) {
+            val pagesToUpdate = if (applyFilterToAllPages || applyAiToAllPages) {
                 scanPageDao.getPages(page.documentId)
             } else {
                 listOf(page)
@@ -497,14 +509,21 @@ class DefaultPageRepository @Inject constructor(
                 } else {
                     existingPage.rotationDegrees
                 }
-                // Bulk filter applies preset only; per-page customizations stay on the edited page.
-                val targetAdjustments = if (isEditedPage) {
-                    sanitizedAdjustments
+                // Only the filter or the AI tools go to the other pages; their adjustments stay their own.
+                val ownAdjustments = existingPage.filterAdjustments
+                val targetAdjustments = when {
+                    isEditedPage -> sanitizedAdjustments
+                    applyAiToAllPages -> ownAdjustments.copy(ai = sanitizedAdjustments.ai)
+                    else -> ownAdjustments
+                }
+                val targetFilter = if (isEditedPage || applyFilterToAllPages) {
+                    filterPreset
                 } else {
-                    existingPage.filterAdjustments
+                    PageFilterPreset.fromStorage(existingPage.filterPreset)
                 }
                 val needsReprocess = isEditedPage ||
-                    existingPage.filterPreset != filterPreset.storageValue
+                    existingPage.filterPreset != targetFilter.storageValue ||
+                    ownAdjustments.ai != targetAdjustments.ai
                 if (!needsReprocess) {
                     // Image unchanged: keep updatedAtMillis so its text stays valid.
                     null
@@ -515,7 +534,7 @@ class DefaultPageRepository @Inject constructor(
                             // must not crop them, so nothing is searched for.
                             outline = targetCropQuad?.let(PageOutline::At) ?: PageOutline.WholePhoto,
                             rotationDegrees = targetRotation,
-                            filterPreset = filterPreset,
+                            filterPreset = targetFilter,
                             filterAdjustments = targetAdjustments,
                             updatedAtMillis = timestamp,
                         )

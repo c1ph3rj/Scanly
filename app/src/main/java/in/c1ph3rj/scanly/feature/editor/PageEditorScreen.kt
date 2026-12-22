@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.feature.editor
 
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Tune
@@ -9,10 +10,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -26,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,6 +66,7 @@ import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ui.ChromeIconButton
 import `in`.c1ph3rj.scanly.core.ui.MetricChip
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
@@ -106,6 +108,8 @@ fun PageEditorRoute(
         },
         onSelectFilter = viewModel::selectFilter,
         onApplyFilterToAllPagesChange = viewModel::setApplyFilterToAllPages,
+        onAiToolsChange = viewModel::setAiTools,
+        onApplyAiToAllPagesChange = viewModel::setApplyAiToAllPages,
         onFilterAdjustmentsChange = viewModel::updateFilterAdjustments,
         onResetFilterAdjustments = viewModel::resetFilterAdjustments,
         onSave = viewModel::saveEdits,
@@ -132,6 +136,8 @@ fun PageEditorScreen(
     onOpenCrop: () -> Unit,
     onSelectFilter: (PageFilterPreset) -> Unit,
     onApplyFilterToAllPagesChange: (Boolean) -> Unit,
+    onAiToolsChange: (AiPageTools) -> Unit,
+    onApplyAiToAllPagesChange: (Boolean) -> Unit,
     onFilterAdjustmentsChange: (PageFilterAdjustments) -> Unit,
     onResetFilterAdjustments: () -> Unit,
     onSave: () -> Unit,
@@ -139,6 +145,7 @@ fun PageEditorScreen(
     onDeletePage: () -> Unit,
     onOpenSign: (() -> Unit)? = null,
 ) {
+    var aiToolsVisible by remember { mutableStateOf(false) }
     var filtersVisible by remember { mutableStateOf(false) }
     var tabletTool by rememberSaveable { mutableStateOf(TabletEditorTool.Filters) }
     var customizeVisible by remember { mutableStateOf(false) }
@@ -149,10 +156,13 @@ fun PageEditorScreen(
         if (uiState.hasUnsavedChanges) discardDialogVisible = true else onNavigateUp()
     }
     BackHandler(
-        enabled = uiState.isSaving || filtersVisible || customizeVisible || uiState.hasUnsavedChanges,
+        enabled = uiState.isSaving || aiToolsVisible || filtersVisible || customizeVisible || uiState.hasUnsavedChanges,
     ) {
         if (!uiState.isSaving) {
-            if (filtersVisible || customizeVisible) {
+            if (aiToolsVisible) {
+                // Opened from Filters, it goes back there.
+                aiToolsVisible = false
+            } else if (filtersVisible || customizeVisible) {
                 filtersVisible = false
                 customizeVisible = false
             } else {
@@ -160,11 +170,28 @@ fun PageEditorScreen(
             }
         }
     }
-    val showBulkApplyLoader = uiState.isSaving && uiState.applyFilterToAllPages
+    val showBulkApplyLoader = uiState.isSaving && (uiState.applyFilterToAllPages || uiState.applyAiToAllPages)
     val statusLabel = when {
         showBulkApplyLoader -> stringResource(R.string.page_crop_processing)
         uiState.isSaving -> stringResource(R.string.page_crop_processing)
         else -> stringResource(R.string.page_editor_editor)
+    }
+
+    if (aiToolsVisible && uiState.page != null && uiState.cropQuad != null) {
+        AiToolsScreen(
+            page = uiState.page,
+            cropQuad = uiState.cropQuad,
+            rotationDegrees = uiState.rotationDegrees,
+            selectedFilter = uiState.selectedFilter,
+            filterAdjustments = uiState.filterAdjustments,
+            applyToAllPages = uiState.applyAiToAllPages,
+            isSaving = uiState.isSaving,
+            onChange = onAiToolsChange,
+            onApplyToAllPagesChange = onApplyAiToAllPagesChange,
+            onDone = { aiToolsVisible = false },
+            onNavigateUp = { aiToolsVisible = false },
+        )
+        return
     }
 
     if (filtersVisible && uiState.page != null && uiState.cropQuad != null) {
@@ -173,12 +200,12 @@ fun PageEditorScreen(
             cropQuad = uiState.cropQuad,
             rotationDegrees = uiState.rotationDegrees,
             selectedFilter = uiState.selectedFilter,
-            pageRestorationEnabled = uiState.pageRestorationEnabled,
             filterAdjustments = uiState.filterAdjustments,
             applyFilterToAllPages = uiState.applyFilterToAllPages,
             isSaving = uiState.isSaving,
             onSelectFilter = onSelectFilter,
             onApplyFilterToAllPagesChange = onApplyFilterToAllPagesChange,
+            onOpenAiTools = { aiToolsVisible = true },
             onDone = { filtersVisible = false },
             onNavigateUp = { filtersVisible = false },
         )
@@ -191,7 +218,6 @@ fun PageEditorScreen(
             cropQuad = uiState.cropQuad,
             rotationDegrees = uiState.rotationDegrees,
             selectedFilter = uiState.selectedFilter,
-            pageRestorationEnabled = uiState.pageRestorationEnabled,
             filterAdjustments = uiState.filterAdjustments,
             onAdjustmentsChange = onFilterAdjustmentsChange,
             onReset = onResetFilterAdjustments,
@@ -237,7 +263,6 @@ fun PageEditorScreen(
                     cropQuad = uiState.cropQuad,
                     rotationDegrees = uiState.rotationDegrees,
                     selectedFilter = uiState.selectedFilter,
-                    pageRestorationEnabled = uiState.pageRestorationEnabled,
                     filterAdjustments = uiState.filterAdjustments,
                     applyFilterToAllPages = uiState.applyFilterToAllPages,
                     isSaving = uiState.isSaving,
@@ -246,6 +271,9 @@ fun PageEditorScreen(
                     onActiveToolChange = { tabletTool = it },
                     onSelectFilter = onSelectFilter,
                     onApplyFilterToAllPagesChange = onApplyFilterToAllPagesChange,
+                    applyAiToAllPages = uiState.applyAiToAllPages,
+                    onAiToolsChange = onAiToolsChange,
+                    onApplyAiToAllPagesChange = onApplyAiToAllPagesChange,
                     onFilterAdjustmentsChange = onFilterAdjustmentsChange,
                     onResetFilterAdjustments = onResetFilterAdjustments,
                     onOpenCrop = onOpenCrop,
@@ -263,7 +291,6 @@ fun PageEditorScreen(
                                 cropQuad = uiState.cropQuad,
                                 rotationDegrees = uiState.rotationDegrees,
                                 selectedFilter = uiState.selectedFilter,
-                                pageRestorationEnabled = uiState.pageRestorationEnabled,
                                 filterAdjustments = if (filterOnly) uiState.filterAdjustments.reset() else uiState.filterAdjustments,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -298,7 +325,6 @@ fun PageEditorScreen(
                                 cropQuad = uiState.cropQuad,
                                 rotationDegrees = uiState.rotationDegrees,
                                 selectedFilter = uiState.selectedFilter,
-                                pageRestorationEnabled = uiState.pageRestorationEnabled,
                                 filterAdjustments = uiState.filterAdjustments,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -320,6 +346,17 @@ fun PageEditorScreen(
                                 onClick = onOpenCrop,
                                 enabled = !uiState.isSaving,
                             )
+                            if (showsAiTools(uiState.filterAdjustments.ai)) {
+                                val summary = uiState.filterAdjustments.ai.inUseOn(uiState.page, uiState.cropQuad).summary()
+                                EditorRailAction(
+                                    icon = Icons.Outlined.AutoAwesome,
+                                    label = stringResource(R.string.ai_tools_title),
+                                    subtitle = summary,
+                                    onClick = { aiToolsVisible = true },
+                                    enabled = !uiState.isSaving,
+                                    emphasized = summary != null,
+                                )
+                            }
                             EditorRailAction(
                                 icon = Icons.Outlined.PhotoFilter,
                                 label = stringResource(R.string.filter_picker_filters),
@@ -377,7 +414,6 @@ fun PageEditorScreen(
                             cropQuad = uiState.cropQuad,
                             rotationDegrees = uiState.rotationDegrees,
                             selectedFilter = uiState.selectedFilter,
-                            pageRestorationEnabled = uiState.pageRestorationEnabled,
                             filterAdjustments = uiState.filterAdjustments,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -392,6 +428,7 @@ fun PageEditorScreen(
                         EditorPageBadge(pageIndex = uiState.page.pageIndex)
                         EditorActionRow(
                             onOpenCrop = onOpenCrop,
+                            onOpenAiTools = { aiToolsVisible = true }.takeIf { showsAiTools(uiState.filterAdjustments.ai) },
                             onOpenFilters = { filtersVisible = true },
                             onOpenCustomize = { customizeVisible = true },
                             onRetake = onRetakePage,
@@ -405,7 +442,7 @@ fun PageEditorScreen(
         }
 
         if (showBulkApplyLoader) {
-            BulkFilterApplyOverlay()
+            BulkFilterApplyOverlay(appliesFilter = uiState.applyFilterToAllPages)
         }
     }
 
@@ -486,7 +523,6 @@ private fun PageEditorPreview(
     cropQuad: DocumentCornerQuad,
     rotationDegrees: Int,
     selectedFilter: PageFilterPreset,
-    pageRestorationEnabled: Boolean,
     filterAdjustments: PageFilterAdjustments,
     modifier: Modifier = Modifier,
 ) {
@@ -497,7 +533,6 @@ private fun PageEditorPreview(
         selectedFilter = selectedFilter,
         cropQuad = cropQuad,
         filterAdjustments = filterAdjustments,
-        restoreWithAi = pageRestorationEnabled,
         scanMode = page.scanMode,
     )
 
@@ -510,7 +545,7 @@ private fun PageEditorPreview(
 }
 
 @Composable
-private fun BulkFilterApplyOverlay() {
+private fun BulkFilterApplyOverlay(appliesFilter: Boolean) {
     val interactionSource = remember { MutableInteractionSource() }
     val colorScheme = MaterialTheme.colorScheme
 
@@ -544,7 +579,7 @@ private fun BulkFilterApplyOverlay() {
                     color = colorScheme.onSurface,
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Text(
+                if (appliesFilter) Text(
                     text = stringResource(R.string.page_editor_please_wait_while_scanly_adapts),
                     color = colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
@@ -576,6 +611,8 @@ private fun EditorPageBadge(
 @Composable
 private fun EditorActionRow(
     onOpenCrop: () -> Unit,
+    /** Null leaves the button out. */
+    onOpenAiTools: (() -> Unit)?,
     onOpenFilters: () -> Unit,
     onOpenCustomize: () -> Unit,
     onRetake: () -> Unit,
@@ -583,8 +620,11 @@ private fun EditorActionRow(
     enabled: Boolean,
     customizeActive: Boolean,
 ) {
-    val actions: List<@Composable (Modifier) -> Unit> = listOf(
+    val actions: List<@Composable (Modifier) -> Unit> = listOfNotNull(
         { m -> EditorActionButton(label = stringResource(R.string.page_crop_crop), icon = Icons.Filled.Crop, onClick = onOpenCrop, enabled = enabled, modifier = m) },
+        onOpenAiTools?.let { open ->
+            { m -> EditorActionButton(label = stringResource(R.string.ai_tools_title), icon = Icons.Outlined.AutoAwesome, onClick = open, enabled = enabled, modifier = m) }
+        },
         { m -> EditorActionButton(label = stringResource(R.string.filter_picker_filters), icon = Icons.Outlined.PhotoFilter, onClick = onOpenFilters, enabled = enabled, modifier = m) },
         { m ->
             EditorActionButton(
@@ -616,7 +656,7 @@ private fun EditorActionRow(
         val gap = 8.dp
         val fits = maxWidth >= EditorActionMinWidth * actions.size + gap * (actions.size - 1)
         if (fits) {
-            // All five share the width, so none is cut off at the edge (and tablets don't stretch them).
+            // They share the width, so none is cut off at the edge (and tablets don't stretch them).
             Row(
                 // One height for all, so a label that wraps doesn't leave its button taller than the rest.
                 modifier = Modifier
@@ -627,18 +667,22 @@ private fun EditorActionRow(
                 actions.forEach { action -> action(Modifier.weight(1f).fillMaxHeight()) }
             }
         } else {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
+            // Full-size buttons that scroll, wide enough that the last visible one is cut off and shows it.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(gap),
-                contentPadding = PaddingValues(horizontal = 2.dp),
             ) {
-                items(actions.size) { index -> actions[index](Modifier.width(EditorActionMinWidth)) }
+                actions.forEach { action -> action(Modifier.width(EditorActionScrollWidth).fillMaxHeight()) }
             }
         }
     }
 }
 
 private val EditorActionMinWidth = 64.dp
+private val EditorActionScrollWidth = 76.dp
 private val EditorActionMaxWidth = 112.dp
 
 @Composable
@@ -705,11 +749,8 @@ internal fun EditorToolLabel(
 }
 
 private fun PageFilterPreset.toEditorLabel(): String = when (this) {
-    PageFilterPreset.ORIGINAL -> appString(R.string.filter_customize_original)
+    PageFilterPreset.ORIGINAL -> appString(R.string.filter_none)
     PageFilterPreset.AUTO -> appString(R.string.filter_customize_auto)
-    PageFilterPreset.AI_SHADOW_FREE -> appString(R.string.filter_ai_shadow_free)
-    PageFilterPreset.AI_CLEAN -> appString(R.string.filter_ai_clean)
-    PageFilterPreset.AI_BLACK_AND_WHITE -> appString(R.string.filter_ai_black_and_white)
     PageFilterPreset.MAGIC_COLOR -> appString(R.string.filter_customize_magic_color)
     PageFilterPreset.NATURAL_COLOR -> appString(R.string.filter_customize_natural)
     PageFilterPreset.VIVID_COLOR -> appString(R.string.filter_customize_vivid)

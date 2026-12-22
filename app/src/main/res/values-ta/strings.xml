@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI நிழலின்றி</string>
     <string name="filter_ai_clean">AI சுத்தம்</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI பக்க மீட்டமைப்பு</string>
-    <string name="settings_page_restoration_title">AI மூலம் பக்கங்களைச் சரிசெய் (பீட்டா)</string>
-    <string name="settings_page_restoration_summary">தானியங்கு ஆவணங்களுக்கு AI தோற்றத்தைப் பயன்படுத்தும், வளைந்த பக்கங்களைச் சமமாக்கும், வடிப்பான்களில் AI தோற்றங்களைச் சேர்க்கும். இந்தச் சாதனத்திலேயே இயங்கும்; சேமிக்கச் சற்று அதிக நேரமாகும்.</string>
-    <string name="settings_could_not_update_page_restoration">AI பக்க மீட்டமைப்பைப் புதுப்பிக்க முடியவில்லை.</string>
+    <string name="settings_page_restoration_title">புதிய பக்கங்களில் AI கருவிகளைப் பயன்படுத்து (பீட்டா)</string>
+    <string name="settings_page_restoration_summary">நிழல்களை நீக்கி, வளைந்த பக்கங்களைச் சமமாக்கும். இந்தச் சாதனத்திலேயே இயங்கும்; சேமிக்கச் சற்று அதிக நேரமாகும். ஒவ்வொரு பக்கத்திற்கும் AI கருவிகளில் இதை மாற்றலாம்.</string>
+    <string name="settings_could_not_update_page_restoration">AI கருவிகள் அமைப்பைப் புதுப்பிக்க முடியவில்லை.</string>
     <string name="filter_ai_sharpen_title">AI கூர்மை</string>
     <string name="filter_ai_sharpen_summary">மங்கலான அல்லது கவனம் தவறிய எழுத்துகளைச் சரிசெய்யும். சேமிக்கச் சில வினாடிகள் அதிகமாகும்.</string>
     <string name="filter_ai_sharpen_already_sharp">இந்தப் பக்கம் ஏற்கெனவே தெளிவாக உள்ளது, எனவே AI கூர்மை இதை மாற்றாது.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">பக்கத்தின் பின்புறத்திலிருந்து தெரியும் அச்சை மங்கலாக்கும். மிக மெல்லிய பென்சில் எழுத்தும் மங்கலாம்.</string>
     <string name="pdf_match_margins_title">பக்க ஓரங்களைப் பொருத்து</string>
     <string name="pdf_match_margins_summary">ஒத்த பக்கங்களின் உரையை ஒரே சீராக வரிசைப்படுத்தும். நீங்கள் சேமித்த பக்கங்கள் மாறாது.</string>
+    <string name="ai_tools_title">AI கருவிகள்</string>
+    <string name="ai_tools_summary">இந்தச் சாதனத்திலேயே இயங்கும். ஃபில்டர்கள் இதன் மேல் சேரும்.</string>
+    <string name="ai_tools_could_not_run">AI சுத்தம் இயங்க முடியவில்லை. உங்கள் பக்கம் மாறவில்லை.</string>
+    <string name="ai_tools_flatten">பக்கத்தைச் சமமாக்கு</string>
+    <string name="ai_tools_flatten_summary">வளைந்த அல்லது மடிந்த பக்கத்தை நேராக்கும்.</string>
+    <string name="ai_tools_all_pages">எல்லாப் பக்கங்களுக்கும் AI கருவிகளைப் பயன்படுத்து</string>
+    <string name="ai_tools_all_pages_summary">ஒவ்வொரு பக்கமும் தன் ஃபில்டரை வைத்திருக்கும்.</string>
+    <string name="ai_tools_applied_to_all_pages">எல்லாப் பக்கங்களுக்கும் AI கருவிகள் பயன்படுத்தப்பட்டன.</string>
+    <string name="filter_none">ஃபில்டர் இல்லை</string>
+    <string name="filter_picker_on_top_of">இதன் மேல்: %1$s</string>
 </resources>

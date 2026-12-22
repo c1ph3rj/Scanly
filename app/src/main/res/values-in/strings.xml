@@ -2126,10 +2126,9 @@
     <string name="filter_ai_shadow_free">AI Tanpa bayangan</string>
     <string name="filter_ai_clean">AI Bersih</string>
     <string name="filter_ai_black_and_white">AI H&amp;P</string>
-    <string name="settings_page_restoration_group">Pemulihan halaman AI</string>
-    <string name="settings_page_restoration_title">Pulihkan halaman dengan AI (beta)</string>
-    <string name="settings_page_restoration_summary">Otomatis memakai tampilan AI pada dokumen, halaman melengkung diratakan, dan tampilan AI ditambahkan ke Filter. Berjalan di perangkat ini; penyimpanan sedikit lebih lama.</string>
-    <string name="settings_could_not_update_page_restoration">Tidak dapat memperbarui pemulihan halaman AI.</string>
+    <string name="settings_page_restoration_title">Gunakan alat AI pada halaman baru (beta)</string>
+    <string name="settings_page_restoration_summary">Menghapus bayangan dan meratakan halaman melengkung. Berjalan di perangkat ini; penyimpanan sedikit lebih lama. Dapat diubah untuk setiap halaman di Alat AI.</string>
+    <string name="settings_could_not_update_page_restoration">Tidak dapat memperbarui setelan alat AI.</string>
     <string name="filter_ai_sharpen_title">Pertajam AI</string>
     <string name="filter_ai_sharpen_summary">Memperbaiki teks yang buram atau tidak fokus. Penyimpanan beberapa detik lebih lama.</string>
     <string name="filter_ai_sharpen_already_sharp">Halaman ini sudah tajam, jadi Pertajam AI tidak mengubahnya.</string>
@@ -2141,4 +2140,14 @@
     <string name="page_show_through_summary">Memudarkan cetakan dari sisi belakang halaman. Pensil yang sangat tipis mungkin ikut memudar.</string>
     <string name="pdf_match_margins_title">Samakan margin halaman</string>
     <string name="pdf_match_margins_summary">Menyejajarkan teks pada halaman yang serupa. Halaman tersimpan Anda tidak berubah.</string>
+    <string name="ai_tools_title">Alat AI</string>
+    <string name="ai_tools_summary">Berjalan di perangkat ini. Filter diterapkan di atasnya.</string>
+    <string name="ai_tools_could_not_run">Pembersihan AI tidak dapat dijalankan. Halaman Anda tidak berubah.</string>
+    <string name="ai_tools_flatten">Ratakan halaman</string>
+    <string name="ai_tools_flatten_summary">Meluruskan halaman yang melengkung atau terlipat.</string>
+    <string name="ai_tools_all_pages">Terapkan alat AI ke semua halaman</string>
+    <string name="ai_tools_all_pages_summary">Setiap halaman tetap memakai filternya sendiri.</string>
+    <string name="ai_tools_applied_to_all_pages">Alat AI diterapkan ke semua halaman.</string>
+    <string name="filter_none">Tanpa filter</string>
+    <string name="filter_picker_on_top_of">Di atas %1$s</string>
 </resources>

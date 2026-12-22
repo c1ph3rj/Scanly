@@ -17,6 +17,7 @@ class UpdatePageEditsUseCase @Inject constructor(
         filterPreset: PageFilterPreset,
         filterAdjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
         applyFilterToAllPages: Boolean,
+        applyAiToAllPages: Boolean = false,
     ): ScanlyResult<Unit> = pageRepository.updatePageEdits(
         pageId = pageId,
         cropQuad = cropQuad,
@@ -24,5 +25,6 @@ class UpdatePageEditsUseCase @Inject constructor(
         filterPreset = filterPreset,
         filterAdjustments = filterAdjustments,
         applyFilterToAllPages = applyFilterToAllPages,
+        applyAiToAllPages = applyAiToAllPages,
     )
 }

@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI ನೆರಳಿಲ್ಲದ</string>
     <string name="filter_ai_clean">AI ಸ್ವಚ್ಛ</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI ಪುಟ ಮರುಸ್ಥಾಪನೆ</string>
-    <string name="settings_page_restoration_title">AI ಮೂಲಕ ಪುಟಗಳನ್ನು ಸರಿಪಡಿಸಿ (ಬೀಟಾ)</string>
-    <string name="settings_page_restoration_summary">ಆಟೋ ದಾಖಲೆಗಳಿಗೆ AI ಲುಕ್ ಬಳಸುತ್ತದೆ, ಬಾಗಿದ ಪುಟಗಳನ್ನು ಸಮತಟ್ಟಾಗಿಸುತ್ತದೆ ಮತ್ತು ಫಿಲ್ಟರ್‌ಗಳಿಗೆ AI ಲುಕ್ ಸೇರಿಸುತ್ತದೆ. ಈ ಸಾಧನದಲ್ಲೇ ಚಲಿಸುತ್ತದೆ; ಉಳಿಸಲು ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಸಮಯ ಬೇಕು.</string>
-    <string name="settings_could_not_update_page_restoration">AI ಪುಟ ಮರುಸ್ಥಾಪನೆಯನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="settings_page_restoration_title">ಹೊಸ ಪುಟಗಳಲ್ಲಿ AI ಪರಿಕರಗಳನ್ನು ಬಳಸಿ (ಬೀಟಾ)</string>
+    <string name="settings_page_restoration_summary">ನೆರಳುಗಳನ್ನು ತೆಗೆದು ಬಾಗಿದ ಪುಟಗಳನ್ನು ಸಮತಟ್ಟಾಗಿಸುತ್ತದೆ. ಈ ಸಾಧನದಲ್ಲೇ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ; ಉಳಿಸಲು ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಸಮಯ ಬೇಕು. ಪ್ರತಿ ಪುಟಕ್ಕೂ AI ಪರಿಕರಗಳಲ್ಲಿ ಇದನ್ನು ಬದಲಾಯಿಸಬಹುದು.</string>
+    <string name="settings_could_not_update_page_restoration">AI ಪರಿಕರಗಳ ಸೆಟ್ಟಿಂಗ್ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="filter_ai_sharpen_title">AI ಶಾರ್ಪ್</string>
     <string name="filter_ai_sharpen_summary">ಮಸುಕಾದ ಅಥವಾ ಫೋಕಸ್ ತಪ್ಪಿದ ಪಠ್ಯವನ್ನು ಸರಿಪಡಿಸುತ್ತದೆ. ಉಳಿಸಲು ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಹೆಚ್ಚು ಬೇಕು.</string>
     <string name="filter_ai_sharpen_already_sharp">ಈ ಪುಟ ಈಗಾಗಲೇ ಸ್ಪಷ್ಟವಾಗಿದೆ, ಆದ್ದರಿಂದ AI ಶಾರ್ಪ್ ಅದನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">ಪುಟದ ಹಿಂಬದಿಯಿಂದ ಕಾಣುವ ಮುದ್ರಣವನ್ನು ಮಸುಕಾಗಿಸುತ್ತದೆ. ತುಂಬಾ ತೆಳುವಾದ ಪೆನ್ಸಿಲ್ ಬರಹವೂ ಮಸುಕಾಗಬಹುದು.</string>
     <string name="pdf_match_margins_title">ಪುಟದ ಅಂಚುಗಳನ್ನು ಹೊಂದಿಸಿ</string>
     <string name="pdf_match_margins_summary">ಒಂದೇ ರೀತಿಯ ಪುಟಗಳ ಪಠ್ಯವನ್ನು ಸಾಲಾಗಿ ಜೋಡಿಸುತ್ತದೆ. ನಿಮ್ಮ ಉಳಿಸಿದ ಪುಟಗಳು ಬದಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="ai_tools_title">AI ಪರಿಕರಗಳು</string>
+    <string name="ai_tools_summary">ಈ ಸಾಧನದಲ್ಲೇ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ. ಫಿಲ್ಟರ್‌ಗಳು ಇದರ ಮೇಲೆ ಅನ್ವಯವಾಗುತ್ತವೆ.</string>
+    <string name="ai_tools_could_not_run">AI ಸ್ವಚ್ಛಗೊಳಿಸುವಿಕೆ ಕಾರ್ಯನಿರ್ವಹಿಸಲಿಲ್ಲ. ನಿಮ್ಮ ಪುಟ ಬದಲಾಗಿಲ್ಲ.</string>
+    <string name="ai_tools_flatten">ಪುಟವನ್ನು ಸಮತಟ್ಟಾಗಿಸಿ</string>
+    <string name="ai_tools_flatten_summary">ಬಾಗಿದ ಅಥವಾ ಮಡಚಿದ ಪುಟವನ್ನು ನೇರಗೊಳಿಸುತ್ತದೆ.</string>
+    <string name="ai_tools_all_pages">ಎಲ್ಲಾ ಪುಟಗಳಿಗೆ AI ಪರಿಕರಗಳನ್ನು ಅನ್ವಯಿಸಿ</string>
+    <string name="ai_tools_all_pages_summary">ಪ್ರತಿ ಪುಟವೂ ತನ್ನದೇ ಫಿಲ್ಟರ್ ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ.</string>
+    <string name="ai_tools_applied_to_all_pages">ಎಲ್ಲಾ ಪುಟಗಳಿಗೆ AI ಪರಿಕರಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಿದೆ.</string>
+    <string name="filter_none">ಫಿಲ್ಟರ್ ಇಲ್ಲ</string>
+    <string name="filter_picker_on_top_of">ಇದರ ಮೇಲೆ: %1$s</string>
 </resources>

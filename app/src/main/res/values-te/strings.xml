@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI నీడ లేకుండా</string>
     <string name="filter_ai_clean">AI శుభ్రం</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI పేజీ పునరుద్ధరణ</string>
-    <string name="settings_page_restoration_title">AIతో పేజీలను సరిచేయండి (బీటా)</string>
-    <string name="settings_page_restoration_summary">ఆటో పత్రాలకు AI లుక్‌ను ఉపయోగిస్తుంది, వంగిన పేజీలను చదునుగా చేస్తుంది, ఫిల్టర్‌లకు AI లుక్‌లను జోడిస్తుంది. ఈ పరికరంలోనే పని చేస్తుంది; సేవ్ చేయడానికి కొంచెం ఎక్కువ సమయం పడుతుంది.</string>
-    <string name="settings_could_not_update_page_restoration">AI పేజీ పునరుద్ధరణను అప్‌డేట్ చేయడం సాధ్యపడలేదు.</string>
+    <string name="settings_page_restoration_title">కొత్త పేజీలకు AI సాధనాలను ఉపయోగించు (బీటా)</string>
+    <string name="settings_page_restoration_summary">నీడలను తొలగించి, వంగిన పేజీలను చదునుగా చేస్తుంది. ఈ పరికరంలోనే పనిచేస్తుంది; సేవ్ చేయడానికి కొంచెం ఎక్కువ సమయం పడుతుంది. ప్రతి పేజీకి AI సాధనాలలో దీన్ని మార్చవచ్చు.</string>
+    <string name="settings_could_not_update_page_restoration">AI సాధనాల సెట్టింగ్‌ను అప్‌డేట్ చేయడం సాధ్యం కాలేదు.</string>
     <string name="filter_ai_sharpen_title">AI షార్ప్</string>
     <string name="filter_ai_sharpen_summary">మసకబారిన లేదా ఫోకస్ తప్పిన వచనాన్ని సరిచేస్తుంది. సేవ్ చేయడానికి కొన్ని సెకన్లు ఎక్కువ పడుతుంది.</string>
     <string name="filter_ai_sharpen_already_sharp">ఈ పేజీ ఇప్పటికే స్పష్టంగా ఉంది, కాబట్టి AI షార్ప్ దీన్ని మార్చదు.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">పేజీ వెనుక నుండి కనిపించే ముద్రణను మసకబారుస్తుంది. చాలా లేత పెన్సిల్ రాత కూడా మసకబారవచ్చు.</string>
     <string name="pdf_match_margins_title">పేజీ మార్జిన్‌లను సరిపోల్చండి</string>
     <string name="pdf_match_margins_summary">ఒకే రకమైన పేజీలలోని టెక్స్ట్‌ను ఒకే వరుసలో ఉంచుతుంది. మీరు సేవ్ చేసిన పేజీలు మారవు.</string>
+    <string name="ai_tools_title">AI సాధనాలు</string>
+    <string name="ai_tools_summary">ఈ పరికరంలోనే పనిచేస్తుంది. ఫిల్టర్‌లు దీనిపై వర్తిస్తాయి.</string>
+    <string name="ai_tools_could_not_run">AI శుభ్రపరచడం అమలు కాలేదు. మీ పేజీ మారలేదు.</string>
+    <string name="ai_tools_flatten">పేజీని చదునుగా చేయి</string>
+    <string name="ai_tools_flatten_summary">వంగిన లేదా మడతపడిన పేజీని నిటారుగా చేస్తుంది.</string>
+    <string name="ai_tools_all_pages">అన్ని పేజీలకు AI సాధనాలను వర్తింపజేయి</string>
+    <string name="ai_tools_all_pages_summary">ప్రతి పేజీ తన ఫిల్టర్‌ను అలాగే ఉంచుకుంటుంది.</string>
+    <string name="ai_tools_applied_to_all_pages">అన్ని పేజీలకు AI సాధనాలు వర్తింపజేయబడ్డాయి.</string>
+    <string name="filter_none">ఫిల్టర్ లేదు</string>
+    <string name="filter_picker_on_top_of">దీనిపై: %1$s</string>
 </resources>

@@ -14,7 +14,7 @@ class PageCleanupAdjustmentsTest {
 
     @Test
     fun resetKeepsStraighteningAndClearsTheRest() {
-        val adjusted = PageFilterAdjustments(brightness = .4f, aiSharpen = true, removeShowThrough = true, straighten = true)
+        val adjusted = PageFilterAdjustments(brightness = .4f, removeShowThrough = true, straighten = true)
         assertEquals(PageFilterAdjustments(straighten = true), adjusted.reset())
         assertEquals(PageFilterAdjustments.Default, adjusted.copy(straighten = false).reset())
     }

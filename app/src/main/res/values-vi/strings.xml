@@ -2126,10 +2126,9 @@
     <string name="filter_ai_shadow_free">AI Không bóng</string>
     <string name="filter_ai_clean">AI Sạch</string>
     <string name="filter_ai_black_and_white">AI Đen trắng</string>
-    <string name="settings_page_restoration_group">Khôi phục trang bằng AI</string>
-    <string name="settings_page_restoration_title">Khôi phục trang bằng AI (beta)</string>
-    <string name="settings_page_restoration_summary">Tự động dùng kiểu AI cho tài liệu, làm phẳng trang bị cong và thêm các kiểu AI vào Bộ lọc. Chạy trên thiết bị này; lưu sẽ lâu hơn một chút.</string>
-    <string name="settings_could_not_update_page_restoration">Không thể cập nhật tính năng khôi phục trang bằng AI.</string>
+    <string name="settings_page_restoration_title">Dùng công cụ AI cho trang mới (beta)</string>
+    <string name="settings_page_restoration_summary">Xóa bóng và làm phẳng trang cong. Chạy trên thiết bị này; lưu lâu hơn một chút. Bạn có thể thay đổi cho từng trang trong Công cụ AI.</string>
+    <string name="settings_could_not_update_page_restoration">Không thể cập nhật cài đặt công cụ AI.</string>
     <string name="filter_ai_sharpen_title">Làm nét bằng AI</string>
     <string name="filter_ai_sharpen_summary">Sửa chữ bị mờ hoặc lệch nét. Lưu sẽ lâu hơn vài giây.</string>
     <string name="filter_ai_sharpen_already_sharp">Trang này đã nét nên Làm nét bằng AI không thay đổi trang.</string>
@@ -2141,4 +2140,14 @@
     <string name="page_show_through_summary">Làm mờ chữ in lộ từ mặt sau của trang. Nét bút chì rất nhạt cũng có thể mờ đi.</string>
     <string name="pdf_match_margins_title">Khớp lề trang</string>
     <string name="pdf_match_margins_summary">Căn thẳng văn bản trên các trang tương tự. Các trang đã lưu không thay đổi.</string>
+    <string name="ai_tools_title">Công cụ AI</string>
+    <string name="ai_tools_summary">Chạy trên thiết bị này. Bộ lọc được áp dụng lên trên.</string>
+    <string name="ai_tools_could_not_run">Không thể chạy tính năng làm sạch bằng AI. Trang của bạn không thay đổi.</string>
+    <string name="ai_tools_flatten">Làm phẳng trang</string>
+    <string name="ai_tools_flatten_summary">Làm thẳng trang bị cong hoặc gập.</string>
+    <string name="ai_tools_all_pages">Áp dụng công cụ AI cho mọi trang</string>
+    <string name="ai_tools_all_pages_summary">Mỗi trang giữ bộ lọc riêng.</string>
+    <string name="ai_tools_applied_to_all_pages">Đã áp dụng công cụ AI cho mọi trang.</string>
+    <string name="filter_none">Không có bộ lọc</string>
+    <string name="filter_picker_on_top_of">Trên nền %1$s</string>
 </resources>

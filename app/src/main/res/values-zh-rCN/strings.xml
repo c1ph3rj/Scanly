@@ -2126,10 +2126,9 @@
     <string name="filter_ai_shadow_free">AI 去阴影</string>
     <string name="filter_ai_clean">AI 清晰</string>
     <string name="filter_ai_black_and_white">AI 黑白</string>
-    <string name="settings_page_restoration_group">AI 页面修复</string>
-    <string name="settings_page_restoration_title">使用 AI 修复页面（测试版）</string>
-    <string name="settings_page_restoration_summary">自动模式会对文档使用 AI 效果，展平弯曲的页面，并在滤镜中添加 AI 效果。在本设备上运行；保存会稍慢一些。</string>
-    <string name="settings_could_not_update_page_restoration">无法更新 AI 页面修复。</string>
+    <string name="settings_page_restoration_title">对新页面使用 AI 工具（测试版）</string>
+    <string name="settings_page_restoration_summary">去除阴影并展平弯曲的页面。在本设备上运行；保存会稍慢一些。您可以在“AI 工具”中为每个页面更改。</string>
+    <string name="settings_could_not_update_page_restoration">无法更新 AI 工具设置。</string>
     <string name="filter_ai_sharpen_title">AI 锐化</string>
     <string name="filter_ai_sharpen_summary">修复模糊或失焦的文字。保存会多花几秒钟。</string>
     <string name="filter_ai_sharpen_already_sharp">此页面已经很清晰，AI 锐化不会更改它。</string>
@@ -2141,4 +2140,14 @@
     <string name="page_show_through_summary">淡化从页面背面透出的印刷内容。非常浅的铅笔字迹也可能变淡。</string>
     <string name="pdf_match_margins_title">统一页边距</string>
     <string name="pdf_match_margins_summary">对齐相似页面上的文字。已保存的页面不会改变。</string>
+    <string name="ai_tools_title">AI 工具</string>
+    <string name="ai_tools_summary">在本设备上运行。滤镜会叠加在上面。</string>
+    <string name="ai_tools_could_not_run">无法运行 AI 清理。您的页面没有变化。</string>
+    <string name="ai_tools_flatten">展平页面</string>
+    <string name="ai_tools_flatten_summary">将弯曲或折叠的页面展平。</string>
+    <string name="ai_tools_all_pages">将 AI 工具应用到所有页面</string>
+    <string name="ai_tools_all_pages_summary">每个页面保留自己的滤镜。</string>
+    <string name="ai_tools_applied_to_all_pages">已将 AI 工具应用到所有页面。</string>
+    <string name="filter_none">无滤镜</string>
+    <string name="filter_picker_on_top_of">叠加在 %1$s 之上</string>
 </resources>

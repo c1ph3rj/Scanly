@@ -38,7 +38,7 @@ import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
         DocumentTagEntity::class,
         NamingTemplateEntity::class,
     ],
-    version = 16,
+    version = 17,
     exportSchema = false,
 )
 abstract class ScanlyDatabase : RoomDatabase() {
@@ -357,6 +357,34 @@ abstract class ScanlyDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `scan_pages` ADD COLUMN `straightenText` INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE `scan_pages` ADD COLUMN `removeShowThrough` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /**
+         * v17: AI tools are kept apart from the filter. A page that used one of the former AI
+         * filters (never released) becomes that cleanup with no filter, which draws the same page.
+         * Those pages were flattened by the setting, so they keep that too.
+         */
+        val MIGRATION_16_17: Migration = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `scan_pages` ADD COLUMN `aiCleanup` TEXT NOT NULL DEFAULT 'off'")
+                db.execSQL("ALTER TABLE `scan_pages` ADD COLUMN `aiFlatten` INTEGER NOT NULL DEFAULT 0")
+                val formerFilters = mapOf(
+                    "ai_shadow_free" to "no_shadow",
+                    "ai_clean" to "clean",
+                    "ai_black_and_white" to "black_and_white",
+                )
+                for ((filter, cleanup) in formerFilters) {
+                    db.execSQL(
+                        "UPDATE `scan_pages` SET `filterPreset` = 'original', `aiCleanup` = ?, " +
+                            "`aiFlatten` = (`scanMode` != 'id_card') WHERE `filterPreset` = ?",
+                        arrayOf(cleanup, filter),
+                    )
+                    db.execSQL(
+                        "UPDATE `documents` SET `preferredFilterPreset` = NULL WHERE `preferredFilterPreset` = ?",
+                        arrayOf(filter),
+                    )
+                }
             }
         }
 

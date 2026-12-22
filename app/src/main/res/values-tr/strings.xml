@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">YZ Gölgesiz</string>
     <string name="filter_ai_clean">YZ Temiz</string>
     <string name="filter_ai_black_and_white">YZ S/B</string>
-    <string name="settings_page_restoration_group">YZ ile sayfa onarma</string>
-    <string name="settings_page_restoration_title">Sayfaları YZ ile onar (beta)</string>
-    <string name="settings_page_restoration_summary">Otomatik, belgelerde YZ görünümlerini kullanır, kıvrık sayfaları düzleştirir ve filtrelere YZ görünümleri ekler. Bu cihazda çalışır; kaydetme biraz daha uzun sürer.</string>
-    <string name="settings_could_not_update_page_restoration">YZ ile sayfa onarma güncellenemedi.</string>
+    <string name="settings_page_restoration_title">Yeni sayfalarda yapay zeka araçlarını kullan (beta)</string>
+    <string name="settings_page_restoration_summary">Gölgeleri kaldırır ve kıvrılmış sayfaları düzleştirir. Bu cihazda çalışır; kaydetme biraz daha uzun sürer. Her sayfa için Yapay zeka araçları bölümünden değiştirebilirsiniz.</string>
+    <string name="settings_could_not_update_page_restoration">Yapay zeka araçları ayarı güncellenemedi.</string>
     <string name="filter_ai_sharpen_title">YZ ile keskinleştir</string>
     <string name="filter_ai_sharpen_summary">Bulanık veya odak dışı metni düzeltir. Kaydetme birkaç saniye daha uzun sürer.</string>
     <string name="filter_ai_sharpen_already_sharp">Bu sayfa zaten net, bu nedenle YZ ile keskinleştirme onu değiştirmez.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">Sayfanın arkasından görünen baskıyı soldurur. Çok silik kurşun kalem de solabilir.</string>
     <string name="pdf_match_margins_title">Kenar boşluklarını eşitle</string>
     <string name="pdf_match_margins_summary">Benzer sayfalardaki metni hizalar. Kayıtlı sayfalarınız değişmez.</string>
+    <string name="ai_tools_title">Yapay zeka araçları</string>
+    <string name="ai_tools_summary">Bu cihazda çalışır. Filtreler üzerine uygulanır.</string>
+    <string name="ai_tools_could_not_run">Yapay zeka temizliği çalıştırılamadı. Sayfanız değişmedi.</string>
+    <string name="ai_tools_flatten">Sayfayı düzleştir</string>
+    <string name="ai_tools_flatten_summary">Kıvrılmış veya katlanmış sayfayı düzeltir.</string>
+    <string name="ai_tools_all_pages">Yapay zeka araçlarını tüm sayfalara uygula</string>
+    <string name="ai_tools_all_pages_summary">Her sayfa kendi filtresini korur.</string>
+    <string name="ai_tools_applied_to_all_pages">Yapay zeka araçları tüm sayfalara uygulandı.</string>
+    <string name="filter_none">Filtre yok</string>
+    <string name="filter_picker_on_top_of">Altında: %1$s</string>
 </resources>

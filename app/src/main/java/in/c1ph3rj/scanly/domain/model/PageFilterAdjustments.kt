@@ -13,8 +13,6 @@ data class PageFilterAdjustments(
     val saturation: Float = 0f,
     val sharpness: Float = 0f,
     val intensity: Float = 1f,
-    /** AI sharpen (page restoration): deblurs the page before its look, when the page is blurry. */
-    val aiSharpen: Boolean = false,
     /** Fades faint print showing through from the back of the page, before its look. */
     val removeShowThrough: Boolean = false,
     /**
@@ -23,6 +21,8 @@ data class PageFilterAdjustments(
      * and [reset] keeps it.
      */
     val straighten: Boolean = false,
+    /** The page's AI tools. Like [straighten] they are a choice of their own: [reset] keeps them. */
+    val ai: AiPageTools = AiPageTools.Off,
 ) {
     val isDefault: Boolean
         get() = brightness == 0f &&
@@ -30,11 +30,13 @@ data class PageFilterAdjustments(
             saturation == 0f &&
             sharpness == 0f &&
             intensity == 1f &&
-            !aiSharpen &&
             !removeShowThrough
 
-    /** Everything back to the look as designed; the page keeps its straightening. */
-    fun reset(): PageFilterAdjustments = Default.copy(straighten = straighten)
+    /** Everything back to the look as designed; the page keeps its straightening and AI tools. */
+    fun reset(): PageFilterAdjustments = Default.copy(straighten = straighten, ai = ai)
+
+    /** How strongly the AI cleanup is drawn: [intensity] belongs to the filter unless there is none. */
+    fun cleanupStrength(look: PageFilterPreset): Float = if (look == PageFilterPreset.ORIGINAL) intensity else 1f
 
     fun sanitized(): PageFilterAdjustments = copy(
         brightness = brightness.coerceIn(MIN_DELTA, MAX_DELTA),

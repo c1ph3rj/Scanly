@@ -47,7 +47,6 @@ class EditorPreviewPerformanceTest {
                     rotationDegrees = 0,
                     selectedFilter = filter.value,
                     filterAdjustments = adjustments.value,
-                    restoreWithAi = false,
                 )
                 SideEffect {
                     if (preview == EditorPreview.Loading) loadingFrames.incrementAndGet()

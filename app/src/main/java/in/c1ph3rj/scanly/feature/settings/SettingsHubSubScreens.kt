@@ -226,7 +226,7 @@ fun SettingsDetectionScreen(
             }
             if (uiState.pageRestorationAvailable) {
                 item("restoration") {
-                    SettingsGroup(title = stringResource(R.string.settings_page_restoration_group)) {
+                    SettingsGroup(title = stringResource(R.string.ai_tools_title)) {
                         SettingsToggleRow(
                             title = stringResource(R.string.settings_page_restoration_title),
                             subtitle = stringResource(R.string.settings_page_restoration_summary),

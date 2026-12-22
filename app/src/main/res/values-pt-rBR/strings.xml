@@ -2194,10 +2194,9 @@
     <string name="filter_ai_shadow_free">IA Sem sombra</string>
     <string name="filter_ai_clean">IA Limpo</string>
     <string name="filter_ai_black_and_white">IA P&amp;B</string>
-    <string name="settings_page_restoration_group">Restauração de páginas com IA</string>
-    <string name="settings_page_restoration_title">Restaurar páginas com IA (beta)</string>
-    <string name="settings_page_restoration_summary">O Automático usa estilos de IA em documentos, aplaina páginas curvas e adiciona estilos de IA aos Filtros. Funciona neste dispositivo; salvar demora um pouco mais.</string>
-    <string name="settings_could_not_update_page_restoration">Não foi possível atualizar a restauração de páginas com IA.</string>
+    <string name="settings_page_restoration_title">Usar ferramentas de IA em páginas novas (beta)</string>
+    <string name="settings_page_restoration_summary">Remove sombras e aplana páginas curvadas. Funciona neste dispositivo; salvar demora um pouco mais. Você pode alterar em cada página, em Ferramentas de IA.</string>
+    <string name="settings_could_not_update_page_restoration">Não foi possível atualizar a configuração das ferramentas de IA.</string>
     <string name="filter_ai_sharpen_title">Nitidez com IA</string>
     <string name="filter_ai_sharpen_summary">Corrige texto borrado ou fora de foco. Salvar demora alguns segundos a mais.</string>
     <string name="filter_ai_sharpen_already_sharp">Esta página já está nítida, então a nitidez com IA não a altera.</string>
@@ -2209,4 +2208,14 @@
     <string name="page_show_through_summary">Atenua a impressão do verso da página. Lápis muito claro também pode sumir.</string>
     <string name="pdf_match_margins_title">Igualar margens das páginas</string>
     <string name="pdf_match_margins_summary">Alinha o texto de páginas parecidas. Suas páginas salvas não mudam.</string>
+    <string name="ai_tools_title">Ferramentas de IA</string>
+    <string name="ai_tools_summary">Funciona neste dispositivo. Os filtros são aplicados por cima.</string>
+    <string name="ai_tools_could_not_run">Não foi possível executar a limpeza com IA. Sua página não foi alterada.</string>
+    <string name="ai_tools_flatten">Aplanar página</string>
+    <string name="ai_tools_flatten_summary">Endireita uma página curvada ou dobrada.</string>
+    <string name="ai_tools_all_pages">Aplicar ferramentas de IA a todas as páginas</string>
+    <string name="ai_tools_all_pages_summary">Cada página mantém o próprio filtro.</string>
+    <string name="ai_tools_applied_to_all_pages">Ferramentas de IA aplicadas a todas as páginas.</string>
+    <string name="filter_none">Sem filtro</string>
+    <string name="filter_picker_on_top_of">Por cima de %1$s</string>
 </resources>

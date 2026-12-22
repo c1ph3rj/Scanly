@@ -10,6 +10,8 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.core.engine.StepReport.Outcome
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.NormalizedPoint
@@ -22,6 +24,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -75,13 +78,17 @@ class PageEngineTest {
 
     /** The models use several cores and may round the last bit differently, so this one allows for that. */
     @Test
-    fun phaseByPhaseMatchesSavingWithAiRestorationToo() = runBlocking<Unit> {
+    fun phaseByPhaseMatchesSavingWithAiToolsToo() = runBlocking<Unit> {
         assumeTrue("The restoration models are not in this build", PageRestoration.isAvailable)
-        val recipe = PageRecipe(OUTLINE, restoreWithAi = true)
+        val recipe = PageRecipe(
+            OUTLINE, PageFilterPreset.VIVID_COLOR,
+            PageFilterAdjustments(ai = AiPageTools(AiCleanup.CLEAN, flatten = true)),
+        )
         val saved = PageEngine.render(photo(), recipe)
         val preview = previewOf(recipe)
 
-        assertEquals(PageRestoration.AUTO_AI_LOOK, saved.look)
+        assertEquals(AiCleanup.CLEAN, saved.cleanup)
+        assertEquals(PageFilterPreset.VIVID_COLOR, saved.look)
         assertEquals(saved.look, preview.look)
         assertEquals(saved.bitmap.width to saved.bitmap.height, preview.bitmap.width to preview.bitmap.height)
         val difference = largestDifference(saved.bitmap.pixels(), preview.bitmap.pixels())
@@ -130,7 +137,7 @@ class PageEngineTest {
     fun autoReportsTheLookItPicked() = runBlocking<Unit> {
         val page = PageEngine.prepare(photo(), PageRecipe(OUTLINE))
         val auto = PageEngine.draw(page, PageFilterPreset.AUTO)
-        assertTrue("Got ${auto.look}", auto.look != PageFilterPreset.AUTO && !auto.look.isAiRestoration)
+        assertTrue("Got ${auto.look}", auto.look != PageFilterPreset.AUTO)
         assertSamePixels("${auto.look}", auto.bitmap, PageEngine.draw(page, auto.look).bitmap)
 
         val screen = PageEngine.render(photo(), PageRecipe(OUTLINE, showsScreen = true))
@@ -138,16 +145,48 @@ class PageEngineTest {
     }
 
     @Test
-    fun aiLooksWithoutModelsBecomeTheirClosestClassicLook() = runBlocking<Unit> {
+    fun withoutModelsThePageIsSavedWithoutItsCleanup() = runBlocking<Unit> {
+        val plain = PageEngine.render(photo(), PageRecipe(OUTLINE, PageFilterPreset.MAGIC_COLOR))
         val page = PageEngine.prepare(photo(), PageRecipe(OUTLINE))
         withoutRestorationModels {
-            for (look in PageFilterPreset.entries.filter { it.isAiRestoration }) {
-                val drawn = PageEngine.draw(page, look)
-                assertEquals(look.classicFallback, drawn.look)
-                assertSamePixels("$look", PageEngine.draw(page, look.classicFallback).bitmap, drawn.bitmap)
+            for (cleanup in AiCleanup.entries - AiCleanup.OFF) {
+                assertNull("$cleanup", PageEngine.cleanUp(page, cleanup))
+                val saved = PageEngine.render(
+                    photo(),
+                    PageRecipe(OUTLINE, PageFilterPreset.MAGIC_COLOR, PageFilterAdjustments(ai = AiPageTools(cleanup))),
+                )
+                assertEquals(AiCleanup.OFF, saved.cleanup)
+                assertSamePixels("$cleanup", plain.bitmap, saved.bitmap)
             }
-            assertFalse(PageEngine.draw(page, PageFilterPreset.AUTO, restoreWithAi = true).look.isAiRestoration)
         }
+    }
+
+    @Test
+    fun theCleanupIsAPageOfItsOwn() = runBlocking<Unit> {
+        assumeTrue("The restoration models are not in this build", PageRestoration.isAvailable)
+        val page = PageEngine.prepare(photo(), PageRecipe(OUTLINE))
+        val before = page.bitmap.pixels()
+        val clean = checkNotNull(PageEngine.cleanUp(page, AiCleanup.CLEAN))
+
+        assertSame(page, PageEngine.cleanUp(page, AiCleanup.OFF))
+        assertNotSame(page.bitmap, clean.bitmap)
+        assertArrayEquals("Cleaning up changed the page", before, page.bitmap.pixels())
+        assertTrue(largestDifference(before, clean.bitmap.pixels()) > 10)
+
+        val thumbnails = PageEngine.cleanUpThumbnails(page)
+        assertEquals(AiCleanup.entries.toSet(), thumbnails.keys)
+        thumbnails.values.forEach { assertTrue(maxOf(it.width, it.height) <= 320) }
+    }
+
+    /** The settings start new pages with a cleanup, but photos and screens must keep their colours. */
+    @Test
+    fun aCleanupFromTheSettingsLeavesScreensAlone() = runBlocking<Unit> {
+        val recipe = PageRecipe(
+            OUTLINE, adjustments = PageFilterAdjustments(ai = AiPageTools(AiCleanup.NO_SHADOW)), cleanUpDocumentsOnly = true,
+        )
+        assertEquals(AiCleanup.OFF, PageEngine.render(photo(), recipe.copy(showsScreen = true)).cleanup)
+        assumeTrue("The restoration models are not in this build", PageRestoration.isAvailable)
+        assertEquals(AiCleanup.NO_SHADOW, PageEngine.render(photo(), recipe).cleanup)
     }
 
     @Test
@@ -155,7 +194,7 @@ class PageEngineTest {
         val page = PageEngine.prepare(photo(), PageRecipe(OUTLINE))
         val drawn = PageEngine.draw(page, PageFilterPreset.MAGIC_COLOR).bitmap
         val belongsToOtherPhases = PageFilterAdjustments(
-            intensity = .5f, aiSharpen = true, removeShowThrough = true, straighten = true,
+            intensity = .5f, ai = AiPageTools(AiCleanup.CLEAN, flatten = true, sharpen = true), removeShowThrough = true, straighten = true,
         )
         assertSame(drawn, PageEngine.tone(drawn, PageFilterAdjustments.Default))
         assertSame(drawn, PageEngine.tone(drawn, belongsToOtherPhases))
@@ -198,12 +237,14 @@ class PageEngineTest {
     /** What the editor shows: the same phases, one at a time. */
     private suspend fun previewOf(recipe: PageRecipe): RenderedPage {
         val page = PageEngine.prepare(photo(), recipe)
-        val drawn = PageEngine.draw(page, recipe.look, recipe.adjustments.intensity, recipe.restoreWithAi)
+        val adjustments = recipe.adjustments
+        val clean = checkNotNull(PageEngine.cleanUp(page, adjustments.ai.cleanup, adjustments.cleanupStrength(recipe.look)))
+        val drawn = PageEngine.draw(clean, recipe.look, adjustments.intensity)
         return RenderedPage(PageEngine.tone(drawn.bitmap, recipe.adjustments), drawn.look, page.reports)
     }
 
     /** The app checks for its models once per process, so the answer is changed and then put back. */
-    private fun withoutRestorationModels(block: () -> Unit) {
+    private inline fun withoutRestorationModels(block: () -> Unit) {
         val present = PageRestoration::class.java.getDeclaredField("modelsPresent").apply { isAccessible = true }
         val before = present.get(PageRestoration)
         present.set(PageRestoration, false)

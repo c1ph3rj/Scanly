@@ -2,6 +2,7 @@ package `in`.c1ph3rj.scanly.domain.processing
 
 import `in`.c1ph3rj.scanly.core.ml.CardOrientation
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
@@ -33,6 +34,8 @@ data class PageJob(
     val look: PageFilterPreset = PageFilterPreset.AUTO,
     val adjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
     val scanMode: ScanMode = ScanMode.DOCUMENT,
+    /** Leave photos and screens without the AI cleanup: it comes from the settings, not from the user's choice for this page. */
+    val cleanUpDocumentsOnly: Boolean = false,
 )
 
 /** Where the page is in the photo. */
@@ -55,4 +58,6 @@ data class ProcessedPage(
     /** The look that was drawn. Auto is stored as the look it picked, so later edits match. */
     val filterPreset: PageFilterPreset,
     val processingState: PageProcessingState,
+    /** The AI cleanup that was drawn: off when the page was left out or the models could not run. */
+    val cleanup: AiCleanup = AiCleanup.OFF,
 )

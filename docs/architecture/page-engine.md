@@ -11,13 +11,14 @@ Every page in Scanly (camera, import, retake, edit) is made by one engine in `co
  upright photo ──► PageLocator     page corners, is it a photo of a screen?
       │                 │
       │                 ▼
-      │            PageRecipe      corners, look, adjustments, scan mode, AI setting
+      │            PageRecipe      corners, look, adjustments, AI tools, scan mode
       ▼                 │
  ┌─ PageEngine ─────────┴──────────────────────────────────────────┐
  │ 1 prepare  PagePipeline runs PageSteps in order                 │
  │            cut out → straighten → show-through → sharpen        │
- │ 2 draw     PageLooks: Auto picks a look, then classic or AI     │
- │ 3 tone     brightness, contrast, saturation, sharpness          │
+ │ 2 clean up AI models: no shadow, clean or B&W (when chosen)     │
+ │ 3 draw     PageLooks: the filter, on top of the clean page      │
+ │ 4 tone     brightness, contrast, saturation, sharpness          │
  └──────┬──────────────────────────────────────────────────────────┘
         ▼
  finished page ──► PagePhotos.writeJpeg ──► processed/ and thumbs/
@@ -29,16 +30,16 @@ Every page in Scanly (camera, import, retake, edit) is made by one engine in `co
 | --- | --- | --- |
 | `DocumentEngine` (`domain/processing/`), `DefaultDocumentEngine` (`data/processing/`) | Files and settings | Takes a `PageJob`, reads the photo, builds the recipe from the job and the user's settings, writes the page and its thumbnail |
 | `PageLocator` | Detection models | Finds the page's corners and recognizes photos of screens. Fast on live camera frames; accurate and repeatable on saved photos |
-| `PageEngine` | Pixels only | Turns an upright photo and a `PageRecipe` into a page, in three phases: `prepare`, `draw`, `tone`. `render` runs all three |
+| `PageEngine` | Pixels only | Turns an upright photo and a `PageRecipe` into a page, in four phases: `prepare`, `cleanUp`, `draw`, `tone`. `render` runs all four |
 | `PagePipeline`, `PageSteps` | One step at a time | `PageSteps.prepare` is the ordered list of steps. The pipeline runs it, owns the images and reports what each step did |
-| `PageLooks` | Looks | Turns Auto into a concrete look and draws it with OpenCV or the AI models. An AI look that cannot be drawn becomes its closest classic look |
+| `PageLooks` | Looks | Turns Auto into a concrete look and draws it with OpenCV |
 | `PagePhotos` | Image files | Reads photos upright at the right size and writes pages without damaging the old file if a write fails |
 
 ## Rules
 
 - **Same photo + same recipe = same page.** Anything that changes the pixels belongs in `PageRecipe`. That is why pages can be made again at any time, and why saving and the preview match. The preview works on a smaller copy of the photo, so it matches in look, not in size. The AI models may round a pixel's last bit differently from run to run.
 - **The raw photo is never changed.** Every edit starts again from `raw/`.
-- **Settings are passed in, never global.** `DefaultDocumentEngine` and the editor read the setting and put it in the recipe. The engine never reads a setting itself.
+- **Settings are passed in, never global.** Each page stores its AI tools (`PageFilterAdjustments.ai`). The setting only decides how `DefaultPageRepository` starts new pages. The engine never reads a setting itself.
 - **One owner per bitmap.**
   - `prepare` and `render` take the photo over: they return it or recycle it, also when they fail. Don't touch it afterwards.
   - `draw` and `drawThumbnails` leave the prepared page alone, so it can be drawn again. `drawThumbnails` may return one bitmap for two looks: don't recycle them.
@@ -46,6 +47,7 @@ Every page in Scanly (camera, import, retake, edit) is made by one engine in `co
   - `tone` returns the bitmap it was given when there is nothing to change.
   - A step never changes or recycles its input. The pipeline does that when the step returns a new image.
 - **Optional steps are skipped when they fail; required ones fail the page.** Only the crop is required. A failed step is logged and appears in `reports`. Cancelling is not a failure: it stops the work and releases the image.
+- **The filter is drawn on the cleaned page.** Auto and every filter measure the page after the AI cleanup. `intensity` scales the filter; it scales the cleanup only when there is no filter. If the models cannot run, the page is saved without its cleanup and `RenderedPage.cleanup` says so.
 - **The order of steps matters.** Text is levelled on the cropped page, show-through is judged on level paper, and sharpening is last so it never sharpens marks that are about to go.
 
 ## Who calls what
@@ -54,7 +56,7 @@ Every page in Scanly (camera, import, retake, edit) is made by one engine in `co
 | --- | --- |
 | Capture, import, retake (`DefaultPageRepository.finalizeCapture`) | `DocumentEngine.process` with `PageOutline.Find`. A page imported from a PDF is already flat, so it passes the full frame with `PageOutline.At` |
 | Saving edits (`DefaultPageRepository.updatePageEdits`) | `DocumentEngine.process` with the page's corners (`PageOutline.At`), or `WholePhoto` when it has none |
-| Editor and filter picker (`EditorImageSupport`) | `PageEngine.prepare`, `draw`, `tone` and `drawThumbnails`. Each result is kept, so moving a slider redoes only its own phase and the ones after it. `EditorPreviewCache` shares the clean page between the editor, Filters and Adjust, and is emptied when the editor closes or the app leaves the screen |
+| Editor and filter picker (`EditorImageSupport`) | `PageEngine.prepare`, `cleanUp`, `draw`, `tone`, `drawThumbnails` and `cleanUpThumbnails`. Each result is kept, so moving a slider redoes only its own phase and the ones after it. `EditorPreviewCache` shares the clean page between the editor, AI tools, Filters and Adjust, and is emptied when the editor closes or the app leaves the screen |
 | Live camera (`ScanSessionViewModel`) | `PageLocator.classifyFrame` and `findInFrame` |
 | Crop screen AI Detect (`DetectDocumentCornersUseCase`) | `DocumentEngine.findOutline` |
 

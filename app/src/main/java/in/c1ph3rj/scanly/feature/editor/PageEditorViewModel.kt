@@ -7,13 +7,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
 import `in`.c1ph3rj.scanly.core.engine.PagePhotos
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.PageProcessingState
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 import `in`.c1ph3rj.scanly.domain.usecase.MovePageToTrashUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.ObservePageUseCase
-import `in`.c1ph3rj.scanly.domain.usecase.ObservePageRestorationEnabledUseCase
 import `in`.c1ph3rj.scanly.domain.usecase.UpdatePageEditsUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -34,12 +36,11 @@ data class PageEditorUiState(
     val selectedFilter: PageFilterPreset = PageFilterPreset.AUTO,
     val filterAdjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
     val applyFilterToAllPages: Boolean = false,
+    val applyAiToAllPages: Boolean = false,
     val rotationDegrees: Int = 0,
     val isSaving: Boolean = false,
     val hasUnsavedChanges: Boolean = false,
     val missingPage: Boolean = false,
-    /** AI page restoration (beta) setting: AI looks in Filters, book pages flattened. */
-    val pageRestorationEnabled: Boolean = false,
 )
 
 sealed interface PageEditorEvent {
@@ -61,7 +62,6 @@ class PageEditorViewModel @Inject constructor(
     private val observePageUseCase: ObservePageUseCase,
     private val updatePageEditsUseCase: UpdatePageEditsUseCase,
     private val movePageToTrashUseCase: MovePageToTrashUseCase,
-    observePageRestorationEnabledUseCase: ObservePageRestorationEnabledUseCase,
 ) : ViewModel() {
     private val pageId: String = checkNotNull(savedStateHandle[PageEditorDestination.pageIdArgument])
 
@@ -73,11 +73,6 @@ class PageEditorViewModel @Inject constructor(
     val events: Flow<PageEditorEvent> = _events.receiveAsFlow()
 
     init {
-        viewModelScope.launch {
-            observePageRestorationEnabledUseCase().collectLatest { enabled ->
-                _uiState.update { it.copy(pageRestorationEnabled = enabled) }
-            }
-        }
         viewModelScope.launch {
             observePageUseCase(pageId).collectLatest { page ->
                 _uiState.update { current ->
@@ -95,6 +90,7 @@ class PageEditorViewModel @Inject constructor(
                             selectedFilter = page.filterPreset,
                             filterAdjustments = page.filterAdjustments,
                             applyFilterToAllPages = false,
+                            applyAiToAllPages = false,
                             rotationDegrees = resolveInitialRotation(page),
                             missingPage = false,
                             hasUnsavedChanges = false,
@@ -135,6 +131,19 @@ class PageEditorViewModel @Inject constructor(
         }
     }
 
+    fun setAiTools(tools: AiPageTools) {
+        _uiState.update { current ->
+            current.copy(
+                filterAdjustments = current.filterAdjustments.copy(ai = tools),
+                hasUnsavedChanges = true,
+            )
+        }
+    }
+
+    fun setApplyAiToAllPages(enabled: Boolean) {
+        _uiState.update { it.copy(applyAiToAllPages = enabled) }
+    }
+
     fun updateFilterAdjustments(adjustments: PageFilterAdjustments) {
         _uiState.update { current ->
             current.copy(
@@ -169,6 +178,7 @@ class PageEditorViewModel @Inject constructor(
                     filterPreset = snapshot.selectedFilter,
                     filterAdjustments = snapshot.filterAdjustments,
                     applyFilterToAllPages = snapshot.applyFilterToAllPages,
+                    applyAiToAllPages = snapshot.applyAiToAllPages,
                 )
             ) {
                 is ScanlyResult.Success -> {
@@ -177,14 +187,18 @@ class PageEditorViewModel @Inject constructor(
                             isSaving = false,
                             hasUnsavedChanges = false,
                             applyFilterToAllPages = false,
+                            applyAiToAllPages = false,
                         )
                     }
                     _events.send(
                         PageEditorEvent.ShowMessage(
-                            if (snapshot.applyFilterToAllPages) {
-                                appString(R.string.page_editor_filter_applied_to_all_pages)
-                            } else {
-                                appString(R.string.page_editor_page_updated)
+                            when {
+                                // Saved without the cleanup: the page is kept as it was, and says so.
+                                cleanupWasSkipped(snapshot) -> appString(R.string.ai_tools_could_not_run)
+                                snapshot.applyAiToAllPages -> appString(R.string.ai_tools_applied_to_all_pages)
+                                snapshot.applyFilterToAllPages ->
+                                    appString(R.string.page_editor_filter_applied_to_all_pages)
+                                else -> appString(R.string.page_editor_page_updated)
                             },
                         ),
                     )
@@ -218,6 +232,11 @@ class PageEditorViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private suspend fun cleanupWasSkipped(saved: PageEditorUiState): Boolean {
+        val wanted = saved.filterAdjustments.ai.cleanup
+        return wanted != AiCleanup.OFF && observePageUseCase(pageId).first()?.filterAdjustments?.ai?.cleanup != wanted
     }
 
     private fun resolveInitialRotation(page: ScanPage): Int {

@@ -107,10 +107,6 @@ internal object PageFilterLook {
             PageFilterPreset.ORIGINAL,
             PageFilterPreset.AUTO,
             PageFilterPreset.MAGIC_COLOR,
-            // AI looks are drawn by PageRestoration; these params only back a direct engine call.
-            PageFilterPreset.AI_SHADOW_FREE,
-            PageFilterPreset.AI_CLEAN,
-            PageFilterPreset.AI_BLACK_AND_WHITE,
             -> PageFilterRenderParams(
                 mode = PageFilterRenderMode.Color,
                 strokeFraction = 0.03,

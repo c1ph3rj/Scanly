@@ -5,15 +5,6 @@ enum class PageFilterPreset(
 ) {
     ORIGINAL("original"),
     AUTO("auto"),
-
-    /** AI page restoration (on-device models): shadows and uneven light removed, colours kept. */
-    AI_SHADOW_FREE("ai_shadow_free"),
-
-    /** AI page restoration: shadow-free page with white paper and dark ink. */
-    AI_CLEAN("ai_clean"),
-
-    /** AI page restoration: black text on white, even under strong shadows. */
-    AI_BLACK_AND_WHITE("ai_black_and_white"),
     MAGIC_COLOR("magic_color"),
     NATURAL_COLOR("natural_color"),
     VIVID_COLOR("vivid_color"),
@@ -22,19 +13,6 @@ enum class PageFilterPreset(
     BLACK_AND_WHITE("black_and_white"),
     WHITEBOARD("whiteboard"),
     FADED("faded");
-
-    /** True for the looks drawn by the on-device restoration models. */
-    val isAiRestoration: Boolean
-        get() = this == AI_SHADOW_FREE || this == AI_CLEAN || this == AI_BLACK_AND_WHITE
-
-    /** Closest classic look, used when the restoration models are unavailable or fail. */
-    val classicFallback: PageFilterPreset
-        get() = when (this) {
-            AI_SHADOW_FREE -> NATURAL_COLOR
-            AI_CLEAN -> MAGIC_COLOR
-            AI_BLACK_AND_WHITE -> BLACK_AND_WHITE
-            else -> this
-        }
 
     companion object {
         /**

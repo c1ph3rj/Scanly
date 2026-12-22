@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">KI Ohne Schatten</string>
     <string name="filter_ai_clean">KI Sauber</string>
     <string name="filter_ai_black_and_white">KI S/W</string>
-    <string name="settings_page_restoration_group">KI-Seitenrestaurierung</string>
-    <string name="settings_page_restoration_title">Seiten mit KI restaurieren (Beta)</string>
-    <string name="settings_page_restoration_summary">Auto verwendet bei Dokumenten KI-Looks, gewölbte Seiten werden geglättet und die Filter erhalten KI-Looks. Läuft auf diesem Gerät; das Speichern dauert etwas länger.</string>
-    <string name="settings_could_not_update_page_restoration">KI-Seitenrestaurierung konnte nicht aktualisiert werden.</string>
+    <string name="settings_page_restoration_title">KI-Tools für neue Seiten verwenden (Beta)</string>
+    <string name="settings_page_restoration_summary">Entfernt Schatten und glättet gewölbte Seiten. Läuft auf diesem Gerät; das Speichern dauert etwas länger. In den KI-Tools für jede Seite änderbar.</string>
+    <string name="settings_could_not_update_page_restoration">Die Einstellung für KI-Tools konnte nicht aktualisiert werden.</string>
     <string name="filter_ai_sharpen_title">KI-Schärfen</string>
     <string name="filter_ai_sharpen_summary">Korrigiert unscharfen oder verschwommenen Text. Das Speichern dauert einige Sekunden länger.</string>
     <string name="filter_ai_sharpen_already_sharp">Diese Seite ist bereits scharf, KI-Schärfen ändert sie daher nicht.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">Blendet Druck von der Rückseite der Seite aus. Sehr schwacher Bleistift kann ebenfalls verblassen.</string>
     <string name="pdf_match_margins_title">Seitenränder angleichen</string>
     <string name="pdf_match_margins_summary">Richtet den Text ähnlicher Seiten aneinander aus. Deine gespeicherten Seiten ändern sich nicht.</string>
+    <string name="ai_tools_title">KI-Tools</string>
+    <string name="ai_tools_summary">Läuft auf diesem Gerät. Filter kommen obendrauf.</string>
+    <string name="ai_tools_could_not_run">Die KI-Bereinigung konnte nicht ausgeführt werden. Deine Seite ist unverändert.</string>
+    <string name="ai_tools_flatten">Seite glätten</string>
+    <string name="ai_tools_flatten_summary">Richtet eine gewölbte oder gefaltete Seite gerade.</string>
+    <string name="ai_tools_all_pages">KI-Tools auf alle Seiten anwenden</string>
+    <string name="ai_tools_all_pages_summary">Jede Seite behält ihren eigenen Filter.</string>
+    <string name="ai_tools_applied_to_all_pages">KI-Tools auf alle Seiten angewendet.</string>
+    <string name="filter_none">Kein Filter</string>
+    <string name="filter_picker_on_top_of">Zusätzlich zu %1$s</string>
 </resources>

@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI Zonder schaduw</string>
     <string name="filter_ai_clean">AI Schoon</string>
     <string name="filter_ai_black_and_white">AI Z/W</string>
-    <string name="settings_page_restoration_group">AI-paginaherstel</string>
-    <string name="settings_page_restoration_title">Pagina’s herstellen met AI (bèta)</string>
-    <string name="settings_page_restoration_summary">Auto gebruikt AI-stijlen voor documenten, gebogen pagina’s worden vlak gemaakt en Filters krijgen AI-stijlen. Werkt op dit apparaat; opslaan duurt iets langer.</string>
-    <string name="settings_could_not_update_page_restoration">Kan AI-paginaherstel niet bijwerken.</string>
+    <string name="settings_page_restoration_title">AI-tools gebruiken voor nieuwe pagina\'s (bèta)</string>
+    <string name="settings_page_restoration_summary">Verwijdert schaduwen en maakt gebogen pagina\'s vlak. Werkt op dit apparaat; opslaan duurt iets langer. Je kunt dit per pagina wijzigen in AI-tools.</string>
+    <string name="settings_could_not_update_page_restoration">Kan de instelling voor AI-tools niet bijwerken.</string>
     <string name="filter_ai_sharpen_title">AI-verscherpen</string>
     <string name="filter_ai_sharpen_summary">Herstelt wazige of onscherpe tekst. Opslaan duurt een paar seconden langer.</string>
     <string name="filter_ai_sharpen_already_sharp">Deze pagina is al scherp, dus AI-verscherpen verandert er niets aan.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">Vervaagt druk van de achterkant van de pagina. Zeer licht potlood kan ook vervagen.</string>
     <string name="pdf_match_margins_title">Paginamarges gelijk maken</string>
     <string name="pdf_match_margins_summary">Lijnt de tekst op vergelijkbare pagina\'s uit. Je opgeslagen pagina\'s veranderen niet.</string>
+    <string name="ai_tools_title">AI-tools</string>
+    <string name="ai_tools_summary">Werkt op dit apparaat. Filters komen eroverheen.</string>
+    <string name="ai_tools_could_not_run">De AI-opschoning kon niet worden uitgevoerd. Je pagina is ongewijzigd.</string>
+    <string name="ai_tools_flatten">Pagina vlak maken</string>
+    <string name="ai_tools_flatten_summary">Maakt een gebogen of gevouwen pagina recht.</string>
+    <string name="ai_tools_all_pages">AI-tools op alle pagina\'s toepassen</string>
+    <string name="ai_tools_all_pages_summary">Elke pagina houdt zijn eigen filter.</string>
+    <string name="ai_tools_applied_to_all_pages">AI-tools toegepast op alle pagina\'s.</string>
+    <string name="filter_none">Geen filter</string>
+    <string name="filter_picker_on_top_of">Boven op %1$s</string>
 </resources>

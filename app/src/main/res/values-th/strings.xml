@@ -2126,10 +2126,9 @@
     <string name="filter_ai_shadow_free">AI ไร้เงา</string>
     <string name="filter_ai_clean">AI สะอาด</string>
     <string name="filter_ai_black_and_white">AI ขาวดำ</string>
-    <string name="settings_page_restoration_group">การฟื้นฟูหน้าด้วย AI</string>
-    <string name="settings_page_restoration_title">ฟื้นฟูหน้าด้วย AI (เบต้า)</string>
-    <string name="settings_page_restoration_summary">อัตโนมัติจะใช้ลุค AI กับเอกสาร ทำให้หน้าที่โค้งเรียบ และเพิ่มลุค AI ในฟิลเตอร์ ทำงานบนอุปกรณ์นี้ การบันทึกจะใช้เวลานานขึ้นเล็กน้อย</string>
-    <string name="settings_could_not_update_page_restoration">อัปเดตการฟื้นฟูหน้าด้วย AI ไม่ได้</string>
+    <string name="settings_page_restoration_title">ใช้เครื่องมือ AI กับหน้าใหม่ (เบต้า)</string>
+    <string name="settings_page_restoration_summary">ลบเงาและปรับหน้าที่โค้งให้เรียบ ทำงานบนอุปกรณ์นี้ และใช้เวลาบันทึกนานขึ้นเล็กน้อย คุณเปลี่ยนได้ในแต่ละหน้าที่เครื่องมือ AI</string>
+    <string name="settings_could_not_update_page_restoration">อัปเดตการตั้งค่าเครื่องมือ AI ไม่ได้</string>
     <string name="filter_ai_sharpen_title">AI เพิ่มความคมชัด</string>
     <string name="filter_ai_sharpen_summary">แก้ไขข้อความที่เบลอหรือไม่โฟกัส การบันทึกจะใช้เวลานานขึ้นไม่กี่วินาที</string>
     <string name="filter_ai_sharpen_already_sharp">หน้านี้คมชัดอยู่แล้ว AI เพิ่มความคมชัดจึงไม่เปลี่ยนแปลงหน้านี้</string>
@@ -2141,4 +2140,14 @@
     <string name="page_show_through_summary">ทำให้รอยพิมพ์จากด้านหลังของหน้าจางลง ลายดินสอที่จางมากอาจจางลงด้วย</string>
     <string name="pdf_match_margins_title">ปรับขอบหน้าให้ตรงกัน</string>
     <string name="pdf_match_margins_summary">จัดข้อความในหน้าที่คล้ายกันให้ตรงกัน หน้าที่บันทึกไว้จะไม่เปลี่ยนแปลง</string>
+    <string name="ai_tools_title">เครื่องมือ AI</string>
+    <string name="ai_tools_summary">ทำงานบนอุปกรณ์นี้ ฟิลเตอร์จะซ้อนอยู่ด้านบน</string>
+    <string name="ai_tools_could_not_run">ทำความสะอาดด้วย AI ไม่สำเร็จ หน้าของคุณไม่มีการเปลี่ยนแปลง</string>
+    <string name="ai_tools_flatten">ปรับหน้าให้เรียบ</string>
+    <string name="ai_tools_flatten_summary">ทำให้หน้าที่โค้งหรือพับตรงขึ้น</string>
+    <string name="ai_tools_all_pages">ใช้เครื่องมือ AI กับทุกหน้า</string>
+    <string name="ai_tools_all_pages_summary">แต่ละหน้ายังใช้ฟิลเตอร์ของตัวเอง</string>
+    <string name="ai_tools_applied_to_all_pages">ใช้เครื่องมือ AI กับทุกหน้าแล้ว</string>
+    <string name="filter_none">ไม่มีฟิลเตอร์</string>
+    <string name="filter_picker_on_top_of">ซ้อนบน %1$s</string>
 </resources>

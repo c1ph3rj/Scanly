@@ -17,14 +17,14 @@ data class PageRecipe(
     val look: PageFilterPreset = PageFilterPreset.AUTO,
     val adjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
     val scanMode: ScanMode = ScanMode.DOCUMENT,
-    /** The "Restore pages with AI" setting: flattens curved pages and lets Auto pick the AI look. */
-    val restoreWithAi: Boolean = false,
+    /** Skip the AI cleanup on pages that are not a document, such as photos and screens. */
+    val cleanUpDocumentsOnly: Boolean = false,
     /** The photo shows a monitor or phone, so Auto may pick the Screen look. */
     val showsScreen: Boolean = false,
 ) {
-    /** Book and Document pages are flattened; cards and pages that already fill the photo are not. */
+    /** Book and Document pages flatten when asked; cards and pages that already fill the photo are not. */
     val flattens: Boolean
-        get() = restoreWithAi && BookPageFlattening.appliesTo(scanMode, outline)
+        get() = adjustments.ai.flatten && BookPageFlattening.appliesTo(scanMode, outline)
 
     /** Cards carry little text to level by, and are already square to their outline. */
     val straightens: Boolean

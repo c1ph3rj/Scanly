@@ -2194,10 +2194,9 @@
     <string name="filter_ai_shadow_free">IA Sans ombre</string>
     <string name="filter_ai_clean">IA Net</string>
     <string name="filter_ai_black_and_white">IA N&amp;B</string>
-    <string name="settings_page_restoration_group">Restauration de pages par IA</string>
-    <string name="settings_page_restoration_title">Restaurer les pages avec l’IA (bêta)</string>
-    <string name="settings_page_restoration_summary">Auto utilise les rendus IA pour les documents, les pages courbées sont aplanies et des rendus IA s’ajoutent aux filtres. Fonctionne sur cet appareil ; l’enregistrement prend un peu plus de temps.</string>
-    <string name="settings_could_not_update_page_restoration">Impossible de mettre à jour la restauration de pages par IA.</string>
+    <string name="settings_page_restoration_title">Utiliser les outils IA sur les nouvelles pages (bêta)</string>
+    <string name="settings_page_restoration_summary">Supprime les ombres et aplatit les pages courbées. Fonctionne sur cet appareil ; l’enregistrement est un peu plus long. Modifiable pour chaque page dans Outils IA.</string>
+    <string name="settings_could_not_update_page_restoration">Impossible de mettre à jour le réglage des outils IA.</string>
     <string name="filter_ai_sharpen_title">Netteté IA</string>
     <string name="filter_ai_sharpen_summary">Corrige le texte flou. L’enregistrement prend quelques secondes de plus.</string>
     <string name="filter_ai_sharpen_already_sharp">Cette page est déjà nette : la netteté IA ne la modifie pas.</string>
@@ -2209,4 +2208,14 @@
     <string name="page_show_through_summary">Atténue ce qui est imprimé au verso de la page. Un crayon très pâle peut aussi s\'estomper.</string>
     <string name="pdf_match_margins_title">Uniformiser les marges</string>
     <string name="pdf_match_margins_summary">Aligne le texte des pages similaires. Vos pages enregistrées ne changent pas.</string>
+    <string name="ai_tools_title">Outils IA</string>
+    <string name="ai_tools_summary">Fonctionne sur cet appareil. Les filtres s’ajoutent par-dessus.</string>
+    <string name="ai_tools_could_not_run">Le nettoyage IA n’a pas pu s’exécuter. Votre page est inchangée.</string>
+    <string name="ai_tools_flatten">Aplatir la page</string>
+    <string name="ai_tools_flatten_summary">Redresse une page courbée ou pliée.</string>
+    <string name="ai_tools_all_pages">Appliquer les outils IA à toutes les pages</string>
+    <string name="ai_tools_all_pages_summary">Chaque page garde son propre filtre.</string>
+    <string name="ai_tools_applied_to_all_pages">Outils IA appliqués à toutes les pages.</string>
+    <string name="filter_none">Aucun filtre</string>
+    <string name="filter_picker_on_top_of">Par-dessus %1$s</string>
 </resources>

@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI પડછાયા વગર</string>
     <string name="filter_ai_clean">AI સ્વચ્છ</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI પેજ પુનઃસ્થાપન</string>
-    <string name="settings_page_restoration_title">AI વડે પેજ સુધારો (બીટા)</string>
-    <string name="settings_page_restoration_summary">ઑટો દસ્તાવેજો પર AI લુક વાપરે છે, વળેલા પેજ સપાટ થાય છે અને ફિલ્ટર્સમાં AI લુક ઉમેરાય છે. આ ડિવાઇસ પર જ ચાલે છે; સેવ થવામાં થોડો વધુ સમય લાગે છે.</string>
-    <string name="settings_could_not_update_page_restoration">AI પેજ પુનઃસ્થાપન અપડેટ કરી શકાયું નહીં.</string>
+    <string name="settings_page_restoration_title">નવા પૃષ્ઠો પર AI ટૂલ્સ વાપરો (બીટા)</string>
+    <string name="settings_page_restoration_summary">પડછાયા દૂર કરે છે અને વળેલા પૃષ્ઠો સપાટ કરે છે. આ ડિવાઇસ પર જ ચાલે છે; સાચવવામાં થોડો વધુ સમય લાગે છે. દરેક પૃષ્ઠ માટે AI ટૂલ્સમાં બદલી શકો છો.</string>
+    <string name="settings_could_not_update_page_restoration">AI ટૂલ્સનું સેટિંગ અપડેટ થઈ શક્યું નહીં.</string>
     <string name="filter_ai_sharpen_title">AI શાર્પ</string>
     <string name="filter_ai_sharpen_summary">ઝાંખું અથવા ફોકસ બહારનું લખાણ સુધારે છે. સેવ થવામાં થોડી સેકન્ડ વધુ લાગે છે.</string>
     <string name="filter_ai_sharpen_already_sharp">આ પેજ પહેલેથી સ્પષ્ટ છે, તેથી AI શાર્પ તેને બદલતું નથી.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">પેજની પાછળથી દેખાતી છાપને ઝાંખી કરે છે. ખૂબ આછું પેન્સિલનું લખાણ પણ ઝાંખું થઈ શકે છે.</string>
     <string name="pdf_match_margins_title">પેજના માર્જિન સરખા કરો</string>
     <string name="pdf_match_margins_summary">સરખાં પેજનું લખાણ એક હરોળમાં લાવે છે. તમારાં સાચવેલાં પેજ બદલાતાં નથી.</string>
+    <string name="ai_tools_title">AI ટૂલ્સ</string>
+    <string name="ai_tools_summary">આ ડિવાઇસ પર જ ચાલે છે. ફિલ્ટર તેની ઉપર લાગે છે.</string>
+    <string name="ai_tools_could_not_run">AI સફાઈ ચાલી શકી નહીં. તમારું પૃષ્ઠ બદલાયું નથી.</string>
+    <string name="ai_tools_flatten">પૃષ્ઠ સપાટ કરો</string>
+    <string name="ai_tools_flatten_summary">વળેલું કે ગડી પડેલું પૃષ્ઠ સીધું કરે છે.</string>
+    <string name="ai_tools_all_pages">બધા પૃષ્ઠો પર AI ટૂલ્સ લાગુ કરો</string>
+    <string name="ai_tools_all_pages_summary">દરેક પૃષ્ઠ પોતાનું ફિલ્ટર રાખે છે.</string>
+    <string name="ai_tools_applied_to_all_pages">બધા પૃષ્ઠો પર AI ટૂલ્સ લાગુ થયાં.</string>
+    <string name="filter_none">કોઈ ફિલ્ટર નહીં</string>
+    <string name="filter_picker_on_top_of">આની ઉપર: %1$s</string>
 </resources>

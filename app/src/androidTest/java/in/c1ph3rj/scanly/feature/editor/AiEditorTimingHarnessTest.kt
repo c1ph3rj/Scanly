@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.core.engine.PageEngine
 import `in`.c1ph3rj.scanly.core.engine.PagePhotos
 import `in`.c1ph3rj.scanly.core.engine.PageRecipe
@@ -66,7 +68,7 @@ class AiEditorTimingHarnessTest {
         file.delete()
     }
 
-    /** What the user waits for: open the editor, Filters, each AI look, back, Adjust, the strength slider. */
+    /** What the user waits for: open the editor, Filters, a filter, each AI cleanup, back, Adjust, the strength slider. */
     @Test
     fun editorWaits() {
         val screen = mutableStateOf("")
@@ -74,13 +76,16 @@ class AiEditorTimingHarnessTest {
         val adjustments = mutableStateOf(PageFilterAdjustments.Default)
         var shown: Any? = null
         var thumbnails = false
-        val presets = visibleFilterPresets(true, PageFilterPreset.AUTO)
+        fun use(cleanup: AiCleanup) { adjustments.value = PageFilterAdjustments(ai = AiPageTools(cleanup, flatten = true)) }
+        use(AiCleanup.NO_SHADOW)
         composeRule.setContent {
             if (screen.value.isNotEmpty()) key(screen.value) {
-                val source by rememberEditorPreviewSource(file.path, null, 0, OUTLINE, true, adjustments.value, ScanMode.DOCUMENT)
-                val drawn = rememberEditorFilteredBitmap(source, look.value, adjustments.value.intensity, true)
+                val source by rememberEditorPreviewSource(file.path, null, 0, OUTLINE, adjustments.value, ScanMode.DOCUMENT)
+                val drawn = rememberEditorFilteredBitmap(
+                    rememberCleanedUpSource(source, adjustments.value.ai.cleanup), look.value, adjustments.value.intensity,
+                )
                 val preview = rememberEditorAdjustedPreview(source, look.value, drawn, adjustments.value)
-                val pictures = if (screen.value == "filters") rememberFilterPreviewBitmaps(source, presets, true).value else null
+                val pictures = if (screen.value == "filters") rememberFilterPreviewBitmaps(rememberCleanedUpSource(source, adjustments.value.ai.cleanup)).value else null
                 val state = if (preview is EditorPreview.Ready && drawn != null) Triple(screen.value, look.value, adjustments.value) else null
                 SideEffect {
                     shown = state
@@ -101,25 +106,25 @@ class AiEditorTimingHarnessTest {
         }
         step("open") { screen.value = "editor" }
         step("open Filters", waitForThumbnails = true) { screen.value = "filters" }
-        step("AI No shadow") { look.value = PageFilterPreset.AI_SHADOW_FREE }
-        step("AI Clean") { look.value = PageFilterPreset.AI_CLEAN }
-        step("AI B&W") { look.value = PageFilterPreset.AI_BLACK_AND_WHITE }
-        step("AI Clean again") { look.value = PageFilterPreset.AI_CLEAN }
+        step("Magic Color") { look.value = PageFilterPreset.MAGIC_COLOR }
+        step("AI Clean") { use(AiCleanup.CLEAN) }
+        step("AI B&W") { use(AiCleanup.BLACK_AND_WHITE) }
+        step("AI Clean again") { use(AiCleanup.CLEAN) }
         step("back to editor") { screen.value = "editor" }
         step("open Adjust") { screen.value = "adjust" }
         for (strength in listOf(.9f, .8f, .7f)) step("strength $strength") {
-            adjustments.value = PageFilterAdjustments(intensity = strength)
+            adjustments.value = adjustments.value.copy(intensity = strength)
         }
     }
 
     @Test
     fun savingAndStages() = runBlocking {
         repeat(3) { round ->
-            for (look in listOf(PageFilterPreset.MAGIC_COLOR, PageFilterPreset.AI_CLEAN, PageFilterPreset.AI_BLACK_AND_WHITE)) {
-                for (ai in listOf(false, true)) if (ai || !look.isAiRestoration) {
+            for (cleanup in listOf(AiCleanup.OFF, AiCleanup.CLEAN, AiCleanup.BLACK_AND_WHITE)) {
+                for (flatten in listOf(false, true)) {
                     val started = System.nanoTime()
-                    val page = PageEngine.render(PagePhotos.read(file.path)!!, PageRecipe(OUTLINE, look, restoreWithAi = ai))
-                    log("save $round: $look flatten=$ai ${page.bitmap.width}x${page.bitmap.height} ${page.reports.filter { it.millis > 0 }.map { "${it.name}=${it.millis}" }}", started)
+                    val page = PageEngine.render(PagePhotos.read(file.path)!!, PageRecipe(OUTLINE, PageFilterPreset.MAGIC_COLOR, PageFilterAdjustments(ai = AiPageTools(cleanup, flatten))))
+                    log("save $round: $cleanup flatten=$flatten ${page.bitmap.width}x${page.bitmap.height} ${page.reports.filter { it.millis > 0 }.map { "${it.name}=${it.millis}" }}", started)
                     page.bitmap.recycle()
                 }
             }

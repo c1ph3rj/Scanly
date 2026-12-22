@@ -85,6 +85,7 @@ adb shell rm /data/local/tmp/scanly-maestro-backup.tar
 | 37 Files from other apps | Shared photo, opened PDF, launcher shortcuts | launch |
 | 38 Screen sizes | Foldable, tablet and landscape, changed while running | layout |
 | 39 Offline | Import, read and export in airplane mode | smoke, documents, ocr |
+| 40 AI tools | On for new pages, Change from Filters, with a filter on top, all pages, off again | documents |
 
 Needs a real phone, because the emulator's camera shows a made-up scene: finding page and card edges,
 auto-capture, and scanning a QR code with the camera.

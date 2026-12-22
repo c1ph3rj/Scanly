@@ -1,6 +1,7 @@
 package `in`.c1ph3rj.scanly.domain.repository
 
 import `in`.c1ph3rj.scanly.core.common.ScanlyResult
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.domain.model.SettingsContent
 import `in`.c1ph3rj.scanly.domain.model.ThemeMode
 import `in`.c1ph3rj.scanly.domain.model.ExportDestination
@@ -51,7 +52,7 @@ interface SettingsRepository {
 
     suspend fun getDocumentGateEnabled(): Boolean
 
-    /** AI page restoration (beta): AI looks in Filters and automatic flattening of book pages. Off by default. */
+    /** Whether new pages start with [AiPageTools.NewPage]. Off by default; each page keeps its own choice. */
     fun observePageRestorationEnabled(): Flow<Boolean>
 
     suspend fun setPageRestorationEnabled(enabled: Boolean): ScanlyResult<Unit>

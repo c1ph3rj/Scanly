@@ -323,7 +323,8 @@ Paths under `processed/` and `thumbs/` per document. `ThumbnailCache` is invalid
 ### Page editor (`editor/page/{pageId}`)
 
 - Main surface: **live** cropped + filtered + adjusted preview (same pipeline as reprocess, preview-sized)
-- Toolbar: **Crop · Filters · Adjust · Retake · Delete**
+- Toolbar: **Crop · AI tools · Filters · Adjust · Retake · Delete**
+- **AI tools** → full-screen `AiToolsScreen` (clean up, flatten, sharpen, apply-to-all); shown when the build has the restoration models
 - **Filters** → full-screen `FilterPickerScreen` (large live preview + preset chips + apply-to-all)
 - **Adjust** → full-screen `FilterCustomizeScreen` (**Intensity** first, then brightness, contrast, saturation, sharpness; hold Compare for filter-only; scrollbar)
 - Done on the editor saves filter, intensity and adjustments (with latest crop/rotation from storage)

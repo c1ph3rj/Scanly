@@ -64,6 +64,7 @@ class DefaultDocumentEngine @Inject constructor(
             cropQuad = recipe.outline,
             rotationDegrees = PagePhotos.normalizeRotation(job.rotationDegrees),
             filterPreset = page.look,
+            cleanup = page.cleanup,
             processingState = if (recipe.outline != null) PageProcessingState.PROCESSED else PageProcessingState.NEEDS_REVIEW,
         )
     }
@@ -92,7 +93,7 @@ class DefaultDocumentEngine @Inject constructor(
             look = job.look,
             adjustments = job.adjustments,
             scanMode = job.scanMode,
-            restoreWithAi = settingsRepository.getPageRestorationEnabled(),
+            cleanUpDocumentsOnly = job.cleanUpDocumentsOnly,
             showsScreen = search != null && settingsRepository.getDocumentGateEnabled() && locator.showsScreen(photo),
         )
     }

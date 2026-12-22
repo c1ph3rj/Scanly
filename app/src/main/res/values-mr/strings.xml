@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI सावलीशिवाय</string>
     <string name="filter_ai_clean">AI स्वच्छ</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI पेज पुनर्संचयन</string>
-    <string name="settings_page_restoration_title">AI ने पेज दुरुस्त करा (बीटा)</string>
-    <string name="settings_page_restoration_summary">ऑटो दस्तऐवजांवर AI लूक वापरते, वाकलेली पेज सपाट होतात आणि फिल्टरमध्ये AI लूक जोडले जातात. याच डिव्हाइसवर चालते; सेव्ह होण्यास थोडा जास्त वेळ लागतो.</string>
-    <string name="settings_could_not_update_page_restoration">AI पेज पुनर्संचयन अपडेट करता आले नाही.</string>
+    <string name="settings_page_restoration_title">नवीन पेजवर AI साधने वापरा (बीटा)</string>
+    <string name="settings_page_restoration_summary">सावल्या काढते आणि वाकलेली पेज सपाट करते. याच डिव्हाइसवर चालते; सेव्ह करण्यास थोडा जास्त वेळ लागतो. प्रत्येक पेजसाठी AI साधनांमध्ये हे बदलता येते.</string>
+    <string name="settings_could_not_update_page_restoration">AI साधनांचे सेटिंग अपडेट करता आले नाही.</string>
     <string name="filter_ai_sharpen_title">AI शार्प</string>
     <string name="filter_ai_sharpen_summary">अस्पष्ट किंवा फोकसबाहेरचा मजकूर दुरुस्त करते. सेव्ह होण्यास काही सेकंद जास्त लागतात.</string>
     <string name="filter_ai_sharpen_already_sharp">हे पेज आधीच स्पष्ट आहे, त्यामुळे AI शार्प त्यात बदल करत नाही.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">पेजच्या मागून दिसणारी छपाई फिकट करते. खूप फिकट पेन्सिलचे लिखाणही पुसट होऊ शकते.</string>
     <string name="pdf_match_margins_title">पेजचे मार्जिन जुळवा</string>
     <string name="pdf_match_margins_summary">सारख्या पेजवरील मजकूर एका रेषेत आणते. तुमची सेव्ह केलेली पेज बदलत नाहीत.</string>
+    <string name="ai_tools_title">AI साधने</string>
+    <string name="ai_tools_summary">याच डिव्हाइसवर चालते. फिल्टर त्यावर लागतात.</string>
+    <string name="ai_tools_could_not_run">AI स्वच्छता चालू शकली नाही. तुमचे पेज बदललेले नाही.</string>
+    <string name="ai_tools_flatten">पेज सपाट करा</string>
+    <string name="ai_tools_flatten_summary">वाकलेले किंवा घडी पडलेले पेज सरळ करते.</string>
+    <string name="ai_tools_all_pages">सर्व पेजवर AI साधने लागू करा</string>
+    <string name="ai_tools_all_pages_summary">प्रत्येक पेज स्वतःचा फिल्टर ठेवते.</string>
+    <string name="ai_tools_applied_to_all_pages">सर्व पेजवर AI साधने लागू केली.</string>
+    <string name="filter_none">फिल्टर नाही</string>
+    <string name="filter_picker_on_top_of">यावर: %1$s</string>
 </resources>

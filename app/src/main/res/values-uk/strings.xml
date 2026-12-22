@@ -2228,10 +2228,9 @@
     <string name="filter_ai_shadow_free">ШІ Без тіней</string>
     <string name="filter_ai_clean">ШІ Чистий</string>
     <string name="filter_ai_black_and_white">ШІ Ч/Б</string>
-    <string name="settings_page_restoration_group">Відновлення сторінок ШІ</string>
-    <string name="settings_page_restoration_title">Відновлювати сторінки за допомогою ШІ (бета)</string>
-    <string name="settings_page_restoration_summary">Авто використовує стилі ШІ для документів, вигнуті сторінки вирівнюються, а до фільтрів додаються стилі ШІ. Працює на цьому пристрої; збереження триває трохи довше.</string>
-    <string name="settings_could_not_update_page_restoration">Не вдалося оновити відновлення сторінок ШІ.</string>
+    <string name="settings_page_restoration_title">Використовувати ШІ-інструменти для нових сторінок (бета)</string>
+    <string name="settings_page_restoration_summary">Прибирає тіні та розправляє вигнуті сторінки. Працює на цьому пристрої; збереження триває трохи довше. Для кожної сторінки це можна змінити в ШІ-інструментах.</string>
+    <string name="settings_could_not_update_page_restoration">Не вдалося оновити налаштування ШІ-інструментів.</string>
     <string name="filter_ai_sharpen_title">Різкість ШІ</string>
     <string name="filter_ai_sharpen_summary">Виправляє розмитий або нечіткий текст. Збереження триває на кілька секунд довше.</string>
     <string name="filter_ai_sharpen_already_sharp">Ця сторінка вже різка, тому різкість ШІ її не змінює.</string>
@@ -2243,4 +2242,14 @@
     <string name="page_show_through_summary">Освітлює текст, що просвічує зі зворотного боку сторінки. Дуже блідий олівець також може зникнути.</string>
     <string name="pdf_match_margins_title">Вирівняти поля сторінок</string>
     <string name="pdf_match_margins_summary">Вирівнює текст на схожих сторінках. Збережені сторінки не змінюються.</string>
+    <string name="ai_tools_title">ШІ-інструменти</string>
+    <string name="ai_tools_summary">Працює на цьому пристрої. Фільтри накладаються зверху.</string>
+    <string name="ai_tools_could_not_run">Не вдалося виконати ШІ-очищення. Сторінка не змінилася.</string>
+    <string name="ai_tools_flatten">Вирівняти сторінку</string>
+    <string name="ai_tools_flatten_summary">Розправляє вигнуту або складену сторінку.</string>
+    <string name="ai_tools_all_pages">Застосувати ШІ-інструменти до всіх сторінок</string>
+    <string name="ai_tools_all_pages_summary">Кожна сторінка зберігає власний фільтр.</string>
+    <string name="ai_tools_applied_to_all_pages">ШІ-інструменти застосовано до всіх сторінок.</string>
+    <string name="filter_none">Без фільтра</string>
+    <string name="filter_picker_on_top_of">Поверх: %1$s</string>
 </resources>

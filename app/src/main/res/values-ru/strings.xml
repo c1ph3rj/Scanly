@@ -2228,10 +2228,9 @@
     <string name="filter_ai_shadow_free">ИИ Без теней</string>
     <string name="filter_ai_clean">ИИ Чистый</string>
     <string name="filter_ai_black_and_white">ИИ Ч/Б</string>
-    <string name="settings_page_restoration_group">Восстановление страниц ИИ</string>
-    <string name="settings_page_restoration_title">Восстанавливать страницы с ИИ (бета)</string>
-    <string name="settings_page_restoration_summary">Авто использует стили ИИ для документов, изогнутые страницы выпрямляются, а в фильтры добавляются стили ИИ. Работает на этом устройстве; сохранение занимает немного больше времени.</string>
-    <string name="settings_could_not_update_page_restoration">Не удалось обновить восстановление страниц ИИ.</string>
+    <string name="settings_page_restoration_title">Использовать ИИ-инструменты для новых страниц (бета)</string>
+    <string name="settings_page_restoration_summary">Убирает тени и распрямляет изогнутые страницы. Работает на этом устройстве; сохранение занимает чуть больше времени. Для каждой страницы это можно изменить в ИИ-инструментах.</string>
+    <string name="settings_could_not_update_page_restoration">Не удалось обновить настройку ИИ-инструментов.</string>
     <string name="filter_ai_sharpen_title">Резкость ИИ</string>
     <string name="filter_ai_sharpen_summary">Исправляет размытый или нерезкий текст. Сохранение занимает на несколько секунд больше.</string>
     <string name="filter_ai_sharpen_already_sharp">Эта страница уже резкая, поэтому резкость ИИ её не меняет.</string>
@@ -2243,4 +2242,14 @@
     <string name="page_show_through_summary">Осветляет текст, просвечивающий с обратной стороны страницы. Очень бледный карандаш тоже может исчезнуть.</string>
     <string name="pdf_match_margins_title">Выровнять поля страниц</string>
     <string name="pdf_match_margins_summary">Выравнивает текст на похожих страницах. Сохранённые страницы не меняются.</string>
+    <string name="ai_tools_title">ИИ-инструменты</string>
+    <string name="ai_tools_summary">Работает на этом устройстве. Фильтры накладываются сверху.</string>
+    <string name="ai_tools_could_not_run">Не удалось выполнить ИИ-очистку. Страница не изменилась.</string>
+    <string name="ai_tools_flatten">Выровнять страницу</string>
+    <string name="ai_tools_flatten_summary">Распрямляет изогнутую или сложенную страницу.</string>
+    <string name="ai_tools_all_pages">Применить ИИ-инструменты ко всем страницам</string>
+    <string name="ai_tools_all_pages_summary">У каждой страницы остаётся свой фильтр.</string>
+    <string name="ai_tools_applied_to_all_pages">ИИ-инструменты применены ко всем страницам.</string>
+    <string name="filter_none">Без фильтра</string>
+    <string name="filter_picker_on_top_of">Поверх: %1$s</string>
 </resources>

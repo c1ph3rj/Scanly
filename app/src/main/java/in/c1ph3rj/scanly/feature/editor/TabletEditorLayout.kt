@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.PhotoFilter
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -52,17 +53,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import `in`.c1ph3rj.scanly.R
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
+import `in`.c1ph3rj.scanly.core.processing.BookPageFlattening
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
 
-/** The two tools that work in place beside the page; the rest open their own screens. */
-internal enum class TabletEditorTool { Filters, Adjust }
+/** The tools that work in place beside the page; the rest open their own screens. */
+internal enum class TabletEditorTool { Ai, Filters, Adjust }
 
 /**
  * Tablet page editor: the page takes the room, and every tool sits in one panel next to it (a
- * side panel in landscape, a dock under the page when held upright). Filters and Adjust change
- * the page in place; Crop, Rotate and Sign open their own screens; Retake and Delete act at once.
+ * side panel in landscape, a dock under the page when held upright). AI tools, Filters and
+ * Adjust change the page in place; Crop, Rotate and Sign open their own screens; Retake and Delete act at once.
  */
 @Composable
 internal fun TabletEditorBody(
@@ -70,7 +73,6 @@ internal fun TabletEditorBody(
     cropQuad: DocumentCornerQuad,
     rotationDegrees: Int,
     selectedFilter: PageFilterPreset,
-    pageRestorationEnabled: Boolean,
     filterAdjustments: PageFilterAdjustments,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
@@ -79,6 +81,9 @@ internal fun TabletEditorBody(
     onActiveToolChange: (TabletEditorTool) -> Unit,
     onSelectFilter: (PageFilterPreset) -> Unit,
     onApplyFilterToAllPagesChange: (Boolean) -> Unit,
+    applyAiToAllPages: Boolean,
+    onAiToolsChange: (AiPageTools) -> Unit,
+    onApplyAiToAllPagesChange: (Boolean) -> Unit,
     onFilterAdjustmentsChange: (PageFilterAdjustments) -> Unit,
     onResetFilterAdjustments: () -> Unit,
     onOpenCrop: () -> Unit,
@@ -94,12 +99,12 @@ internal fun TabletEditorBody(
         fallbackImagePath = page.processedImagePath,
         rotationDegrees = rotationDegrees,
         cropQuad = cropQuad,
-        restoreWithAi = pageRestorationEnabled,
         adjustments = filterAdjustments,
         scanMode = page.scanMode,
     )
-    val presets = visibleFilterPresets(pageRestorationEnabled, selectedFilter)
-    val filterPreviews by rememberFilterPreviewBitmaps(source, presets, pageRestorationEnabled)
+    val ai = filterAdjustments.ai
+    val clean = rememberCleanedUpSource(source, ai.cleanup)
+    val filterPreviews by rememberFilterPreviewBitmaps(clean)
     val enabled = !isSaving
     val adjusted = !filterAdjustments.isDefault
     var comparing by remember { mutableStateOf(false) }
@@ -108,6 +113,15 @@ internal fun TabletEditorBody(
     val tools: @Composable (Modifier) -> Unit = { buttonModifier ->
         EditorToolButton(Icons.Filled.Crop, stringResource(R.string.page_crop_crop), false, enabled, buttonModifier, onClick = onOpenCrop)
         EditorToolButton(Icons.AutoMirrored.Filled.RotateRight, stringResource(R.string.page_editor_tool_rotate), false, enabled, buttonModifier, onClick = onOpenCrop)
+        if (showsAiTools(ai)) {
+            EditorToolButton(
+                Icons.Outlined.AutoAwesome,
+                stringResource(R.string.ai_tools_title),
+                activeTool == TabletEditorTool.Ai,
+                enabled,
+                buttonModifier,
+            ) { onActiveToolChange(TabletEditorTool.Ai) }
+        }
         EditorToolButton(
             Icons.Outlined.PhotoFilter,
             stringResource(R.string.filter_picker_filters),
@@ -141,9 +155,23 @@ internal fun TabletEditorBody(
     val options: @Composable (Modifier, Boolean) -> Unit = { optionsModifier, grid ->
         Column(optionsModifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (activeTool) {
+                TabletEditorTool.Ai -> AiToolsOptions(
+                    source = source,
+                    cleanupFailed = clean?.cleanupFailed == true,
+                    ai = ai,
+                    canFlatten = BookPageFlattening.appliesTo(page.scanMode, cropQuad),
+                    applyToAllPages = applyAiToAllPages,
+                    enabled = enabled,
+                    onChange = onAiToolsChange,
+                    onApplyToAllPagesChange = onApplyAiToAllPagesChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (grid) Modifier.weight(1f) else Modifier.heightIn(max = 340.dp))
+                        .verticalScroll(rememberScrollState()),
+                )
                 TabletEditorTool.Filters -> {
+                    AiToolsBaseRow(ai.inUseOn(page, cropQuad)) { onActiveToolChange(TabletEditorTool.Ai) }
                     FilterSelector(
-                        presets = presets,
                         selectedFilter = selectedFilter,
                         previewState = filterPreviews,
                         onSelectFilter = onSelectFilter,
@@ -159,7 +187,6 @@ internal fun TabletEditorBody(
                 TabletEditorTool.Adjust -> {
                     FilterAdjustmentSliders(
                         scanMode = page.scanMode,
-                        aiSharpen = aiSharpenControl(pageRestorationEnabled, filterAdjustments, rememberPageIsBlurry(source)),
                         selectedFilter = selectedFilter,
                         filterAdjustments = filterAdjustments,
                         onAdjustmentsChange = onFilterAdjustmentsChange,
@@ -218,6 +245,7 @@ internal fun TabletEditorBody(
                     Column(Modifier.weight(1f).fillMaxHeight().padding(16.dp)) {
                         Text(
                             text = when (activeTool) {
+                                TabletEditorTool.Ai -> stringResource(R.string.ai_tools_title)
                                 TabletEditorTool.Filters -> stringResource(R.string.filter_picker_filters)
                                 TabletEditorTool.Adjust -> stringResource(R.string.filter_customize_adjust)
                             },

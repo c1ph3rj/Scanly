@@ -1,6 +1,6 @@
 # Database (Room)
 
-Scanly persists document metadata in a **Room** database at schema version **16**.
+Scanly persists document metadata in a **Room** database at schema version **17**.
 
 ## Database file
 
@@ -8,7 +8,7 @@ Scanly persists document metadata in a **Room** database at schema version **16*
 | --- | --- |
 | Class | `ScanlyDatabase` |
 | Path | `databases/scanly.db` (+ `-wal`, `-shm`) under app internal storage |
-| Schema version | `16` |
+| Schema version | `17` |
 | `exportSchema` | `false` |
 
 Location: `app/src/main/java/in/c1ph3rj/scanly/data/local/db/ScanlyDatabase.kt`
@@ -53,6 +53,8 @@ Indexes: `updatedAtMillis`, `groupId`
 | `filterAiSharpen` | INTEGER | AI sharpen switch (default 0). Added in schema 15 |
 | `straightenText` | INTEGER | Level tilted text (default 0; new pages start with the setting). Added in schema 16 |
 | `removeShowThrough` | INTEGER | Fade print from the back of the page (default 0). Added in schema 16 |
+| `aiCleanup` | TEXT | AI cleanup drawn before the filter: `off` (default), `no_shadow`, `clean` or `black_and_white`. Added in schema 17 |
+| `aiFlatten` | INTEGER | Flatten a curved page (default 0). Added in schema 17 |
 | `scanMode` | TEXT | Mode the page was captured in (default `document`). Added in schema 13 |
 | `idCardPairId` | TEXT? | Links the front and back of one card. Added in schema 13 |
 | `idCardSide` | TEXT? | Which side of the card the page is. Added in schema 13 |
@@ -211,13 +213,14 @@ Adds `scan_pages.straightenText` and `scan_pages.removeShowThrough`, both off fo
 
 ## Upgrade notes
 
-- Upgrading from v1.0.0: Room migrates automatically from schema 1 or 2 through schema 16.
+- Upgrading from v1.0.0: Room migrates automatically from schema 1 or 2 through schema 17.
 - Existing documents remain; they appear ungrouped until moved into a collection.
 - Upgrading from schema 5: Room runs `MIGRATION_5_6` and `MIGRATION_6_7`; page-text indexing resumes in the background.
 - Upgrading from schema 6: `MIGRATION_6_7` adds saved signatures and editable page markups.
 - Upgrading from schema 10: `MIGRATION_10_11` adds the OCR provenance columns; pages are not re-read automatically.
 - Upgrading from schema 11: `MIGRATION_11_12` adds derived search text and rebuilds the page-text index; existing pages are re-derived in the background without being read again.
 - Upgrading from schema 12: `MIGRATION_12_13` adds scan modes and `MIGRATION_13_14` adds tags and naming templates.
+- Upgrading from schema 16: `MIGRATION_16_17` adds the AI tools columns. Pages saved with one of the former AI filters (development builds only) become that cleanup with no filter.
 - No manual migration steps required.
 
 See [../releases.md](../releases.md) and [../../VERSION.md](../../VERSION.md).

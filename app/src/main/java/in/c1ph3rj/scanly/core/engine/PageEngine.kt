@@ -5,9 +5,11 @@ import android.util.Log
 import `in`.c1ph3rj.scanly.core.common.runCatchingImageWork
 import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
 import `in`.c1ph3rj.scanly.core.ml.restore.PageSharpness
+import `in`.c1ph3rj.scanly.core.processing.AdaptivePageFilterTuning
 import `in`.c1ph3rj.scanly.core.processing.OpenCvPageFilterProcessor
 import `in`.c1ph3rj.scanly.core.processing.PageFilterAdjustmentsApplier
 import `in`.c1ph3rj.scanly.core.processing.PageImageProfile
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import kotlin.math.roundToInt
@@ -16,14 +18,14 @@ import kotlin.math.roundToInt
  * The page engine: the one place an upright photo becomes a finished page.
  *
  * ```
- * photo ── prepare ──► clean page ── draw ──► look ── tone ──► finished page
- *          cut out                  Auto, classic      brightness, contrast,
- *          straighten               or AI look         colour, sharpness
+ * photo ── prepare ──► page ── clean up ──► clean page ── draw ──► look ── tone ──► finished page
+ *          cut out             AI: no shadow,             the filter       brightness, contrast,
+ *          straighten          clean or B&W                                colour, sharpness
  *          show-through
  *          sharpen
  * ```
  *
- * Saving calls [render], which runs all three phases. The editor calls the phases one by one and
+ * Saving calls [render], which runs all four phases. The editor calls the phases one by one and
  * keeps each result, so moving a slider redraws only what changed. Both give the same page because
  * they run the same code, the preview on a smaller copy of the photo. So add or change page work
  * here (or in [PageSteps]), never in a caller.
@@ -38,7 +40,7 @@ object PageEngine {
     private val preparation = PagePipeline(PageSteps.prepare, release = Bitmap::recycle)
 
     /**
-     * Phase 1: a clean page from [photo], which is taken over (returned inside the result, or
+     * Phase 1: the page from [photo], which is taken over (returned inside the result, or
      * recycled). Throws when the page cannot be cut out; every other step is skipped if it fails.
      */
     suspend fun prepare(photo: Bitmap, recipe: PageRecipe): PreparedPage {
@@ -49,32 +51,41 @@ object PageEngine {
         return PreparedPage(bitmap, recipe.showsScreen, reports)
     }
 
-    /** Phase 2: [page] drawn in [look]. [page] stays usable for the next look. */
-    fun draw(
-        page: PreparedPage,
-        look: PageFilterPreset,
-        intensity: Float = 1f,
-        restoreWithAi: Boolean = false,
-    ): DrawnLook = PageLooks.draw(page.bitmap, look, intensity, restoreWithAi, page::restorationMaps) { page.profile }
+    /**
+     * Phase 2: [page] cleaned up by the AI models, as a page of its own that filters are drawn on
+     * and measured from. [page] itself when [cleanup] is off, null when the models could not run.
+     */
+    fun cleanUp(page: PreparedPage, cleanup: AiCleanup, strength: Float = 1f): PreparedPage? {
+        if (cleanup == AiCleanup.OFF) return page
+        return PageRestoration.cleanUp(page.bitmap, cleanup, strength, page::restorationMaps)?.let(page::withImage)
+    }
+
+    /** [page] in every cleanup, small, for the picker. Only [AiCleanup.OFF] when the models could not run. */
+    fun cleanUpThumbnails(page: PreparedPage): Map<AiCleanup, Bitmap> {
+        val small = page.bitmap.shrunkTo(THUMBNAIL_EDGE)
+        // Off shows the page itself, so it must not be the caller's own bitmap.
+        val off = if (small === page.bitmap) small.copy(Bitmap.Config.ARGB_8888, false) else small
+        return mapOf(AiCleanup.OFF to off) + PageRestoration.cleanUps(small, AiCleanup.entries, page::restorationMaps)
+    }
+
+    /** Phase 3: [page] drawn in [look]. [page] stays usable for the next look. */
+    fun draw(page: PreparedPage, look: PageFilterPreset, intensity: Float = 1f): DrawnLook =
+        PageLooks.draw(page.bitmap, look, intensity) { page.profile }
 
     /**
      * [page] in every one of [looks], small, for the picker. Measurements come from the full page, so
      * a thumbnail shows what saving gives. Looks may share a bitmap: do not recycle them.
      */
-    fun drawThumbnails(
-        page: PreparedPage,
-        looks: List<PageFilterPreset>,
-        restoreWithAi: Boolean = false,
-    ): Map<PageFilterPreset, Bitmap> {
+    fun drawThumbnails(page: PreparedPage, looks: List<PageFilterPreset>): Map<PageFilterPreset, Bitmap> {
         val small = page.bitmap.shrunkTo(THUMBNAIL_EDGE)
         return try {
-            PageLooks.drawAll(small, looks, restoreWithAi, page::restorationMaps, page.profile)
+            PageLooks.drawAll(small, looks, page.profile)
         } finally {
             if (small !== page.bitmap) small.recycle()
         }
     }
 
-    /** Phase 3: the user's tonal tweaks. Returns [drawn] itself when there is nothing to change or it fails. */
+    /** Phase 4: the user's tonal tweaks. Returns [drawn] itself when there is nothing to change or it fails. */
     fun tone(drawn: Bitmap, adjustments: PageFilterAdjustments): Bitmap {
         if (!PageFilterAdjustmentsApplier.changesTone(adjustments)) return drawn
         return runCatchingImageWork { PageFilterAdjustmentsApplier.apply(drawn, adjustments) }
@@ -86,14 +97,25 @@ object PageEngine {
     suspend fun render(photo: Bitmap, recipe: PageRecipe): RenderedPage {
         val adjustments = recipe.adjustments.sanitized()
         val page = prepare(photo, recipe)
+        var clean = page
+        var cleanup = AiCleanup.OFF
         val drawn = try {
-            draw(page, recipe.look, adjustments.intensity, recipe.restoreWithAi)
+            val wanted = adjustments.ai.cleanup
+            if (wanted != AiCleanup.OFF && (!recipe.cleanUpDocumentsOnly || page.isDocument)) {
+                val cleaned = cleanUp(page, wanted, adjustments.cleanupStrength(recipe.look))
+                if (cleaned == null) Log.w(TAG, "Skipped the AI cleanup: it could not run") else {
+                    clean = cleaned
+                    cleanup = wanted
+                }
+            }
+            draw(clean, recipe.look, adjustments.intensity)
         } finally {
             page.bitmap.recycle()
+            if (clean !== page) clean.bitmap.recycle()
         }
         val finished = tone(drawn.bitmap, adjustments)
         if (finished !== drawn.bitmap) drawn.bitmap.recycle()
-        return RenderedPage(finished, drawn.look, page.reports)
+        return RenderedPage(finished, drawn.look, page.reports, cleanup)
     }
 
     private fun Bitmap.shrunkTo(longestEdge: Int): Bitmap {
@@ -105,7 +127,7 @@ object PageEngine {
     }
 }
 
-/** A clean page ready for any look. */
+/** A page ready for any look. */
 class PreparedPage internal constructor(
     val bitmap: Bitmap,
     private val showsScreen: Boolean = false,
@@ -116,9 +138,16 @@ class PreparedPage internal constructor(
         runCatchingImageWork { OpenCvPageFilterProcessor.analyze(bitmap) }.getOrNull()?.copy(screenLikely = showsScreen)
     }
 
+    /** Whether this is print on paper, rather than a photo, a screen or a vivid picture. */
+    internal val isDocument: Boolean
+        get() = AdaptivePageFilterTuning.automatic(profile) in DOCUMENT_LOOKS
+
+    /** This page showing [image] instead. */
+    internal fun withImage(image: Bitmap) = PreparedPage(image, showsScreen, reports)
+
     private var maps: FloatArray? = null
 
-    /** The restoration model's answer, shared by every AI look drawn from this page. A failure is tried again. */
+    /** The restoration model's answer, shared by every cleanup drawn from this page. A failure is tried again. */
     @Synchronized
     internal fun restorationMaps(): FloatArray? = maps ?: PageRestoration.predictMaps(bitmap)?.also { maps = it }
 
@@ -130,6 +159,11 @@ class PreparedPage internal constructor(
             else -> runCatchingImageWork { PageSharpness.isBlurry(bitmap) }.getOrNull()
         }
     }
+
+    private companion object {
+        /** What Auto picks for documents. */
+        val DOCUMENT_LOOKS = setOf(PageFilterPreset.MAGIC_COLOR, PageFilterPreset.GRAYSCALE, PageFilterPreset.FADED)
+    }
 }
 
 class RenderedPage internal constructor(
@@ -137,4 +171,6 @@ class RenderedPage internal constructor(
     /** The look that was drawn; Auto is replaced by the one it picked. */
     val look: PageFilterPreset,
     val reports: List<StepReport>,
+    /** The AI cleanup that was drawn: off when it was skipped or could not run. */
+    val cleanup: AiCleanup = AiCleanup.OFF,
 )

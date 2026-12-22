@@ -2194,10 +2194,9 @@
     <string name="filter_ai_shadow_free">IA Sin sombras</string>
     <string name="filter_ai_clean">IA Limpio</string>
     <string name="filter_ai_black_and_white">IA B/N</string>
-    <string name="settings_page_restoration_group">Restauración de páginas con IA</string>
-    <string name="settings_page_restoration_title">Restaurar páginas con IA (beta)</string>
-    <string name="settings_page_restoration_summary">Auto usa estilos con IA en documentos, aplana las páginas curvadas y añade estilos con IA a Filtros. Se ejecuta en este dispositivo; guardar tarda un poco más.</string>
-    <string name="settings_could_not_update_page_restoration">No se pudo actualizar la restauración de páginas con IA.</string>
+    <string name="settings_page_restoration_title">Usar herramientas IA en páginas nuevas (beta)</string>
+    <string name="settings_page_restoration_summary">Quita sombras y aplana páginas curvadas. Funciona en este dispositivo; guardar tarda un poco más. Puedes cambiarlo en cada página en Herramientas IA.</string>
+    <string name="settings_could_not_update_page_restoration">No se pudo actualizar el ajuste de herramientas IA.</string>
     <string name="filter_ai_sharpen_title">Nitidez con IA</string>
     <string name="filter_ai_sharpen_summary">Corrige texto borroso o desenfocado. Guardar tarda unos segundos más.</string>
     <string name="filter_ai_sharpen_already_sharp">Esta página ya es nítida, así que la nitidez con IA no la cambia.</string>
@@ -2209,4 +2208,14 @@
     <string name="page_show_through_summary">Atenúa lo impreso en el reverso de la página. El lápiz muy tenue también puede atenuarse.</string>
     <string name="pdf_match_margins_title">Igualar márgenes de página</string>
     <string name="pdf_match_margins_summary">Alinea el texto de las páginas similares. Tus páginas guardadas no cambian.</string>
+    <string name="ai_tools_title">Herramientas IA</string>
+    <string name="ai_tools_summary">Funciona en este dispositivo. Los filtros se aplican encima.</string>
+    <string name="ai_tools_could_not_run">No se pudo ejecutar la limpieza con IA. Tu página no ha cambiado.</string>
+    <string name="ai_tools_flatten">Aplanar página</string>
+    <string name="ai_tools_flatten_summary">Endereza una página curvada o doblada.</string>
+    <string name="ai_tools_all_pages">Aplicar herramientas IA a todas las páginas</string>
+    <string name="ai_tools_all_pages_summary">Cada página conserva su propio filtro.</string>
+    <string name="ai_tools_applied_to_all_pages">Herramientas IA aplicadas a todas las páginas.</string>
+    <string name="filter_none">Sin filtro</string>
+    <string name="filter_picker_on_top_of">Encima de %1$s</string>
 </resources>

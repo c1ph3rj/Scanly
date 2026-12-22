@@ -4,6 +4,8 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
+import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.core.common.DefaultScanlyDispatchers
 import `in`.c1ph3rj.scanly.core.ml.restore.PageRestoration
 import `in`.c1ph3rj.scanly.data.settings.DefaultSettingsRepository
@@ -24,7 +26,7 @@ import java.io.File
 
 /**
  * End to end through the real save path ([DocumentEngine.process]) in Book mode:
- * freshly generated, bent and shadowed page photos are saved once with AI page restoration off and
+ * freshly generated, bent and shadowed page photos are saved once with Flatten off and
  * once on, and Indra OCR counts how many words of the flat source page each saved page gives back.
  * Fixtures come from docres-mobile's `src/book_fixture.py`. The app's own setting is never changed:
  * the test wraps the settings and only answers the restoration switch itself. Outputs go to cache.
@@ -40,14 +42,7 @@ class BookPageRestorationTest {
         assertTrue("restoration models are missing from the app", PageRestoration.isAvailable)
         val dispatchers = DefaultScanlyDispatchers()
         val realSettings = DefaultSettingsRepository(context, dispatchers)
-        fun engine(restoration: Boolean): DocumentEngine {
-            val settings = object : SettingsRepository by realSettings {
-                override suspend fun getPageRestorationEnabled(): Boolean = restoration
-            }
-            return documentEngine(context, settings, dispatchers)
-        }
-        val plain = engine(restoration = false)
-        val restored = engine(restoration = true)
+        val engine = documentEngine(context, realSettings, dispatchers)
         val ocr = IndraPageTextRecognizer(context, dispatchers)
         val dir = File(context.cacheDir, "book_restoration").apply { deleteRecursively(); mkdirs() }
         var wordsOff = 0
@@ -57,7 +52,7 @@ class BookPageRestorationTest {
             for (i in 0 until PAGES) {
                 val photo = copyFixture("book_$i.jpg", dir)
                 val reference = words(ocr.recognize(copyFixture("book_${i}_page.png", dir).path).text)
-                val results = listOf(false to plain, true to restored).associate { (on, engine) ->
+                val results = listOf(false, true).associate { on ->
                     val start = System.nanoTime()
                     val saved = engine.process(
                         PageJob(
@@ -67,6 +62,7 @@ class BookPageRestorationTest {
                                 thumbnail = File(dir, "book_${i}_${if (on) "on" else "off"}_thumb.jpg").path,
                             ),
                             look = PageFilterPreset.ORIGINAL,
+                            adjustments = PageFilterAdjustments(ai = AiPageTools(flatten = on)),
                             scanMode = ScanMode.BOOK,
                         ),
                     )

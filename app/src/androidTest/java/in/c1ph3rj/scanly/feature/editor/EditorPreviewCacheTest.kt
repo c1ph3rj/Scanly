@@ -64,11 +64,11 @@ class EditorPreviewCacheTest {
     @Test
     fun goingBackToALookDoesNotDrawItAgain() = runBlocking<Unit> {
         val source = page()
-        val gray = source.draw(PageFilterPreset.GRAYSCALE, 1f, false)
-        assertNotSame(gray, source.draw(PageFilterPreset.GRAYSCALE, .5f, false))
-        assertNotSame(gray, source.draw(PageFilterPreset.MAGIC_COLOR, 1f, false))
-        assertSame(gray, source.draw(PageFilterPreset.GRAYSCALE, 1f, false))
-        assertSame(source.page!!.bitmap, source.draw(PageFilterPreset.ORIGINAL, 1f, false))
+        val gray = source.draw(PageFilterPreset.GRAYSCALE, 1f)
+        assertNotSame(gray, source.draw(PageFilterPreset.GRAYSCALE, .5f))
+        assertNotSame(gray, source.draw(PageFilterPreset.MAGIC_COLOR, 1f))
+        assertSame(gray, source.draw(PageFilterPreset.GRAYSCALE, 1f))
+        assertSame(source.page!!.bitmap, source.draw(PageFilterPreset.ORIGINAL, 1f))
     }
 
     private suspend fun page(rotation: Int = 0, recipe: PageRecipe = PageRecipe()) =

@@ -6,14 +6,15 @@ import android.graphics.Bitmap
 import android.util.Log
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
-import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
 
 /**
  * Process-wide access to the one [PageRestorer], used by the page engine for saving and previews
- * alike. It holds no settings: whether to restore a page is part of its recipe. Calls are serialized: the restorer is not thread safe and its models are loaded once.
+ * alike. It holds no settings: what to restore is part of a page's recipe. Calls are serialized: the
+ * restorer is not thread safe and its models are loaded once.
  *
  * Every entry point returns null when the models are missing or rendering fails, and the caller
- * falls back to the classic look, so a page is never lost to a restoration error.
+ * goes on with the page as it was, so a page is never lost to a restoration error.
  */
 object PageRestoration {
     private const val TAG = "PageRestoration"
@@ -29,13 +30,6 @@ object PageRestoration {
     // Holds only the application context (see install), which lives as long as the process.
     @SuppressLint("StaticFieldLeak")
     private var restorer: PageRestorer? = null
-
-    /**
-     * What Auto shows with AI page restoration on: document looks become [AUTO_AI_LOOK]; photos,
-     * screens and vivid prints keep the classic look Auto picked for them.
-     */
-    fun autoLook(classic: PageFilterPreset): PageFilterPreset =
-        if (isAvailable && classic in AI_REPLACES) AUTO_AI_LOOK else classic
 
     /** Called once from the Application; loads nothing until a page needs it. */
     fun install(context: Context) {
@@ -86,35 +80,35 @@ object PageRestoration {
     }
 
     /**
-     * The model's answer for a page. Every AI look, strength and size of that page is drawn from it,
+     * The model's answer for a page. Every cleanup, strength and size of that page is drawn from it,
      * so callers that draw more than once keep it.
      */
     fun predictMaps(source: Bitmap): FloatArray? = withRestorer { it.predictMaps(source) }
 
-    /** Renders an AI look, blended with the page by [intensity] (1 = as designed, 0 = unchanged). */
-    fun renderLook(
+    /** Cleans the page up, blended with it by [strength] (1 = as designed, 0 = unchanged). */
+    fun cleanUp(
         source: Bitmap,
-        preset: PageFilterPreset,
-        intensity: Float = 1f,
+        cleanup: AiCleanup,
+        strength: Float = 1f,
         maps: () -> FloatArray? = { predictMaps(source) },
     ): Bitmap? {
-        val look = preset.restorationLook ?: return null
+        val look = cleanup.restorationLook ?: return null
         val prediction = maps() ?: return null
         // Drawing needs no model, so other pages can use them meanwhile.
-        return orNull { blendIntensity(source, RestorationLooks.draw(source, prediction, look), intensity) }
+        return orNull { blendIntensity(source, RestorationLooks.draw(source, prediction, look), strength) }
     }
 
-    /** Renders several AI looks of one page from the same [maps] (filter thumbnails). */
-    fun renderLooks(
+    /** One page in several cleanups from the same [maps], for thumbnails. */
+    fun cleanUps(
         source: Bitmap,
-        presets: List<PageFilterPreset>,
+        cleanups: List<AiCleanup>,
         maps: () -> FloatArray? = { predictMaps(source) },
-    ): Map<PageFilterPreset, Bitmap> {
-        val looks = presets.mapNotNull { preset -> preset.restorationLook?.let { preset to it } }
+    ): Map<AiCleanup, Bitmap> {
+        val looks = cleanups.mapNotNull { cleanup -> cleanup.restorationLook?.let { cleanup to it } }
         if (looks.isEmpty()) return emptyMap()
         val prediction = maps() ?: return emptyMap()
         return orNull {
-            looks.associate { (preset, look) -> preset to RestorationLooks.draw(source, prediction, look) }
+            looks.associate { (cleanup, look) -> cleanup to RestorationLooks.draw(source, prediction, look) }
         }.orEmpty()
     }
 
@@ -129,19 +123,6 @@ object PageRestoration {
         if (!isAvailable || !PageSharpness.isBlurry(source)) return null
         return withRestorer { it.sharpen(source) }
     }
-
-    /**
-     * Rendered by the app on 146 real photos and read with OCR: after Flatten it gave +6.2% / +3.5%
-     * more text than Scanly's Auto (two halves). Alone it is about level (+3.0% / -1.4%), so the
-     * gain comes from using it together with Flatten, which Document and Book pages get.
-     */
-    val AUTO_AI_LOOK = PageFilterPreset.AI_SHADOW_FREE
-
-    private val AI_REPLACES = setOf(
-        PageFilterPreset.MAGIC_COLOR,
-        PageFilterPreset.GRAYSCALE,
-        PageFilterPreset.FADED,
-    )
 
     private fun blendIntensity(source: Bitmap, rendered: Bitmap, intensity: Float): Bitmap {
         val t = intensity.coerceIn(0f, 1.5f)
@@ -168,11 +149,11 @@ object PageRestoration {
     }
 }
 
-/** The restorer look behind an AI preset, or null for classic presets. */
-val PageFilterPreset.restorationLook: PageRestorer.Look?
+/** The restorer look behind a cleanup, or null for [AiCleanup.OFF]. */
+val AiCleanup.restorationLook: PageRestorer.Look?
     get() = when (this) {
-        PageFilterPreset.AI_SHADOW_FREE -> PageRestorer.Look.SHADOW_FREE
-        PageFilterPreset.AI_CLEAN -> PageRestorer.Look.CLEAN
-        PageFilterPreset.AI_BLACK_AND_WHITE -> PageRestorer.Look.BLACK_AND_WHITE
-        else -> null
+        AiCleanup.NO_SHADOW -> PageRestorer.Look.SHADOW_FREE
+        AiCleanup.CLEAN -> PageRestorer.Look.CLEAN
+        AiCleanup.BLACK_AND_WHITE -> PageRestorer.Look.BLACK_AND_WHITE
+        AiCleanup.OFF -> null
     }

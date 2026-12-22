@@ -58,6 +58,7 @@ import `in`.c1ph3rj.scanly.core.ui.MetricChip
 import `in`.c1ph3rj.scanly.core.ui.WindowSizeInfo
 import `in`.c1ph3rj.scanly.core.ui.WindowWidthClass
 import `in`.c1ph3rj.scanly.core.ui.rememberWindowSizeInfo
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
 import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import `in`.c1ph3rj.scanly.domain.model.ScanPage
@@ -78,12 +79,13 @@ fun FilterPickerScreen(
     cropQuad: DocumentCornerQuad,
     rotationDegrees: Int,
     selectedFilter: PageFilterPreset,
-    pageRestorationEnabled: Boolean,
     filterAdjustments: PageFilterAdjustments,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
     onSelectFilter: (PageFilterPreset) -> Unit,
     onApplyFilterToAllPagesChange: (Boolean) -> Unit,
+    /** Opens the page's AI tools, which filters are drawn on top of. */
+    onOpenAiTools: () -> Unit,
     onDone: () -> Unit,
     onNavigateUp: () -> Unit,
 ) {
@@ -96,21 +98,21 @@ fun FilterPickerScreen(
         fallbackImagePath = page.processedImagePath,
         rotationDegrees = rotationDegrees,
         cropQuad = cropQuad,
-        restoreWithAi = pageRestorationEnabled,
         adjustments = filterAdjustments,
         scanMode = page.scanMode,
     )
-    val filtered = rememberEditorFilteredBitmap(source, selectedFilter, filterAdjustments.intensity, pageRestorationEnabled)
+    val ai = filterAdjustments.ai.inUseOn(page, cropQuad)
+    val clean = rememberCleanedUpSource(source, ai.cleanup, filterAdjustments.cleanupStrength(selectedFilter))
+    val filtered = rememberEditorFilteredBitmap(clean, selectedFilter, filterAdjustments.intensity)
     val livePreview = rememberEditorAdjustedPreview(source, selectedFilter, filtered, filterAdjustments)
-    val presets = visibleFilterPresets(pageRestorationEnabled, selectedFilter)
-    val previewState by rememberFilterPreviewBitmaps(source, presets, pageRestorationEnabled)
+    val previewState by rememberFilterPreviewBitmaps(rememberCleanedUpSource(source, ai.cleanup))
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             FilterPickerTopBar(
-                selectedFilter = selectedFilter,
+                label = selectedFilter.toDisplayLabel(),
                 onNavigateUp = onNavigateUp,
                 onDone = onDone,
                 contentMaxWidth = layout.chromeMaxWidth,
@@ -129,10 +131,11 @@ fun FilterPickerScreen(
                     TwoPaneFilterPickerBody(
                         livePreview = livePreview,
                         previewState = previewState,
-                        presets = presets,
                         selectedFilter = selectedFilter,
                         applyFilterToAllPages = applyFilterToAllPages,
                         isSaving = isSaving,
+                        ai = ai,
+                        onOpenAiTools = onOpenAiTools,
                         onSelectFilter = onSelectFilter,
                         onApplyFilterToAllPagesChange = onApplyFilterToAllPagesChange,
                         layout = layout,
@@ -143,10 +146,11 @@ fun FilterPickerScreen(
                     StackedFilterPickerBody(
                         livePreview = livePreview,
                         previewState = previewState,
-                        presets = presets,
                         selectedFilter = selectedFilter,
                         applyFilterToAllPages = applyFilterToAllPages,
                         isSaving = isSaving,
+                        ai = ai,
+                        onOpenAiTools = onOpenAiTools,
                         onSelectFilter = onSelectFilter,
                         onApplyFilterToAllPagesChange = onApplyFilterToAllPagesChange,
                         layout = layout,
@@ -157,12 +161,12 @@ fun FilterPickerScreen(
     }
 }
 
-private enum class FilterPickerLayoutMode {
+internal enum class FilterPickerLayoutMode {
     TwoPane,
     Stacked,
 }
 
-private data class FilterPickerLayoutSpec(
+internal data class FilterPickerLayoutSpec(
     val mode: FilterPickerLayoutMode,
     val horizontalPadding: Dp,
     val contentMaxWidth: Dp,
@@ -175,7 +179,7 @@ private data class FilterPickerLayoutSpec(
 )
 
 @Composable
-private fun rememberFilterPickerLayout(windowSizeInfo: WindowSizeInfo): FilterPickerLayoutSpec {
+internal fun rememberFilterPickerLayout(windowSizeInfo: WindowSizeInfo): FilterPickerLayoutSpec {
     val shared = rememberEditorTwoPaneSpec(windowSizeInfo)
     if (shared != null) {
         return FilterPickerLayoutSpec(
@@ -227,10 +231,11 @@ private fun rememberFilterPickerLayout(windowSizeInfo: WindowSizeInfo): FilterPi
 private fun TwoPaneFilterPickerBody(
     livePreview: EditorPreview,
     previewState: FilterPreviewState,
-    presets: List<PageFilterPreset>,
     selectedFilter: PageFilterPreset,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
+    ai: AiPageTools,
+    onOpenAiTools: () -> Unit,
     onSelectFilter: (PageFilterPreset) -> Unit,
     onApplyFilterToAllPagesChange: (Boolean) -> Unit,
     layout: FilterPickerLayoutSpec,
@@ -245,7 +250,7 @@ private fun TwoPaneFilterPickerBody(
     ) {
         FilterLivePreviewPane(
             previewBitmap = livePreview,
-            selectedFilter = selectedFilter,
+            description = selectedFilter.previewDescription(),
             modifier = Modifier
                 .weight(layout.previewWeight)
                 .fillMaxHeight()
@@ -260,11 +265,12 @@ private fun TwoPaneFilterPickerBody(
         ) {
             FilterControlsPane(
                 previewState = previewState,
-                presets = presets,
                 selectedFilter = selectedFilter,
                 applyFilterToAllPages = applyFilterToAllPages,
                 isSaving = isSaving,
                 fillHeight = true,
+                ai = ai,
+                onOpenAiTools = onOpenAiTools,
                 onSelectFilter = onSelectFilter,
                 onApplyFilterToAllPagesChange = onApplyFilterToAllPagesChange,
                 modifier = Modifier
@@ -280,10 +286,11 @@ private fun TwoPaneFilterPickerBody(
 private fun StackedFilterPickerBody(
     livePreview: EditorPreview,
     previewState: FilterPreviewState,
-    presets: List<PageFilterPreset>,
     selectedFilter: PageFilterPreset,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
+    ai: AiPageTools,
+    onOpenAiTools: () -> Unit,
     onSelectFilter: (PageFilterPreset) -> Unit,
     onApplyFilterToAllPagesChange: (Boolean) -> Unit,
     layout: FilterPickerLayoutSpec,
@@ -298,7 +305,7 @@ private fun StackedFilterPickerBody(
     ) {
         FilterLivePreviewPane(
             previewBitmap = livePreview,
-            selectedFilter = selectedFilter,
+            description = selectedFilter.previewDescription(),
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -312,16 +319,20 @@ private fun StackedFilterPickerBody(
             controlsModifier = controlsModifier.widthIn(max = layout.controlsMaxWidth)
         }
         if (layout.controlsMaxHeight != Dp.Unspecified) {
-            controlsModifier = controlsModifier.heightIn(max = layout.controlsMaxHeight)
+            controlsModifier = controlsModifier.heightIn(
+                // The AI tools row must not take its height from the thumbnails.
+                max = layout.controlsMaxHeight + if (ai.isOff) 0.dp else 28.dp,
+            )
         }
 
         FilterControlsPane(
             previewState = previewState,
-            presets = presets,
             selectedFilter = selectedFilter,
             applyFilterToAllPages = applyFilterToAllPages,
             isSaving = isSaving,
             fillHeight = false,
+            ai = ai,
+            onOpenAiTools = onOpenAiTools,
             onSelectFilter = onSelectFilter,
             onApplyFilterToAllPagesChange = onApplyFilterToAllPagesChange,
             modifier = controlsModifier,
@@ -330,8 +341,8 @@ private fun StackedFilterPickerBody(
 }
 
 @Composable
-private fun FilterPickerTopBar(
-    selectedFilter: PageFilterPreset,
+internal fun FilterPickerTopBar(
+    label: String,
     onNavigateUp: () -> Unit,
     onDone: () -> Unit,
     contentMaxWidth: Dp,
@@ -361,7 +372,7 @@ private fun FilterPickerTopBar(
                 contentColor = colorScheme.onSurface,
             )
             MetricChip(
-                label = selectedFilter.toDisplayLabel(),
+                label = label,
                 containerColor = colorScheme.surfaceContainerHighest,
                 contentColor = colorScheme.onSurface,
             )
@@ -377,9 +388,9 @@ private fun FilterPickerTopBar(
 }
 
 @Composable
-private fun FilterLivePreviewPane(
+internal fun FilterLivePreviewPane(
     previewBitmap: EditorPreview,
-    selectedFilter: PageFilterPreset,
+    description: String,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -393,10 +404,7 @@ private fun FilterLivePreviewPane(
                 .background(Color.Black),
             contentAlignment = Alignment.Center,
         ) {
-            EditorPreviewContent(
-                previewBitmap,
-                stringResource(R.string.filter_picker_filter_preview, selectedFilter.toDisplayLabel()),
-            )
+            EditorPreviewContent(previewBitmap, description)
             // No filter-name badge here: the top bar already names the selected filter.
         }
     }
@@ -405,11 +413,12 @@ private fun FilterLivePreviewPane(
 @Composable
 private fun FilterControlsPane(
     previewState: FilterPreviewState,
-    presets: List<PageFilterPreset>,
     selectedFilter: PageFilterPreset,
     applyFilterToAllPages: Boolean,
     isSaving: Boolean,
     fillHeight: Boolean,
+    ai: AiPageTools,
+    onOpenAiTools: () -> Unit,
     onSelectFilter: (PageFilterPreset) -> Unit,
     onApplyFilterToAllPagesChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -439,11 +448,15 @@ private fun FilterControlsPane(
                     fontWeight = FontWeight.SemiBold,
                     color = colorScheme.onSurface,
                 )
-                Text(
-                    text = stringResource(R.string.filter_picker_tap_a_preset_to_update),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant,
-                )
+                if (ai.isOff) {
+                    Text(
+                        text = stringResource(R.string.filter_picker_tap_a_preset_to_update),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    AiToolsBaseRow(ai, onOpenAiTools)
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -463,7 +476,6 @@ private fun FilterControlsPane(
                 )
 
                 FilterSelector(
-                    presets = presets,
                     selectedFilter = selectedFilter,
                     previewState = previewState,
                     onSelectFilter = onSelectFilter,
@@ -481,6 +493,37 @@ private fun FilterControlsPane(
                     Spacer(modifier = Modifier.height(4.dp))
                 }
             }
+        }
+    }
+}
+
+/** Says which AI tools the filters are drawn on, and leads to them. Nothing when none are used. */
+@Composable
+internal fun AiToolsBaseRow(ai: AiPageTools, onOpenAiTools: () -> Unit) {
+    val summary = ai.summary() ?: return
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onOpenAiTools,
+        modifier = Modifier.fillMaxWidth(),
+        color = colorScheme.primaryContainer,
+        contentColor = colorScheme.onPrimaryContainer,
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.filter_picker_on_top_of, summary),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.storage_change),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
@@ -551,7 +594,6 @@ internal fun FilterScopeOption(
 
 @Composable
 internal fun FilterSelector(
-    presets: List<PageFilterPreset>,
     selectedFilter: PageFilterPreset,
     previewState: FilterPreviewState,
     onSelectFilter: (PageFilterPreset) -> Unit,
@@ -562,9 +604,8 @@ internal fun FilterSelector(
     val gridState = rememberLazyGridState()
     val shimmer = if (previewState.isLoading) rememberShimmerProgress() else null
 
-    LaunchedEffect(selectedFilter, gridLayout, presets) {
-        val targetIndex = presets.indexOf(selectedFilter)
-        if (targetIndex < 0) return@LaunchedEffect
+    LaunchedEffect(selectedFilter, gridLayout) {
+        val targetIndex = selectedFilter.ordinal
         if (gridLayout) {
             val layout = snapshotFlow { gridState.layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
             val item = layout.visibleItemsInfo.find { it.index == targetIndex }
@@ -601,7 +642,7 @@ internal fun FilterSelector(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
-                items(presets, key = { it.storageValue }) { filter ->
+                items(PageFilterPreset.entries, key = { it.storageValue }) { filter ->
                     FilterItem(
                         filter = filter,
                         isSelected = selectedFilter == filter,
@@ -619,7 +660,7 @@ internal fun FilterSelector(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(horizontal = 2.dp),
             ) {
-                items(presets, key = { it.storageValue }) { filter ->
+                items(PageFilterPreset.entries, key = { it.storageValue }) { filter ->
                     FilterItem(
                         filter = filter,
                         isSelected = selectedFilter == filter,
@@ -683,7 +724,11 @@ private fun FilterItem(
                 } else {
                     Image(
                         bitmap = preview,
-                        contentDescription = stringResource(R.string.filter_picker_filter_thumbnail, filter.toDisplayLabel()),
+                        contentDescription = if (filter == PageFilterPreset.ORIGINAL) {
+                            null // Its label says it all.
+                        } else {
+                            stringResource(R.string.filter_picker_filter_thumbnail, filter.toDisplayLabel())
+                        },
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                     )
@@ -728,12 +773,17 @@ private fun FilterItem(
     }
 }
 
+@Composable
+private fun PageFilterPreset.previewDescription(): String =
+    if (this == PageFilterPreset.ORIGINAL) {
+        stringResource(R.string.page_editor_page_editor_preview)
+    } else {
+        stringResource(R.string.filter_picker_filter_preview, toDisplayLabel())
+    }
+
 private fun PageFilterPreset.toDisplayLabel(): String = when (this) {
-    PageFilterPreset.ORIGINAL -> appString(R.string.filter_customize_original)
+    PageFilterPreset.ORIGINAL -> appString(R.string.filter_none)
     PageFilterPreset.AUTO -> appString(R.string.filter_customize_auto)
-    PageFilterPreset.AI_SHADOW_FREE -> appString(R.string.filter_ai_shadow_free)
-    PageFilterPreset.AI_CLEAN -> appString(R.string.filter_ai_clean)
-    PageFilterPreset.AI_BLACK_AND_WHITE -> appString(R.string.filter_ai_black_and_white)
     PageFilterPreset.MAGIC_COLOR -> appString(R.string.filter_customize_magic_color)
     PageFilterPreset.NATURAL_COLOR -> appString(R.string.filter_customize_natural)
     PageFilterPreset.VIVID_COLOR -> appString(R.string.filter_customize_vivid)
@@ -747,9 +797,6 @@ private fun PageFilterPreset.toDisplayLabel(): String = when (this) {
 private fun PageFilterPreset.shortLabel(): String = when (this) {
     PageFilterPreset.ORIGINAL -> "O"
     PageFilterPreset.AUTO -> "A"
-    PageFilterPreset.AI_SHADOW_FREE -> "AI"
-    PageFilterPreset.AI_CLEAN -> "AI"
-    PageFilterPreset.AI_BLACK_AND_WHITE -> "AI"
     PageFilterPreset.MAGIC_COLOR -> "M"
     PageFilterPreset.NATURAL_COLOR -> "N"
     PageFilterPreset.VIVID_COLOR -> "V"

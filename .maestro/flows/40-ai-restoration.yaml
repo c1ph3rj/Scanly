@@ -1,8 +1,8 @@
-# AI page restoration: turned on in Settings, an imported page is saved with the AI look by Auto,
-# the AI looks appear in Filters, the look is still selected when the page is opened again, and
-# AI sharpen shows in Adjust.
+# AI tools: turned on for new pages in Settings, an imported page starts with them. In the editor
+# they are kept apart from the filter: Change in Filters opens them, a filter is drawn on top, and
+# both are still there when the page is opened again. One switch gives them to every page.
 appId: in.c1ph3rj.scanly
-name: "40 AI page restoration"
+name: "40 AI tools"
 tags: [documents]
 ---
 - runFlow: ../subflows/start-clean.yaml
@@ -13,59 +13,82 @@ tags: [documents]
     centerElement: true
 - tapOn: "Document detection"
 - scrollUntilVisible:
-    element: "Restore pages with AI \\(beta\\)"
+    element: "Use AI tools on new pages \\(beta\\)"
     centerElement: true
-- tapOn: "Restore pages with AI \\(beta\\)"
+- tapOn: "Use AI tools on new pages \\(beta\\)"
 - tapOn: "Back"
 - tapOn:
     id: "scanly_nav_home"
 
-- runFlow: ../subflows/import-one-page.yaml
+- runFlow: ../subflows/import-two-pages.yaml
 - tapOn: "Page 1"
 - tapOn: "Edit"
 - extendedWaitUntil:
     visible: "Page editor preview"
     timeout: 20000
 
+# The filters no longer hold AI looks; they say what they are drawn on.
 - tapOn: "Filters"
-# With AI page restoration on, Auto already saved the imported page with the AI look.
+- assertVisible: "On top of AI No shadow.*"
+- assertNotVisible: "AI Clean"
+- tapOn: "Change"
+- assertVisible: "Runs on this device.*"
+- tapOn: "AI Clean"
+- tapOn: "Apply AI tools to all pages"
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: ai-tools
+# Opened from Filters, it goes back there.
+- tapOn: "Done"
+- assertVisible: "On top of AI Clean.*"
+- tapOn: "Whiteboard"
 - extendedWaitUntil:
-    visible: "AI No shadow filter preview"
+    visible: "Whiteboard filter preview"
     timeout: 20000
-- assertVisible: "AI Clean"
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: ai-clean-and-whiteboard
 - tapOn: "Done"
-
-- tapOn: "Adjust"
-- assertVisible: "Customize filter"
-# Scroll the sliders from a label, so no slider moves.
-- repeat:
-    while:
-      notVisible: "AI sharpen"
-    times: 6
-    commands:
-      - swipe:
-          from: "Contrast|Saturation|Sharpness"
-          direction: UP
-- assertVisible: "AI sharpen"
-- takeScreenshot: ai-sharpen-switch
-- tapOn: "Back"
-
+# The tool buttons keep their size and scroll sideways on a phone.
+- assertNotVisible: "Delete"
+- takeScreenshot: ai-editor
+- swipe:
+    from: "Filters"
+    direction: LEFT
+- assertVisible: "Delete"
+- takeScreenshot: ai-editor-scrolled
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Page 1 of 1"
-    timeout: 60000
+    visible: "Page 1 of 2"
+    timeout: 90000
 
-# Opened again, the page still has the AI look.
+# Opened again, the page has both.
 - tapOn: "Edit"
 - extendedWaitUntil:
     visible: "Page editor preview"
     timeout: 20000
 - tapOn: "Filters"
-- extendedWaitUntil:
-    visible: "AI No shadow filter preview"
-    timeout: 20000
-# Thumbnails render after the large preview; give them time before the picture.
-- waitForAnimationToEnd:
-    timeout: 15000
-- takeScreenshot: ai-no-shadow-saved
+- assertVisible: "Whiteboard filter preview"
+- assertVisible: "On top of AI Clean.*"
 - tapOn: "Back"
+- tapOn: "Back"
+- tapOn: "Back"
+
+# The other page got the AI tools and kept its own filter.
+- tapOn: "Page 2"
+- tapOn: "Edit"
+- extendedWaitUntil:
+    visible: "Page editor preview"
+    timeout: 20000
+- tapOn: "Filters"
+- assertVisible: "On top of AI Clean.*"
+- assertNotVisible: "Whiteboard filter preview"
+- tapOn: "Back"
+
+# Turned off again, Filters has nothing below it.
+- tapOn: "AI tools"
+- tapOn: "Off"
+- assertVisible: "Runs on this device.*"
+- tapOn: "Back"
+- tapOn: "Filters"
+- assertNotVisible: "On top of AI Clean.*"

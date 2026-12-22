@@ -5,12 +5,11 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import `in`.c1ph3rj.scanly.core.engine.PageLooks
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.NormalizedPoint
 import `in`.c1ph3rj.scanly.core.processing.BookPageFlattening
 import `in`.c1ph3rj.scanly.core.processing.expandedBy
-import `in`.c1ph3rj.scanly.domain.model.PageFilterPreset
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -107,17 +106,15 @@ class PageRestorerTest {
     }
 
     @Test
-    fun aiLooksAreDrawnByThePageEngine() {
+    fun everyCleanupIsDrawnAtThePagesSize() {
         PageRestoration.install(app)
         assertTrue("restoration models are missing from the app", PageRestoration.isAvailable)
         val page = fixture("page.png")
-        for (preset in PageFilterPreset.entries.filter { it.isAiRestoration }) {
-            val drawn = PageLooks.draw(page, preset) { null }
-            assertEquals(preset, drawn.look)
-            assertEquals(page.width, drawn.bitmap.width)
+        for (cleanup in AiCleanup.entries - AiCleanup.OFF) {
+            assertEquals("$cleanup", page.width, PageRestoration.cleanUp(page, cleanup)?.width)
         }
         val want = fixture("page_shadow.png")
-        val got = PageLooks.draw(page, PageFilterPreset.AI_SHADOW_FREE) { null }.bitmap
+        val got = checkNotNull(PageRestoration.cleanUp(page, AiCleanup.NO_SHADOW))
         assertTrue(meanDifference(got, want) <= 1.0)
     }
 

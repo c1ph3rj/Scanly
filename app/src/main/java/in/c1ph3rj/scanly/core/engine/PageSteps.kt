@@ -51,7 +51,7 @@ internal object PageSteps {
     object Sharpen : PageStep<Bitmap, PageRecipe> {
         override val name = "sharpen"
 
-        override fun appliesTo(recipe: PageRecipe) = recipe.adjustments.aiSharpen
+        override fun appliesTo(recipe: PageRecipe) = recipe.adjustments.ai.sharpen
 
         override fun run(page: Bitmap, recipe: PageRecipe) = PageRestoration.sharpenIfBlurry(page)
     }

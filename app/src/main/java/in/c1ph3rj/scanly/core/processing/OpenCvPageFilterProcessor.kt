@@ -92,7 +92,7 @@ object OpenCvPageFilterProcessor {
         }
     }
 
-    /** Auto becomes the look it picks for this page; AI looks become their closest classic look. */
+    /** Auto becomes the look it picks for this page. */
     private fun resolvePreset(
         filterPreset: PageFilterPreset,
         profile: PageImageProfile?,
@@ -100,7 +100,7 @@ object OpenCvPageFilterProcessor {
         if (filterPreset == PageFilterPreset.AUTO) {
             AdaptivePageFilterTuning.automatic(profile)
         } else {
-            filterPreset.classicFallback
+            filterPreset
         }
 
     internal fun applyAll(

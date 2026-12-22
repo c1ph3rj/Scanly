@@ -1,5 +1,6 @@
 package `in`.c1ph3rj.scanly.core.engine
 
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.NormalizedPoint
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
@@ -15,21 +16,22 @@ class PageRecipeTest {
         NormalizedPoint(0.12f, 0.08f), NormalizedPoint(0.9f, 0.1f),
         NormalizedPoint(0.88f, 0.93f), NormalizedPoint(0.1f, 0.9f),
     )
+    private val flatten = PageFilterAdjustments(ai = AiPageTools(flatten = true))
     private val straighten = PageFilterAdjustments(straighten = true)
 
     @Test
-    fun documentAndBookPagesFlattenOnlyWithAiRestorationOn() {
+    fun documentAndBookPagesFlattenWhenThePageAsksForIt() {
         for (mode in listOf(ScanMode.DOCUMENT, ScanMode.BOOK)) {
-            assertTrue("$mode", PageRecipe(outline, scanMode = mode, restoreWithAi = true).flattens)
-            assertFalse("$mode", PageRecipe(outline, scanMode = mode, restoreWithAi = false).flattens)
+            assertTrue("$mode", PageRecipe(outline, adjustments = flatten, scanMode = mode).flattens)
+            assertFalse("$mode", PageRecipe(outline, scanMode = mode).flattens)
         }
     }
 
     @Test
     fun cardsAndPagesThatFillThePhotoNeverFlatten() {
-        assertFalse(PageRecipe(outline, scanMode = ScanMode.ID_CARD, restoreWithAi = true).flattens)
-        assertFalse(PageRecipe(DocumentCornerQuad.FullFrame, restoreWithAi = true).flattens)
-        assertFalse(PageRecipe(outline = null, restoreWithAi = true).flattens)
+        assertFalse(PageRecipe(outline, adjustments = flatten, scanMode = ScanMode.ID_CARD).flattens)
+        assertFalse(PageRecipe(DocumentCornerQuad.FullFrame, adjustments = flatten).flattens)
+        assertFalse(PageRecipe(outline = null, adjustments = flatten).flattens)
     }
 
     @Test
@@ -63,7 +65,7 @@ class PageRecipeTest {
         )
         assertEquals(
             listOf(PageSteps.Sharpen),
-            stepsOf(PageRecipe(adjustments = PageFilterAdjustments(aiSharpen = true))),
+            stepsOf(PageRecipe(adjustments = PageFilterAdjustments(ai = AiPageTools(sharpen = true)))),
         )
     }
 }

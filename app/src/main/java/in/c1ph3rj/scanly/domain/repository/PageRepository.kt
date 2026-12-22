@@ -59,6 +59,8 @@ interface PageRepository {
         filterPreset: PageFilterPreset,
         filterAdjustments: PageFilterAdjustments = PageFilterAdjustments.Default,
         applyFilterToAllPages: Boolean,
+        /** Gives every page of the document this page's AI tools; each keeps its own filter. */
+        applyAiToAllPages: Boolean = false,
     ): ScanlyResult<Unit>
 }
 

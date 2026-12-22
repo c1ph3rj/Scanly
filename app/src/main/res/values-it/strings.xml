@@ -2194,10 +2194,9 @@
     <string name="filter_ai_shadow_free">IA Senza ombre</string>
     <string name="filter_ai_clean">IA Pulito</string>
     <string name="filter_ai_black_and_white">IA B/N</string>
-    <string name="settings_page_restoration_group">Ripristino pagine con IA</string>
-    <string name="settings_page_restoration_title">Ripristina le pagine con l’IA (beta)</string>
-    <string name="settings_page_restoration_summary">Auto usa gli stili IA sui documenti, le pagine curve vengono appiattite e gli stili IA si aggiungono ai Filtri. Funziona su questo dispositivo; il salvataggio richiede un po’ più di tempo.</string>
-    <string name="settings_could_not_update_page_restoration">Impossibile aggiornare il ripristino pagine con IA.</string>
+    <string name="settings_page_restoration_title">Usa strumenti IA sulle nuove pagine (beta)</string>
+    <string name="settings_page_restoration_summary">Rimuove le ombre e appiattisce le pagine curve. Funziona su questo dispositivo; il salvataggio richiede un po’ più di tempo. Puoi cambiarlo per ogni pagina in Strumenti IA.</string>
+    <string name="settings_could_not_update_page_restoration">Impossibile aggiornare l’impostazione degli strumenti IA.</string>
     <string name="filter_ai_sharpen_title">Nitidezza IA</string>
     <string name="filter_ai_sharpen_summary">Corregge il testo sfocato o fuori fuoco. Il salvataggio richiede qualche secondo in più.</string>
     <string name="filter_ai_sharpen_already_sharp">Questa pagina è già nitida, quindi la nitidezza IA non la modifica.</string>
@@ -2209,4 +2208,14 @@
     <string name="page_show_through_summary">Attenua la stampa visibile dal retro della pagina. Anche la matita molto chiara può attenuarsi.</string>
     <string name="pdf_match_margins_title">Uniforma i margini</string>
     <string name="pdf_match_margins_summary">Allinea il testo delle pagine simili. Le pagine salvate non cambiano.</string>
+    <string name="ai_tools_title">Strumenti IA</string>
+    <string name="ai_tools_summary">Funziona su questo dispositivo. I filtri si applicano sopra.</string>
+    <string name="ai_tools_could_not_run">Impossibile eseguire la pulizia IA. La pagina non è cambiata.</string>
+    <string name="ai_tools_flatten">Appiattisci pagina</string>
+    <string name="ai_tools_flatten_summary">Raddrizza una pagina curva o piegata.</string>
+    <string name="ai_tools_all_pages">Applica strumenti IA a tutte le pagine</string>
+    <string name="ai_tools_all_pages_summary">Ogni pagina mantiene il proprio filtro.</string>
+    <string name="ai_tools_applied_to_all_pages">Strumenti IA applicati a tutte le pagine.</string>
+    <string name="filter_none">Nessun filtro</string>
+    <string name="filter_picker_on_top_of">Sopra %1$s</string>
 </resources>

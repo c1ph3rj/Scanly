@@ -43,7 +43,7 @@ data class ScanPageEntity(
     val filterSaturation: Float = 0f,
     val filterSharpness: Float = 0f,
     val filterIntensity: Float = 1f,
-    /** [PageFilterAdjustments.aiSharpen]; added in schema 15. */
+    /** [AiPageTools.sharpen]; added in schema 15. */
     @ColumnInfo(defaultValue = "0")
     val filterAiSharpen: Boolean = false,
     /** [PageFilterAdjustments.straighten]; added in schema 16. */
@@ -52,6 +52,12 @@ data class ScanPageEntity(
     /** [PageFilterAdjustments.removeShowThrough]; added in schema 16. */
     @ColumnInfo(defaultValue = "0")
     val removeShowThrough: Boolean = false,
+    /** [AiCleanup] storage value; added in schema 17. */
+    @ColumnInfo(defaultValue = "off")
+    val aiCleanup: String = "off",
+    /** [AiPageTools.flatten]; added in schema 17. */
+    @ColumnInfo(defaultValue = "0")
+    val aiFlatten: Boolean = false,
     val processingState: String,
     val createdAtMillis: Long,
     val updatedAtMillis: Long,

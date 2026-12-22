@@ -1,5 +1,7 @@
 package `in`.c1ph3rj.scanly.data.page
 
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.NormalizedPoint
 import `in`.c1ph3rj.scanly.data.local.db.entity.ScanPageEntity
@@ -119,6 +121,13 @@ class ScanPageMappingTest {
         assertEquals(adjustments, row.filterAdjustments)
     }
 
+    /** Without its models a page is saved as it was, so it must not claim a cleanup it does not have. */
+    @Test
+    fun aCleanupThatCouldNotRunIsNotStored() {
+        val row = unprocessed().withPage(processedPage().copy(cleanup = AiCleanup.OFF), ADJUSTMENTS, updatedAtMillis = 30L)
+        assertEquals(ADJUSTMENTS.ai.copy(cleanup = AiCleanup.OFF), row.filterAdjustments.ai)
+    }
+
     private fun unprocessed(adjustments: PageFilterAdjustments = PageFilterAdjustments.Default): ScanPageEntity =
         DRAFT.toUnprocessedEntity(adjustments, createdAtMillis = 10L, updatedAtMillis = 20L)
 
@@ -129,6 +138,7 @@ class ScanPageMappingTest {
         rotationDegrees = 90,
         filterPreset = PageFilterPreset.MAGIC_COLOR,
         processingState = PageProcessingState.PROCESSED,
+        cleanup = AiCleanup.CLEAN,
     )
 
     private companion object {
@@ -158,7 +168,7 @@ class ScanPageMappingTest {
             saturation = 0.3f,
             sharpness = 0.4f,
             intensity = 1.2f,
-            aiSharpen = true,
+            ai = AiPageTools(AiCleanup.CLEAN, flatten = true, sharpen = true),
             removeShowThrough = true,
             straighten = false,
         )

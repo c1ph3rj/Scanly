@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI बिना छाया</string>
     <string name="filter_ai_clean">AI साफ़</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI पेज रीस्टोरेशन</string>
-    <string name="settings_page_restoration_title">AI से पेज सुधारें (बीटा)</string>
-    <string name="settings_page_restoration_summary">ऑटो दस्तावेज़ों पर AI लुक इस्तेमाल करता है, मुड़े पेज सीधे होते हैं और फ़िल्टर में AI लुक जुड़ते हैं. इसी डिवाइस पर चलता है; सेव होने में थोड़ा ज़्यादा समय लगता है.</string>
-    <string name="settings_could_not_update_page_restoration">AI पेज रीस्टोरेशन अपडेट नहीं किया जा सका.</string>
+    <string name="settings_page_restoration_title">नए पेज पर AI टूल इस्तेमाल करें (बीटा)</string>
+    <string name="settings_page_restoration_summary">परछाइयां हटाता है और मुड़े हुए पेज समतल करता है. इसी डिवाइस पर चलता है; सेव करने में थोड़ा ज़्यादा समय लगता है. इसे हर पेज के लिए AI टूल में बदला जा सकता है.</string>
+    <string name="settings_could_not_update_page_restoration">AI टूल की सेटिंग अपडेट नहीं हो सकी.</string>
     <string name="filter_ai_sharpen_title">AI शार्प</string>
     <string name="filter_ai_sharpen_summary">धुंधला या फ़ोकस से बाहर का टेक्स्ट ठीक करता है. सेव होने में कुछ सेकंड ज़्यादा लगते हैं.</string>
     <string name="filter_ai_sharpen_already_sharp">यह पेज पहले से साफ़ है, इसलिए AI शार्प इसे नहीं बदलता.</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">पेज के पीछे से दिखने वाली छपाई को हल्का करता है। बहुत हल्की पेंसिल की लिखावट भी मिट सकती है।</string>
     <string name="pdf_match_margins_title">पेज के मार्जिन मिलाएँ</string>
     <string name="pdf_match_margins_summary">एक जैसे पेज का टेक्स्ट एक सीध में लाता है। आपके सेव किए गए पेज नहीं बदलते।</string>
+    <string name="ai_tools_title">AI टूल</string>
+    <string name="ai_tools_summary">इसी डिवाइस पर चलता है. फ़िल्टर इसके ऊपर लगते हैं.</string>
+    <string name="ai_tools_could_not_run">AI सफ़ाई नहीं चल सकी. आपके पेज में कोई बदलाव नहीं हुआ है.</string>
+    <string name="ai_tools_flatten">पेज समतल करें</string>
+    <string name="ai_tools_flatten_summary">मुड़े या तह किए हुए पेज को सीधा करता है.</string>
+    <string name="ai_tools_all_pages">सभी पेज पर AI टूल लागू करें</string>
+    <string name="ai_tools_all_pages_summary">हर पेज का अपना फ़िल्टर बना रहता है.</string>
+    <string name="ai_tools_applied_to_all_pages">सभी पेज पर AI टूल लागू हो गए.</string>
+    <string name="filter_none">कोई फ़िल्टर नहीं</string>
+    <string name="filter_picker_on_top_of">इसके ऊपर: %1$s</string>
 </resources>

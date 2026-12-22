@@ -160,11 +160,12 @@ class InMemoryPageRepository(
         filterPreset: PageFilterPreset,
         filterAdjustments: PageFilterAdjustments,
         applyFilterToAllPages: Boolean,
+        applyAiToAllPages: Boolean,
     ): ScanlyResult<Unit> = runLibraryResult("Could not save page edits.") {
         val page = library.page(pageId) ?: error("Page not found.")
         val timestamp = library.now()
         val sanitizedAdjustments = filterAdjustments.sanitized()
-        val pagesToUpdate = if (applyFilterToAllPages) {
+        val pagesToUpdate = if (applyFilterToAllPages || applyAiToAllPages) {
             library.pagesFor(page.documentId)
         } else {
             listOf(page)
@@ -175,9 +176,12 @@ class InMemoryPageRepository(
                 existing.copy(
                     cropQuad = if (isEditedPage) cropQuad else existing.cropQuad,
                     rotationDegrees = if (isEditedPage) rotationDegrees else existing.rotationDegrees,
-                    filterPreset = filterPreset,
+                    filterPreset =
+                        if (isEditedPage || applyFilterToAllPages) filterPreset else existing.filterPreset,
                     filterAdjustments = if (isEditedPage) {
                         sanitizedAdjustments
+                    } else if (applyAiToAllPages) {
+                        existing.filterAdjustments.copy(ai = sanitizedAdjustments.ai)
                     } else {
                         existing.filterAdjustments
                     },

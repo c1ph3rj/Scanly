@@ -3,6 +3,8 @@ package `in`.c1ph3rj.scanly.data.page
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
 import `in`.c1ph3rj.scanly.core.ml.NormalizedPoint
 import `in`.c1ph3rj.scanly.data.local.db.entity.ScanPageEntity
+import `in`.c1ph3rj.scanly.domain.model.AiCleanup
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.domain.model.IdCardSide
 import `in`.c1ph3rj.scanly.domain.model.PageCaptureDraft
 import `in`.c1ph3rj.scanly.domain.model.PageFilterAdjustments
@@ -52,9 +54,9 @@ internal val ScanPageEntity.filterAdjustments: PageFilterAdjustments
         saturation = filterSaturation,
         sharpness = filterSharpness,
         intensity = filterIntensity,
-        aiSharpen = filterAiSharpen,
         straighten = straightenText,
         removeShowThrough = removeShowThrough,
+        ai = AiPageTools(AiCleanup.fromStorage(aiCleanup), flatten = aiFlatten, sharpen = filterAiSharpen),
     ).sanitized()
 
 /**
@@ -83,6 +85,9 @@ internal fun PageCaptureDraft.toUnprocessedEntity(
     cropBottomLeftY = null,
     filterPreset = PageFilterPreset.ORIGINAL.storageValue,
     straightenText = adjustments.straighten,
+    filterAiSharpen = adjustments.ai.sharpen,
+    aiCleanup = adjustments.ai.cleanup.storageValue,
+    aiFlatten = adjustments.ai.flatten,
     processingState = PageProcessingState.CAPTURED.storageValue,
     createdAtMillis = createdAtMillis,
     updatedAtMillis = updatedAtMillis,
@@ -114,7 +119,9 @@ internal fun ScanPageEntity.withPage(
     filterSaturation = adjustments.saturation,
     filterSharpness = adjustments.sharpness,
     filterIntensity = adjustments.intensity,
-    filterAiSharpen = adjustments.aiSharpen,
+    filterAiSharpen = adjustments.ai.sharpen,
+    aiCleanup = page.cleanup.storageValue,
+    aiFlatten = adjustments.ai.flatten,
     straightenText = adjustments.straighten,
     removeShowThrough = adjustments.removeShowThrough,
     processingState = page.processingState.storageValue,

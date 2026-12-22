@@ -2160,10 +2160,9 @@
     <string name="filter_ai_shadow_free">AI ছায়াহীন</string>
     <string name="filter_ai_clean">AI পরিষ্কার</string>
     <string name="filter_ai_black_and_white">AI B&amp;W</string>
-    <string name="settings_page_restoration_group">AI পেজ পুনরুদ্ধার</string>
-    <string name="settings_page_restoration_title">AI দিয়ে পেজ ঠিক করুন (বিটা)</string>
-    <string name="settings_page_restoration_summary">অটো ডকুমেন্টে AI লুক ব্যবহার করে, বাঁকা পেজ সোজা হয় এবং ফিল্টারে AI লুক যোগ হয়। এই ডিভাইসেই চলে; সেভ করতে একটু বেশি সময় লাগে।</string>
-    <string name="settings_could_not_update_page_restoration">AI পেজ পুনরুদ্ধার আপডেট করা যায়নি।</string>
+    <string name="settings_page_restoration_title">নতুন পৃষ্ঠায় AI টুল ব্যবহার করুন (বিটা)</string>
+    <string name="settings_page_restoration_summary">ছায়া সরায় ও বাঁকা পৃষ্ঠা সমতল করে। এই ডিভাইসেই চলে; সংরক্ষণে একটু বেশি সময় লাগে। প্রতিটি পৃষ্ঠার জন্য AI টুলে এটি বদলাতে পারেন।</string>
+    <string name="settings_could_not_update_page_restoration">AI টুলের সেটিং আপডেট করা যায়নি।</string>
     <string name="filter_ai_sharpen_title">AI শার্প</string>
     <string name="filter_ai_sharpen_summary">ঝাপসা বা ফোকাসের বাইরে থাকা লেখা ঠিক করে। সেভ করতে কয়েক সেকেন্ড বেশি লাগে।</string>
     <string name="filter_ai_sharpen_already_sharp">এই পেজটি আগে থেকেই স্পষ্ট, তাই AI শার্প কিছু বদলায় না।</string>
@@ -2175,4 +2174,14 @@
     <string name="page_show_through_summary">পৃষ্ঠার উল্টো পিঠ থেকে দেখা যাওয়া ছাপা হালকা করে। খুব হালকা পেনসিলের লেখাও মুছে যেতে পারে।</string>
     <string name="pdf_match_margins_title">পৃষ্ঠার মার্জিন মেলান</string>
     <string name="pdf_match_margins_summary">একই রকম পৃষ্ঠার লেখা এক লাইনে আনে। আপনার সংরক্ষিত পৃষ্ঠা বদলায় না।</string>
+    <string name="ai_tools_title">AI টুল</string>
+    <string name="ai_tools_summary">এই ডিভাইসেই চলে। এর উপরে ফিল্টার বসে।</string>
+    <string name="ai_tools_could_not_run">AI পরিষ্কার চালানো যায়নি। আপনার পৃষ্ঠা অপরিবর্তিত আছে।</string>
+    <string name="ai_tools_flatten">পৃষ্ঠা সমতল করুন</string>
+    <string name="ai_tools_flatten_summary">বাঁকা বা ভাঁজ করা পৃষ্ঠা সোজা করে।</string>
+    <string name="ai_tools_all_pages">সব পৃষ্ঠায় AI টুল প্রয়োগ করুন</string>
+    <string name="ai_tools_all_pages_summary">প্রতিটি পৃষ্ঠার নিজস্ব ফিল্টার থাকে।</string>
+    <string name="ai_tools_applied_to_all_pages">সব পৃষ্ঠায় AI টুল প্রয়োগ হয়েছে।</string>
+    <string name="filter_none">ফিল্টার নেই</string>
+    <string name="filter_picker_on_top_of">এর উপরে: %1$s</string>
 </resources>

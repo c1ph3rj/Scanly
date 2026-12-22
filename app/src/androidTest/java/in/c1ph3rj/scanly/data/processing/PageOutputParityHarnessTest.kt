@@ -13,6 +13,7 @@ import android.util.Log
 import androidx.exifinterface.media.ExifInterface
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import `in`.c1ph3rj.scanly.domain.model.AiPageTools
 import `in`.c1ph3rj.scanly.core.common.DefaultScanlyDispatchers
 import `in`.c1ph3rj.scanly.core.ml.CardOrientation
 import `in`.c1ph3rj.scanly.core.ml.DocumentCornerQuad
@@ -39,7 +40,7 @@ import kotlin.random.Random
 
 /**
  * DEV HARNESS: saves freshly generated page photos through the real [DocumentEngine] in every
- * scan mode, with and without AI page restoration, and writes one line per case with the hash of
+ * scan mode, with and without AI tools, and writes one line per case with the hash of
  * the saved page, its thumbnail and its metadata. Run it before and after a change to the page
  * engine and compare the files: equal lines mean bit-identical pages.
  *
@@ -63,8 +64,7 @@ class PageOutputParityHarnessTest {
         assumeTrue("Runs only with -e parityRun <name>", !run.isNullOrBlank())
         val dir = File(context.cacheDir, "page_parity").apply { mkdirs() }
         PageRestoration.install(context)
-        val classic = engine(restoration = false)
-        val restoring = engine(restoration = true)
+        val classic = engine()
 
         val desk = photo(dir, "desk") { deskPhoto(Random(3), turn = 2.2f) }
         val exif = photo(dir, "exif") { deskPhoto(Random(5), turn = -1.5f) }.also {
@@ -82,7 +82,7 @@ class PageOutputParityHarnessTest {
         for ((name, raw) in photos) for (mode in ScanMode.entries) {
             case("capture/$name/$mode/classic", dir) { out, thumb -> classic.processCapture(raw.path, out, thumb, scanMode = mode) }
             if (name in AI_PHOTOS && (mode != ScanMode.BOOK || name == "desk")) {
-                case("capture/$name/$mode/ai", dir) { out, thumb -> restoring.processCapture(raw.path, out, thumb, scanMode = mode) }
+                case("capture/$name/$mode/ai", dir) { out, thumb -> classic.processCapture(raw.path, out, thumb, scanMode = mode, ai = AiPageTools.NewPage) }
             }
             lines += "detect/$name/$mode ${classic.findOutline(raw.path, 0, mode)}"
             if (name == "desk" || name == "exif") {
@@ -96,23 +96,23 @@ class PageOutputParityHarnessTest {
         val crop = DocumentCornerQuad(
             NormalizedPoint(0.16f, 0.13f), NormalizedPoint(0.86f, 0.15f), NormalizedPoint(0.84f, 0.87f), NormalizedPoint(0.14f, 0.85f),
         )
-        for ((engine, processor) in listOf("classic" to classic, "ai" to restoring)) {
-            for (preset in PageFilterPreset.entries) if (engine == "classic" || preset.isAiRestoration || preset == PageFilterPreset.AUTO) case("edit/$engine/$preset", dir) { out, thumb ->
-                processor.reprocessPage(desk.path, out, thumb, crop, 0, preset)
+        for ((engine, ai) in listOf("classic" to AiPageTools.Off, "ai" to AiPageTools.NewPage)) {
+            for (preset in PageFilterPreset.entries) if (engine == "classic" || preset == PageFilterPreset.AUTO) case("edit/$engine/$preset", dir) { out, thumb ->
+                classic.reprocessPage(desk.path, out, thumb, crop, 0, preset, PageFilterAdjustments(ai = ai))
             }
             for (rotation in if (engine == "classic") listOf(90, 180, -90, 450) else listOf(90)) case("edit/$engine/rotate$rotation", dir) { out, thumb ->
-                processor.reprocessPage(desk.path, out, thumb, crop, rotation, PageFilterPreset.MAGIC_COLOR)
+                classic.reprocessPage(desk.path, out, thumb, crop, rotation, PageFilterPreset.MAGIC_COLOR, PageFilterAdjustments(ai = ai))
             }
             for ((name, adjustments) in ADJUSTMENTS) if (engine == "classic" || name == "everything") for (mode in ScanMode.entries) if (mode == ScanMode.DOCUMENT || (engine == "classic" && adjustments.straighten)) {
                 case("edit/$engine/$name/$mode", dir) { out, thumb ->
-                    processor.reprocessPage(blurry.path, out, thumb, crop, 0, PageFilterPreset.AUTO, adjustments, scanMode = mode)
+                    classic.reprocessPage(blurry.path, out, thumb, crop, 0, PageFilterPreset.AUTO, adjustments.copy(ai = ai.copy(sharpen = adjustments.ai.sharpen)), scanMode = mode)
                 }
             }
             case("edit/$engine/fullframe", dir) { out, thumb ->
-                processor.reprocessPage(flat.path, out, thumb, DocumentCornerQuad.FullFrame, 0, PageFilterPreset.AUTO, detectDocumentWhenCropQuadMissing = false)
+                classic.reprocessPage(flat.path, out, thumb, DocumentCornerQuad.FullFrame, 0, PageFilterPreset.AUTO, PageFilterAdjustments(ai = ai), detectDocumentWhenCropQuadMissing = false)
             }
             case("edit/$engine/nocrop", dir) { out, thumb ->
-                processor.reprocessPage(desk.path, out, thumb, null, 0, PageFilterPreset.AUTO, detectDocumentWhenCropQuadMissing = false)
+                classic.reprocessPage(desk.path, out, thumb, null, 0, PageFilterPreset.AUTO, PageFilterAdjustments(ai = ai), detectDocumentWhenCropQuadMissing = false)
             }
         }
         case("edit/classic/exif+rotate90", dir) { out, thumb ->
@@ -140,10 +140,9 @@ class PageOutputParityHarnessTest {
         Log.i(TAG, "${lines.last().take(110)} ${millis}ms")
     }
 
-    private fun engine(restoration: Boolean): DocumentEngine {
+    private fun engine(): DocumentEngine {
         val dispatchers = DefaultScanlyDispatchers()
         val settings = object : SettingsRepository by DefaultSettingsRepository(context, dispatchers) {
-            override suspend fun getPageRestorationEnabled() = restoration
             override suspend fun getAutomaticModelSelection() = false
             override suspend fun getPostProcessingModel() = DocumentCornerModel.HIGH
             override suspend fun getDocumentGateEnabled() = true
@@ -157,7 +156,13 @@ class PageOutputParityHarnessTest {
         thumb: String,
         scanMode: ScanMode = ScanMode.DOCUMENT,
         cardOrientation: CardOrientation? = null,
-    ): ProcessedPage = process(PageJob(PageFiles(raw, out, thumb), PageOutline.Find(cardOrientation), scanMode = scanMode))
+        ai: AiPageTools = AiPageTools.Off,
+    ): ProcessedPage = process(
+        PageJob(
+            PageFiles(raw, out, thumb), PageOutline.Find(cardOrientation),
+            adjustments = PageFilterAdjustments(ai = ai), scanMode = scanMode,
+        ),
+    )
 
     private suspend fun DocumentEngine.reprocessPage(
         raw: String,
@@ -240,7 +245,7 @@ class PageOutputParityHarnessTest {
             "strength" to PageFilterAdjustments(intensity = 0.6f),
             "straighten" to PageFilterAdjustments(straighten = true),
             "cleanup" to PageFilterAdjustments(straighten = true, removeShowThrough = true),
-            "everything" to PageFilterAdjustments(0.1f, 0.1f, 0.1f, 0.2f, 1.2f, aiSharpen = true, removeShowThrough = true, straighten = true),
+            "everything" to PageFilterAdjustments(0.1f, 0.1f, 0.1f, 0.2f, 1.2f, ai = AiPageTools(sharpen = true), removeShowThrough = true, straighten = true),
         )
     }
 }
